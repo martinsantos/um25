@@ -42,7 +42,9 @@ const ICONS: Record<(typeof APP_TABS)[number]['icon'], string> = {
     const root = document.documentElement;
     const header = document.querySelector<HTMLElement>('.um-ops-header');
     const updateInset = () => {
-      if (tabBar.offsetHeight) root.style.setProperty('--um-tabbar-height', `${tabBar.offsetHeight}px`);
+      const height = tabBar.offsetHeight;
+      if (height) root.style.setProperty('--um-tabbar-height', `${height}px`);
+      else root.style.removeProperty('--um-tabbar-height');
     };
     updateInset();
     if ('ResizeObserver' in window) new ResizeObserver(updateInset).observe(tabBar);
@@ -65,6 +67,8 @@ const ICONS: Record<(typeof APP_TABS)[number]['icon'], string> = {
         if (!tabBar.offsetHeight) return;
         const bar = tabBar.getBoundingClientRect();
         if (focused.bottom <= bar.top || focused.top >= bar.bottom) return;
+        // Un destino de ancla puede abarcar una sección más alta que la pantalla.
+        if (focused.top < bar.top && focused.height > bar.top - headerBottom - 16) return;
         const shift = Math.min(focused.bottom - bar.top + 8, focused.top - headerBottom - 8);
         if (shift > 0) window.scrollBy({ top: shift, behavior: 'instant' });
       });

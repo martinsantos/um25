@@ -29,10 +29,11 @@ export function datasheetSource(params: URLSearchParams, code: string) {
   ));
   const from = params.get('desde');
   const desde = !sector && (from === 'documentacion' || from === 'entregables') ? from : undefined;
-  const zone = sector?.slug === 'bodegas' ? wineryZones.find(item => item.key === params.get('zona'))?.key : undefined;
+  const wineryZone = sector?.slug === 'bodegas' ? wineryZones.find(item => item.key === params.get('zona')) : undefined;
+  const zone = wineryZone?.key;
   const query = new URLSearchParams();
   if (sector) query.set('sector', sector.slug);
   if (zone) query.set('zona', zone);
   if (desde) query.set('desde', desde);
-  return { sector, desde, zone, query };
+  return { sector, desde, zone, zoneLabel: wineryZone?.label, query };
 }

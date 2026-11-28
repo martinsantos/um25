@@ -11,11 +11,12 @@ interface Props {
   fold?: boolean;
   continuation?: boolean;
   home?: boolean;
+  deferFeaturedImage?: boolean;
   destinationLanguage?: 'es-AR';
   jump?: { label: string; href: string };
   archiveJump?: { label: string; href: string };
 }
-const { obras, title = 'Obras destacadas', inset = false, compact = false, fold = false, continuation = false, home = false, destinationLanguage,
+const { obras, title = 'Obras destacadas', inset = false, compact = false, fold = false, continuation = false, home = false, deferFeaturedImage = false, destinationLanguage,
   jump = { label:'Todos los antecedentes', href:'/antecedentes' }, archiveJump } = Astro.props;
 const showcase = home && !continuation;
 const sectionId = continuation ? 'mas-obras' : 'casos';
@@ -93,7 +94,7 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
               {home && destinations.map(({id}) => <span id={id} class="ancla-destino" aria-hidden="true"></span>)}
               {image && <figure><img src={image} srcset={srcsetDe(image)}
                 sizes={sizes}
-                width="960" height="540" loading={kind === 'principal' ? 'eager' : 'lazy'} decoding="async" alt="" /></figure>}
+                width="960" height="540" loading={kind === 'principal' && !deferFeaturedImage ? 'eager' : 'lazy'} decoding="async" alt="" /></figure>}
               <div class="detalle">
                 <div class="identidad">
                   <p class="cliente">{obra.client}</p>
@@ -313,7 +314,7 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
     padding:0;
     background:var(--bg-2);
   }
-  .showcase .lateral figure { height:auto; min-height:0; aspect-ratio:2.35; }
+  .showcase .lateral figure { width:100%; height:auto; min-height:0; aspect-ratio:2.35; }
   .showcase .lateral .detalle {
     display:flex;
     flex:1;

@@ -1,4 +1,4 @@
-import { blogListingHref, resolveBlogListingRoute, resolveBlogReadingReturn } from '../src/lib/blogListingRoute';
+import { blogListingHref, blogRecoveryHref, resolveBlogListingRoute, resolveBlogReadingReturn } from '../src/lib/blogListingRoute';
 
 describe('blog archive query routing', () => {
   test('keeps the production page parameter and canonical query', () => {
@@ -63,4 +63,17 @@ describe('blog archive query routing', () => {
     expect(route.canonicalPath).toBe('/blog');
     expect(route.redirectTo).toBe('/blog');
   });
+});
+
+test('returns to the filtered Blog listing when a note no longer has an anchor', () => {
+  const origin = resolveBlogReadingReturn('/blog?categoria=tecnico&q=fibra&page=2#nota-anterior');
+  expect(blogRecoveryHref(origin)).toBe('/blog?categoria=tecnico&q=fibra&page=2#resultados-blog');
+  expect(blogRecoveryHref(resolveBlogReadingReturn('/blog/tema/redes?page=2#nota-anterior')))
+    .toBe('/blog/tema/redes?page=2');
+});
+
+test('the missing-note recovery only uses an existing validated listing return', () => {
+  for (const href of ['https://example.invalid/blog#nota-anterior', '/blog/nota-anterior#nota-anterior', '/blog?categoria=otra#nota-anterior']) {
+    expect(blogRecoveryHref(resolveBlogReadingReturn(href))).toBeUndefined();
+  }
 });

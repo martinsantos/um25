@@ -12,6 +12,23 @@ function words(value: string): string[] {
     .replace(/\bwi[\s\p{Dash_Punctuation}]*fi\b/gu, 'wifi').match(/[\p{L}\p{N}]+/gu) || [];
 }
 
+function matchesTerm(word: string, term: string) {
+  return word === term || (term.length >= 3 && word.startsWith(term));
+}
+
+function shorterQueries(query: string, entries: BlogSitemapEntry[], category?: string) {
+  const parts = query.match(/\bwi[\s\p{Dash_Punctuation}]*fi\b|[\p{L}\p{M}\p{N}]+/giu) || [];
+  const terms = new Map(parts.map(part => [words(part)[0] ?? '', part]));
+  const titleWords = [...new Set(
+    entries.filter(entry => !category || entry.categoria === category).flatMap(entry => words(entry.titulo))
+  )];
+  return [...terms]
+    .filter(([normalized]) => normalized.length >= 4 && !CONNECTORS.has(normalized))
+    .filter(([normalized]) => titleWords.some(word => matchesTerm(word, normalized)))
+    .slice(0, 3)
+    .map(([, original]) => original);
+}
+
 export async function searchPublishedBlogIndex(query: string, page: number, limit: number, category?: string) {
   const entries = await fetchPublishedBlogIndex();
   const note = blogNoteReference(query);
@@ -20,7 +37,7 @@ export async function searchPublishedBlogIndex(query: string, page: number, limi
   const terms = keywords.length ? keywords : queryWords;
   const phrase = queryWords.join(' ');
   const includesTerms = (index: string[]) =>
-    terms.every(term => index.some(word => word === term || (term.length >= 3 && word.startsWith(term))));
+    terms.every(term => index.some(word => matchesTerm(word, term)));
   const candidates = terms.length ? entries.flatMap(entry => {
     if (category && entry.categoria && entry.categoria !== category) return [];
     if (note) return entry.slug === note ? [{ entry, score: 4 }] : [];
@@ -56,10 +73,15 @@ export async function searchPublishedBlogIndex(query: string, page: number, limi
     const post = details.get(entry.slug);
     return post ? [post] : [];
   });
+  const unavailable = entries.length === 0 || incompleteCategories || posts.length < items.length;
+  const suggestions = !matches.length && !unavailable && !note && new Set(terms).size > 1
+    ? shorterQueries(query, entries, category)
+    : [];
   return {
     posts,
     total: matches.length,
-    unavailable: entries.length === 0 || incompleteCategories || posts.length < items.length,
+    unavailable,
+    ...(suggestions.length ? { suggestions } : {}),
   };
 }
 

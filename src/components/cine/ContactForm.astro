@@ -90,7 +90,9 @@ const returnToWork = resultsJourney ? referenceHref + resultsJourney.query
 const referenceLabel = t('Obra de referencia', 'Reference project');
 const sourceLabel = [referenceLabel, project || (archivo && anioObraArchivo(archivo))].filter(Boolean).join(' · ');
 const sheetCode = dossier ? /^\/servicios\/(10[1-8])\/ficha$/.exec(from)?.[1] : undefined;
-const sheetQuery = sheetCode ? datasheetSource(params, sheetCode).query.toString() : '';
+const sheetOrigin = sheetCode ? datasheetSource(params, sheetCode) : undefined;
+const sheetQuery = sheetOrigin?.query.toString() || '';
+if (sheetOrigin?.zoneLabel) budget.push({ label: t('Zona de la bodega', 'Winery area'), value: sheetOrigin.zoneLabel });
 const requestedService = params.get('sistema') || '';
 const fromHomeService = from === '/' && params.get('desde') === 'inicio-servicios' && /^10[1-8]$/.test(requestedService);
 const fromEnglishService = lang === 'en' && from === '/en/services' && /^10[1-8]$/.test(requestedService);
@@ -388,13 +390,17 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
     syncOptionalSummary();
     const requiredFields = ['name', 'email', 'message'] as const;
     type RequiredField = typeof requiredFields[number];
+    const emailFormatError = t(
+      'Revisá el formato del email. Por ejemplo, nombre@empresa.com.',
+      'Check the email format. For example, name@company.com.',
+    );
     const validate = (name: RequiredField) => {
       const value = field(name)!.value.trim();
       if (name === 'name') return value.length < 2 ? t('Ingresá tu nombre.', 'Enter your name.') : '';
       if (name === 'email') {
         if (!value) return t('Ingresá el email donde querés recibir la respuesta.', 'Enter the email address where you want to receive our reply.');
         return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
-          ? t('Revisá el formato del email. Por ejemplo, nombre@empresa.com.', 'Check the email format. For example, name@company.com.') : '';
+          ? emailFormatError : '';
       }
       if (message.value.length > messageLimit) return t(
         'El texto completo sigue acá. Acortalo a ' + messageLimit + ' caracteres para enviarlo.',
@@ -420,6 +426,10 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
         }
       });
     }
+    const focusField = (input: HTMLElement) => {
+      input.focus({ preventScroll: true });
+      input.closest('.ctf__field')?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    };
     const mailto = (body: string) => {
       const address = ['contacto', 'ultimamilla.com.ar'].join('@');
       return `${['mai', 'lto:'].join('')}${address}?subject=${encodeURIComponent(t('Consulta desde la web ULTIMA MILLA', 'Enquiry from the ULTIMA MILLA website'))}&body=${encodeURIComponent(body)}`;
@@ -508,8 +518,7 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
       for (const name of requiredFields) setFieldError(name, validate(name));
       const firstError = fields.querySelector<HTMLElement>('[aria-invalid="true"]');
       if (firstError) {
-        firstError.focus({ preventScroll: true });
-        firstError.closest('.ctf__field')?.scrollIntoView({ block: 'center', behavior: 'instant' });
+        focusField(firstError);
         return;
       }
 
@@ -522,6 +531,7 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
       const controller = new AbortController();
       const deadline = setTimeout(() => controller.abort(), 20_000);
       let responseStatus: number | undefined;
+      let rejectedField: RequiredField | undefined;
       try {
         const res = await fetch('/api/contact', {
           method: 'POST',
@@ -531,6 +541,7 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
         });
         responseStatus = res.status;
         const result = await res.json().catch(() => ({}));
+        if (res.status === 400) rejectedField = requiredFields.find(name => name === result?.field);
         if (res.ok && result?.success === true) {
           if (root.dataset.college && !result.duplicate) {
             const layer = (window as Window & { dataLayer?: unknown[] }).dataLayer;
@@ -542,8 +553,15 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
           done.hidden = false;
           receiptHeading.focus();
           form.reset(); stamp(); updateCount(); syncHint(); syncOptionalSummary(); more.open = initiallyOpen;
+        } else if (rejectedField) {
+          const detail = result.code === 'message_too_long' && rejectedField === 'message'
+            ? t('La consulta y su contexto superan el límite. Acortá tu respuesta para enviarla.',
+                'Your message and its context are too long. Shorten your answer to send it.')
+            : rejectedField === 'email' ? emailFormatError
+              : t('Revisá este campo y volvé a enviar la consulta.', 'Check this field and send your enquiry again.');
+          setFieldError(rejectedField, detail);
         } else {
-          throw new Error(result.message || t('No se pudo enviar.', 'Your message could not be sent. Please try again.'));
+          throw new Error(result?.message || t('No se pudo enviar.', 'Your message could not be sent. Please try again.'));
         }
       } catch (err) {
         const reason = responseStatus === 429
@@ -563,7 +581,8 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
         status.textContent = errorBox.hidden ? defaultStatus : '';
         submitLabel.textContent = errorBox.hidden ? defaultSubmitLabel : submit.dataset.retry!;
       }
-      if (!errorBox.hidden) errorBox.focus();
+      if (rejectedField) focusField(field(rejectedField)!);
+      else if (!errorBox.hidden) errorBox.focus();
     });
 
     root.querySelector('[data-ctf-again]')?.addEventListener('click', () => {

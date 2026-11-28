@@ -90,6 +90,12 @@ export function resolveBlogReadingReturn(value: string | null) {
   };
 }
 
+export function blogRecoveryHref(previous: ReturnType<typeof resolveBlogReadingReturn>) {
+  const path = previous?.href.split('#', 1)[0];
+  if (!path) return;
+  return path === '/blog' || path.startsWith('/blog?') ? path + '#resultados-blog' : path;
+}
+
 export function blogNoteHref(slug: string, returnHref?: string) {
   const path = '/blog/' + slug;
   return returnHref ? path + '?' + new URLSearchParams({ lista: returnHref }) : path;

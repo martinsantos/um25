@@ -18,7 +18,8 @@ const { id } = Astro.params;
 const spec = getServiceSpec(id);
 if (!spec) return Astro.rewrite('/404');
 
-const { sector, desde, zone, query } = datasheetSource(Astro.url.searchParams, spec.code);
+const { sector, desde, zone, zoneLabel, query } = datasheetSource(Astro.url.searchParams, spec.code);
+const sectorContext = [sector?.name, zoneLabel].filter(Boolean).join(' · ');
 let back = { href: spec.href + '#provision', label: 'Volver al servicio' };
 if (sector) {
   const destination = sector.href.startsWith('/sectores/')
@@ -78,6 +79,14 @@ const detailUrl = `${SITE_URL}${spec.href}`;
       .ds__return a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-underline-offset: .22em; }
       .ds__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-bottom: 24px; }
       .ds__print,.ds__consult { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; }
+      .ds__context {
+        display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px;
+        margin: 0 0 18px; padding: 8px 12px; border-inline-start: 2px solid #dc2626;
+        color: #333; font-size: .95rem;
+      }
+      .ds__context span { color: var(--x-muted); }
+      .ds__context strong { font-weight: 600; }
+      .ds__pdf-consult { display: none; }
       .ds__actions svg { flex: none; }
       .ds__print { padding: 0 14px; border: 1px solid #111; background: #111; color: #fff; cursor: pointer; }
       .ds__print:hover { background: #343434; }
@@ -91,6 +100,8 @@ const detailUrl = `${SITE_URL}${spec.href}`;
         .ds__meta,.ds__foot { font-size: 9pt; }
         .ds__title { font-size: 20pt; }
         .ds__promise { font-size: 12pt; margin-bottom: 4mm; }
+        .ds__context { margin-bottom: 3mm; padding: 1.2mm 2mm; font-size: 9pt; }
+        .ds__pdf-consult { display: inline; color: #111; text-decoration: underline; }
         .ds__foot { margin-top: 5mm; break-inside: avoid; }
         .ds__return,.ds__actions { display: none; }
         .ds { padding: 0; width: auto; }
@@ -112,6 +123,11 @@ const detailUrl = `${SITE_URL}${spec.href}`;
       </header>
       <h1 class="ds__title">{spec.name}</h1>
       <p class="ds__promise">{spec.promise}</p>
+      {sectorContext && <p class="ds__context">
+        <span>Contexto de la consulta</span>
+        <strong>{sectorContext}</strong>
+        <a class="ds__pdf-consult" href={new URL(consult, SITE_URL).href}>Abrir consulta en la web</a>
+      </p>}
       <div class="ds__actions" role="group" aria-label="Acciones de la ficha">
         <button class="ds__print" type="button" onclick="window.print()"><Printer size={17} aria-hidden="true" />Imprimir o guardar PDF</button>
         <a class="ds__consult" href={consult}>Consultar por esta ficha <ArrowUpRight size={16} aria-hidden="true" /></a>

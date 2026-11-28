@@ -194,7 +194,7 @@ const { id, label, back, change, fromQuery = false } = Astro.props;
   .panel-title { margin:0 0 16px;border-top:1px solid var(--line);padding-top:15px;font-size:clamp(1.3rem,2vw,1.8rem);line-height:1.2;text-wrap:balance; }
   @media (min-width:901px) and (min-height:320px) {
     .enhanced > nav {
-      --picker-top:calc(var(--ficha-shell-height,max(var(--top-h),var(--um-ops-header-h,0px))) + var(--ficha-index-height,0px) + 16px);
+      --picker-top:calc(var(--ficha-shell-height,max(var(--top-h),var(--um-ops-header-h,0px))) + var(--ficha-index-inset,0px) + 16px);
       position:sticky;
       inset-block-start:var(--picker-top);
       max-block-size:min(55dvh, calc(100dvh - var(--picker-top) - 16px));

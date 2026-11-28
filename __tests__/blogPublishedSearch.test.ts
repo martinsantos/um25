@@ -75,3 +75,19 @@ test('matches editorial topic evidence without loading every article', async () 
   expect(results).toEqual({ posts: [{ slug: 'camaras-en-fabrica' }], total: 1, unavailable: false });
   expect(fetchBlogPostsBySlugs).toHaveBeenLastCalledWith(['camaras-en-fabrica']);
 });
+
+test('suggests shorter queries from titles in the selected category when all words fail', async () => {
+  const result = await searchPublishedBlogIndex('Wi‑Fi óptica ultramontana', 1, 10, 'tecnico');
+  expect(result).toEqual({
+    posts: [],
+    total: 0,
+    unavailable: false,
+    suggestions: ['Wi‑Fi', 'óptica'],
+  });
+  expect((await searchPublishedBlogIndex('Wi‑Fi óptica ultramontana', 1, 10, 'empresa')).suggestions).toBeUndefined();
+});
+
+test('keeps suggestions distinct from exact note links and true result matches', async () => {
+  expect((await searchPublishedBlogIndex('/blog/wifi-ultramontana', 1, 10)).suggestions).toBeUndefined();
+  expect((await searchPublishedBlogIndex('fibra optica', 1, 10)).suggestions).toBeUndefined();
+});
