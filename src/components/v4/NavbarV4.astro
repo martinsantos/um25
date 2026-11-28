@@ -1411,7 +1411,15 @@ const mobileCatalogs = {
       if (!isOpen() || event.defaultPrevented || event.button !== 0 ||
           event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
-      if (link && (!link.target || link.target === '_self') && !link.hasAttribute('download')) closeMenu();
+      if (!link || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
+      if (event.detail === 0) {
+        const destination = new URL(link.href);
+        if (destination.origin === location.origin &&
+            (destination.pathname !== location.pathname || destination.search !== location.search)) {
+          history.replaceState({ ...history.state, umsaMobileMenuReturn: true }, '');
+        }
+      }
+      closeMenu();
     };
     header.addEventListener('click', closeOnNavigation);
     mobileMenu.addEventListener('click', closeOnNavigation);
@@ -1453,7 +1461,18 @@ const mobileCatalogs = {
         menuToggle.focus({ preventScroll: true });
       }
     });
-    addEventListener('pageshow', () => closeMenu());
+    addEventListener('pageshow', (event) => {
+      closeMenu();
+      if (!history.state?.umsaMobileMenuReturn) return;
+      const state = { ...history.state };
+      delete state.umsaMobileMenuReturn;
+      history.replaceState(state, '');
+      const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+      if (!desktop.matches && (event.persisted || navigation?.type === 'back_forward') &&
+          document.activeElement === document.body) {
+        menuToggle.focus({ preventScroll: true });
+      }
+    });
     addEventListener('popstate', () => closeMenu());
   };
 

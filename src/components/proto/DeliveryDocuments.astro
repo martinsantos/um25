@@ -26,7 +26,7 @@ const { query } = datasheetSource(origin, spec.code);
       <a data-datasheet-zone={sector === 'bodegas' || undefined} href={`/servicios/${spec.code}/ficha?${query}`}>
         Abrir ficha técnica imprimible<ArrowUpRight size={17} aria-hidden="true" />
       </a>
-      {pdf && <a href={pdf} download>Descargar PDF<ArrowDownToLine size={17} aria-hidden="true" /></a>}
+      {pdf && <a href={pdf} download>{sector ? 'Descargar PDF general' : 'Descargar PDF'}<ArrowDownToLine size={17} aria-hidden="true" /></a>}
     </div>
   </div>
 </Tag>

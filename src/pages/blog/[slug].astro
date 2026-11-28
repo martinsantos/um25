@@ -4,7 +4,7 @@ import LayoutV4 from '../../layouts/LayoutV4.astro';
 import BlogTOC from '../../components/blog/BlogTOC.astro';
 import IndiceFicha from '../../components/proto/IndiceFicha.astro';
 import BlogCard from '../../components/blog/BlogCard.astro';
-import { blogNoteHref, resolveBlogReadingReturn } from '../../lib/blogListingRoute';
+import { blogNoteHref, blogRecoveryHref, resolveBlogReadingReturn } from '../../lib/blogListingRoute';
 import ArticleProject from '../../components/blog/ArticleProject.astro';
 import { loadStories } from '../../components/proto/isoData';
 import { pageCaseCandidates } from '../../components/proto/caseSelection';
@@ -50,6 +50,7 @@ if (lookup.status !== 'published') {
     Astro.locals.blogUnavailable = { retryHref: blogNoteHref(encodeURIComponent(slug), readingReturn?.href), returnHref: blogReturnHref, returnLabel: blogReturnLabel };
     return Astro.rewrite('/503');
   }
+  Astro.locals.blogReturnHref = blogRecoveryHref(readingReturn);
   return Astro.rewrite('/404');
 }
 const { post } = lookup;
