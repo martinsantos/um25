@@ -138,6 +138,20 @@ jobs:
             available=$(ssh "${opts[@]}" root@179.198.115.115 "df -B1 --output=avail /srv | tail -n 1" | tr -d '[:space:]')
             [[ "$available" =~ ^[0-9]+$ ]]
           fi
+          if [[ "$PREVIOUS_MASTER" == '369af42b1a91bf54c95588bc15058fdb82a0b153' ]]; then
+            installed=$(du -sc -B1 dist node_modules package.json package-lock.json | awk 'END {print $1}')
+            backup_floor=$((10 * 1024**3 + size + installed))
+            if (( backup_floor > required )); then required=$backup_floor; fi
+            ops=scripts/ops/hostinger-migration
+            if (( available < required )); then
+              program="$ops/share-refactor-20261128-static.py"
+              remote_command=$(python3 "$program" command "$required")
+              ssh "${opts[@]}" -o ServerAliveInterval=30 root@179.198.115.115 "$remote_command" < "$program" | tee "$RUNNER_TEMP/umsa-refactor-20261128-static.jsonl"
+              python3 "$program" verify "$required" < "$RUNNER_TEMP/umsa-refactor-20261128-static.jsonl"
+              available=$(ssh "${opts[@]}" root@179.198.115.115 "df -B1 --output=avail /srv | tail -n 1" | tr -d '[:space:]')
+              [[ "$available" =~ ^[0-9]+$ ]]
+            fi
+          fi
           case "$PREVIOUS_MASTER" in
             5db725a2f8af15564cb355b2d0f557d4118f03db)
               retirement=prune-pr728-transports.py
