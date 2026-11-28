@@ -1,13 +1,16 @@
 ---
 import { ArrowDownToLine, ArrowUpRight, ChevronDown, FileCheck2 } from 'lucide-astro';
 import type { ServiceSpec } from '../../data/serviceSpecs';
-import { getDatasheetPublicPath } from '../../utils/datasheets';
+import { datasheetSource, getDatasheetPublicPath } from '../../utils/datasheets';
 
 interface Props { spec: ServiceSpec; compact?: boolean; sector?: string; expanded?: boolean }
 const { spec, compact = false, sector, expanded = false } = Astro.props;
 const Tag = compact ? 'details' : 'div';
 const pdf = getDatasheetPublicPath(spec.slug);
 const origin = sector ? new URLSearchParams({ sector }) : new URLSearchParams({ desde: 'entregables' });
+const zone = Astro.url.searchParams.get('zona');
+if (sector === 'bodegas' && zone) origin.set('zona', zone);
+const { query } = datasheetSource(origin, spec.code);
 ---
 <Tag class:list={['delivery-docs', { compact }]} open={(compact && expanded) || undefined}>
   {compact
@@ -20,10 +23,10 @@ const origin = sector ? new URLSearchParams({ sector }) : new URLSearchParams({ 
     <p class="scope">Documentación de {spec.name}, según el alcance contratado.</p>
     <ul>{spec.deliverables.map(doc => <li>{doc}</li>)}</ul>
     <div class="downloads">
-      <a href={`/servicios/${spec.code}/ficha?${origin}`}>
+      <a data-datasheet-zone={sector === 'bodegas' || undefined} href={`/servicios/${spec.code}/ficha?${query}`}>
         Abrir ficha técnica imprimible<ArrowUpRight size={17} aria-hidden="true" />
       </a>
-      {pdf && <a href={pdf} download>Descargar PDF<ArrowDownToLine size={17} aria-hidden="true" /></a>}
+      {pdf && <a href={pdf} download>{sector ? 'Descargar PDF general' : 'Descargar PDF'}<ArrowDownToLine size={17} aria-hidden="true" /></a>}
     </div>
   </div>
 </Tag>

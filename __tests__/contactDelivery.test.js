@@ -108,3 +108,16 @@ test('the college evaluation reaches the same mailbox with a full length enquiry
   expect(sendMail.mock.calls[0][0].html).toContain('Evaluación del colegio');
   expect(sendMail.mock.calls[0][0].html).toContain('&lt;firma&gt;');
 });
+
+test.each([
+  { changes: { name: '' }, field: 'name' },
+  { changes: { email: 'mal@formado' }, field: 'email' },
+  { changes: { message: ' ' }, field: 'message' },
+  { changes: { message: 'a'.repeat(2401) }, field: 'message', code: 'message_too_long' },
+])('contact identifies invalid $field before attempting delivery', async ({ changes, field, code }) => {
+  createTransport.mockClear();
+  const response = await POST(submission({ name: 'Prueba', email: 'prueba@example.com', message: 'Consulta de prueba.', ...changes }));
+  expect(response.status).toBe(400);
+  await expect(response.json()).resolves.toMatchObject({ success: false, field, ...(code ? { code } : {}) });
+  expect(createTransport).not.toHaveBeenCalled();
+});

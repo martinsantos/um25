@@ -3,6 +3,7 @@ import { catalogPresentationFor } from "../../data/catalogCasePresentation";
 import { casoDestacadoDe } from "../../data/propuesta/casos-destacados";
 import { isNamedClient } from "./catalogEditorial";
 import { despieceDe, type Despiece } from "./despiece";
+import { generateSlug } from "../../utils/slugUtils.js";
 
 const identity = (name: string) =>
   name
@@ -154,6 +155,17 @@ export function publicCaseTitle(story: CaseHeading) {
     .replace(/\bdebiles\b/g, 'débiles');
 }
 
+/** A URL without a valid reference can suggest a public record by its exact slug. */
+export function caseAlternativesBySlug<T extends CaseHeading & { slug: string }>(
+  stories: readonly T[],
+  slug: string,
+): T[] {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return [];
+  const exact = stories.filter(story => story.slug === slug);
+  if (exact.length || slug === 'item') return exact;
+  return stories.filter(story => generateSlug(publicCaseTitle(story)) === slug);
+}
+
 /** Legacy exports append the customer and classification to the job description. */
 export function caseIntroduction(summary: string, title: string, client: string): string {
   const footer = /(?:^|\s)Cliente:\s*(.+?)\.\s+Sector:\s*([\p{L}\p{N} &/-]+)\.?$/iu.exec(summary);
@@ -187,6 +199,11 @@ export function archiveIdentity(story: {
   const title = publicCaseTitle(story);
   const terms = [`UM-${story.id}`, story.client, story.title, story.sector, ...story.services, story.summary];
   if (title !== story.title) terms.push(title);
+  if (detail) {
+    terms.push(detail.introduction, ...detail.scope);
+    terms.push(...detail.evidence.map(({ value, label }) => value + ' ' + label));
+    terms.push(...detail.parts.map(({ label }) => label));
+  }
   return { title, reviewed: Boolean(detail), documented: Boolean(story.documentedScope || titleFromScope(story)), search: terms.join(' ') };
 }
 

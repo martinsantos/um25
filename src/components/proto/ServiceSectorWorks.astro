@@ -1,13 +1,14 @@
 ---
 import { ArrowRight, ArrowUpRight } from 'lucide-astro';
 import { catalogResultsHref } from './catalogFilters';
+import { sectorSystemHref, serviceSectorIntegrationId } from '../../data/propuesta/workScenes';
 import { publicCaseTitle } from './casePresentation';
-import type { Story } from './isoData';
+import { serviceSectorWorkId, type serviceCasesBySector } from './serviceCaseCollection';
 
 interface Props {
   service: string;
   name: string;
-  sectors: { slug: string; name: string; count: number; reference?: Story }[];
+  sectors: ReturnType<typeof serviceCasesBySector>;
   unclassified: number;
 }
 const { service, name, sectors, unclassified } = Astro.props;
@@ -21,15 +22,17 @@ const { service, name, sectors, unclassified } = Astro.props;
     {sectors.length > 0 && <ul>
       {sectors.map(({ slug, name: market, count, reference }) => <li>
         <div class="sector-summary">
-          <a class="sector" href={`/sectores/${slug}`} aria-label={`Ver ficha del sector: ${market}`}>
+          <a class="sector" id={serviceSectorIntegrationId(slug)}
+            href={sectorSystemHref(slug, service, 'obras-por-sector')} aria-label={`Ver ${name} en ${market}`}>
             {market} <ArrowUpRight size={15} aria-hidden="true" />
           </a>
           <a class="works" href={catalogResultsHref({ service, sector: slug })}
             aria-label={`Ver ${count} ${count === 1 ? 'antecedente' : 'antecedentes'} de ${name} en ${market}`}>
-            {count} {count === 1 ? 'antecedente' : 'antecedentes'} <ArrowRight size={17} aria-hidden="true" />
+            {`${count} ${count === 1 ? 'antecedente' : 'antecedentes'}`} <ArrowRight size={17} aria-hidden="true" />
           </a>
         </div>
-        {reference && <a class="reference" data-sector-work={reference.id} href={reference.href}>
+        {reference && <a class="reference" id={serviceSectorWorkId(slug)} data-sector-work={reference.id}
+          href={reference.href + '?' + new URLSearchParams({ desde: 'obras-por-sector', sistema: service, sector: slug })}>
           <span>
             <small>{reference.client} · UM-{reference.id}</small>
             <strong>{publicCaseTitle(reference)}</strong>
@@ -56,7 +59,7 @@ const { service, name, sectors, unclassified } = Astro.props;
   .sector-summary { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 18px; align-items:center; }
   a { min-height:48px; color:inherit; }
   .sector,.works,.unclassified { display:inline-flex; align-items:center; gap:6px; line-height:1.35; width:fit-content; }
-  .sector { font-weight:650; padding-block:8px; }
+  .sector { font-weight:650; padding-block:8px; scroll-margin-top:12px; }
   .works { color:var(--ink-2); font-size:.96rem; text-align:end; font-variant-numeric:tabular-nums; }
   .reference {
     display:flex; align-items:center; justify-content:space-between; gap:14px;
@@ -67,13 +70,13 @@ const { service, name, sectors, unclassified } = Astro.props;
   .reference small { margin-bottom:4px; color:var(--ink-2); font-size:.875rem; line-height:1.3; }
   .reference strong { font-size:1rem; line-height:1.35; overflow-wrap:anywhere; }
   a :global(svg) { flex:none; color:var(--red-text); }
-  .sector:hover,.works:hover,.unclassified:hover,.reference:hover strong { text-decoration:underline; text-underline-offset:4px; }
-  a:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+  .sector:hover,.works:hover,.unclassified:hover,.reference:is(:hover,:target) strong { text-decoration:underline; text-underline-offset:4px; }
+  a:is(:focus-visible,:target) { outline:2px solid currentColor; outline-offset:2px; }
   .unclassified { padding-block:8px; margin-top:8px; color:var(--ink-2); }
   @media(max-width:760px) {
     header { display:grid; }
     li { grid-template-columns:minmax(0,1fr); }
     .sector-summary { gap:8px 10px; }
-    .reference { padding:0 0 12px; border-inline-start:0; }
+    .reference { padding:0 0 12px; border-inline-start:0; scroll-margin-block-start:56px; }
   }
 </style>

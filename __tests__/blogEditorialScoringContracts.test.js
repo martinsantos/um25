@@ -59,7 +59,7 @@ describe('Blog editorial GEO scoring contracts', () => {
     const sitemapEntries = blogData.slice(blogData.indexOf('async function fetchBlogSitemapEntriesRaw'));
     expect(source('src/pages/sitemap-blog.xml.ts')).toContain('await fetchPublishedBlogIndex()');
     expect(source('src/components/blog/BlogCategoryTabs.astro')).toContain('await fetchPublishedBlogIndex()');
-    expect(source('src/utils/blogPublishedIndex.ts')).toContain('fetchBlogSitemapEntries(-1)');
+    expect(source('src/utils/blogPublishedIndex.ts')).toMatch(/fetchBlogSitemapEntries\(-1(?:,|\))/);
     expect(sitemapEntries).toContain('if (posts.length > 0) return preserveBlogPostCovers(posts) as BlogSitemapEntry[];');
     expect(sitemapEntries).toContain('await fetchPublicBlogIndex()');
     expect(source('scripts/blog-cover-diversity-backfill.mjs')).toContain('--apply');

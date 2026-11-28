@@ -5,7 +5,8 @@ import Head from '../../../components/proto/Head.astro';
 import Top from '../../../components/proto/Top.astro';
 import Cierre from '../../../components/proto/Cierre.astro';
 import CatalogoEditorial from '../../../components/proto/CatalogoEditorial.astro';
-import { serviceOverview } from '../../../components/proto/serviceReference';
+import { featuredServiceProvisions, serviceOverview } from '../../../components/proto/serviceReference';
+import { directoryProvisionId } from '../../../data/navigation';
 import { getServicios } from '../../../lib/um26-directus';
 import { groupServiceProvision, securityProvisionGroups, serviceProvisionItems } from '../../../utils/serviceProvision';
 import { provisionDestination } from '../../../data/propuesta/workScenes';
@@ -18,16 +19,6 @@ import { portadaCases } from '../../../components/proto/portadaCases';
 
 export const prerender = false;
 const [{ stories }, definitions] = await Promise.all([loadStories(), getServicios()]);
-const featuredProvisions: Record<string, { group: string; label?: string }[]> = {
-  '101': [{ group: 'Cableado y certificación' }, { group: 'Fibra óptica' }],
-  '102': [{ group: 'Videovigilancia IP', label: 'Cámaras IP' }, { group: 'Control de Acceso Biométrico' }],
-  '103': [{ group: 'Telefonía IP' }, { group: 'Sistema de Voceo y PA', label: 'Voceo y avisos' }],
-  '104': [{ group: 'Aplicaciones a medida' }, { group: 'Integración y automatización' }],
-  '105': [{ group: 'Atención y gestión de incidentes', label: 'Mesa de ayuda' }, { group: 'Backup y Recuperación', label: 'Recuperación de datos' }],
-  '106': [{ group: 'Diagnóstico y evaluación', label: 'Diagnóstico IT' }, { group: 'Planificación y arquitectura' }],
-  '107': [{ group: 'Detectores según el ambiente', label: 'Detectores' }, { group: 'Activación manual y aviso de alarma', label: 'Pulsadores y avisos' }],
-  '108': [{ group: 'Respaldo de energía' }, { group: 'Distribución y puesta a tierra', label: 'Tableros y puesta a tierra' }],
-};
 const purposes: Record<string, string> = {
   '101': 'Conectar puestos de trabajo, racks y edificios.',
   '102': 'Supervisar zonas críticas y registrar quién ingresa.',
@@ -45,9 +36,14 @@ const items = services.map(service => {
   const provision = serviceProvisionItems(definition?.products ?? [], Number(service.code));
   const groups = service.code === '102' ? securityProvisionGroups(provision) : groupServiceProvision(provision);
   const available = new Set(groups.map(group => group.title));
-  const shortcuts = (featuredProvisions[service.code] ?? []).filter(item => available.has(item.group)).map(item => {
+  const shortcuts = (featuredServiceProvisions[service.code] ?? []).filter(item => available.has(item.group)).map(item => {
     const destination = provisionDestination(service.code, item.group);
-    return { href: service.href + '#' + destination.id, label: item.label || destination.label };
+    const query = new URLSearchParams({ via: 'catalogo', prestacion: item.group });
+    return {
+      id: directoryProvisionId(service.href, destination.id),
+      href: service.href + '?' + query + '#' + destination.id,
+      label: item.label || destination.label,
+    };
   });
   return {
     shortcuts,
@@ -55,7 +51,7 @@ const items = services.map(service => {
     summary: purposes[service.code] || service.text,
     photo: SERVICE_PHOTO[service.code],
     href: service.href,
-    detailHref: service.href + '#provision',
+    detailHref: service.href + '?via=catalogo#provision',
     detailLabel: 'Qué proveemos',
     archiveHref: catalogResultsHref({ service: service.code }),
     count,
@@ -76,7 +72,7 @@ const items = services.map(service => {
         intro="Un mismo equipo releva, instala, documenta y sostiene cada sistema, de la obra a la operación diaria."
         items={items} feature={feature} hasWorks={obras.length > 0}
       >
-        <ObrasPortada inset obras={obras} title="Ingeniería e integración en obra" />
+        <ObrasPortada deferFeaturedImage inset obras={obras} title="Ingeniería e integración en obra" />
       </CatalogoEditorial>
     </main>
     <Cierre />

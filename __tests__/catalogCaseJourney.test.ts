@@ -1,7 +1,7 @@
 import { caseContextQuery } from '../src/components/proto/catalogFilters';
 import type { Story } from '../src/components/proto/isoData';
 import { catalogCaseJourney } from '../src/components/proto/catalogCaseJourney';
-import { relatedCaseJourney, relatedCaseQuery } from '../src/components/proto/relatedCaseGroups';
+import { relatedCaseGroups, relatedCaseJourney, relatedCaseQuery, sharedRecordedSystem } from '../src/components/proto/relatedCaseGroups';
 
 jest.mock('../src/components/proto/isoData', () => ({ services: [] }));
 
@@ -60,12 +60,67 @@ test('a related work retains the source and original results through contact', (
   const params = new URLSearchParams(relatedCaseQuery(origin, { id: origin.id, ...archive }));
   const journey = relatedCaseJourney(related, params, list)!;
 
-  expect(journey.href).toBe(origin.href + archive.query + '#obras-relacionadas');
+  expect(journey.href).toBe(origin.href + archive.query + '#obra-relacionada-4104');
   expect(journey.archive?.href).toBe('/antecedentes?q=UM+3104#resultado-um-3104');
   expect(relatedCaseJourney(related, journey.contact, list)).toEqual(journey);
   expect(relatedCaseJourney(related, new URLSearchParams('desde=relacionada&obraOrigen=4104'), list)).toBeUndefined();
 
   params.set('filtrosArchivo', 'desde=archivo&q=UM+9999');
   expect(relatedCaseJourney(related, params, list)?.archive).toBeUndefined();
-  expect(relatedCaseJourney(related, params, list)?.href).toBe(origin.href + '#obras-relacionadas');
+  expect(relatedCaseJourney(related, params, list)?.href).toBe(origin.href + '#obra-relacionada-4104');
+});
+
+test('a related work restores the verified service entry through contact', () => {
+  const origin = work(3104);
+  const related = work(4104);
+  const entries = [origin, related];
+  const source = new URLSearchParams({
+    desde: 'servicio', sistema: '102', grupo: 'Control de Acceso Biométrico', via: 'catalogo', extra: 'irrelevante',
+  });
+  const params = new URLSearchParams(relatedCaseQuery(origin, undefined, source));
+  const journey = relatedCaseJourney(related, params, entries)!;
+  const restored = new URL(journey.href, 'https://example.invalid');
+  expect(restored.pathname).toBe(origin.href);
+  expect(restored.hash).toBe('#obra-relacionada-4104');
+  expect(Object.fromEntries(restored.searchParams)).toEqual({
+    desde: 'servicio', sistema: '102', grupo: 'Control de Acceso Biométrico', via: 'catalogo',
+  });
+  expect(relatedCaseJourney(related, journey.contact, entries)).toEqual(journey);
+
+  source.set('grupo', 'Videovigilancia IP');
+  params.set('entradaObra', source.toString());
+  const unrelatedEntry = relatedCaseJourney(related, params, entries)!;
+  expect(unrelatedEntry.href).toBe(origin.href + '#obra-relacionada-4104');
+  expect(unrelatedEntry.contact.has('entradaObra')).toBe(false);
+});
+
+test('recommendations lead with the shared system and the sector group shows other clients', () => {
+  const current = work(3104);
+  const direct = work(4104, 2023);
+  const reviewedFire = { ...work(3126, 2025), serviceCodes: ['107', '102'], title: 'Detección de incendios en el balizamiento' };
+  const otherClient = { ...work(4105, 2024), client: 'Procon S.R.L.', title: 'Control de acceso en el Aeropuerto de San Juan' };
+  const clientOverflow = [work(4106, 2022), work(4107, 2021), work(4108, 2020)];
+  const groups = relatedCaseGroups(current, [current, reviewedFire, direct, otherClient, ...clientOverflow]);
+  expect(sharedRecordedSystem(['102'], reviewedFire)).toBeUndefined();
+  expect(groups[0]?.works[0]?.id).toBe(direct.id);
+  expect(groups[1]?.works.map(story => story.id)).toEqual([otherClient.id]);
+});
+
+test('a technical comparison uses reviewed scope from both works and excludes duplicates', () => {
+  const current = work(3104);
+  const parking = { ...work(3140), title: 'CCTV para los mostradores de cobro del parking' };
+  const access = {
+    ...work(3149), client: 'Natania Coop. de Vivienda, Consumo y Crédito Ltda.',
+    title: 'Control de acceso duplex en Drummond', summary: '',
+    sector: 'Constructoras', sectorSlug: 'constructoras',
+  };
+  const inferredOnly = { ...access, id: 4109, year: 2026 };
+  const entries = [current, parking, inferredOnly, access];
+  const groups = relatedCaseGroups(current, entries);
+  expect(groups[0]).toMatchObject({ kind: 'tecnologia', name: 'Control de accesos', works: [access] });
+  expect(groups.flatMap(group => group.works).map(story => story.id)).toEqual([3149, 3140]);
+  expect(relatedCaseJourney(access, new URLSearchParams(relatedCaseQuery(current)), entries)?.href)
+    .toBe(current.href + '#obra-relacionada-3149');
+  expect(relatedCaseGroups(current, [parking, inferredOnly, { ...access, summary: 'Alcance cambiado' }])
+    .some(group => group.kind === 'tecnologia')).toBe(false);
 });

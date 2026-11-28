@@ -4,6 +4,8 @@
 // servicios, sede y urgencia se suman al mensaje y el tema viaja como originIntent,
 // que el mail usa como asunto.
 import { journeyContext, serviceJourney } from '../../data/propuesta/recorrido';
+import { wineryZoneForCase } from '../../data/propuesta/wineryZones';
+import { CircleCheck } from 'lucide-astro';
 import { shellServiceCopy } from '../../config/i18nShell';
 import { casoDeConsulta } from '../proto/relato';
 import { anioObraArchivo, tituloObraArchivo } from '../proto/titulosArchivo';
@@ -15,13 +17,15 @@ import { publicCaseTitle, samePublicClient } from '../proto/casePresentation';
 import { homeProjectJourney, homeWorkContext, homeWorkReturn } from '../proto/portadaCases';
 import { loadStories, thumbOf } from '../proto/isoData';
 import { contactOrigin, contextualParams } from '../../lib/contactEntry';
-import { catalogCaseJourney } from '../proto/catalogCaseJourney';
+import { carriedCatalogCaseJourney } from '../proto/catalogCaseJourney';
 import { relatedCaseJourney } from '../proto/relatedCaseGroups';
 import { caseJourney, contactPanelReturn } from '../../lib/caseJourney';
 import { budgetSelections } from '../../data/budgetBrief';
 import { datasheetSource } from '../../utils/datasheets';
+import { englishServiceOverviewHref, homeServiceHref } from '../../data/navigation';
 interface Props { lang?: 'es' | 'en'; withOffice?: boolean }
 const { lang = 'es', withOffice = false } = Astro.props;
+const messageLimit = 1200;
 const incoming = Astro.url.searchParams;
 const referrer = Astro.request.headers.get('referer');
 let from = contactOrigin(incoming.get('origen'));
@@ -55,6 +59,11 @@ const homeContext = homeWorkContext(incoming);
 const stories = hasReference || (homeContext && params.has('archivo')) ? (await loadStories()).stories : [];
 const work = hasReference ? stories.find(item => item.id === Number(reference)) : undefined;
 const archivo = work ? undefined : casoDeConsulta(from, params.get('archivo')) || undefined;
+const archiveParams = archivo && contextualParams(new URLSearchParams(), from);
+if (archivo && archiveParams && archiveParams.get('sector') === archivo.sector && archivo.servicios.length === 1) {
+  archiveParams.set('sistema', archivo.servicios[0]!);
+}
+const archiveQuestion = archiveParams && journeyContext(archiveParams, lang)?.question;
 const archiveTitle = archivo ? tituloObraArchivo(archivo) : '';
 const archiveHref = archivo ? from + '#archivo-' + archivo.id : undefined;
 const project = work ? `UM-${work.id}` : '';
@@ -68,11 +77,9 @@ const relatedJourney = lang === 'es' && linkedWork ? relatedCaseJourney(linkedWo
 const workJourney = linkedWork
   ? homeProjectJourney(linkedWork, incoming, stories) || relatedJourney || caseJourney(linkedWork, params, stories)
   : undefined;
-const archiveSelection = incoming.get('seleccionArchivo');
-const resultsJourney = lang === 'es' && work && sourceWork && sourceWork.pathname === from && archiveSelection
-  ? catalogCaseJourney(work, new URLSearchParams(archiveSelection), stories)
-  : undefined;
-const returnToResults = resultsJourney || relatedJourney?.archive;
+const carriedSelection = lang === 'es' && work ? carriedCatalogCaseJourney(work, incoming, stories) : undefined;
+const resultsJourney = linkedWork ? carriedSelection : undefined;
+const returnToResults = carriedSelection || relatedJourney?.archive;
 const archiveFromHome = archivo && sourceWork && homeContext && sourceWork.pathname === from;
 if (archiveFromHome) sourceWork.search = new URLSearchParams(homeContext).toString();
 const returnToWork = resultsJourney ? referenceHref + resultsJourney.query
@@ -83,48 +90,65 @@ const returnToWork = resultsJourney ? referenceHref + resultsJourney.query
 const referenceLabel = t('Obra de referencia', 'Reference project');
 const sourceLabel = [referenceLabel, project || (archivo && anioObraArchivo(archivo))].filter(Boolean).join(' · ');
 const sheetCode = dossier ? /^\/servicios\/(10[1-8])\/ficha$/.exec(from)?.[1] : undefined;
-const sheetSource = sheetCode && datasheetSource(params, sheetCode);
-const sheetQuery = sheetSource && (sheetSource.sector ? '?sector=' + sheetSource.sector.slug : sheetSource.desde ? '?desde=' + sheetSource.desde : '');
-const homeService = params.get('sistema') || '';
-const fromHomeService = from === '/' && params.get('desde') === 'inicio-servicios' && /^10[1-8]$/.test(homeService);
-const panelReturn = lang === 'es' ? contactPanelReturn(from, params, work) : undefined;
+const sheetOrigin = sheetCode ? datasheetSource(params, sheetCode) : undefined;
+const sheetQuery = sheetOrigin?.query.toString() || '';
+if (sheetOrigin?.zoneLabel) budget.push({ label: t('Zona de la bodega', 'Winery area'), value: sheetOrigin.zoneLabel });
+const requestedService = params.get('sistema') || '';
+const fromHomeService = from === '/' && params.get('desde') === 'inicio-servicios' && /^10[1-8]$/.test(requestedService);
+const fromEnglishService = lang === 'en' && from === '/en/services' && /^10[1-8]$/.test(requestedService);
+const fromInlineSheet = dossier && params.get('desde') === 'fichas-portada'
+  && ['/', '/nosotros', '/en/about'].includes(from) && /^10[1-8]$/.test(requestedService);
+const panelReturn = lang === 'es' ? contactPanelReturn(from, params, work, carriedSelection?.contact) : undefined;
 const documentationReturn = dossier && from === '/documentacion';
-const assessmentReturn = assessment && (from === '/' || /^\/servicios\/10[1-8]$/.test(from));
-const returnHref = panelReturn?.href || returnToWork || (sheetCode ? from + sheetQuery
+const sampleDossier = documentationReturn && Boolean(panelReturn);
+const assessmentReturn = assessment && (from === '/' || from === '/en' || /^\/servicios\/10[1-8]$/.test(from));
+const returnHref = panelReturn?.href || returnToWork || (sheetCode ? from + (sheetQuery ? '?' + sheetQuery : '')
+  : fromInlineSheet ? from + '?ficha=' + requestedService + '#documentacion-de-obra'
   : documentationReturn ? '/documentacion#dossier'
-  : fromHomeService ? (homeService === '101' ? '/' : '/?servicio=' + homeService) + '#servicios'
+  : fromHomeService ? homeServiceHref(requestedService)
+  : fromEnglishService ? englishServiceOverviewHref(requestedService)
   : assessmentReturn ? from + '#consulta-principal' : undefined);
 const returnLabel = panelReturn?.label || (returnToWork ? t('Volver a la obra', 'Return to the project')
-  : sheetCode ? t('Volver a la ficha técnica', 'Return to the technical sheet')
+  : sheetCode || fromInlineSheet ? t('Volver a la ficha técnica', 'Return to the technical sheet')
   : documentationReturn ? t('Volver a Documentación técnica', 'Return to technical documentation')
   : fromHomeService ? t('Volver a Servicios de Inicio', 'Return to services on the home page')
-  : from === '/' ? t('Volver a Inicio', 'Return to the home page')
+  : fromEnglishService ? 'Back to this service'
+  : from === '/' || from === '/en' ? t('Volver a Inicio', 'Return to the home page')
   : t('Volver al servicio', 'Return to the service'));
 const photo = work && /^\/images\/(?:photography|antecedentes)\//.test(work.image) ? thumbOf(work.image) : '';
 const dossierSubject = [t('Solicitud de dossier', 'Dossier request'), context?.subject].filter(Boolean).join(' · ');
-const subject = work ? `${t('Proyecto', 'Project')} ${project} · ${workTitle}`
+const subject = sampleDossier ? [dossierSubject, project].join(' · ')
+  : work ? `${t('Proyecto', 'Project')} ${project} · ${workTitle}`
   : archivo ? [referenceLabel + ' · ' + archiveTitle, archivo.cliente].filter(Boolean).join(' · ')
   : college ? 'Software para colegios profesionales'
+  : sheetCode || fromInlineSheet ? [t('Consulta sobre la ficha técnica', 'Technical sheet enquiry'), context?.subject].filter(Boolean).join(' · ')
   : dossier ? dossierSubject
   : assessment ? [assessmentTitle, context?.subject].filter(Boolean).join(' · ')
-  : context?.subject || sourceTitle || undefined;
-const group = work && Object.values(serviceJourney).flatMap(service => Object.values(service.groups))
+  : context?.subject || (from === '/' ? undefined : sourceTitle || undefined);
+const selectedService = /^10[1-8]$/.test(requestedService) ? serviceJourney[requestedService] : undefined;
+const guidedServices = selectedService ? [selectedService] : Object.values(serviceJourney);
+const group = work && guidedServices.flatMap(service => Object.values(service.groups))
   .find(({reference}) => reference?.id === work.id && (
     samePublicClient(reference.client, work.client) ||
     (reference.client === work.client && reference.title === workTitle)
   ));
-const supportedServices = work && !group && lang === 'es'
+const supportedServices = work && !group && !selectedService
   ? work.serviceCodes.filter(code => pageCaseCandidates([work], undefined, code).length > 0) : [];
-const serviceQuestion = supportedServices.length === 1 ? serviceJourney[supportedServices[0]!]?.question : undefined;
+const inferredService = supportedServices.length === 1 ? serviceJourney[supportedServices[0]!] : undefined;
+const serviceQuestion = lang === 'en' ? inferredService?.questionEn : inferredService?.question;
 if (work && context) budget.push({ label: t('Alcance', 'Scope'), value: context.subject });
 const workQuestion = group && project === 'UM-3104'
   ? t('¿Qué accesos necesitás controlar y en qué sitio?', 'Which entrances do you need to control and where?')
-  : lang === 'es' ? group?.question || serviceQuestion : undefined;
-const question = work && ['directorio', 'inicio'].includes(params.get('desde') || '')
-  ? workQuestion || context?.question
-  : context?.question || workQuestion;
+  : (lang === 'es' ? group?.question : undefined) || serviceQuestion;
+const zoneQuestion = lang === 'es' && work ? wineryZoneForCase(work.id, params.get('zona'))?.question : undefined;
+const taskQuestion = workJourney?.contact.get('desde') === 'sector' ? context?.question : undefined;
+const question = zoneQuestion || taskQuestion || workQuestion || context?.question;
 const messageQuestion = archivo
-  ? t('¿Qué necesitás resolver y dónde se haría el trabajo?', 'What do you need to address, and where would the work take place?')
+  ? archiveQuestion || t('¿Qué necesitás resolver y dónde se haría el trabajo?', 'What do you need to address, and where would the work take place?')
+  : sheetCode || fromInlineSheet
+  ? t('¿Qué necesitás aclarar de la ficha o de los entregables del servicio?', 'What would you like to clarify about the technical sheet or the service deliverables?')
+  : sampleDossier
+  ? t('¿Para qué necesitás el dossier?', 'What do you need the dossier for?')
   : dossier && !project && !college
   ? t('¿Para qué proyecto o licitación necesitás el dossier?', 'Which project or tender needs the dossier?')
   : question || (project
@@ -152,7 +176,9 @@ for (const serviceCode of new Set([code, ...(work?.serviceCodes || [])])) {
 const optionalHint = t('Empresa, sede, servicios y urgencia', 'Company, site, services and urgency');
 const hasDraftDetails = Boolean(draftField('institution', 120) || draftField('site', 180));
 const initialTopic = params.get('tema') || '';
-const defaultMessageHint = messageQuestion ? '' : t('Incluí la sede y el plazo, si ya los tenés.', 'Include your site and timeframe if you know them.');
+const defaultMessageHint = sampleDossier
+  ? t('Contanos para qué obra, compra, auditoría o licitación lo necesitás y qué documentos te piden.', 'Tell us which project, purchase, audit or tender this is for and which documents are required.')
+  : messageQuestion ? '' : t('Incluí la sede y el plazo, si ya los tenés.', 'Include your site and timeframe if you know them.');
 const initialMessageHint = topics.find(topic => topic.id === initialTopic)?.hint || defaultMessageHint;
 const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'), t('Hoy: hay una falla en curso', 'Today: an incident is in progress'), t('Tengo fecha de pliego', 'I have a tender deadline')];
 ---
@@ -161,49 +187,46 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
     <style is:inline>[data-ctf] .ctf__form { display:none; }</style>
     {subject && <h2 class="ctf__subject">{subject}</h2>}
     <p>{t('Enviá tu consulta por email a', 'Email your enquiry to')} <a class="ctf__email" href={emailLink}>{emailRecipient}</a>.</p>
-    {returnHref && <a class="ctf__return" href={returnHref}><span aria-hidden="true">←</span> {returnLabel}</a>}
-    {returnToResults && <a class="ctf__return" href={returnToResults.href}>{returnToResults.label}</a>}
     {budget.length > 0 && <dl class="ctf__brief">{budget.map(item => <div><dt>{item.label}</dt><dd>{item.value}</dd></div>)}</dl>}
   </noscript>
   <form class="ctf__form" id="contactForm" method="post" action="/api/contact" novalidate>
-    {subject && <header class="ctf__context">
-      <div>
-        {referenceHref && <small>{sourceLabel}</small>}
-        <h2 class="ctf__subject">{workTitle || subject}</h2>
-        {workClient && isNamedClient(workClient) && <p>{workClient}</p>}
-      </div>
-      {photo && <img src={photo} width="160" height="112" alt="" decoding="async" />}
-      {returnHref && <nav class="ctf__context-links" aria-label={t('Volver desde la consulta', 'Return from the enquiry')}>
-        <a class="ctf__return" href={returnHref}><span aria-hidden="true">←</span> {returnLabel}</a>
-        {returnToResults && <a class="ctf__return" href={returnToResults.href}>{returnToResults.label}</a>}
-      </nav>}
-      {lang === 'es' && !dossier && !college && !archivo && <ContactScope params={params} work={work} />}
-    </header>}
-    {budget.length > 0 && <dl class="ctf__brief" data-work-scope={Boolean(work && context && budget.length === 1) || undefined} aria-label={t('Contexto del presupuesto', 'Project brief')}>
-      {budget.map(item => <div data-brief-row data-college-evaluation={college && evaluation && item.value === evaluation ? true : undefined}><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
-    </dl>}
+    {(subject || budget.length > 0) && <div class="ctf__reference">
+      {subject && <header class="ctf__context">
+        <div>
+          {referenceHref && <small>{sampleDossier ? `${t('Solicitud de dossier', 'Dossier request')} · ${project}` : sourceLabel}</small>}
+          <h2 class="ctf__subject">{workTitle || subject}</h2>
+          {workClient && isNamedClient(workClient) && <p>{workClient}</p>}
+        </div>
+        {photo && <img src={photo} width="160" height="112" alt="" decoding="async" />}
+      </header>}
+      {budget.length > 0 && <dl class="ctf__brief" data-work-scope={Boolean(work && context && budget.length === 1) || undefined} aria-label={t('Contexto del presupuesto', 'Project brief')}>
+        {budget.map(item => <div data-brief-row data-college-evaluation={college && evaluation && item.value === evaluation ? true : undefined}><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
+      </dl>}
+      {subject && lang === 'es' && !dossier && !college && !archivo && <ContactScope params={params} work={work} />}
+    </div>}
     <fieldset class="ctf__fields">
       <div class="ctf__field ctf__prompt">
         <label for="message">{messageQuestion || t('¿Qué necesitás resolver?', 'What do you need help with?')}&nbsp;<em aria-hidden="true">*</em></label>
         <small class="ctf__hint" id="message-hint" data-default={defaultMessageHint} hidden={!initialMessageHint}>{initialMessageHint}</small>
         <span class="ctf__message-input">
-          <textarea id="message" data-question={messageQuestion} aria-describedby="message-hint error-message" name="message" required rows="4" maxlength="1200">{draftField('notes', 1200)}</textarea>
-          <span class="ctf__count" aria-hidden="true" hidden><b data-count>0</b>/1200</span>
+          <textarea id="message" name="message" required rows="4" data-message-limit={messageLimit}
+            data-question={messageQuestion} aria-describedby="message-hint error-message">{draftField('notes', messageLimit)}</textarea>
+          <span class="ctf__count" aria-hidden="true" hidden><b data-count>0</b>/{messageLimit}</span>
         </span>
-        <small class="ctf__error" data-error-for="message" id="error-message"></small>
+        <small class="ctf__error" data-error-for="message" id="error-message" aria-live="polite"></small>
       </div>
 
       <div class="ctf__grid">
-        <label class="ctf__field">
-          <span>{t('Nombre', 'Name')}&nbsp;<em aria-hidden="true">*</em></span>
+        <div class="ctf__field">
+          <label for="name">{t('Nombre', 'Name')}&nbsp;<em aria-hidden="true">*</em></label>
           <input type="text" id="name" value={draftField('person', 100)} aria-describedby="error-name" name="name" maxlength="100" required autocomplete="name" autocapitalize="words" enterkeyhint="next" placeholder={t('Nombre y apellido', 'Full name')} />
           <small class="ctf__error" data-error-for="name" id="error-name"></small>
-        </label>
-        <label class="ctf__field">
-          <span>{t('Email de trabajo', 'Work email')}&nbsp;<em aria-hidden="true">*</em></span>
+        </div>
+        <div class="ctf__field">
+          <label for="email">{t('Email de trabajo', 'Work email')}&nbsp;<em aria-hidden="true">*</em></label>
           <input type="email" id="email" aria-describedby="error-email" name="email" maxlength="120" required autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" enterkeyhint="next" placeholder={t('mail@empresa.com', 'you@company.com')} />
           <small class="ctf__error" data-error-for="email" id="error-email"></small>
-        </label>
+        </div>
       </div>
 
       <details class="ctf__more" data-ctf-more open={hasDraftDetails}>
@@ -217,7 +240,7 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
         <div class="ctf__optional-fields">
           <label class="ctf__field">
             <span>{t('Empresa u organismo', 'Company or organization')}</span>
-            <input type="text" id="company" name="company" value={draftField('institution', 120)} autocomplete="organization" enterkeyhint="next" placeholder={t('Opcional', 'Optional')} />
+            <input type="text" id="company" name="company" value={draftField('institution', 120)} maxlength="120" autocomplete="organization" enterkeyhint="next" placeholder={t('Opcional', 'Optional')} />
           </label>
 
           <label class="ctf__field" hidden={Boolean(context) || assessment}>
@@ -243,7 +266,7 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
           <div class="ctf__grid">
             <label class="ctf__field">
               <span>{t('Ciudad o sede', 'City or site')}</span>
-              <input type="text" id="site" name="site" value={draftField('site', 180)} autocomplete="address-level2" enterkeyhint="next" placeholder={t('Ej.: Mendoza, 3 sedes', 'E.g. Mendoza, 3 sites')} />
+              <input type="text" id="site" name="site" value={draftField('site', 180)} maxlength="180" autocomplete="address-level2" enterkeyhint="next" placeholder={t('Ej.: Mendoza, 3 sedes', 'E.g. Mendoza, 3 sites')} />
             </label>
             <label class="ctf__field">
               <span>{t('Urgencia', 'Urgency')}</span>
@@ -278,16 +301,22 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
     </div>
   </form>
 
-  <div class="ctf__done" role="status" hidden tabindex="-1">
-    <h2>{t('Consulta recibida', 'Enquiry received')}</h2>
-    <p>{t('Te respondemos a', 'We’ll reply to')} <strong data-reply-email></strong>.</p>
-    {referenceHref && <a class="ctf__done-work" href={returnToWork || referenceHref}>
-      <small>{sourceLabel}</small>
-      <strong>{workTitle} <span aria-hidden="true">↗</span></strong>
-    </a>}
-    {!referenceHref && subject && <p class="ctf__done-subject">{subject}</p>}
+  <section class="ctf__done" aria-labelledby="ctf-received" hidden>
+    <div class="ctf__done-heading">
+      <CircleCheck size={26} stroke-width={1.6} aria-hidden="true" />
+      <h2 id="ctf-received" tabindex="-1">{t('Consulta recibida', 'Enquiry received')}</h2>
+    </div>
+    <p class="ctf__reply">{t('Te respondemos a', 'We’ll reply to')} <strong data-reply-email></strong>.</p>
+    {subject && <div class="ctf__done-context">
+      {referenceHref && <small>{sampleDossier ? `${t('Solicitud de dossier', 'Dossier request')} · ${project}` : sourceLabel}</small>}
+      <strong>{workTitle || subject}</strong>
+    </div>}
     <button type="button" class="ctf__btn ctf__btn--ghost" data-ctf-again>{t('Enviar otra consulta', 'Send another enquiry')}</button>
-  </div>
+  </section>
+  {(returnHref || returnToResults) && <nav class="ctf__context-links" aria-label={t('Volver desde la consulta', 'Return from the enquiry')}>
+    {returnHref && <a class="ctf__return" href={returnHref}><span aria-hidden="true">←</span> {returnLabel}</a>}
+    {returnToResults && <a class="ctf__return" href={returnToResults.href}>{returnToResults.label}</a>}
+  </nav>}
 </div>
 
 {withOffice && <ContactOffice lang={lang} emailLink={emailLink} address={emailRecipient} />}
@@ -298,6 +327,7 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
     const t = (es: string, en: string) => root.dataset.lang === 'en' ? en : es;
     const form = root.querySelector<HTMLFormElement>('form')!;
     const done = root.querySelector<HTMLElement>('.ctf__done')!;
+    const receiptHeading = done.querySelector<HTMLElement>('h2')!;
     const errorBox = form.querySelector<HTMLElement>('.ctf__error-box')!;
     const errorText = errorBox.querySelector<HTMLElement>('[data-ctf-error]')!;
     const errorEmail = errorBox.querySelector<HTMLAnchorElement>('.ctf__error-email')!;
@@ -305,6 +335,7 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
     const copyStatus = errorBox.querySelector<HTMLElement>('[data-ctf-copy-status]')!;
     const copyText = errorBox.querySelector<HTMLTextAreaElement>('[data-ctf-copy-text]')!;
     const message = form.querySelector<HTMLTextAreaElement>('textarea[name="message"]')!;
+    const messageLimit = Number(message.dataset.messageLimit);
     const count = root.querySelector<HTMLElement>('[data-count]')!;
     const fields = form.querySelector<HTMLFieldSetElement>('.ctf__fields')!;
     const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
@@ -321,7 +352,7 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
 
     const updateCount = () => {
       count.textContent = String(message.value.length);
-      count.parentElement!.hidden = message.value.length < 1000;
+      count.parentElement!.hidden = message.value.length < messageLimit - 200;
     };
     updateCount();
     message.addEventListener('input', updateCount);
@@ -339,35 +370,66 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
     const more = root.querySelector<HTMLDetailsElement>('[data-ctf-more]')!;
     const initiallyOpen = more.open;
     const detailSummary = more.querySelector<HTMLElement>('[data-detail-summary]')!;
-    const syncServices = () => {
+    const urgencySelect = form.querySelector<HTMLSelectElement>('select[name="urgency"]')!;
+    const syncOptionalSummary = () => {
       const selected = [...form.querySelectorAll<HTMLInputElement>('input[name="services"]:checked')];
-      detailSummary.textContent = selected.map(input => input.value).join(' · ') || detailSummary.dataset.default!;
+      const serviceSummary = selected.length > 1
+        ? t(`${selected.length} servicios`, `${selected.length} services`)
+        : selected[0]?.value;
+      const summary = [
+        field('site')!.value.trim(),
+        urgencySelect.selectedIndex > 0 ? urgencySelect.value : '',
+        serviceSummary,
+        field('company')!.value.trim(),
+      ].filter(Boolean).join(' · ');
+      detailSummary.textContent = summary || detailSummary.dataset.default!;
     };
-    more.addEventListener('change', syncServices);
-    syncServices();
+    more.addEventListener('input', syncOptionalSummary);
+    more.addEventListener('change', syncOptionalSummary);
+    more.addEventListener('toggle', syncOptionalSummary);
+    syncOptionalSummary();
     const requiredFields = ['name', 'email', 'message'] as const;
     type RequiredField = typeof requiredFields[number];
+    const emailFormatError = t(
+      'Revisá el formato del email. Por ejemplo, nombre@empresa.com.',
+      'Check the email format. For example, name@company.com.',
+    );
     const validate = (name: RequiredField) => {
       const value = field(name)!.value.trim();
       if (name === 'name') return value.length < 2 ? t('Ingresá tu nombre.', 'Enter your name.') : '';
-      if (name === 'email') return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
-        ? t('Ingresá un email válido.', 'Enter a valid email address.') : '';
+      if (name === 'email') {
+        if (!value) return t('Ingresá el email donde querés recibir la respuesta.', 'Enter the email address where you want to receive our reply.');
+        return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+          ? emailFormatError : '';
+      }
+      if (message.value.length > messageLimit) return t(
+        'El texto completo sigue acá. Acortalo a ' + messageLimit + ' caracteres para enviarlo.',
+        'Your full text is still here. Shorten it to ' + messageLimit + ' characters before sending.',
+      );
       if (message.dataset.question) return !value ? t('Escribí tu respuesta.', 'Enter your answer.') : '';
-      return value.length < 12 ? t('Contanos un poco más para poder ayudarte.', 'Please add a little more detail so we can help.') : '';
+      if (!value) return t('Contanos qué necesitás resolver.', 'Tell us what you need help with.');
+      return value.length < 12
+        ? t('Agregá un detalle sobre el sistema, la sede o el plazo.', 'Add a detail about the system, site or deadline.') : '';
     };
     const setFieldError = (name: RequiredField, text: string) => {
       const error = form.querySelector<HTMLElement>(`[data-error-for="${name}"]`)!;
       const input = field(name)!;
-      error.textContent = text;
+      if (error.textContent !== text) error.textContent = text;
       if (text) input.setAttribute('aria-invalid', 'true');
       else input.removeAttribute('aria-invalid');
     };
     for (const name of requiredFields) {
       const input = field(name)!;
       input.addEventListener('input', () => {
-        if (input.hasAttribute('aria-invalid')) setFieldError(name, validate(name));
+        if (input.hasAttribute('aria-invalid') || (name === 'message' && message.value.length > messageLimit)) {
+          setFieldError(name, validate(name));
+        }
       });
     }
+    const focusField = (input: HTMLElement) => {
+      input.focus({ preventScroll: true });
+      input.closest('.ctf__field')?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    };
     const mailto = (body: string) => {
       const address = ['contacto', 'ultimamilla.com.ar'].join('@');
       return `${['mai', 'lto:'].join('')}${address}?subject=${encodeURIComponent(t('Consulta desde la web ULTIMA MILLA', 'Enquiry from the ULTIMA MILLA website'))}&body=${encodeURIComponent(body)}`;
@@ -378,16 +440,16 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
       const topicInput = selectedTopic();
       const services = [...form.querySelectorAll<HTMLInputElement>('input[name="services"]:checked')].map((c) => c.value);
       const site = field('site')!.value.trim();
-      const urgency = (form.elements.namedItem('urgency') as HTMLSelectElement).value;
+      const urgency = urgencySelect.value;
       const header = [
         root.dataset.subject,
         ...[...form.querySelectorAll('[data-brief-row]:not([data-college-evaluation])')].map(row =>
           `${row.querySelector('dt')!.textContent}: ${row.querySelector('dd')!.textContent}`
         ),
-        topicInput ? `Tema: ${topicInput.dataset.label}` : '',
-        services.length ? `Servicios: ${services.join(', ')}` : '',
-        site ? `Ciudad o sede: ${site}` : '',
-        urgency && urgency !== t('Sin urgencia', 'No urgency') ? `Urgencia: ${urgency}` : '',
+        topicInput ? `${t('Tema', 'Enquiry type')}: ${topicInput.dataset.label}` : '',
+        services.length ? `${t('Servicios', 'Services')}: ${services.join(', ')}` : '',
+        site ? `${t('Ciudad o sede', 'City or site')}: ${site}` : '',
+        urgency && urgency !== t('Sin urgencia', 'No urgency') ? `${t('Urgencia', 'Urgency')}: ${urgency}` : '',
       ].filter(Boolean);
       const originUrl = new URL(root.dataset.originPath!, location.origin);
       if (root.dataset.archivo) originUrl.hash = 'archivo-' + root.dataset.archivo;
@@ -434,10 +496,19 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
     });
     form.addEventListener('input', updateEmailFallback);
     form.addEventListener('change', updateEmailFallback);
+    window.addEventListener('pageshow', () => {
+      // Native history can restore form controls after the initial script and pageshow.
+      requestAnimationFrame(() => {
+        updateCount();
+        syncHint();
+        syncOptionalSummary();
+        updateEmailFallback();
+      });
+    });
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      if (submit.disabled) return;
+      if (submit.getAttribute('aria-disabled') === 'true') return;
       errorBox.hidden = true;
       copyText.hidden = true;
       copyText.value = '';
@@ -447,19 +518,20 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
       for (const name of requiredFields) setFieldError(name, validate(name));
       const firstError = fields.querySelector<HTMLElement>('[aria-invalid="true"]');
       if (firstError) {
-        firstError.focus();
+        focusField(firstError);
         return;
       }
 
       const payload = readEnquiry();
       const { email } = payload;
       fields.disabled = true;
-      submit.disabled = true;
+      submit.setAttribute('aria-disabled', 'true');
       submitLabel.textContent = t('Enviando…', 'Sending…');
       status.textContent = t('Enviando la consulta…', 'Sending your enquiry…');
       const controller = new AbortController();
       const deadline = setTimeout(() => controller.abort(), 20_000);
       let responseStatus: number | undefined;
+      let rejectedField: RequiredField | undefined;
       try {
         const res = await fetch('/api/contact', {
           method: 'POST',
@@ -469,6 +541,7 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
         });
         responseStatus = res.status;
         const result = await res.json().catch(() => ({}));
+        if (res.status === 400) rejectedField = requiredFields.find(name => name === result?.field);
         if (res.ok && result?.success === true) {
           if (root.dataset.college && !result.duplicate) {
             const layer = (window as Window & { dataLayer?: unknown[] }).dataLayer;
@@ -478,10 +551,17 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
           done.querySelector<HTMLElement>('[data-reply-email]')!.textContent = email;
           form.hidden = true;
           done.hidden = false;
-          done.focus();
-          form.reset(); stamp(); updateCount(); syncHint(); syncServices(); more.open = initiallyOpen;
+          receiptHeading.focus();
+          form.reset(); stamp(); updateCount(); syncHint(); syncOptionalSummary(); more.open = initiallyOpen;
+        } else if (rejectedField) {
+          const detail = result.code === 'message_too_long' && rejectedField === 'message'
+            ? t('La consulta y su contexto superan el límite. Acortá tu respuesta para enviarla.',
+                'Your message and its context are too long. Shorten your answer to send it.')
+            : rejectedField === 'email' ? emailFormatError
+              : t('Revisá este campo y volvé a enviar la consulta.', 'Check this field and send your enquiry again.');
+          setFieldError(rejectedField, detail);
         } else {
-          throw new Error(result.message || t('No se pudo enviar.', 'Your message could not be sent. Please try again.'));
+          throw new Error(result?.message || t('No se pudo enviar.', 'Your message could not be sent. Please try again.'));
         }
       } catch (err) {
         const reason = responseStatus === 429
@@ -497,11 +577,12 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
       } finally {
         clearTimeout(deadline);
         fields.disabled = false;
-        submit.disabled = false;
+        submit.removeAttribute('aria-disabled');
         status.textContent = errorBox.hidden ? defaultStatus : '';
         submitLabel.textContent = errorBox.hidden ? defaultSubmitLabel : submit.dataset.retry!;
       }
-      if (!errorBox.hidden) errorBox.focus();
+      if (rejectedField) focusField(field(rejectedField)!);
+      else if (!errorBox.hidden) errorBox.focus();
     });
 
     root.querySelector('[data-ctf-again]')?.addEventListener('click', () => {
@@ -516,21 +597,28 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
   .ctf__brief { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:12px 24px; margin:0; padding:16px 0; border-block:1px solid var(--x-line); }
   .ctf__brief dt { color:var(--x-muted); font-size:.875rem; }
   .ctf__brief dd { white-space:pre-line; margin:2px 0 0; font-weight:600; }
-  .ctf__brief[data-work-scope] { padding-block:8px; }
-  .ctf__brief[data-work-scope] :is(dt, dd) { display:inline; }
-  .ctf__brief[data-work-scope] dt { margin-inline-end:8px; }
+  .ctf__reference {
+    min-width:0; display:grid; gap:8px;
+    border-inline-start:2px solid var(--x-red); padding-inline-start:14px;
+  }
+  .ctf__reference .ctf__brief { border-block-end:0; padding-block:8px 0; }
+  .ctf__reference .ctf__brief[data-work-scope] { border:0; padding:0; }
+  .ctf__brief[data-work-scope] dd { color:var(--x-text-2); }
+  .ctf__reference:has([data-work-scope] + details:not([open])) {
+    grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); gap:4px 12px; align-items:center;
+  }
+  .ctf__reference:has([data-work-scope] + details:not([open])) > .ctf__context { grid-column:1/-1; }
+  .ctf__brief[data-work-scope] dd { margin-block-start:2px; line-height:1.35; overflow-wrap:break-word; }
   .ctf__field[hidden] { display:none; }
-  .ctf__context { display:grid; grid-template-columns:minmax(0,1fr); align-items:center; gap:4px 12px; border-left:2px solid var(--x-red); padding-left:14px; }
+  .ctf__context { display:grid; grid-template-columns:minmax(0,1fr); align-items:center; gap:4px 12px; }
   .ctf__context:has(> img) { grid-template-columns:minmax(0,1fr) auto; }
-  .ctf__context > :global(.scope-preview),.ctf__context > :global(.scope-note) { grid-column:1/-1; }
   .ctf__context div { min-width:0; }
-  .ctf__context-links { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:0 20px; }
-  .ctf__context small,.ctf__done-work small { display:block; margin-bottom:4px; color:var(--x-muted); font-size:.9375rem; }
+  .ctf__context-links { display:flex; flex-wrap:wrap; gap:0 20px; margin-top:16px; border-top:1px solid var(--x-line); }
+  .ctf__context small,.ctf__done-context small { display:block; margin-bottom:4px; color:var(--x-muted); font-size:.9375rem; }
   .ctf__context p { margin:4px 0 0; color:var(--x-text-2); font-size:1rem; line-height:1.4; }
   .ctf__return { display:inline-flex; align-items:center; gap:6px; min-height:44px; color:var(--x-text-2); text-decoration:underline; text-underline-offset:3px; }
   .ctf__return:hover { color:var(--x-text); }
   .ctf__context img { width:clamp(64px,10vw,112px); height:auto; aspect-ratio:1.32; object-fit:cover; flex:none; }
-  @media(max-width:370px) { .ctf__context img { display:none; } }
   .ctf__subject { font-size: clamp(1.25rem,2vw,1.7rem); line-height: 1.2; margin: 0; }
   .ctf { font-family: var(--um-font-editorial); color: var(--x-text); }
   .ctf__form { position: relative; display: grid; gap: 24px; }
@@ -540,9 +628,9 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
   .ctf__legend { padding: 0 0 8px; font-size: var(--x-fs-meta); font-weight: 600; color: var(--x-text-2); }
   .ctf__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
   .ctf__field { position: relative; display: grid; gap: 8px; min-width: 0; }
-  .ctf__field > span { font-size: var(--x-fs-meta); font-weight: 600; line-height: 1.3; color: var(--x-text-2); }
+  .ctf__field > :is(span, label) { font-size: var(--x-fs-meta); font-weight: 600; line-height: 1.3; color: var(--x-text-2); }
   .ctf__field > :is(span, label) em { font-style: normal; color: var(--x-muted); }
-  .ctf__prompt > label { font-size:clamp(1rem,1.5vw,1.1875rem); font-weight:600; line-height:1.3; }
+  .ctf__prompt > label { font-size:clamp(1rem,1.5vw,1.1875rem); color:var(--x-text); }
   .ctf__hint { color:var(--x-text-2); font-size:var(--x-fs-meta); line-height:1.4; }
 
   .ctf .ctf__field input,
@@ -559,17 +647,21 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
   }
   .ctf .ctf__field select.is-empty { color: var(--x-muted) !important; }
   .ctf__field select option { background: var(--x-panel-2); color: var(--x-text); }
-  .ctf .ctf__field textarea { min-height: 124px; padding: 12px 16px 32px; line-height: 1.55; resize: vertical; }
+  .ctf .ctf__field textarea { min-height: 124px; padding: 12px 16px; line-height: 1.55; resize: vertical; }
   .ctf__field ::placeholder { color: var(--x-muted); opacity: .8; }
   .ctf .ctf__field input:hover, .ctf .ctf__field select:hover, .ctf .ctf__field textarea:hover { border-color: rgba(255, 255, 255, .32) !important; }
   .ctf .ctf__field input:focus, .ctf .ctf__field select:focus, .ctf .ctf__field textarea:focus { outline: none; border-color: var(--x-text) !important; background-color: #1c1d21 !important; }
   .ctf .ctf__field input:focus-visible, .ctf .ctf__field select:focus-visible, .ctf .ctf__field textarea:focus-visible { box-shadow: 0 0 0 3px rgba(255, 255, 255, .12) !important; }
   .ctf .ctf__field [aria-invalid='true'] { border-color: var(--x-red) !important; }
+  .ctf .ctf__field [aria-invalid='true']:focus { border-color: var(--x-red-hover) !important; }
   .ctf .ctf__field input:-webkit-autofill { -webkit-text-fill-color: var(--x-text); -webkit-box-shadow: 0 0 0 40px var(--x-panel-2) inset !important; }
   .ctf__error { font-size: var(--x-fs-meta); line-height: 1.4; color: #fff; padding-left: 10px; border-left: 2px solid var(--x-red); }
   .ctf__error:empty { display: none; }
-  .ctf__count { position: absolute; right: 12px; bottom: 8px; font-size: var(--x-fs-kicker); color: var(--x-muted); font-variant-numeric: tabular-nums; pointer-events: none; }
-  .ctf__message-input { display:block; position:relative; }
+  .ctf__error[aria-live]:empty {
+    display: block; position:absolute; width:1px; height:1px; clip-path:inset(50%); padding:0; border:0;
+  }
+  .ctf__count { justify-self:end; font-size: var(--x-fs-kicker); color: var(--x-muted); font-variant-numeric: tabular-nums; }
+  .ctf__message-input { display:grid; gap:4px; }
   .ctf__message-input textarea { display:block; }
   .ctf__count b { font-weight: 500; }
   /* Honeypots: ocultos sin sacarlos de pantalla (left negativo genera overflow horizontal). */
@@ -583,7 +675,7 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
   }
   .ctf__more summary::-webkit-details-marker { display: none; }
   .ctf__optional-fields { display: grid; gap: 18px; padding-block: 12px 20px; }
-  .ctf__more summary small { display: block; font-size: var(--x-fs-meta); font-weight: 400; color: var(--x-muted); }
+  .ctf__more summary small { display: block; font-size: var(--x-fs-meta); font-weight: 400; color: var(--x-muted); overflow-wrap: anywhere; }
   .ctf__more summary:focus-visible { outline: 2px solid var(--x-text); outline-offset: 2px; }
   .ctf__more-icon { position: relative; flex: none; width: 16px; height: 16px; }
   .ctf__more-icon::before, .ctf__more-icon::after { content: ''; position: absolute; left: 3px; top: 7.5px; width: 10px; height: 1.5px; background: var(--x-text-2); transition: transform 160ms var(--x-ease); }
@@ -609,10 +701,10 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
     background: var(--x-red); color: #fff; font: 600 1rem var(--um-font-editorial); cursor: pointer; transition: background-color 160ms var(--x-ease);
   }
   .ctf__arrow { transition: transform 160ms var(--x-ease); }
-  .ctf__btn:hover { background: var(--x-red-hover); }
-  .ctf__btn:hover .ctf__arrow { transform: translateX(3px); }
+  .ctf__btn:not([aria-disabled='true']):hover { background: var(--x-red-hover); }
+  .ctf__btn:not([aria-disabled='true']):hover .ctf__arrow { transform: translateX(3px); }
   .ctf__btn:focus-visible { outline: 2px solid var(--x-text); outline-offset: 3px; }
-  .ctf__btn:disabled { opacity: .7; cursor: progress; }
+  .ctf__btn[aria-disabled='true'] { opacity: .7; cursor: progress; }
   .ctf__btn--ghost { background: transparent; border: 1px solid var(--x-line-strong); }
   .ctf__btn--ghost:hover { background: rgba(255, 255, 255, .06); border-color: var(--x-text); }
   .ctf__error-box { padding: 12px 16px; border: 1px solid rgba(220, 38, 38, .5); border-left: 2px solid var(--x-red); border-radius: 4px; background: rgba(220, 38, 38, .08); font-size: var(--x-fs-meta); line-height: 1.5; color: var(--x-text); }
@@ -630,17 +722,19 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
     border:1px solid var(--x-line-strong); background:var(--x-panel-2); color:var(--x-text);
     font:inherit; resize:vertical;
   }
-  .ctf__done { padding: 8px 0; outline: none; }
+  .ctf__done { padding-block: 8px; }
+  .ctf__done-heading { display:flex; align-items:center; gap:12px; }
+  .ctf__done-heading svg { flex:none; color:var(--x-text-2); }
   .ctf__done h2 { margin:0; font-size:clamp(1.6rem,3vw,2.2rem); letter-spacing:-.025em; line-height:1.1; }
-  .ctf__done p { margin:12px 0 20px; font-size:1.0625rem; line-height:1.55; overflow-wrap:anywhere; }
-  .ctf__done-work { display:block; margin:0 0 24px; border-block:1px solid var(--x-line); padding:14px 0; color:inherit; }
-  .ctf__done-work:hover strong { text-decoration:underline; text-underline-offset:3px; }
+  .ctf__done h2:focus { outline:none; }
+  .ctf__reply { margin:12px 0 20px; font-size:1.0625rem; line-height:1.55; overflow-wrap:anywhere; }
+  .ctf__done-context { margin:0 0 20px; border-block:1px solid var(--x-line); padding-block:12px; overflow-wrap:anywhere; }
   .ctf__email { display:inline-flex; align-items:center; min-height:44px; text-decoration:underline; }
-  .ctf__done-subject { padding:12px 0; border-block:1px solid var(--x-line); font-weight:600; }
-  .ctf__done-work:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
   @media (max-width: 640px) {
     .ctf__form, .ctf__fields, .ctf__grid { gap: 16px; }
     .ctf__grid { grid-template-columns: 1fr; }
+    .ctf__context:has(> img) { grid-template-columns:minmax(0,1fr); }
+    .ctf__context img { display:none; }
     .ctf__submit .ctf__btn { width: 100%; justify-content: space-between; }
   }
   @media (prefers-reduced-motion: reduce) {

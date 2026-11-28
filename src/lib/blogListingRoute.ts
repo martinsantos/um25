@@ -32,6 +32,11 @@ export function blogListingHref(page: number, category?: string, search?: string
   return query ? `/blog?${query}` : '/blog';
 }
 
+/** Resolve only links to public notes owned by this site. */
+export function blogNoteReference(value: string) {
+  return /^(?:(?:https?:\/\/)?(?:www\.)?ultimamilla\.com\.ar)?\/(?:propuesta\/)?blog\/([a-z0-9][a-z0-9-]{0,199})\/?(?:[?#]\S*)?$/i.exec(value.trim())?.[1]?.toLowerCase();
+}
+
 /** Parses the archive query and migrates the old `p` parameter to production's `page`. */
 export function resolveBlogListingRoute(url: URL): BlogListingRoute {
   const params = url.searchParams;
@@ -45,7 +50,8 @@ export function resolveBlogListingRoute(url: URL): BlogListingRoute {
   const pageParam = params.has('page') ? params.get('page') : params.get('p');
   const page = positiveIntegerOrOne(pageParam);
   const rawSearch = params.get('q');
-  const search = rawSearch === null ? undefined
+  const note = blogNoteReference(rawSearch || '');
+  const search = note ? blogNoteHref(note) : rawSearch === null ? undefined
     : Array.from(rawSearch.replace(/[\s\p{Cc}]+/gu, ' ').trim()).slice(0, 100).join('').trimEnd();
   const canonicalPath = blogListingHref(page, category);
   const normalizeSearch = rawSearch !== null && (!search || rawSearch !== search);
@@ -82,6 +88,12 @@ export function resolveBlogReadingReturn(value: string | null) {
     label: listing.search ? 'Volver a los resultados'
       : listing.page > 1 ? `Volver a la página ${listing.page} del listado` : 'Volver al listado de notas',
   };
+}
+
+export function blogRecoveryHref(previous: ReturnType<typeof resolveBlogReadingReturn>) {
+  const path = previous?.href.split('#', 1)[0];
+  if (!path) return;
+  return path === '/blog' || path.startsWith('/blog?') ? path + '#resultados-blog' : path;
 }
 
 export function blogNoteHref(slug: string, returnHref?: string) {

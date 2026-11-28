@@ -42,9 +42,12 @@ const { links, class: className, label = 'En esta ficha' } = Astro.props;
 
     let active: HTMLAnchorElement | undefined;
     let frame = 0;
+    function navigationBottom() {
+      return Math.max(shell?.getBoundingClientRect().bottom ?? 0, index!.getBoundingClientRect().bottom);
+    }
     function updateSection() {
       frame = 0;
-      const line = index!.getBoundingClientRect().bottom + 25;
+      const line = navigationBottom() + 25;
       let next: HTMLAnchorElement | undefined;
       let lastTop = -Infinity;
       for (const {link, section} of entries) {
@@ -96,8 +99,7 @@ const { links, class: className, label = 'En esta ficha' } = Astro.props;
       void document.fonts.ready.then(() => {
         if (location.hash !== hash || Math.abs(scrollY - offset) > 1) return;
         const top = target.getBoundingClientRect().top;
-        const navBottom = index.getBoundingClientRect().bottom;
-        if (top >= 0 && top < navBottom) target.scrollIntoView({ block: 'start', behavior: 'instant' });
+        if (top >= 0 && top < navigationBottom()) target.scrollIntoView({ block: 'start', behavior: 'instant' });
       });
     });
     addEventListener('umsa:system-selected', requestUpdate);
@@ -138,7 +140,12 @@ const { links, class: className, label = 'En esta ficha' } = Astro.props;
     background:var(--bg,#0a0b0d);
   }
   :global(html[data-ficha-index]) {
-    scroll-padding-top:calc(var(--ficha-shell-height,var(--top-h,66px)) + var(--ficha-index-height,0px) + 24px);
+    --ficha-index-inset:var(--ficha-index-height,0px);
+    scroll-padding-top:calc(var(--ficha-shell-height,var(--top-h,66px)) + var(--ficha-index-inset) + 24px);
+  }
+  @media(max-height:480px) {
+    .indice-ficha[data-enhanced] { position:relative; top:auto; }
+    :global(html[data-ficha-index]) { --ficha-index-inset:0px; }
   }
   .indice-toggle { display:none; }
   ul {

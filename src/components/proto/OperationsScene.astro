@@ -1,4 +1,5 @@
 ---
+import SequenceSteps from "./SequenceSteps.astro";
 import software from "../../assets/operations-scenes/software-terminal.webp?url";
 import support from "../../assets/operations-scenes/soporte-servidor.webp?url";
 import consulting from "../../assets/operations-scenes/consultoria-instrumentos.webp?url";
@@ -7,8 +8,9 @@ import "../../styles/functional-scene.css";
 import "../../styles/operations-scene.css";
 interface Props {
   content: OperationsContent;
+  compact?: boolean;
 }
-const { content } = Astro.props;
+const { content, compact = false } = Astro.props;
 const { kind } = content;
 const screen = ["software", "payments", "workspace"].includes(kind);
 const server = ["support", "hosting"].includes(kind);
@@ -27,7 +29,7 @@ const labels =
       : ["Solicitud", "Lógica + API", "Respuesta"];
 ---
     <figure
-      class:list={["fs", "ops", `ops--${kind}`]}
+      class:list={["fs", "ops", `ops--${kind}`, { "ops--compact": compact }]}
       data-functional-scene={kind}
       data-state="complete"
       data-phase="2"
@@ -286,24 +288,8 @@ const labels =
           }
         </div>
       </div>
-      <figcaption class="fs__caption">
-        <ol aria-label="Etapas del recorrido">
-          {
-            content.steps.map(([title, description], i) => (
-              <li data-functional-step={i}>
-                <>
-                  <span class="fs__step-number">0{i + 1}</span>
-                  <div>
-                    <>
-                      <strong>{title}</strong>
-                      <p>{description}</p>
-                    </>
-                  </div>
-                </>
-              </li>
-            ))
-          }
-        </ol>
+      <figcaption>
+        <SequenceSteps steps={content.steps} label="Etapas del recorrido" tone="dark" />
       </figcaption>
     </figure>
 <script>

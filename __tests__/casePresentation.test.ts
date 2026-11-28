@@ -1,4 +1,4 @@
-import { archiveIdentity, caseEquipmentFor, publicCaseFor, samePublicClient } from '../src/components/proto/casePresentation';
+import { archiveIdentity, caseAlternativesBySlug, caseEquipmentFor, publicCaseFor, samePublicClient } from '../src/components/proto/casePresentation';
 import { CASOS_DESTACADOS } from '../src/data/propuesta/casos-destacados';
 
 describe('public identity in editorial cases', () => {
@@ -38,4 +38,14 @@ test('an editorial title requires the original public client and documented scop
   expect(item.search).toContain(item.title);
   expect(archiveIdentity({ ...source, summary: 'Instalación de controles de acceso' }).title).toBe(source.title);
   expect(archiveIdentity({ ...source, client: 'Cliente Confidencial' }).documented).toBe(false);
+});
+
+test('suggests exact public title matches without guessing between projects with the same title', () => {
+  const project = { id: 1, client: 'Cliente A', title: 'Fibra óptica en la nave', slug: 'obra-cliente-a' };
+  const other = { ...project, id: 2, client: 'Cliente B', slug: 'obra-cliente-b' };
+  const stories = [project, other];
+  expect(caseAlternativesBySlug(stories, 'fibra-optica-en-la-nave')).toEqual(stories);
+  expect(caseAlternativesBySlug(stories, 'obra-cliente-a')).toEqual([project]);
+  expect(caseAlternativesBySlug(stories, 'fibra-optica')).toEqual([]);
+  expect(caseAlternativesBySlug(stories, 'item')).toEqual([]);
 });

@@ -257,6 +257,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     if (!name || !email || !message) {
       return jsonResponse({
         success: false,
+        field: !message ? 'message' : !name ? 'name' : 'email',
         message: 'Nombre, email y mensaje son campos requeridos.'
       }, 400);
     }
@@ -264,6 +265,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     if (!isValidEmail(email)) {
       return jsonResponse({
         success: false,
+        field: 'email',
         message: 'El formato del email no es válido.'
       }, 400);
     }
@@ -271,6 +273,8 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     if (message.length > MESSAGE_MAX_LENGTH) {
       return jsonResponse({
         success: false,
+        field: 'message',
+        code: 'message_too_long',
         message: 'El mensaje es demasiado extenso.'
       }, 400);
     }

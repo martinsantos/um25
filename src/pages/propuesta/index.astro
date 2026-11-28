@@ -1,6 +1,7 @@
 ---
 /* Portada pública: catálogo, explorador de servicios y proyectos documentados. */
 import '../../styles/proto-despiece.css';
+import { ArrowRight, ArrowUpRight } from 'lucide-astro';
 import Head from '../../components/proto/Head.astro';
 import Top from '../../components/proto/Top.astro';
 import planta from '../../media/home/planta-1440.webp?url';
@@ -12,7 +13,7 @@ import ObrasPortada from '../../components/proto/ObrasPortada.astro';
 import Casos from '../../components/proto/Casos.astro';
 import Cierre from '../../components/proto/Cierre.astro';
 import { getServicios } from '../../lib/um26-directus';
-import { loadStories, services } from '../../components/proto/isoData';
+import { loadStories } from '../../components/proto/isoData';
 import ClientDirectory from '../../components/proto/ClientDirectory.astro';
 import { clientsForStories } from '../../components/proto/clientDirectory';
 import { portadaCases } from '../../components/proto/portadaCases';
@@ -21,13 +22,20 @@ import { SECTOR_NAV_MEDIA } from '../../data/navigationMedia';
 
 
 import { yearsOfExperience } from '../../config/publicFacts';
+
+const cover = {
+  large: planta,
+  small: plantaSmall,
+  smallMedia: '(max-width: 440px)',
+  srcset: `${plantaSmall} 720w, ${planta} 1440w`,
+};
 export const prerender = false;
 const [{ total, stories }, catalog] = await Promise.all([loadStories(), getServicios()]);
 const obrasPortada = portadaCases(stories, 'inicio');
 const principales = obrasPortada.slice(0, 3);
 const masObras = obrasPortada.slice(3);
 const enlaceMasObras = masObras.length ? {
-  label: masObras.length === 1 ? 'Ver otra obra' : `Ver las otras ${masObras.length} obras`,
+  label: masObras.length === 1 ? 'Ver otra obra' : `Ver ${masObras.length} obras más`,
   href: '#mas-obras',
 } : undefined;
 const clientes = clientsForStories(stories);
@@ -40,60 +48,86 @@ const anios = yearsOfExperience();
 <html lang="es">
   <head>
     <Head title="Infraestructura IT, redes y seguridad electrónica en Mendoza · ULTIMA MILLA" description={`Redes, seguridad electrónica, telecomunicaciones, software a medida, soporte 24/7 y energía IT. ${anios} años y ${total} antecedentes registrados desde Mendoza.`} image={planta} />
-    <link rel="preload" as="image" type="image/webp" href={planta} imagesrcset={`${plantaSmall} 720w, ${planta} 1440w`} imagesizes="100vw" />
-    <script is:inline>
-      // Leave the artwork available by default if JavaScript or the observer is unavailable.
-      if ('IntersectionObserver' in window) {
-        const gate = 'defer-home-scene-art';
-        const root = document.documentElement;
-        root.classList.add(gate);
-        document.addEventListener('DOMContentLoaded', () => {
-          try {
-            const observer = new IntersectionObserver((entries) => {
-              for (const entry of entries) {
-                if (!entry.isIntersecting) continue;
-                entry.target.setAttribute('data-art-ready', '');
-                observer.unobserve(entry.target);
-              }
-            }, { rootMargin: '280px 0px' });
-            document.querySelectorAll('#servicios .service-scene').forEach(scene => observer.observe(scene));
-          } catch {
-            root.classList.remove(gate);
-          }
-        }, { once: true });
-      }
-    </script>
+    <link rel="preload" as="image" type="image/webp" href={cover.small} media={cover.smallMedia} />
+    <link rel="preload" as="image" type="image/webp" href={cover.large} media="(width > 440px)" imagesrcset={cover.srcset} imagesizes="100vw" />
     <style>
-      :global(.defer-home-scene-art) #servicios :global(.service-scene:not([data-art-ready]) :is(.ts__object,.fs__sprite)) { background-image:none; }
+      #servicios { padding-block-start:clamp(24px,4vw,var(--s6)); }
       :is(#servicios,#lugares):focus-visible { outline:none; }
       #servicios:focus-visible :global(#explorador-titulo), #lugares:focus-visible h2 { text-decoration:underline; text-decoration-color:var(--red-text); text-underline-offset:6px; }
       .sectores-home { margin-top:var(--s5); padding-top:var(--s3); border-top:1px solid var(--line); }
       .sectores-head { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:0 24px; margin-bottom:16px; }
       .sectores-head h2 { font-size:clamp(1.6rem,2.6vw,2.5rem); }
-      .sectores-head a,.lugares a { display:inline-flex; align-items:center; min-height:44px; line-height:1.3; }
-      .sectores-head a { gap:8px; font-weight:600; }
-      .lugares { margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr)); gap:4px clamp(16px,2.5vw,38px); }
-      .lugares li { --foto:clamp(60px,7vw,96px); position:relative; min-width:0; display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto auto 1fr; gap:0 10px; align-content:start; padding:8px 0 12px calc(var(--foto) + 14px); border-top:1px solid var(--line); }
-      .lugar { font-size:1.1rem; font-weight:650; letter-spacing:-.02em; }
-      .lugar img { position:absolute; inset:12px auto auto 0; width:var(--foto); height:calc(var(--foto) * .91); object-fit:cover; }
-      .lugar-alcance { grid-column:1/-1; margin:0; font-size:.9rem; line-height:1.35; color:var(--ink-2); }
-      .n { align-self:start; gap:4px; font-size:.875rem; white-space:nowrap; }
-      .obra-sector { scroll-margin-top:calc(var(--top-h) + 10px); grid-column:1/-1; align-self:start; justify-self:start; font-size:.9rem; text-wrap:pretty; color:var(--ink); }
-      .obra-sector > span { text-decoration:underline; text-decoration-color:var(--line); text-underline-offset:3px; }
-      .obra-sector [aria-hidden] { color:var(--red-text); }
-      .sectores-home a:hover,.sectores-home a:focus-visible { text-decoration:underline; text-underline-offset:4px; }
-      .sectores-home a:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
-      @media(max-width:380px){ .lugares li { --foto:48px; column-gap:6px; padding-left:calc(var(--foto) + 10px); } }
+      .sectores-head a,.lugares a { min-height:44px; line-height:1.3; }
+      .sectores-head a { display:inline-flex; align-items:center; gap:8px; font-weight:600; }
+      .lugares {
+        margin:0; padding:0; list-style:none; display:grid;
+        grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr)); gap:18px clamp(16px,2.5vw,34px);
+      }
+      .lugares > li {
+        display:grid; grid-template-rows:auto 1fr auto; min-width:0;
+        border:1px solid var(--line); background:var(--bg-2);
+      }
+      .lugar {
+        min-width:0; display:grid; grid-template-columns:minmax(0,1fr) 18px;
+        grid-template-areas:"foto foto" "titulo flecha" "alcance alcance";
+        align-items:center; gap:5px 10px; padding:0 15px 13px;
+      }
+      .lugar img {
+        grid-area:foto; display:block; width:calc(100% + 30px); max-width:none;
+        margin:0 -15px 7px; aspect-ratio:2.6; height:auto; object-fit:cover;
+      }
+      .lugar h3 { grid-area:titulo; font-size:1.17rem; font-weight:650; letter-spacing:-.02em; min-width:0; }
+      .lugar svg { grid-area:flecha; color:var(--red-text); }
+      .lugar-alcance { grid-area:alcance; color:var(--ink-2); font-size:.93rem; line-height:1.4; margin:0; }
+      .obra-sector {
+        display:grid; grid-template-columns:minmax(0,1fr) 18px; align-content:start; align-items:center; gap:3px 10px;
+        scroll-margin-top:var(--s2); padding:11px 15px 5px; min-width:0; border-top:1px solid var(--line);
+      }
+      .obra-tipo,.obra-cliente { color:var(--ink-2); font-size:.875rem; line-height:1.35; }
+      .obra-tipo,.obra-sector strong,.obra-cliente { grid-column:1; }
+      .obra-sector strong { font-size:.98rem; line-height:1.3; font-weight:650; text-wrap:pretty; }
+      .obra-sector svg { grid-column:2; grid-row:2; color:var(--red-text); }
+      .n {
+        justify-self:start; display:inline-flex; align-items:center; gap:7px; padding:0 15px;
+        color:var(--ink-2); font-size:.875rem; font-weight:600;
+      }
+      .n svg { color:var(--red-text); }
+      .sectores-home a:is(:hover,:focus-visible) :is(h3,strong), .n:is(:hover,:focus-visible), .sectores-head a:is(:hover,:focus-visible) {
+        text-decoration:underline; text-underline-offset:4px;
+      }
+      .sectores-home a:focus-visible { outline:2px solid currentColor; outline-offset:-2px; }
+      @media(max-width:565px) {
+        .lugares { gap:12px; }
+        .lugar {
+          grid-column:1/-1;
+          grid-template-columns:clamp(70px,22vw,100px) minmax(0,1fr) 16px;
+          grid-template-areas:"foto titulo flecha" "foto alcance alcance";
+          gap:5px 10px; padding:10px 11px;
+        }
+        .lugar img { width:100%; margin:0; aspect-ratio:1.1; }
+        .lugar h3 { align-self:end; font-size:1.1rem; }
+        .lugar svg { align-self:end; }
+        .lugar-alcance { align-self:start; font-size:.9rem; }
+        .obra-sector { padding:8px 11px; }
+        .n { padding-inline:11px; }
+      }
+      @media(min-width:360px) and (max-width:565px) {
+        .lugares > li { grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto 1fr; }
+        .n {
+          border-top:1px solid var(--line); border-inline-start:1px solid var(--line);
+          padding-inline:8px 11px; white-space:nowrap;
+        }
+      }
     </style>
   </head>
   <body>
     <Top />
     <main id="contenido" tabindex="-1">
 
-    <AperturaPortada obras={obrasPortada} obrasHref={principales.length ? "#casos" : "/antecedentes"}
-      servicios={services.length} sectores={lugares.length} />
+    <AperturaPortada cover={cover} obras={obrasPortada} obrasHref={principales.length ? "#casos" : "/antecedentes"} />
 
-    {principales.length ? <ObrasPortada home obras={principales} jump={enlaceMasObras} /> :
+    {principales.length ? <ObrasPortada home obras={principales} jump={enlaceMasObras}
+      archiveJump={enlaceMasObras ? { label:'Ver archivo completo', href:'/antecedentes' } : undefined} /> :
       <Casos casos={[]} stories={stories} candidates={stories} title="Obras de ULTIMA MILLA" max={3} portada />}
 
     <section class="sec" id="servicios" tabindex="-1" aria-labelledby="explorador-titulo">
@@ -102,22 +136,34 @@ const anios = yearsOfExperience();
         <section id="lugares" class="sectores-home" tabindex="-1" aria-labelledby="sectores-home-title">
           <div class="sectores-head">
             <h2 id="sectores-home-title">Sectores<span class="dot">.</span></h2>
-            <a href="/sectores#catalogo">Comparar sectores <span aria-hidden="true">→</span></a>
+            <a href="/sectores#catalogo">Ver todos los sectores <span aria-hidden="true">→</span></a>
           </div>
-          <ul class="lugares">{lugares.map(l => <li>
-            <a class="lugar" href={l.href}>
-              <img src={SECTOR_NAV_MEDIA[l.slug]} alt="" width="96" height="88" loading="lazy" decoding="async" />
-              {l.name}
-            </a>
-            {l.count > 0 && <a class="n" href={l.archiveHref} aria-label={`Ver ${l.count} ${l.count === 1 ? 'obra' : 'obras'} de ${l.name}`}>
-              {l.count} {l.count === 1 ? 'obra' : 'obras'} <span aria-hidden="true">→</span>
-            </a>}
-            <p class="lugar-alcance">{l.summary}</p>
-            <a class="obra-sector" id={`obra-sector-${l.slug}`} data-regreso-obra={`inicio-sector-${l.slug}`}
-              href={l.reference ? l.reference.href + '?desde=inicio&sector=' + l.slug : l.task?.href || l.detailHref}>
-              <span>{l.reference?.title || l.task?.title || l.detailLabel}&nbsp;<span aria-hidden="true">↗</span></span>
-            </a>
-          </li>)}</ul>
+          <ul class="lugares" role="list">{lugares.map(l => {
+            const group = `inicio-sector-${l.slug}`;
+            const titleId = `nombre-sector-inicio-${l.slug}`;
+            const proofId = `obra-sector-${l.slug}`;
+            const reference = l.reference;
+            const proofHref = reference ? reference.href + '?desde=inicio&sector=' + l.slug : l.task?.href || l.detailHref;
+            const client = reference?.client && !reference.title.toLocaleLowerCase('es').includes(reference.client.toLocaleLowerCase('es')) && reference.client;
+            return <li>
+              <a class="lugar" id={`detalle-sector-inicio-${l.slug}`} data-regreso-obra={group} href={l.href} aria-labelledby={titleId}>
+                <img src={SECTOR_NAV_MEDIA[l.slug]} alt="" width="480" height="270" loading="lazy" decoding="async" />
+                <h3 id={titleId}>{l.name}</h3>
+                <ArrowUpRight size={16} aria-hidden="true" />
+                <p class="lugar-alcance">{l.summary}</p>
+              </a>
+              <a class="obra-sector" id={proofId} data-obra-destino={proofId} data-regreso-obra={group} href={proofHref}>
+                <span class="obra-tipo">{reference ? 'Obra de referencia' : 'Integración'}</span>
+                <strong>{reference?.title || l.task?.title || l.detailLabel}</strong>
+                <ArrowUpRight size={16} aria-hidden="true" />
+                {client && <span class="obra-cliente">{client}</span>}
+              </a>
+              {l.count > 0 && <a class="n" id={`archivo-sector-inicio-${l.slug}`} data-regreso-obra={group}
+                href={l.archiveHref} aria-label={`Ver ${l.count} ${l.count === 1 ? 'obra' : 'obras'} de ${l.name}`}>
+                {l.count} {l.count === 1 ? 'obra' : 'obras'} <ArrowRight size={15} aria-hidden="true" />
+              </a>}
+            </li>;
+          })}</ul>
         </section>
       </div>
     </section>

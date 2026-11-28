@@ -1,22 +1,59 @@
+import { blogNoteReference } from '../lib/blogListingRoute';
 import { getBlogTopicEntry } from './blogTopicMap';
+import { sanitizeBlogExcerpt } from './blogUtils';
 import { fetchBlogPostsBySlugs, fetchBlogSitemapEntries, type BlogSitemapEntry } from './getBlogData';
 
 const INDEX_TTL_MS = 5 * 60 * 1000;
+const CONNECTORS = new Set(['a', 'al', 'con', 'de', 'del', 'el', 'en', 'la', 'las', 'los', 'o', 'para', 'por', 'un', 'una', 'y']);
 let cache: { expiresAt: number; entries: Promise<BlogSitemapEntry[]> } | undefined;
 
-function words(value: string) {
+function words(value: string): string[] {
   return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-    .replace(/\bwi[\s-]?fi\b/g, 'wifi').match(/[\p{L}\p{N}]+/gu) || [];
+    .replace(/\bwi[\s\p{Dash_Punctuation}]*fi\b/gu, 'wifi').match(/[\p{L}\p{N}]+/gu) || [];
+}
+
+function matchesTerm(word: string, term: string) {
+  return word === term || (term.length >= 3 && word.startsWith(term));
+}
+
+function shorterQueries(query: string, entries: BlogSitemapEntry[], category?: string) {
+  const parts = query.match(/\bwi[\s\p{Dash_Punctuation}]*fi\b|[\p{L}\p{M}\p{N}]+/giu) || [];
+  const terms = new Map(parts.map(part => [words(part)[0] ?? '', part]));
+  const titleWords = [...new Set(
+    entries.filter(entry => !category || entry.categoria === category).flatMap(entry => words(entry.titulo))
+  )];
+  return [...terms]
+    .filter(([normalized]) => normalized.length >= 4 && !CONNECTORS.has(normalized))
+    .filter(([normalized]) => titleWords.some(word => matchesTerm(word, normalized)))
+    .slice(0, 3)
+    .map(([, original]) => original);
 }
 
 export async function searchPublishedBlogIndex(query: string, page: number, limit: number, category?: string) {
   const entries = await fetchPublishedBlogIndex();
-  const terms = words(query);
-  const candidates = terms.length ? entries.filter(entry => {
-    if (category && entry.categoria && entry.categoria !== category) return false;
-    const index = words(entry.titulo + ' ' + entry.slug);
-    return terms.every(term => index.some(word => term.length < 3 ? word === term : word.startsWith(term)));
-  }) : [];
+  const note = blogNoteReference(query);
+  const queryWords = words(query);
+  const keywords = queryWords.filter(term => !CONNECTORS.has(term));
+  const terms = keywords.length ? keywords : queryWords;
+  const phrase = queryWords.join(' ');
+  const includesTerms = (index: string[]) =>
+    terms.every(term => index.some(word => matchesTerm(word, term)));
+  const candidates = terms.length ? entries.flatMap(entry => {
+    if (category && entry.categoria && entry.categoria !== category) return [];
+    if (note) return entry.slug === note ? [{ entry, score: 4 }] : [];
+    const title = words(entry.titulo);
+    const titlePhrase = title.join(' ');
+    if (titlePhrase === phrase) return [{ entry, score: 4 }];
+    if (` ${titlePhrase} `.includes(` ${phrase} `)) return [{ entry, score: 3 }];
+    if (includesTerms(title)) return [{ entry, score: 2 }];
+
+    const topic = getBlogTopicEntry(entry.slug);
+    const evidence = topic ? [...topic.services, ...topic.sectors].flatMap(ref => ref.evidence) : [];
+    const tags = Array.isArray(entry.tags) ? entry.tags : [];
+    const summary = sanitizeBlogExcerpt(entry.resumen, 1000);
+    const index = title.concat(words([entry.slug, summary, ...tags, ...evidence].join(' ')));
+    return includesTerms(index) ? [{ entry, score: 1 }] : [];
+  }).sort((a, b) => b.score - a.score).map(({ entry }) => entry) : [];
   // A sitemap fallback may know the slug before the editorial index knows its category.
   const unclassified = category ? candidates.filter(entry => !entry.categoria) : [];
   const details = new Map<string, Awaited<ReturnType<typeof fetchBlogPostsBySlugs>>[number]>();
@@ -36,10 +73,15 @@ export async function searchPublishedBlogIndex(query: string, page: number, limi
     const post = details.get(entry.slug);
     return post ? [post] : [];
   });
+  const unavailable = entries.length === 0 || incompleteCategories || posts.length < items.length;
+  const suggestions = !matches.length && !unavailable && !note && new Set(terms).size > 1
+    ? shorterQueries(query, entries, category)
+    : [];
   return {
     posts,
     total: matches.length,
-    unavailable: entries.length === 0 || incompleteCategories || posts.length < items.length,
+    unavailable,
+    ...(suggestions.length ? { suggestions } : {}),
   };
 }
 
@@ -47,7 +89,7 @@ export function fetchPublishedBlogIndex(): Promise<BlogSitemapEntry[]> {
   if (cache && cache.expiresAt > Date.now()) return cache.entries;
 
   // El índice de respaldo puede traer sólo slugs. El mapa temático aporta los metadatos de la nota.
-  const entries = fetchBlogSitemapEntries(-1).then((posts) => posts.map((post) => {
+  const entries = fetchBlogSitemapEntries(-1, { withSearchMetadata: true }).then((posts) => posts.map((post) => {
     const entry = getBlogTopicEntry(post.slug);
     if (!entry) return post;
     return {
@@ -59,5 +101,7 @@ export function fetchPublishedBlogIndex(): Promise<BlogSitemapEntry[]> {
     };
   }));
   cache = { expiresAt: Date.now() + INDEX_TTL_MS, entries };
+  const clearFailedIndex = () => { if (cache?.entries === entries) cache = undefined; };
+  void entries.then(posts => { if (!posts.length) clearFailedIndex(); }, clearFailedIndex);
   return entries;
 }

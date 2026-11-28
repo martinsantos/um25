@@ -10,23 +10,33 @@ import { ChevronRight } from 'lucide-astro';
 import { publicCaseTitle } from './casePresentation';
 import type { Story } from './isoData';
 
-interface Props { matches?: Story[] }
-const { matches = [] } = Astro.props;
+interface Props { matches?: Story[]; blogUnavailable?: App.Locals['blogUnavailable'] }
+const { matches = [], blogUnavailable } = Astro.props;
 const path = publicDespiecePath(Astro.originPathname);
 const archive = path.startsWith('/antecedentes/') || matches.length > 0;
 const en = path === '/en' || path.startsWith('/en/');
 const general = archive
-  ? { title: 'Buscar una obra · ULTIMA MILLA', h1: matches.length ? '¿Qué obra buscabas?' : 'No encontramos esa obra',
-      p: matches.length ? 'Elegí la ficha por cliente, fecha o referencia UM.' : 'Podés buscarla en el archivo por cliente, trabajo o referencia UM.',
+  ? { title: 'Buscar una obra · ULTIMA MILLA',
+      h1: matches.length === 1 ? '¿Buscabas esta obra?' : matches.length ? '¿Qué obra buscabas?' : 'No encontramos esa obra',
+      p: matches.length ? 'Confirmá la ficha por cliente, fecha o referencia UM.' : 'Podés buscarla en el archivo por cliente, trabajo o referencia UM.',
       links: [['/antecedentes', 'Ver todos los antecedentes']] }
   : en
   ? { title: 'Page not found · ULTIMA MILLA', h1: 'This page does not exist', p: 'The address changed or the page was never published. You can continue from one of these sections.', links: [['/en', 'Home'], ['/en/services', 'Services'], ['/antecedentes', 'Projects (Spanish)'], ['/en/contact', 'Contact']] }
   : { title: 'Página no encontrada · ULTIMA MILLA', h1: 'Esta página no existe', p: 'La dirección cambió o la página nunca se publicó. Podés continuar desde estos accesos.', links: [['/antecedentes', 'Ver proyectos'], ['/servicios', 'Servicios'], ['/sectores', 'Sectores'], ['/contacto', 'Contacto']] };
 const service = path.startsWith('/servicios/') || path.startsWith('/en/services/');
 const sector = path.startsWith('/sectores/');
-const article = path.startsWith('/blog/');
+const blog = path === '/blog' || path.startsWith('/blog/');
+const article = blog && /^\/blog\/[^/]+$/.test(path);
+const blogReturnHref = Astro.locals.blogReturnHref;
+const returnsToSearch = blogReturnHref && new URL(blogReturnHref, Astro.url).searchParams.has('q');
+const blogReturnLabel = returnsToSearch ? 'Volver a los resultados' : 'Ver las notas del Blog';
+const preferredBlogReturn = blog && !blogUnavailable ? blogReturnHref : undefined;
 let t = general;
-if (service) {
+if (blogUnavailable) {
+  t = { title: 'Nota temporalmente no disponible · ULTIMA MILLA', h1: 'La nota no está disponible por el momento',
+    p: 'Podés reintentar en un momento o volver a la lista de notas.',
+    links: [[blogUnavailable.retryHref, 'Reintentar'], [blogUnavailable.returnHref, blogUnavailable.returnLabel]] };
+} else if (service) {
   t = {
     title: en ? 'Service not found · ULTIMA MILLA' : 'Servicio no encontrado · ULTIMA MILLA',
     h1: en ? 'Which service are you looking for?' : '¿Qué servicio buscabas?',
@@ -39,18 +49,24 @@ if (service) {
   t = { title: 'Sector no encontrado · ULTIMA MILLA', h1: '¿Qué sector buscabas?',
     p: 'Esta dirección no corresponde a un sector. Elegí uno para ver sus sistemas y obras.',
     links: NAV_SECTORS.map(item => [item.href, item.name]) };
-} else if (article) {
-  t = { title: 'Nota no encontrada · ULTIMA MILLA', h1: 'No encontramos esa nota',
-    p: 'Podés consultar las notas publicadas en el archivo del blog.',
-    links: [['/blog', 'Ver las notas del blog']] };
+} else if (blog) {
+  t = {
+    title: (article ? 'Nota no encontrada' : 'Listado no encontrado') + ' · ULTIMA MILLA',
+    h1: article ? 'No encontramos esa nota' : 'No encontramos ese listado',
+    p: blogReturnHref
+      ? 'Podés volver al listado o buscar otra nota.'
+      : 'Buscá por título o tema en las notas publicadas del Blog.',
+    links: [['/blog', blogReturnLabel]],
+  };
 }
 const directory = service || sector;
+const searchAction = archive ? '/antecedentes#obras-filtradas' : blog && !blogUnavailable ? '/blog#resultados-blog' : undefined;
 
 ---
 <!doctype html>
 <html lang={en ? 'en' : 'es'}>
   <head>
-    <Head noindex title={t.title} description={t.p} lang={en ? 'en' : 'es'} />
+    <Head noindex={!blogUnavailable} canonicalPath={blogUnavailable ? path : undefined} title={t.title} description={t.p} lang={en ? 'en' : 'es'} />
     <style>
       .noexiste { padding-block: var(--s6) var(--s7, var(--s6)); min-height: 50vh; display: grid; align-content: start; gap: var(--s3); }
       .noexiste p { max-width: 52ch; color: var(--ink-2); font-size: 1.125rem; }
@@ -62,22 +78,23 @@ const directory = service || sector;
       .directorio a:hover { text-decoration: underline; text-underline-offset: .22em; }
       .directorio :global(svg) { color: var(--red); flex: none; }
       @media (max-width: 560px) { .noexiste .salidas.directorio { grid-template-columns: 1fr; } }
-      .obra-search { display: grid; gap: 8px; max-width: 40rem; }
-      .obra-search label, .matches strong { font-weight: 600; }
-      .obra-search__controls { display: flex; gap: 8px; }
-      .obra-search input { min-width: 0; flex: 1; background: var(--bg-2); color: var(--ink); border: 1px solid var(--ink-3); padding: 10px 12px; font: inherit; }
-      .obra-search button { min-height: 48px; }
+      .recovery-return { justify-self: start; }
+      .recovery-search { display: grid; gap: 8px; max-width: 40rem; }
+      .recovery-search label, .matches strong { font-weight: 600; }
+      .recovery-search__controls { display: flex; gap: 8px; }
+      .recovery-search input { min-width: 0; flex: 1; background: var(--bg-2); color: var(--ink); border: 1px solid var(--ink-3); padding: 10px 12px; font: inherit; }
+      .recovery-search button { min-height: 48px; }
       .matches { display: grid; padding: 0; list-style: none; max-width: 51rem; }
       .matches a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; border-top: 1px solid var(--line); padding: 16px 0; color: var(--ink); }
       .matches small { grid-column: 1; color: var(--ink-2); font-size: 1rem; }
       .matches .arrow { grid-column: 2; grid-row: 1 / span 2; }
       .noexiste :is(input, button, a):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-      @media (max-width: 420px) { .obra-search__controls { flex-direction: column; } }
+      @media (max-width: 420px) { .recovery-search__controls { flex-direction: column; } }
     </style>
   </head>
   <body>
     <Top lang={en ? 'en' : 'es'} />
-    <main id="contenido" class="wrap noexiste">
+    <main id="contenido" class="wrap noexiste" tabindex="-1">
       <h1>{t.h1}{!t.h1.endsWith('?') && <span class="dot">.</span>}</h1>
       <p>{t.p}</p>
       {matches.length > 0 && <ul class="matches">{matches.map(work => {
@@ -89,16 +106,18 @@ const directory = service || sector;
           <span class="arrow" aria-hidden="true">→</span>
         </a></li>;
       })}</ul>}
-      {archive && <form class="obra-search" action="/antecedentes#obras-filtradas" method="get" role="search">
-        <label for="obra-busqueda">Buscar en Antecedentes</label>
-        <div class="obra-search__controls">
-          <input type="search" id="obra-busqueda" name="q" placeholder="Cliente, trabajo o referencia UM" required />
+      {preferredBlogReturn && <a class="btn recovery-return" href={preferredBlogReturn}>{blogReturnLabel}</a>}
+      {searchAction && <form class="recovery-search" action={searchAction} method="get" role="search">
+        <label for="recovery-query">{archive ? 'Buscar en Antecedentes' : 'Buscar por título o tema'}</label>
+        <div class="recovery-search__controls">
+          <input type="search" id="recovery-query" name="q" placeholder={archive ? 'Cliente, trabajo o referencia UM' : 'Ej. fibra óptica'}
+            maxlength={archive ? undefined : 100} enterkeyhint="search" required />
           <button class="btn" type="submit">Buscar</button>
         </div>
       </form>}
-      <ul class:list={['salidas', { directorio: directory }]}>{t.links.map(([href, label]) => (
+      {!preferredBlogReturn && <ul class:list={['salidas', { directorio: directory }]}>{t.links.map(([href, label]) => (
         <li><a href={href}>{label}{directory && <ChevronRight size={16} aria-hidden="true" />}</a></li>
-      ))}</ul>
+      ))}</ul>}
     </main>
     <Cierre lang={en ? 'en' : 'es'} />
   </body>

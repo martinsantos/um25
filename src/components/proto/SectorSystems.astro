@@ -2,13 +2,13 @@
 import CatalogResultsReturn from './CatalogResultsReturn.astro';
 import WorkContextActions from './WorkContextActions.astro';
 import SystemPicker from './SystemPicker.astro';
-import { ArrowUpRight, ChevronDown, Network, Cctv, RadioTower, CodeXml, Headset, Workflow, Flame, Zap } from 'lucide-astro';
+import { ArrowLeft, ArrowUpRight, ChevronDown, Network, Cctv, RadioTower, CodeXml, Headset, Workflow, Flame, Zap } from 'lucide-astro';
 import WorkScene from './WorkScene.astro';
 import ServiceScene from './ServiceScene.astro';
 import JourneyAction from './JourneyAction.astro';
 import DeliveryDocuments from './DeliveryDocuments.astro';
 import { SERVICE_SPECS } from '../../data/serviceSpecs';
-import { sectorSystemAnchor, serviceWorkExamples } from '../../data/propuesta/workScenes';
+import { provisionDestination, sectorSystemAnchor, serviceSectorIntegrationId, serviceWorkExamples } from '../../data/propuesta/workScenes';
 import type { Story } from './isoData';
 import { sectorSystemEvidence } from './sectorSystemEvidence';
 import { sectorIntegrationScope, sectorSystemTask } from '../../data/propuesta/sector-integration';
@@ -17,7 +17,10 @@ const {items,slug,name,stories,miningReference}=Astro.props;
 const delivery = Astro.url.searchParams.get('entrega');
 const requestedItem = items.find(item => item.code === delivery && SERVICE_SPECS[item.code]);
 const requestedSystem = Astro.url.searchParams.get('sistema');
-const initialItem = requestedItem || items.find(item => item.code === requestedSystem) || items[0];
+const requestedTask = requestedItem || items.find(item => item.code === requestedSystem);
+const initialItem = requestedTask || items[0];
+const sourceService = Astro.url.searchParams.get('desde') === 'obras-por-sector'
+  ? items.find(item => item.code === requestedSystem && item.count > 0) : undefined;
 const miningFromHome = slug === 'mineria' && requestedSystem === '103' && Astro.url.searchParams.get('desde') === 'inicio';
 const intros:Record<string,[string,string]>={
  bodegas:['Tecnología entre producción y administración','La misma operación, de la cava al despacho.'],
@@ -36,11 +39,16 @@ const intro=intros[slug] || ['Integración por sistema',`Tecnología para ${name
   {(slug !== 'bodegas' || requestedSystem) && <CatalogResultsReturn />}
   <header><p class="eyebrow">{intro[0]}</p><h2>{intro[1].replace(/\.$/,'')}<span class="dot">.</span></h2><p>{stories.length ? "Elegí una tarea para ver cómo funciona el sistema y consultar por tu instalación." : "Elegí qué necesitás resolver en el sitio para ver la integración y preparar el relevamiento."}</p></header>
   {Astro.locals.sectorWorkEnquiry && <WorkContextActions work={Astro.locals.sectorWorkEnquiry.story} />}
-  <SystemPicker change="Cambiar tarea" id="tareas-del-sector" label="Tareas del sector" back="Ver tareas">
+  <SystemPicker change="Cambiar tarea" id="tareas-del-sector" label="Tareas del sector" back="Ver tareas" fromQuery={Boolean(requestedTask && !Astro.locals.sectorWorkEnquiry)}>
     <div class="systems">
   {items.map((item)=>{ const Icon=icons[item.code] || Network;
     const { story, caseScene, example } = sectorSystemEvidence(stories, slug, item.code);
-    const relatedGroup = caseScene && Object.entries(serviceWorkExamples[item.code] || {}).find(([, work]) => work.id === example?.id);
+    const relatedGroup = caseScene && Object.keys(serviceWorkExamples[item.code] || {})
+      .find(group => serviceWorkExamples[item.code]?.[group]?.id === example?.id);
+    const serviceDestination = relatedGroup ? provisionDestination(item.code, relatedGroup) : undefined;
+    const serviceQuery = new URLSearchParams({ sectorOrigen: slug });
+    if (relatedGroup) serviceQuery.set('prestacion', relatedGroup);
+    const serviceLink = `/servicios/${item.code}?${serviceQuery}#${serviceDestination?.id || 'provision'}`;
     const task = sectorSystemTask(slug,item.code);
     const miningRadio = slug === 'mineria' && item.code === '103';
     const wineryFire = slug === 'bodegas' && item.code === '107';
@@ -48,6 +56,10 @@ const intro=intros[slug] || ['Integración por sistema',`Tecnología para ${name
     <summary data-title={task || item.name}><span class="system-name"><Icon size={22} stroke-width={1.6} aria-hidden="true"/><span class="task">{task || item.name}{task && <small>{item.name}</small>}</span></span><ChevronDown size={20} aria-hidden="true"/></summary>
     <div class="system-body" id={sectorSystemAnchor(slug, item.code)} data-system-body tabindex="-1">
       <div class="system-copy">
+        {sourceService && <a class="system-origin" data-service-works-return
+          href={`/servicios/${sourceService.code}#${serviceSectorIntegrationId(slug)}`}>
+          <ArrowLeft size={16} aria-hidden="true" /> Volver a {sourceService.name}
+        </a>}
         {miningRadio && miningFromHome && <a class="system-origin" href="/#obra-sector-mineria">← Volver a Minería en Inicio</a>}
         <p class="system-description">{sectorIntegrationScope(slug, item.code, item.text)}</p>
         {wineryFire && <a class="zone-shortcut" href="?zona=nave#integracion">Ver la detección en la nave de producción →</a>}
@@ -72,9 +84,9 @@ const intro=intros[slug] || ['Integración por sistema',`Tecnología para ${name
       </section>}
       <div class:list={['system-next', { 'has-docs': SERVICE_SPECS[item.code] }]}>
         <div class="system-evidence">
-          <JourneyAction code={item.code} sector={slug} story={story} />
+          <JourneyAction code={item.code} sector={slug} story={story} fromServiceWorks={item === sourceService} />
           <nav class="system-links" aria-label={`Más sobre ${item.name}`}>
-            <a href={`/servicios/${item.code}#${relatedGroup ? relatedGroup[1].anchor : 'provision'}`}>{relatedGroup ? relatedGroup[0] : 'Desglose del servicio'} →</a>
+            <a href={serviceLink}>{serviceDestination?.label || 'Desglose del servicio'} →</a>
             {item.count > 0 && <a href={`/antecedentes?sector=${slug}&service=${item.code}#obras-filtradas`}>{item.count} {item.count === 1 ? 'antecedente' : 'antecedentes'} en {name.toLowerCase()} →</a>}
           </nav>
         </div>
@@ -141,9 +153,10 @@ const intro=intros[slug] || ['Integración por sistema',`Tecnología para ${name
   }
   .zone-shortcut { margin-top:6px; }
   .system-origin {
-    display:inline-flex; align-items:center; min-height:44px;
+    display:inline-flex; align-items:center; gap:8px; min-height:44px;
     color:var(--ink-2); text-decoration:underline; text-underline-offset:4px;
   }
+  .system-origin :global(svg) { flex:none; }
   .system-origin:is(:hover,:focus-visible) { color:var(--ink); }
   @media(max-width:900px) {
     summary { font-size:1.125rem; }

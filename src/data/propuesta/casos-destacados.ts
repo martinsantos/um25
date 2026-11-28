@@ -151,7 +151,7 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
     title: 'Red de datos y fibra óptica para sucursales de Yaguar',
     introduction: 'El alcance de las sucursales de Yaguar en Mendoza y San Juan combina 16 puestos de datos Cat. 6, fibra monomodo de 12 hilos entre racks y equipamiento de distribución.',
     scope: [
-      'Cableado Cat. 6 para 16 puestos de datos: 6 estándar y 10 destinados a AP.',
+      'Cableado Cat. 6 para 16 puestos de datos: 6 estándar y 10 destinados a puntos de acceso Wi-Fi (AP).',
       'Tendido de fibra monomodo entre racks.',
       'Instalación de rack mural, ODF y fusionado de fibra.',
     ],

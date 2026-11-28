@@ -8,6 +8,7 @@ import TrustStrip from '../../../components/um/TrustStrip.astro';
 import Cierre from '../../../components/proto/Cierre.astro';
 import { loadStories, filmOf } from '../../../components/proto/isoData';
 import { yearsOfExperience } from '../../../config/publicFacts';
+import { contactLink } from '../../../lib/contactEntry';
 export const prerender = false;
 const { total } = await loadStories();
 const image = filmOf('constructoras').poster;
@@ -22,8 +23,8 @@ const image = filmOf('constructoras').poster;
       <span class="small">IT services since 2003. Mendoza, Argentina.</span>
       <h1>IT services for operations that cannot stop<span class="dot">.</span></h1>
       <p>Networks, electronic security, telecom, custom software, energy and on-site support for organizations that need continuity, evidence and accountable delivery.</p>
-      <div class="action-links"><a class="btn" href="/en/contact">Request assessment</a><a class="u" href="/en/services">Services</a><a class="u" href="/en/about">About us</a></div>
-      <a class="u" href="/antecedentes">{total} documented projects in catalog</a>
+      <div class="action-links"><a class="btn" id="consulta-principal" href={contactLink(Astro.url.pathname, '/en/contact?intent=relevamiento')}>Request assessment</a><a class="u" href="/en/services">Services</a><a class="u" href="/en/about">About us</a></div>
+      <a class="u" href="/antecedentes" hreflang="es-AR">Browse {total} projects (Spanish)</a>
     </Apertura>
     <section class="sec"><div class="wrap cols cols-5-7">
       <h2>Evidence<span class="dot">.</span></h2>

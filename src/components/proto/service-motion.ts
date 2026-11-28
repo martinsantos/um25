@@ -1,3 +1,5 @@
+import { sceneHasLeft, sceneInView, sceneViewport, sceneVisibilityThresholds } from './motion-visibility';
+
 /** GIFs are loaded only for the diagram the visitor can see. */
 export function initFlowMotion(root: Document) {
   if (typeof IntersectionObserver === 'undefined') return;
@@ -15,7 +17,7 @@ export function initFlowMotion(root: Document) {
 
   const eligible = (diagram: HTMLElement) =>
     visible.has(diagram) && !root.hidden && !reduced.matches &&
-    diagram.getClientRects().length > 0 &&
+    diagram.getClientRects().length > 0 && !diagram.closest("[inert]") &&
     !diagram.closest('[data-flow-preview]')?.querySelector('.detalle-control:checked');
 
   function stop() {
@@ -48,32 +50,33 @@ export function initFlowMotion(root: Document) {
       if (eligible(diagram)) diagram.setAttribute('data-flow-running', '');
       else update();
     }, { once: true });
-    image.addEventListener('error', () => { if (active === run) stop(); }, { once: true });
+    image.addEventListener('error', () => {
+      if (active !== run) return;
+      stop();
+      update();
+    }, { once: true });
     frame.append(image);
     image.src = source;
   }
 
-  const observer = new IntersectionObserver((entries) => {
+  const observer = sceneViewport(root, frames.keys(), (entries) => {
     for (const entry of entries) {
       const diagram = frames.get(entry.target);
       if (!diagram) continue;
-      if (entry.isIntersecting && entry.intersectionRatio >= .55) visible.add(diagram);
-      else {
-        visible.delete(diagram);
-        attempted.delete(diagram);
-      }
+      if (sceneInView(entry, visible.has(diagram))) visible.add(diagram);
+      else visible.delete(diagram);
+      if (sceneHasLeft(entry)) attempted.delete(diagram);
     }
     update();
-  }, { threshold: [0, .55] });
+  }, sceneVisibilityThresholds);
 
-  frames.forEach((diagram, frame) => {
-    diagram.setAttribute('data-flow-ready', '');
-    observer.observe(frame);
-  });
+  diagrams.forEach(diagram => diagram.setAttribute('data-flow-ready', ''));
+  observer.connect();
   root.addEventListener('change', (event) => {
     if (event.target instanceof HTMLInputElement && event.target.matches('.selector,.detalle-control')) update();
   });
   root.addEventListener('visibilitychange', update);
+  window.addEventListener('umsa:menu-visibility', update);
   reduced.addEventListener('change', update);
   window.addEventListener('pagehide', () => {
     stop();
@@ -82,6 +85,6 @@ export function initFlowMotion(root: Document) {
     observer.disconnect();
   });
   window.addEventListener('pageshow', (event) => {
-    if (event.persisted) frames.forEach((_diagram, frame) => observer.observe(frame));
+    if (event.persisted) observer.connect();
   });
 }

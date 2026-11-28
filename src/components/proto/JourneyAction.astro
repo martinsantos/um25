@@ -4,12 +4,18 @@ import { ArrowRight, ArrowUpRight } from 'lucide-astro';
 import { publicCaseTitle } from './casePresentation';
 import { thumbOf, type Story } from './isoData';
 import { journeyContext } from '../../data/propuesta/recorrido';
-interface Props { code:string; group?:string; sector?:string; story?:Story; fromWork?:boolean }
-const { code, group, sector, story, fromWork = false } = Astro.props;
+import { sectorFromServiceLink } from '../../data/navigation';
+interface Props { code:string; group?:string; sector?:string; story?:Story; fromWork?:boolean; fromServiceWorks?:boolean }
+const { code, group, sector, story, fromWork = false, fromServiceWorks = false } = Astro.props;
+const returnGroup = `sistema-${code}-${group || sector || ''}`;
 const params = new URLSearchParams({sistema:code});
 if (group) {
   params.set('grupo', group);
   params.set('desde', 'prestacion');
+  const via = Astro.url.searchParams.get('via');
+  const originSector = sectorFromServiceLink(Astro.url.searchParams);
+  if (via === 'catalogo' || via === 'inicio') params.set('via', via);
+  else if (originSector) params.set('sectorOrigen', originSector.slug);
 }
 if (sector) {
   params.set('sector', sector);
@@ -19,19 +25,27 @@ const context = journeyContext(params);
 const origin = group ? 'servicio' : sector ? 'sector' : undefined;
 const projectParams = new URLSearchParams(params);
 if (origin) projectParams.set('desde', origin);
-const projectHref = story && origin && !fromWork ? story.href + '?' + projectParams : story?.href;
-if (fromWork && story) params.set('antecedente', String(story.id));
+const selection = fromWork ? Astro.locals.serviceWorkEnquiry?.archive : undefined;
+const projectHref = story && story.href + (fromWork ? selection?.query || '' : origin ? '?' + projectParams : '');
+if (fromServiceWorks) params.set('via', 'obras-por-sector');
+if (fromWork && story) {
+  params.set('antecedente', String(story.id));
+  if (selection) selection.contact.forEach((value, key) => params.set(key, value));
+}
 ---
 {(story || context) && <div class="next-step">
-  {story && <a class="project" href={projectHref}>
+  {story && <a class="project" href={projectHref} data-regreso-obra={returnGroup}>
     {story.image && <img src={thumbOf(story.image)} width="82" height="64" loading="lazy" alt="" />}
     <span><small>{fromWork ? "Volver a la obra" : "Obra relacionada"} · UM-{story.id}</small><strong>{publicCaseTitle(story)}</strong><small>{story.client}</small></span>
     <ArrowUpRight size={18} aria-hidden="true" />
   </a>}
-  {context && <a class="enquire" href={contactLink(Astro.url.pathname, '/contacto?' + params)} aria-label={'Consultar por '+context.subject} data-contact-subject={context.subject} data-contact-question={context.question}>
+  {context && <a class="enquire" data-regreso-obra={returnGroup + "-consulta"} href={contactLink(Astro.url.pathname, '/contacto?' + params)} aria-label={'Consultar por '+context.subject} data-contact-subject={context.subject} data-contact-question={context.question}>
     {group ? 'Consultar por esta prestación' : 'Consultar por este sistema'} <ArrowRight size={17} aria-hidden="true" />
   </a>}
 </div>}
+<script>
+  import './regresoObraPortada';
+</script>
 <style>
   .next-step { display:grid; width:100%; min-width:0; border-top:1px solid var(--line,#44484b); margin-top:12px; }
   .project { display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line,#44484b);color:inherit;text-decoration:none; }

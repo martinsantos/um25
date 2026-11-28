@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { NAV_SECTORS } from '../data/navigation';
+import { wineryZones } from '../data/propuesta/wineryZones';
 import serviceFiles from '../data/serviceDatasheetFiles.json';
 
 const filenames: Record<string, string> = serviceFiles;
@@ -28,5 +29,11 @@ export function datasheetSource(params: URLSearchParams, code: string) {
   ));
   const from = params.get('desde');
   const desde = !sector && (from === 'documentacion' || from === 'entregables') ? from : undefined;
-  return { sector, desde };
+  const wineryZone = sector?.slug === 'bodegas' ? wineryZones.find(item => item.key === params.get('zona')) : undefined;
+  const zone = wineryZone?.key;
+  const query = new URLSearchParams();
+  if (sector) query.set('sector', sector.slug);
+  if (zone) query.set('zona', zone);
+  if (desde) query.set('desde', desde);
+  return { sector, desde, zone, zoneLabel: wineryZone?.label, query };
 }

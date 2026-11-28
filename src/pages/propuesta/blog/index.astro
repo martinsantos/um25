@@ -27,11 +27,16 @@ const POR_PAGINA = 10;
 const pagina = route.page;
 const listing = search
   ? await searchPublishedBlogIndex(search, pagina, POR_PAGINA, categoria)
-  : { ...(await fetchBlogListing(pagina, POR_PAGINA, categoria)), unavailable: false };
+  : await fetchBlogListing(pagina, POR_PAGINA, categoria);
 const { posts, total, unavailable } = listing;
+const suggestions = 'suggestions' in listing ? listing.suggestions : undefined;
 const paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
-if (!unavailable && pagina > paginas) return Astro.rewrite('/404');
 const enlace = (p: number) => blogListingHref(p, categoria, search);
+const resultsAnchor = '#resultados-blog';
+if (!unavailable && pagina > paginas) {
+  Astro.locals.blogReturnHref = enlace(1) + resultsAnchor;
+  return Astro.rewrite('/404');
+}
 const listingPath = enlace(pagina);
 const canonicalPath = search ? blogListingHref(1, categoria) : route.canonicalPath || '/blog';
 const primeraPagina = pagina === 1 && !categoria && !search;
@@ -43,7 +48,7 @@ const pageTitle = [categoria ? getCategoryLabel(categoria) : 'Blog', ...(pagina 
 ---
 <!doctype html>
 <html lang="es">
-  <head><Head title={pageTitle} description="Novedades de ULTIMA MILLA: servicios, proyectos y evolución de la empresa de servicios IT con sede en Guaymallén, Mendoza." canonicalPath={canonicalPath} noindex={Boolean(search || (categoria && total === 0))} /><style>
+  <head><Head title={pageTitle} description="Notas de campo y guías técnicas de ULTIMA MILLA sobre redes, seguridad electrónica, telecomunicaciones, software y operación IT." canonicalPath={canonicalPath} noindex={Boolean(search || (categoria && !unavailable && total === 0))} /><style>
       .cabecera { grid-template-columns:minmax(0,1fr) minmax(260px,440px); gap:10px clamp(24px,4vw,64px); align-items:end; }
       .blog-search { min-width:0; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px 8px; }
       .blog-search label { grid-column:1/-1; color:var(--ink-2); font-size:.9375rem; }
@@ -54,10 +59,15 @@ const pageTitle = [categoria ? getCategoryLabel(categoria) : 'Blog', ...(pagina 
       .blog-result b { color:var(--ink); }
       .blog-result a { display:inline-flex; align-items:center; min-height:44px; text-decoration:underline; text-underline-offset:.22em; }
       .blog-result-error { color:var(--ink-2); margin-bottom:12px; }
+      #resultados-blog { position:relative; scroll-margin-top:8px; }
+      #resultados-blog:focus-visible { outline:none; }
+      #resultados-blog:focus-visible::before {
+        content:''; position:absolute; inset:0 auto auto 0; width:38px; border-top:2px solid var(--red-text);
+      }
       .blog-topic-jump { display:inline-flex; align-items:center; gap:6px; min-height:44px; text-underline-offset:.22em; text-decoration:underline; }
       .entradas { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(16px,2.4vw,36px); }
       .entrada { display:flex; flex-direction:column; align-items:stretch; gap:12px; min-width:0; padding-block:16px; overflow-wrap:anywhere; scroll-margin-top:12px; }
-      .entrada > a { display:grid; gap:10px; }
+      .entrada > a { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
       .entrada h2 { font-size:clamp(1.25rem,1.75vw,1.75rem); line-height:1.2; }
       .entrada p { margin:0; max-width:55ch; color:var(--ink-2); line-height:1.5; }
       .entrada .small { display:flex; flex-wrap:wrap; gap:6px 16px; }
@@ -76,8 +86,12 @@ const pageTitle = [categoria ? getCategoryLabel(categoria) : 'Blog', ...(pagina 
       .paginas { display:flex; justify-content:space-between; align-items:center; gap:var(--s3); flex-wrap:wrap; padding:var(--s4) 0 var(--s6); }
       .paginas > span:last-child { display:flex; flex-wrap:wrap; gap:var(--s3); }
       .paginas .u { min-height:44px; display:inline-flex; align-items:center; }
-      .blog-empty { padding-block:var(--s4) var(--s6); }
-      .blog-empty h2 { margin-bottom:16px; }
+      .blog-empty { margin-block:var(--s3) var(--s6); padding:clamp(16px,3vw,32px); background:var(--bg-2); border:1px solid var(--line); }
+      .blog-empty h2 { margin:0; overflow-wrap:anywhere; }
+      .blog-recovery { display:flex; flex-wrap:wrap; align-items:center; gap:8px 20px; margin-top:16px; }
+      .blog-recovery a,.blog-suggestions a { min-height:44px; display:inline-flex; align-items:center; }
+      .blog-suggestions { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 16px; margin:12px 0 0; color:var(--ink-2); }
+      .blog-suggestions a { color:var(--ink); text-decoration:underline; text-underline-offset:.22em; }
       @media(max-width:1100px) { .entradas:not(.edicion) { grid-template-columns:repeat(2,minmax(0,1fr)); } }
       @media(max-width:900px) {
         .cabecera { grid-template-columns:minmax(0,1fr); padding-block:24px 16px; gap:12px; }
@@ -101,10 +115,10 @@ const pageTitle = [categoria ? getCategoryLabel(categoria) : 'Blog', ...(pagina 
           <h1>{categoria ? getCategoryLabel(categoria) : 'Blog'}<span class="dot">.</span></h1>
           {!categoria && !search && <p>Notas de campo y guías sobre infraestructura y operación IT.</p>}
         </div>
-        <form class="blog-search" role="search" aria-label="Buscar en el blog" action="/blog" method="get">
+        <form class="blog-search" role="search" aria-label="Buscar en el blog" action={'/blog' + resultsAnchor} method="get">
           {categoria && <input type="hidden" name="categoria" value={categoria} />}
-          <label for="buscar-notas">Buscar por título</label>
-          <input type="search" id="buscar-notas" name="q" value={search} placeholder="Ej. Node-RED" maxlength="100" enterkeyhint="search" />
+          <label for="buscar-notas">Buscar por título o tema</label>
+          <input type="search" id="buscar-notas" name="q" value={search} placeholder="Ej. fibra óptica" maxlength="256" enterkeyhint="search" />
           <button class="btn" type="submit"><Search size={16} aria-hidden="true" /> Buscar</button>
         </form>
         <div class="blog-controls">
@@ -112,48 +126,71 @@ const pageTitle = [categoria ? getCategoryLabel(categoria) : 'Blog', ...(pagina 
           {showTopics && <a class="blog-topic-jump" href="#temas">Explorar por tema <span aria-hidden="true">↓</span></a>}
         </div>
       </div>
-      {search && (
-        <div class="blog-result">
-          {total > 0 && <p><b>{total} {total === 1 ? 'nota' : 'notas'}</b> para «{search}»</p>}
-          <a href={blogListingHref(1, categoria)}>Limpiar búsqueda</a>
-        </div>
-      )}
-      {unavailable && posts.length > 0 && <p class="blog-result-error">Algunas notas no pudieron cargar. <a class="u" href={listingPath}>Reintentar</a></p>}
-      {posts.length > 0 && articleGroups.map((articles, part) => <Fragment>
-        {articles.length > 0 && <ol id={part === 0 ? 'notas' : 'mas-notas'} start={part === 0 ? undefined : 4}
-          class:list={['entradas', { edicion: primeraPagina && part === 0 }]}>
-          {articles.map((p, index) => {
-            const principal = primeraPagina && part === 0 && index === 0;
-            const secundaria = primeraPagina && part === 0 && !principal;
-            const image = blogPostImageUrl(p);
-            const sizes = principal ? '(max-width: 700px) 94vw, 56vw'
-              : secundaria ? '(max-width: 700px) clamp(78px, 26vw, 130px), 154px'
-              : '(max-width: 700px) 94vw, (max-width: 1100px) 50vw, 33vw';
-            return <li id={`nota-${p.slug}`} tabindex="-1" class:list={['entrada', { principal, secundaria }]}>
-              <span class="small"><span>{formatBlogDateLong(p.fecha_publicacion)}</span><span>{getCategoryLabel(p.categoria)}{p.tiempo_lectura ? ` · ${p.tiempo_lectura} min` : ''}</span></span>
-              <a href={blogNoteHref(p.slug, listingPath + '#nota-' + p.slug)}>
-                <img class="entrada__image" src={image} srcset={blogImageSrcset(image)} sizes={sizes} alt={blogPostImageAlt(p)}
-                  width="960" height="540" loading={part === 0 && index < 3 ? 'eager' : 'lazy'} fetchpriority={part === 0 && index === 0 ? 'high' : undefined} />
-                <h2>{p.titulo}</h2>
-                <p>{sanitizeBlogExcerpt(p.resumen, 220)}</p>
-              </a>
-            </li>;
-          })}
-        </ol>}
-      </Fragment>)}
-      {posts.length === 0 && (
-        <section class="blog-empty" aria-labelledby="blog-empty-title">
-          <h2 id="blog-empty-title">{unavailable ? 'No pudimos cargar las notas'
-            : search ? `Sin notas para «${search}»`
-            : categoria ? `Sin artículos publicados en ${getCategoryLabel(categoria).toLowerCase()}` : 'Sin artículos disponibles'}</h2>
-          {unavailable ? <a class="u" href={listingPath}>Reintentar</a>
-            : search && categoria ? <a class="u" href={blogListingHref(1, undefined, search)}>Buscar en todas las categorías <span aria-hidden="true">→</span></a>
-            : !search && categoria && <a class="u" href="/blog">Ver todas las notas <span aria-hidden="true">→</span></a>}
-        </section>
-      )}
-      {total > 0 && <nav class="paginas" aria-label="Páginas"><span class="small">{total} {total === 1 ? 'entrada' : 'entradas'} · página {pagina} de {paginas}</span><span>{pagina > 1 && <a class="u" href={enlace(pagina - 1)}>← Página anterior</a>}{pagina < paginas && <a class="u" href={enlace(pagina + 1)}>Página siguiente →</a>}</span></nav>}
+      <section id="resultados-blog" tabindex="-1" aria-label="Resultados del Blog">
+        {posts.length > 0 && (search || pagina > 1) && (
+          <div class="blog-result">
+            {search && total > 0 && <p><b>{total} {total === 1 ? 'nota' : 'notas'}</b> para «{search}»</p>}
+            {pagina > 1 && total > 0 && <p>Página {pagina} de {paginas}</p>}
+            {search && <a href={blogListingHref(1, categoria)}>Limpiar búsqueda</a>}
+          </div>
+        )}
+        {unavailable && posts.length > 0 && <p class="blog-result-error">Algunas notas no pudieron cargar. <a class="u" href={listingPath}>Reintentar</a></p>}
+        {posts.length > 0 && articleGroups.map((articles, part) => <Fragment>
+          {articles.length > 0 && <ol id={part === 0 ? 'notas' : 'mas-notas'} start={part === 0 ? undefined : 4}
+            class:list={['entradas', { edicion: primeraPagina && part === 0 }]}>
+            {articles.map((p, index) => {
+              const principal = primeraPagina && part === 0 && index === 0;
+              const secundaria = primeraPagina && part === 0 && !principal;
+              const image = blogPostImageUrl(p);
+              const sizes = principal ? '(max-width: 700px) 94vw, 56vw'
+                : secundaria ? '(max-width: 700px) clamp(78px, 26vw, 130px), 154px'
+                : '(max-width: 700px) 94vw, (max-width: 1100px) 50vw, 33vw';
+              return <li id={`nota-${p.slug}`} tabindex="-1" class:list={['entrada', { principal, secundaria }]}>
+                <span class="small"><span>{formatBlogDateLong(p.fecha_publicacion)}</span><span>{getCategoryLabel(p.categoria)}{p.tiempo_lectura ? ` · ${p.tiempo_lectura} min` : ''}</span></span>
+                <a aria-labelledby={'titulo-nota-' + p.slug} href={blogNoteHref(p.slug, listingPath + '#nota-' + p.slug)}>
+                  <img class="entrada__image" src={image} srcset={blogImageSrcset(image)} sizes={sizes} alt={blogPostImageAlt(p)}
+                    width="960" height="540" loading={part === 0 && index < 3 ? 'eager' : 'lazy'} fetchpriority={part === 0 && index === 0 ? 'high' : undefined} />
+                  <h2 id={'titulo-nota-' + p.slug}>{p.titulo}</h2>
+                  <p>{sanitizeBlogExcerpt(p.resumen, 220)}</p>
+                </a>
+              </li>;
+            })}
+          </ol>}
+        </Fragment>)}
+        {posts.length === 0 && (
+          <section class="blog-empty" aria-labelledby="blog-empty-title">
+            <h2 id="blog-empty-title">{unavailable ? 'No pudimos cargar las notas'
+              : search ? `Sin notas para «${search}»`
+              : categoria ? `Sin artículos publicados en ${getCategoryLabel(categoria).toLowerCase()}` : 'Sin artículos disponibles'}</h2>
+            {(unavailable || search || categoria) && <div class="blog-recovery">
+              {unavailable ? <a class="btn" href={listingPath + resultsAnchor}>Volver a intentar</a> : (
+                <>
+                  {search && categoria && (
+                    <a class="btn" href={blogListingHref(1, undefined, search) + resultsAnchor}>Buscar en todas las categorías</a>
+                  )}
+                  {search && <a class={categoria ? 'u' : 'btn'} href="#buscar-notas">Editar búsqueda</a>}
+                  {(search || categoria) && (
+                    <a class="u" href={search && categoria ? blogListingHref(1, categoria) + resultsAnchor : '/blog'}>
+                      {search && categoria ? 'Ver la categoría completa' : 'Ver todas las notas'}
+                    </a>
+                  )}
+                </>
+              )}
+            </div>}
+            {suggestions?.length ? (
+              <p class="blog-suggestions">
+                <span>Probá con</span>
+                {suggestions.map(term => (
+                  <a href={blogListingHref(1, categoria, term) + resultsAnchor} aria-label={`Buscar «${term}»`}>{term}</a>
+                ))}
+              </p>
+            ) : null}
+          </section>
+        )}
+        {total > 0 && <nav class="paginas" aria-label="Páginas"><span class="small">{total} {total === 1 ? 'entrada' : 'entradas'} · página {pagina} de {paginas}</span><span>{pagina > 1 && <a class="u" href={enlace(pagina - 1) + resultsAnchor}>← Página anterior</a>}{pagina < paginas && <a class="u" href={enlace(pagina + 1) + resultsAnchor}>Página siguiente →</a>}</span></nav>}
+      </section>
       {showTopics && <BlogTopicNav hubs={topics} />}
-      {obras.length > 0 && <ObrasPortada compact inset obras={obras} title="Del archivo técnico" />}
+      {obras.length > 0 && <ObrasPortada deferFeaturedImage compact inset obras={obras} title="Del archivo técnico" />}
     </main>
     <Cierre />
   </body>

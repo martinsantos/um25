@@ -5,14 +5,24 @@ import Head from '../../../components/proto/Head.astro';
 import Top from '../../../components/proto/Top.astro';
 import { localImagePath } from '../../../utils/seoOgImage';
 import Cierre from '../../../components/proto/Cierre.astro';
-import { fetchBlogPost, fetchBlogListing } from '../../../utils/getBlogData';
+import { lookupBlogPost, fetchBlogListing } from '../../../utils/getBlogData';
 import { getCategoryLabel, formatBlogDateLong, addHeadingIds, sanitizeBlogExcerpt } from '../../../utils/blogUtils';
+import { blogNoteHref, blogRecoveryHref, resolveBlogReadingReturn } from '../../../lib/blogListingRoute';
 import { canonicalizeInternalBlogLinks } from '../../../utils/blogCanonicalLinks';
 
 export const prerender = false;
 const slug = String(Astro.params.slug);
-const post = await fetchBlogPost(slug);
-if (!post) return Astro.rewrite('/404');
+const lookup = await lookupBlogPost(slug);
+if (lookup.status !== 'published') {
+  const readingReturn = resolveBlogReadingReturn(Astro.url.searchParams.get('lista'));
+  if (lookup.status === 'unavailable') {
+    Astro.locals.blogUnavailable = { retryHref: blogNoteHref(encodeURIComponent(slug), readingReturn?.href), returnHref: readingReturn?.href || '/blog', returnLabel: readingReturn?.label || 'Volver al Blog' };
+    return Astro.rewrite('/503');
+  }
+  Astro.locals.blogReturnHref = blogRecoveryHref(readingReturn);
+  return Astro.rewrite('/404');
+}
+const { post } = lookup;
 const { html } = await addHeadingIds(canonicalizeInternalBlogLinks(post.contenido || ''));
 const contenido = html.replace(/href="\/blog\//g, 'href="/blog/');
 const { posts } = await fetchBlogListing(1, 6, post.categoria);

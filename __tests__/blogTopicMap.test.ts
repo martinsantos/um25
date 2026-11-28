@@ -175,6 +175,15 @@ describe('antecedentes del mismo tipo', () => {
     expect(new Set(cases.map((item) => item.client)).size).toBe(cases.length);
     expect(casesForTopics({ services: [], sectors: [] }, 3)).toEqual([]);
   });
+
+  it('puede exigir evidencia técnica compartida además del servicio', () => {
+    const topics = { services: [{ key: '101', relevance: 90, evidence: ['fibra optica'] }], sectors: [] };
+    const matched = casesForTopics(topics, 3, ['fibra optica']);
+    expect(matched.length).toBeGreaterThan(0);
+    matched.forEach(item => expect(item.services[0]?.evidence).toContain('fibra optica'));
+    expect(casesForTopics(topics, 3, ['node-red'])).toEqual([]);
+    expect(casesForTopics(topics, 3, [])).toEqual([]);
+  });
 });
 
 describe('enlaces contextuales en el cuerpo', () => {

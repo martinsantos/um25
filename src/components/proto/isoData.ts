@@ -305,7 +305,7 @@ export async function loadStories() {
     story.serviceCodes = classification.services;
     // Reviewed live identity plus the guarded 10903 → 3410 source crosswalk.
     if (story.id === 3410 && normalizeIdentity(story.client) === 'bodega caro' && completion?.title === 'Mantenimiento de un sistema de detección') story.serviceCodes = ['105'];
-    story.serviceCodes = correctUnsupportedServices(story.id, origin?.client || story.client, origin?.title || '', story.serviceCodes);
+    story.serviceCodes = correctUnsupportedServices(story.id, origin?.client || story.client, origin?.title || '', story.serviceCodes, origin?.summary);
     story.serviceCodes = addEvidenceBackedService(story.id, origin?.title || '', origin?.summary || '', story.serviceCodes);
     if (!story.serviceCodes.length && completion?.services) story.serviceCodes = [...completion.services];
     const verified = origin && verifiedCaseCorrection({ id: origin.id, client: origin.client, title: origin.title, summary: origin.summary, year: origin.year });

@@ -53,6 +53,7 @@ import { operationsSceneForCase } from "../../../../data/operationsScenes";
 import { technicalSceneForCase } from "../../../../data/technicalScenes";
 import {
   caseIntroduction,
+  caseAlternativesBySlug,
   publicCaseFor,
   publicCaseTitle,
   caseEquipmentFor,
@@ -66,11 +67,16 @@ export const prerender = false;
 const id = Number(Astro.params.id);
 const { stories } = await loadStories();
 const index = stories.findIndex((c) => c.id === id);
-if (index < 0) return Astro.rewrite('/404');
+if (index < 0) {
+  const matches = caseAlternativesBySlug(stories, Astro.params.slug || '');
+  if (matches.length) Astro.locals.caseRecoveryMatches = matches;
+  return Astro.rewrite('/404');
+}
 const c = stories[index];
 const caseDetail = publicCaseFor(c);
 const pageTitle = publicCaseTitle(c);
 if (Astro.params.slug !== c.slug) return Astro.redirect(c.href + Astro.url.search, 301);
+const selection = catalogCaseJourney(c, Astro.url.searchParams, stories);
 const candidates = services.filter(s => c.serviceCodes.includes(s.code)).map(service => ({
   service,
   references: Object.entries(serviceJourney[service.code]?.groups ?? {}).filter(([, group]) =>
@@ -83,13 +89,14 @@ const svcs = candidates.map(({ service, references }) => {
   const groups = service.code === '102' ? securityProvisionGroups(items) : groupServiceProvision(items);
   const reference = references.find(([title]) => groups.some(group => group.title === title));
   const query = new URLSearchParams({ desde: 'obra', antecedente: String(c.id) });
+  selection?.contact.forEach((value, key) => query.set(key, value));
   if (!reference) return { name: service.name, href: service.href + '?' + query + '#provision', provision: undefined };
   const [group] = reference;
   const destination = provisionDestination(service.code, group);
   query.set('grupo', group);
   return { name: service.name, href: service.href + '?' + query + '#' + destination.id, provision: destination.label };
 });
-const sectorHref = sectorWorkLink(c)?.href;
+const sectorHref = sectorWorkLink(c, selection?.contact)?.href;
 const months = [
   "",
   "enero",
@@ -123,11 +130,13 @@ const estadoVisible = enCurso ? "En curso" : c.documentedScope && c.estado === "
 const client = clientKey(c.client);
 const clientArchive = isNamedClient(c.client) && stories.some(s => s.id !== c.id && clientKey(s.client) === client)
   ? catalogHref({ cliente: c.client }) + '#obras-filtradas' : undefined;
-const selection = catalogCaseJourney(c, Astro.url.searchParams, stories);
 const homeJourney = homeProjectJourney(c, Astro.url.searchParams, stories);
 const relatedJourney = relatedCaseJourney(c, Astro.url.searchParams, stories);
-const journey = homeJourney || selection || relatedJourney || caseJourney(c, Astro.url.searchParams, stories);
+const sourceJourney = !homeJourney && !selection && !relatedJourney
+  ? caseJourney(c, Astro.url.searchParams, stories) : undefined;
+const journey = homeJourney || selection || relatedJourney || sourceJourney;
 Astro.locals.caseJourney = journey;
+Astro.locals.archiveReturnHref = selection?.href || relatedJourney?.archive?.href;
 const returnHref = journey?.href || '/antecedentes';
 const returnLabel = journey ? '← ' + journey.label : undefined;
 const neighborQuery = selection?.query || '';
@@ -135,11 +144,11 @@ const prev = selection?.prev;
 const next = selection?.next;
 const related = relatedCaseGroups(c, stories);
 const relatedArchive = selection ? { id: c.id, ...selection } : relatedJourney?.archive;
-const relatedQuery = homeJourney?.relatedQuery || relatedCaseQuery(c, relatedArchive);
+const relatedQuery = homeJourney?.relatedQuery || relatedCaseQuery(c, relatedArchive, sourceJourney?.contact);
 const photo = Boolean(c.image);
 const imageSet = variantes(c.image);
 const imageSrcset = srcsetDe(c.image);
-const imageSizes = "(max-width: 500px) calc(100vw - 40px), (max-width: 900px) 92vw, (max-width: 1520px) 52vw, 775px";
+const imageSizes = "(max-width: 500px) calc(100vw - 40px), (max-width: 900px) 92vw, (max-width: 1520px) 46vw, 690px";
 const photoAlt =
   photographForCase(c.id)?.context ||
   (caseImageDescriptions as Record<string, string>)[String(c.id)] ||
@@ -160,15 +169,14 @@ const catalogScene =
     : catalogSceneForCase(c);
 const accessProject = c.id === 3104;
 const showEquipment = scope.partes.length > 0 && !interventionScene && !equipmentScene && !hospitalScene;
+const compactInventory = showEquipment && c.id !== 3082 && scope.partes.length === 1;
+const inventoryLabel = c.id === 3082 ? "Fibra óptica" : compactInventory ? "Componente registrado" : "Componentes del proyecto";
 const showScene = Boolean(accessProject || residentialScene || hospitalScene || equipmentScene ||
   interventionScene || connectionScene || operationsScene || technicalScene || catalogScene);
 const sections = [
-  {
-    show: Boolean(caseDetail || showEquipment),
-    id: caseDetail ? "alcance-del-proyecto" : "alcance",
-    label: !caseDetail && scope.origen === "servicio" ? "Capacidades vinculadas" : "Qué se hizo",
-  },
-  { show: showScene, id: "flujo", label: accessProject ? "Ver la lectura de la credencial" : "Cómo funciona" },
+  { show: Boolean(caseDetail), id: "alcance-del-proyecto", label: "Qué se hizo" },
+  { show: showEquipment, id: "alcance", label: c.id === 3082 ? inventoryLabel : compactInventory ? "Componente" : "Componentes" },
+  { show: showScene, id: "flujo", label: accessProject ? "Lectura de credencial" : "Cómo funciona" },
   { show: related.length > 0, id: "obras-relacionadas", label: "Obras relacionadas" },
 ].filter(section => section.show);
 const ref = `UM-${c.id}`;
@@ -198,8 +206,7 @@ const seoTitle = caseSeo.title.includes(ref)
     {photo && <link rel="preload" as="image" href={c.image}
       imagesrcset={imageSrcset} imagesizes={imageSrcset ? imageSizes : undefined} fetchpriority="high" />}
     <style>
-      .project-actions { display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:8px; }
-      .project-actions a {min-height:44px;display:inline-flex;align-items:center;gap:6px;}
+      .project-action { margin-top:var(--s2); }
       .project-sections { border-top: 1px solid var(--line); }
       .project-sections ul {
         display: flex;
@@ -221,6 +228,25 @@ const seoTitle = caseSeo.title.includes(ref)
       }
       .project-sections a:is(:hover,:focus-visible) { color:var(--ink); text-decoration:underline; text-underline-offset:.22em; }
       .project-sections :global(svg) { flex: none; }
+      @media (max-width:600px) {
+        .project-sections ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 16px; }
+        .project-sections li:only-child { grid-column:1 / -1; }
+        .project-sections li:nth-child(n+3) { border-top:1px solid var(--line); }
+        .project-sections a { display:flex; justify-content:space-between; padding-block:6px; }
+      }
+      .inventario-breve { margin-block:var(--s3) var(--s4); scroll-margin-top:12px; }
+      .inventario-breve > .wrap {
+        display:grid;
+        grid-template-columns:minmax(0,4fr) minmax(0,7fr);
+        align-items:center;
+        gap:var(--s2) clamp(16px,3vw,48px);
+        padding-block:10px;
+        border-block:1px solid var(--line);
+      }
+      .inventario-breve h2 { font-size:clamp(1.15rem,2vw,1.5rem); line-height:1.22; }
+      @media (max-width:600px) {
+        .inventario-breve > .wrap { grid-template-columns:minmax(0,1fr); gap:4px; padding-block:12px; }
+      }
 
       .project-close {
         display:grid;
@@ -293,15 +319,20 @@ const seoTitle = caseSeo.title.includes(ref)
       .proyecto {
         padding-block: var(--s4) var(--s5);
         display: grid;
-        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-        gap: var(--s4) clamp(28px, 4vw, 72px);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: auto auto 1fr;
+        gap: var(--s2) clamp(28px, 4vw, 72px);
         align-items: start;
       }
-      .proyecto:not(.proyecto--sinfoto) > :is(.datos,.tabla) { grid-column: 2; }
+      .proyecto > :is(.project-identity,.project-sections,.tabla) { grid-column: 1; }
+      .project-visual {
+        min-width: 0;
+        grid-column: 2;
+        grid-row: 1 / 4;
+      }
+      .proyecto--sinfoto .project-visual { grid-column: auto; grid-row: auto; }
       .obra {
         margin: 0;
-        grid-column: 1;
-        grid-row: 1 / span 2;
         overflow: hidden;
         background: var(--bg-2);
       }
@@ -316,23 +347,23 @@ const seoTitle = caseSeo.title.includes(ref)
         font-size: 1rem;
         color: var(--ink-2);
       }
-      .datos {
-        display: grid;
-        gap: var(--s2);
-        align-content: start;
-      }
-      .datos h1 {
-        font-size: clamp(1.7rem, 2.6vw, 2.4rem);
+      .project-identity { min-width: 0; }
+      .project-identity h1 {
+        margin-bottom: 8px;
+        font-size: clamp(1.85rem, 3vw, 2.8rem);
+        line-height: 1.06;
+        letter-spacing: -.035em;
       }
       .quien { display: grid; justify-items: start; }
       .quien strong { font-size: 1.1rem; }
       .quien p { color: var(--ink-2); font-size: 1rem; }
       .quien p::first-letter { text-transform: uppercase; }
-      .datos .alcance h2 {
+      .project-identity .alcance h2 {
         margin-bottom: 6px;
         font-size: 1rem;
       }
-      .datos .resumen {
+      .project-identity > :is(.resumen, .alcance) { margin-top: var(--s2); }
+      .proyecto .resumen {
         color: var(--ink-2);
         font-size: 1.0625rem;
       }
@@ -351,23 +382,26 @@ const seoTitle = caseSeo.title.includes(ref)
       .tabla dt { color: var(--ink-2); font-size: .9375rem; }
       .tabla dd { display: flex; flex-wrap: wrap; gap: 0 14px; margin: 0; font-weight: 500; }
       .proyecto--sinfoto {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto;
         max-width: 72ch;
       }
       @media (max-width: 900px) {
         .proyecto {
-          grid-template-columns: 1fr;
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-rows: auto;
         }
         .hoja-cab {
           margin-top: 16px;
         }
         .proyecto {
-          gap: 24px;
-          padding-top: 24px;
+          gap: 16px;
+          padding-top: 20px;
         }
-        .proyecto:not(.proyecto--sinfoto) > :is(.datos,.tabla),
-        .obra { grid-column: auto; grid-row: auto; }
-        .datos h1 {
+        .proyecto > :is(.project-identity,.project-sections,.tabla),
+        .project-visual { grid-column: auto; grid-row: auto; }
+        .obra img { aspect-ratio: 16 / 10; }
+        .project-identity h1 {
           font-size: clamp(2rem, 7.5vw, 2.6rem);
           line-height: 1.08;
           font-weight: 600;
@@ -387,37 +421,31 @@ const seoTitle = caseSeo.title.includes(ref)
           <b aria-current="page">{ref}</b>
         </nav>
         <div class:list={["proyecto", { "proyecto--sinfoto": !photo }]}>
-          <div class="datos">
+          <header class="project-identity">
             <h1 data-contact-origin-title={`Proyecto ${ref} · ${pageTitle}`}>{pageTitle.replace(/\.$/, '')}<span class="dot">.</span></h1>
             <div class="quien">
               <strong>{clientArchive ? <a href={clientArchive} aria-label={`Ver antecedentes de ${c.client}`}>{c.client}</a> : c.client}</strong>
               {(periodo || estadoVisible) && <p>{[periodo, estadoVisible].filter(Boolean).join(" · ")}</p>}
             </div>
-            {
-              introduction && (c.documentedScope ? (
-                <section class="alcance">
-                  <h2>Alcance documentado</h2>
-                  <p class="resumen">{introduction}</p>
-                </section>
-              ) : (
+            {introduction && (!caseDetail && c.documentedScope ? (
+              <section class="alcance">
+                <h2>Alcance documentado</h2>
                 <p class="resumen">{introduction}</p>
-              ))
-            }
-            <div class="project-actions">
-              <a class={accessProject ? 'btn' : 'u'} href={contactHref}>
-                {accessProject ? 'Consultar por un acceso similar' : 'Consultar por una obra similar'} <span aria-hidden="true">→</span>
-              </a>
-            </div>
-            {sections.length > 0 && (
-              <nav class="project-sections" aria-label="En esta obra">
-                <ul>{sections.map(({ id, label }) => (
-                  <li><a href={`#${id}`}>{label}<ArrowDown size={15} aria-hidden="true" /></a></li>
-                ))}</ul>
-              </nav>
-            )}
-          </div>
-          {
-            photo && (
+              </section>
+            ) : <p class="resumen">{introduction}</p>)}
+            {sections.length > 0 && <a class="btn project-action" href={contactHref}>
+              {accessProject ? 'Consultar por un acceso similar' : 'Consultar por una obra similar'} <span aria-hidden="true">→</span>
+            </a>}
+          </header>
+          {sections.length > 0 && (
+            <nav class="project-sections" aria-label="En esta obra">
+              <ul>{sections.map(({ id, label }) => (
+                <li><a href={`#${id}`}>{label}<ArrowDown size={15} aria-hidden="true" /></a></li>
+              ))}</ul>
+            </nav>
+          )}
+          {photo && (
+            <div class="project-visual">
               <figure class="obra">
                 <img
                   src={c.image}
@@ -430,8 +458,8 @@ const seoTitle = caseSeo.title.includes(ref)
                   decoding="async"
                 />
               </figure>
-            )
-          }
+            </div>
+          )}
           {(c.sector || svcs.length > 0) && <dl class="tabla">
             {c.sector && <div>
               <dt>Sector</dt>
@@ -449,23 +477,18 @@ const seoTitle = caseSeo.title.includes(ref)
         </div>
       </div>
       <>
-        {accessProject && <CredentialSequence />}
         {caseDetail && <CasoEnDetalle caso={caseDetail} original={c.summary} />}
         {showEquipment && (
-          <section class="sec" id="alcance" tabindex="-1" aria-labelledby="titulo-equipos">
+          <section class={compactInventory ? "inventario-breve" : "sec"} id="alcance" tabindex="-1" aria-labelledby="titulo-equipos">
             <div class="wrap">
-              <div class="sec__head">
-                <h2 id="titulo-equipos">
-                  {scope.origen === "servicio"
-                    ? "Capacidades de los servicios vinculados"
-                    : c.documentedScope ? "Componentes y tareas del proyecto" : "Alcance documentado del proyecto"}
-                  <span class="dot">.</span>
-                </h2>
-              </div>
+              {compactInventory
+                ? <h2 id="titulo-equipos">{inventoryLabel}<span class="dot">.</span></h2>
+                : <div class="sec__head"><h2 id="titulo-equipos">{inventoryLabel}<span class="dot">.</span></h2></div>}
               <FichaIso story={c} />
             </div>
           </section>
         )}
+        {accessProject && <CredentialSequence />}
       </>
       {
         residentialScene ? (
@@ -486,6 +509,7 @@ const seoTitle = caseSeo.title.includes(ref)
           !accessProject && catalogScene && <CatalogScene content={catalogScene} />
         )
       }
+      <RelatedCases cover={c.image} groups={related} query={relatedQuery} serviceCodes={scope.partes.map(part => part.code)} />
       <div class="wrap">
         <section id="contacto" class:list={["project-close", { "project-close--single": !svcs.length }]} aria-labelledby="consulta-obra">
           <div>
@@ -521,7 +545,6 @@ const seoTitle = caseSeo.title.includes(ref)
           </nav>
         )}
       </div>
-      <RelatedCases cover={c.image} groups={related} query={relatedQuery} />
       {!selection && <div class="wrap"><nav class="case-return case-return__head" aria-label="Volver a los proyectos">
         <a href={returnHref} data-catalog-back>{returnLabel || '← Todos los antecedentes'}</a>
       </nav></div>}

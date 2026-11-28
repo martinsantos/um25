@@ -5,9 +5,10 @@ import type { Story } from './isoData';
 
 interface Props { work: Story }
 const { work } = Astro.props;
+const selection = Astro.locals.serviceWorkEnquiry?.archive || Astro.locals.sectorWorkEnquiry?.archive;
 ---
 <nav class="obra-origen" aria-label={`Obra de origen UM-${work.id}`}>
-  <a href={work.href}><ArrowLeft size={16} aria-hidden="true" /> Volver a la obra UM-{work.id}</a>
+  <a href={work.href + (selection?.query || '')}><ArrowLeft size={16} aria-hidden="true" /> Volver a la obra UM-{work.id}</a>
   <a href={pageContactLink(Astro)}>Consultar con esta referencia <ArrowRight size={16} aria-hidden="true" /></a>
 </nav>
 

@@ -1,7 +1,7 @@
 ---
-import { pageContactLink } from '../../lib/caseJourney';
+import { pageArchiveLink, pageContactLink } from '../../lib/caseJourney';
 import UMLogo from '../brand/UMLogo.astro';
-import { directoryReturnHref, NAV_SECTORS, NAV_SERVICES } from '../../data/navigation';
+import { directoryReturnHref, navigationCurrent, NAV_SECTORS, NAV_SERVICES } from '../../data/navigation';
 import { SERVICE_NAV_MEDIA, SECTOR_NAV_MEDIA } from '../../data/navigationMedia';
 import { shellLocale, shellRoutes, shellServiceCopy, shellSectorCopy } from '../../config/i18nShell';
 /** Cabecera comercial UMSA: marca, navegación principal (con mega-menú de
@@ -26,26 +26,17 @@ const navItems: { href: string; label: string; mega?: 'servicios' | 'sectores' }
 const moreItems = [
   { href: routes.about, label: lang === 'en' ? 'About' : 'Nosotros' },
   { href: routes.cctv, label: lang === 'en' ? 'UMSA CCTV AI (ES)' : 'UMSA CCTV AI' },
-  { href: routes.certifications, label: lang === 'en' ? t.destinationLabel('Technical documentation') : 'Certificaciones' },
+  { href: lang === 'en' ? '/documentacion' : routes.certifications, label: lang === 'en' ? t.destinationLabel('Technical documentation') : 'Certificaciones' },
   { href: routes.contact, label: lang === 'en' ? 'Contact' : 'Contacto' },
 ];
 
-const isActive = (href: string) => {
-  let clean = currentPath.replace(/\/$/, '') || '/';
-  const target = href.replace(/\/$/, '') || '/';
-  const matchesPath = (path: string, base: string) => path === base || path.startsWith(`${base}/`);
-  if (target === '/' || target === '/en') return clean === target;
-  if (target === '/sectores' && ['/software', '/seguridad-electronica'].includes(clean)) return true;
-  const service = target.match(/^\/servicios\/(10[1-8])(?:\/|$)/);
-  if (service) return matchesPath(clean, `/servicios/${service[1]}`);
-  // Los destinos históricos /bodegas, etc. conservan su selección en /sectores/bodegas.
-  if (target !== '/sectores' && !target.startsWith('/sectores/')) clean = clean.replace(/^\/sectores\//, '/');
-  return matchesPath(clean, target);
+const currentMarker = (href: string) => navigationCurrent(href, currentPath);
+const isActive = (href: string) => Boolean(currentMarker(href));
+const navHref = (href: string) => {
+  if (href === routes.projects) return pageArchiveLink(Astro);
+  if (href === routes.blog && Astro.locals.blogReturnHref) return Astro.locals.blogReturnHref;
+  return directoryReturnHref(href, currentPath);
 };
-
-const currentMarker = (href: string) => isActive(href)
-  ? (href === (currentPath.replace(/\/$/, '') || '/') ? 'page' : 'location')
-  : undefined;
 
 const mobileCatalogs = {
   servicios: {
@@ -122,7 +113,7 @@ const mobileCatalogs = {
             </div>
           </div>
         ) : (
-          <a href={item.href} class:list={['um-ops-nav__link', { 'is-active': isActive(item.href) }]} aria-current={currentMarker(item.href)}>
+          <a href={navHref(item.href)} class:list={['um-ops-nav__link', { 'is-active': isActive(item.href) }]} aria-current={currentMarker(item.href)}>
             {item.label}
           </a>
         ))}
@@ -130,11 +121,7 @@ const mobileCatalogs = {
       </nav>
 
 
-      {lang === 'en' ? (
-        <a data-contact-follow href={pageContactLink(Astro, routes.contact)} class="um-ops-cta">{t.nav.contact}</a>
-      ) : (
-        <a data-contact-follow href={pageContactLink(Astro)} class="um-ops-cta">Contactar</a>
-      )}
+      <a data-contact-follow href={pageContactLink(Astro, routes.contact)} class="um-ops-cta" aria-current={currentMarker(routes.contact)}>{t.nav.contact}</a>
 
       <button
         id="menuToggle"
@@ -157,7 +144,7 @@ const mobileCatalogs = {
           <nav aria-label={lang === 'en' ? 'Main navigation' : 'Navegación principal'}>
             <ul>
               {[...navItems, ...moreItems].map(item => (
-                <li><a href={item.href === routes.contact ? pageContactLink(Astro, routes.contact) : directoryReturnHref(item.href, currentPath)}
+                <li><a href={item.href === routes.contact ? pageContactLink(Astro, routes.contact) : navHref(item.href)}
                   aria-current={currentMarker(item.href)}>{item.label}</a></li>
               ))}
               <li><a href={alternate} hreflang={alternateLang} lang={alternateLang}>{t.lang.switchTo}</a></li>
@@ -189,16 +176,23 @@ const mobileCatalogs = {
           <li>
             {catalog ? (
               <>
-                <button type="button" class:list={['um-ops-mobile__row', { 'is-active': current }]}
-                  data-mobile-group-toggle data-menu-current={current || undefined} aria-expanded="false" aria-controls={'mobile-' + item.mega}
-                  aria-labelledby={'mobile-label-' + item.mega}
-                  aria-describedby={currentEntry ? 'mobile-current-' + item.mega : undefined}>
-                  <span>
-                    <span id={'mobile-label-' + item.mega}>{item.label}</span>
-                    {currentEntry && <small id={'mobile-current-' + item.mega}>{currentEntry.name}</small>}
-                  </span>
-                  <svg class="um-ops-mobile__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
-                </button>
+                <div class="um-ops-mobile__split">
+                  <a href={directoryReturnHref(item.href, currentPath)} class:list={['um-ops-mobile__row', { 'is-active': current }]}
+                    data-menu-current={current || undefined} aria-current={currentMarker(item.href)}>
+                    <span>
+                      {item.label}
+                      {currentEntry && <small>{currentEntry.name}</small>}
+                    </span>
+                  </a>
+                  <button type="button" class="um-ops-mobile__browse" data-mobile-group-toggle
+                    aria-expanded="false" aria-controls={'mobile-' + item.mega}
+                    aria-label={lang === 'en'
+                      ? (item.mega === 'servicios' ? 'Browse individual services' : 'Browse individual industries')
+                      : `Ver fichas de ${item.label.toLowerCase()}`}>
+                    <span>{lang === 'en' ? 'Browse' : 'Fichas'}</span>
+                    <svg class="um-ops-mobile__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+                  </button>
+                </div>
                 <div id={'mobile-' + item.mega} data-mobile-catalog-panel hidden>
                   <a class="um-ops-mobile__all" href={directoryReturnHref(item.href, currentPath)} aria-current={currentMarker(item.href)}>
                     {catalog.all} <span aria-hidden="true">→</span>
@@ -212,7 +206,7 @@ const mobileCatalogs = {
                 </div>
               </>
             ) : (
-              <a href={item.href} class:list={['um-ops-mobile__row', { 'is-active': current }]}
+              <a href={navHref(item.href)} class:list={['um-ops-mobile__row', { 'is-active': current }]}
                 data-menu-current={current || undefined} aria-current={currentMarker(item.href)}>{item.label}</a>
             )}
           </li>
@@ -223,17 +217,13 @@ const mobileCatalogs = {
     <ul class="um-ops-mobile__secondary">
       {moreItems.filter((item) => item.href !== routes.contact).map((item) => (
         <li>
-          <a href={item.href} class:list={[{ 'is-active': isActive(item.href) }]} aria-current={currentMarker(item.href)}>
+          <a href={item.href} class:list={[{ 'is-active': isActive(item.href) }]} data-menu-current={isActive(item.href) || undefined} aria-current={currentMarker(item.href)}>
             {item.label}
           </a>
         </li>
       ))}
     </ul>
     <div class="um-ops-mobile__foot">
-      <a data-contact-follow href={pageContactLink(Astro, routes.contact)} class="um-ops-mobile__cta">
-        {t.nav.contact}
-        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
-      </a>
       <p>{t.mobile.hours} · <a href={alternate} hreflang={alternateLang} lang={alternateLang}>{t.lang.switchTo}</a></p>
     </div>
   </nav>
@@ -339,8 +329,11 @@ const mobileCatalogs = {
     position: static;
     align-self: stretch;
     display: flex;
+    flex-wrap: wrap;
+    min-width: 0;
     align-items: center;
-    justify-content: center;
+    align-content: center;
+    justify-content: flex-end;
     gap: 2px;
     margin-left: auto;
   }
@@ -423,8 +416,7 @@ const mobileCatalogs = {
     transition: transform 0.18s ease;
   }
 
-  .um-ops-mega:hover .um-ops-mega__toggle,
-  .um-ops-mega.is-open .um-ops-mega__toggle,
+  .um-ops-mega:is(.is-open, :not([data-interactive]):hover) .um-ops-mega__toggle,
   .um-ops-mega__toggle:focus-visible {
     color: #fff;
   }
@@ -438,16 +430,14 @@ const mobileCatalogs = {
     outline-offset: 2px;
   }
 
-  .um-ops-mega:hover .um-ops-mega__link,
-  .um-ops-mega.is-open .um-ops-mega__link {
+  .um-ops-mega:is(.is-open, :not([data-interactive]):hover) .um-ops-mega__link {
     color: #fff;
   }
 
   /* El subrayado cubre texto y flecha juntos: sale del link (que ya está
      posicionado) y se estira sobre el botón de la flecha. .um-ops-mega NO se
      posiciona: el panel tiene que anclarse al ancho completo del header. */
-  .um-ops-mega:hover .um-ops-mega__link::after,
-  .um-ops-mega.is-open .um-ops-mega__link::after {
+  .um-ops-mega:is(.is-open, :not([data-interactive]):hover) .um-ops-mega__link::after {
     content: "";
     position: absolute;
     left: 15px;
@@ -928,8 +918,7 @@ const mobileCatalogs = {
     padding-left: 18px;
   }
 
-  /* Menú móvil: panel a pantalla completa bajo la cabecera, con jerarquía
-     primaria/secundaria, CTA fijo al pie y scroll de fondo bloqueado. */
+  /* El menú tiene su propio scroll y deja visible el contacto de la cabecera. */
   .um-ops-mobile {
     position: fixed;
     inset: var(--um-ops-header-h, 63px) 0 0 0;
@@ -940,19 +929,15 @@ const mobileCatalogs = {
     border-top: 1px solid rgba(255,255,255,0.1);
     overflow-y: auto;
     overscroll-behavior: contain;
-    animation: um-ops-menu-in 240ms cubic-bezier(.2,.8,.2,1);
   }
 
   .um-ops-mobile[hidden] {
     display: none;
   }
 
-  @keyframes um-ops-menu-in {
-    from { opacity: 0; transform: translateY(-8px); }
-    to { opacity: 1; transform: none; }
-  }
-
   .um-ops-mobile__inner {
+    container-type: inline-size;
+    overflow-wrap: anywhere;
     display: flex;
     flex: 1 0 auto;
     flex-direction: column;
@@ -995,6 +980,42 @@ const mobileCatalogs = {
     line-height: 1.3;
     letter-spacing: 0;
   }
+
+  .um-ops-mobile__split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+
+  .um-ops-mobile__split .um-ops-mobile__row { border-bottom: 0; }
+  .um-ops-mobile__split .um-ops-mobile__row > span { min-width: 0; }
+
+  @container (max-width: 16em) {
+    .um-ops-mobile__split { grid-template-columns: minmax(0, 1fr); }
+    .um-ops-mobile__split .um-ops-mobile__browse {
+      justify-self: start;
+      padding-inline: 0 12px;
+      border-inline-start: 0;
+    }
+  }
+
+  .um-ops-mobile__browse {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding-inline: 12px 4px;
+    min-height: 48px;
+    border: 0;
+    border-inline-start: 1px solid rgba(255,255,255,.12);
+    background: transparent;
+    color: #d4d4d8;
+    font-size: .9375rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .um-ops-mobile__browse:hover { color: #fff; }
+  .um-ops-mobile__browse:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
 
   .um-ops-mobile__chevron {
     flex: none;
@@ -1080,21 +1101,22 @@ const mobileCatalogs = {
 
   .um-ops-mobile__switch[hidden] { display: none; }
   .um-ops-mobile__switch {
-    position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
     gap: 6px; padding-block: 6px; background: #0a0a0b; border-bottom: 1px solid #414145;
   }
-  .um-ops-mobile__switch div { display: flex; }
+  .um-ops-mobile__switch div { display: flex; flex-wrap: wrap; min-width: 0; }
   .um-ops-mobile__switch button {
-    min-height: 44px; padding-inline: 10px; background: transparent; border: 0;
-    color: #d4d4d8; font: inherit; font-weight: 600; cursor: pointer;
+    min-height: 44px; max-width: 100%; padding-inline: 10px; background: transparent; border: 0;
+    color: #d4d4d8; font: inherit; font-weight: 600; overflow-wrap: anywhere; cursor: pointer;
   }
   .um-ops-mobile__switch button[data-menu-index] { padding-left: 0; }
   .um-ops-mobile__switch button[aria-pressed="true"] { color: #fff; border-bottom: 2px solid #dc2626; }
   .um-ops-mobile__switch button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
-  /* Dejá sitio para el selector fijo al enfocar cualquier enlace del catálogo. */
-  .um-ops-mobile[data-browsing] { scroll-padding-block-start: 64px; }
+  /* Los enlaces dejan sitio para el selector fijo cuando reciben foco. */
+  .um-ops-mobile__all,
+  .um-ops-mobile__destinations a { scroll-margin-block-start: calc(var(--um-mobile-switch-height, 56px) + 8px); }
   .um-ops-mobile[data-browsing] .um-ops-mobile__primary > li:not([data-selected]),
-  .um-ops-mobile[data-browsing] :is(.um-ops-mobile__label, .um-ops-mobile__secondary, .um-ops-mobile__foot, [data-mobile-group-toggle]) { display: none; }
+  .um-ops-mobile[data-browsing] :is(.um-ops-mobile__label, .um-ops-mobile__secondary, .um-ops-mobile__foot, .um-ops-mobile__split) { display: none; }
 
   @media (min-width: 640px) {
     .um-ops-mobile__destinations { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
@@ -1102,25 +1124,9 @@ const mobileCatalogs = {
   }
 
   .um-ops-mobile__foot {
-    margin-top: auto;
-    padding-top: 32px;
-  }
-
-  .um-ops-mobile__cta {
-    display: flex;
-    min-height: 52px;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    background: #dc2626;
-    color: #fff;
-    font-size: 1.0625rem;
-    font-weight: 700;
-    text-decoration: none;
-  }
-
-  .um-ops-mobile__cta:active {
-    background: #b91c1c;
+    margin-top: 24px;
+    padding-top: 4px;
+    border-top: 1px solid rgba(255,255,255,.12);
   }
 
   .um-ops-mobile__foot p {
@@ -1128,7 +1134,7 @@ const mobileCatalogs = {
     color: #a1a1aa;
     font-size: var(--x-fs-meta);
     line-height: 1.45;
-    text-align: center;
+    text-align: start;
   }
 
   .um-ops-mobile__foot p a {
@@ -1192,26 +1198,33 @@ const mobileCatalogs = {
   }
 
   @media (max-width: 760px) {
+    .um-ops-header__row { gap: 8px; }
+
     .um-ops-cta {
-      display: none;
+      flex: none;
+      padding-inline: 10px;
+      font-size: .9375rem;
     }
 
-    .um-ops-lang {
-      margin-left: auto;
-      margin-right: 4px;
-    }
+    .um-ops-menu-toggle { margin-left: 0; }
 
-    .um-ops-menu-toggle {
-      margin-left: auto;
-    }
-
-    .um-ops-container {
-      width: min(var(--um-container-wide), calc(100% - (var(--um-page-gutter) * 2)));
-    }
+    :global(html:not(.um-ops-menu-open) body:has(.um-tabbar)) .um-ops-cta { display: none; }
+    :global(html:not(.um-ops-menu-open) body:has(.um-tabbar)) .um-ops-menu-toggle { margin-left: auto; }
 
     .um-ops-logo {
-      /* Dejá libres el botón y la separación de cabecera al ampliar texto. */
-      font-size: min(clamp(1.05rem, 5vw, 1.28rem), calc((100vw - 2 * var(--um-page-gutter, 20px) - 56px) / 10.7));
+      display: flex;
+      flex: 0 1 auto;
+      min-width: 0;
+      min-height: 44px;
+      align-items: center;
+      padding-block: 0;
+      margin-block: 0;
+      font-size: clamp(1.05rem, 5vw, 1.28rem);
+    }
+
+    .um-ops-logo :global(.um-logo) {
+      width: 10.684em;
+      height: auto;
     }
 
     .um-ops-ticker {
@@ -1220,11 +1233,6 @@ const mobileCatalogs = {
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .um-ops-mobile {
-      animation: none;
-      transition: none;
-    }
-
     .um-ops-ticker__track,
     .um-ops-tag i::before,
     .um-ops-ticker__badge i::before {
@@ -1242,54 +1250,75 @@ const mobileCatalogs = {
     menuToggle.dataset.bound = 'true';
 
     // Un solo estado visible para puntero, teclado y lector de pantalla.
-    const megas = [...document.querySelectorAll<HTMLElement>('.um-ops-mega')];
-    const closeMegas = (except?: HTMLElement) => {
-      megas.forEach((m) => {
-        if (m === except) return;
-        m.classList.remove('is-open');
-        m.querySelector<HTMLButtonElement>('.um-ops-mega__toggle')?.setAttribute('aria-expanded', 'false');
+    const megas = [...header.querySelectorAll<HTMLElement>('.um-ops-mega')].flatMap(container => {
+      const toggle = container.querySelector<HTMLButtonElement>('.um-ops-mega__toggle');
+      const panel = container.querySelector<HTMLElement>('.um-ops-mega__panel');
+      return toggle && panel ? [{ container, toggle, panel }] : [];
+    });
+    type Mega = (typeof megas)[number];
+    let activeMega: Mega | undefined;
+    let pointerPreview = false;
+    function showMega(mega: Mega, visible: boolean) {
+      mega.container.classList.toggle('is-open', visible);
+      mega.toggle.setAttribute('aria-expanded', String(visible));
+      mega.panel.inert = !visible;
+    }
+    function selectMega(mega?: Mega, preview = false) {
+      if (activeMega && activeMega !== mega) showMega(activeMega, false);
+      activeMega = mega;
+      pointerPreview = preview;
+      if (mega) showMega(mega, true);
+    }
+    megas.forEach(mega => {
+      const { container, toggle, panel } = mega;
+      container.dataset.interactive = 'true';
+      panel.inert = true;
+      toggle.addEventListener('click', () => {
+        selectMega(activeMega === mega && !pointerPreview ? undefined : mega);
       });
-    };
-    megas.forEach((mega) => {
-      const toggle = mega.querySelector<HTMLButtonElement>('.um-ops-mega__toggle');
-      const link = mega.querySelector<HTMLAnchorElement>('.um-ops-mega__link');
-      if (!toggle) return;
-      mega.dataset.interactive = 'true';
-      let hoverOnly = false;
-      const setOpen = (open: boolean, hovered = false) => {
-        hoverOnly = open && hovered;
-        if (open) closeMegas(mega);
-        mega.classList.toggle('is-open', open);
-        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      };
-      toggle.addEventListener('click', event => setOpen((event.detail > 0 && hoverOnly) || !mega.classList.contains('is-open')));
-      link?.addEventListener('keydown', (event) => {
-        if (event.key === 'ArrowDown') { event.preventDefault(); setOpen(true); mega.querySelector<HTMLAnchorElement>('.um-ops-mega__grid a')?.focus(); }
+      container.querySelector<HTMLAnchorElement>('.um-ops-mega__link')?.addEventListener('keydown', event => {
+        if (event.key !== 'ArrowDown') return;
+        event.preventDefault();
+        selectMega(mega);
+        panel.querySelector<HTMLAnchorElement>('.um-ops-mega__grid a')?.focus();
       });
-      mega.addEventListener('focusout', (event) => {
-        const next = event.relatedTarget as Node | null;
-        if (next && !mega.contains(next)) setOpen(false);
+      container.addEventListener('focusout', event => {
+        if (activeMega === mega && event.relatedTarget instanceof Node && !container.contains(event.relatedTarget)) {
+          selectMega();
+        }
       });
-      mega.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse' && !mega.classList.contains('is-open')) setOpen(true, true); });
-      mega.addEventListener('pointerleave', event => {
-        if (event.pointerType === 'mouse' && !mega.querySelector('.um-ops-mega__panel')?.contains(document.activeElement)) setOpen(false);
+      container.addEventListener('pointerenter', event => {
+        if (event.pointerType !== 'mouse' || activeMega === mega) return;
+        if (!activeMega || (pointerPreview && !activeMega.panel.contains(document.activeElement))) {
+          selectMega(mega, true);
+        }
+      });
+      container.addEventListener('pointerleave', event => {
+        if (event.pointerType === 'mouse' && activeMega === mega && pointerPreview && !panel.contains(document.activeElement)) {
+          selectMega();
+        }
       });
     });
     document.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape') return;
-      const opened = megas.find(m => m.classList.contains('is-open'));
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      const opened = activeMega;
       if (!opened) return;
-      event.preventDefault();
-      const restoreFocus = opened.contains(document.activeElement);
-      closeMegas();
-      if (restoreFocus) opened.querySelector<HTMLButtonElement>('.um-ops-mega__toggle')?.focus();
+      const restoreFocus = opened.container.contains(document.activeElement);
+      selectMega();
+      if (restoreFocus) {
+        event.preventDefault();
+        opened.toggle.focus();
+      }
     });
     document.addEventListener('click', (event) => {
-      if (!megas.some((m) => m.contains(event.target as Node))) closeMegas();
+      if (activeMega && event.target instanceof Node && !activeMega.container.contains(event.target)) selectMega();
     });
 
     const root = document.documentElement;
     const desktop = matchMedia('(min-width: 1111px)');
+    const measureHeader = () => root.style.setProperty('--um-ops-header-h', `${header.offsetHeight}px`);
+    measureHeader();
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(measureHeader).observe(header);
     const focusables = () => [
       ...header.querySelectorAll<HTMLElement>('a[href], button'),
       ...mobileMenu.querySelectorAll<HTMLElement>('a[href], button'),
@@ -1302,20 +1331,25 @@ const mobileCatalogs = {
     const suspended = new Set<HTMLElement>();
     const openMenu = () => {
       savedY = scrollY;
-      root.style.setProperty('--um-ops-header-h', `${Math.max(0, Math.round(header.getBoundingClientRect().bottom))}px`);
+      measureHeader();
       mobileMenu.removeAttribute('hidden');
       root.classList.add('um-ops-menu-open');
       rootScroll = 0;
       selectCatalog();
+      catalogScroll.clear();
       for (const el of outside()) {
         if (el.inert) continue;
         el.inert = true;
         suspended.add(el);
       }
+      window.dispatchEvent(new Event('umsa:menu-visibility'));
       menuToggle.setAttribute('aria-expanded', 'true');
       menuToggle.setAttribute('aria-label', menuToggle.dataset.labelClose || 'Cerrar menú');
-      const active = mobileMenu.querySelector<HTMLElement>('[data-menu-current]');
-      (active || mobileMenu.querySelector<HTMLElement>('.um-ops-mobile__row'))?.focus({ preventScroll: true });
+      const active = mobileMenu.querySelector<HTMLElement>('[data-menu-current]')
+        || header.querySelector<HTMLElement>('.um-ops-cta[aria-current]')
+        || mobileMenu.querySelector<HTMLElement>('.um-ops-mobile__row');
+      active?.focus({ preventScroll: true });
+      if (active && mobileMenu.contains(active)) active.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     };
     const closeMenu = (restoreFocus = false) => {
       if (!isOpen()) return;
@@ -1324,17 +1358,27 @@ const mobileCatalogs = {
       suspended.forEach(el => { el.inert = false; });
       suspended.clear();
       if (Math.abs(scrollY - savedY) > 1) scrollTo({ top: savedY, behavior: 'instant' as ScrollBehavior });
+      window.dispatchEvent(new Event('umsa:menu-visibility'));
       menuToggle.setAttribute('aria-expanded', 'false');
       menuToggle.setAttribute('aria-label', menuToggle.dataset.labelOpen || 'Abrir menú');
       if (restoreFocus) menuToggle.focus({ preventScroll: true });
     };
 
     const catalogs = mobileMenu.querySelector<HTMLElement>('[data-menu-catalogs]')!;
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => {
+        if (catalogs.offsetHeight) mobileMenu.style.setProperty('--um-mobile-switch-height', `${catalogs.offsetHeight}px`);
+      }).observe(catalogs);
+    }
     const groupButtons = [...mobileMenu.querySelectorAll<HTMLButtonElement>('[data-mobile-group-toggle]')];
     const switches = [...catalogs.querySelectorAll<HTMLButtonElement>('[data-menu-catalog]')];
     let rootScroll = 0;
+    const catalogScroll = new Map<HTMLButtonElement, number>();
+    const currentCatalog = () => groupButtons.find(button => button.getAttribute('aria-expanded') === 'true');
     const selectCatalog = (selected?: HTMLButtonElement) => {
-      if (selected && !mobileMenu.hasAttribute('data-browsing')) rootScroll = mobileMenu.scrollTop;
+      const previous = currentCatalog();
+      if (previous) catalogScroll.set(previous, mobileMenu.scrollTop);
+      else if (selected) rootScroll = mobileMenu.scrollTop;
       mobileMenu.toggleAttribute('data-browsing', Boolean(selected));
       catalogs.hidden = !selected;
       for (const button of groupButtons) {
@@ -1348,12 +1392,13 @@ const mobileCatalogs = {
         button.setAttribute('aria-pressed', String(active));
         if (active) button.focus({ preventScroll: true });
       }
-      mobileMenu.scrollTop = selected ? 0 : rootScroll;
+      mobileMenu.scrollTop = selected ? catalogScroll.get(selected) ?? 0 : rootScroll;
     };
     const menuIndex = () => {
-      const from = groupButtons.find(button => button.getAttribute('aria-expanded') === 'true');
+      const from = currentCatalog();
       selectCatalog();
       from?.focus({ preventScroll: true });
+      from?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     };
     groupButtons.forEach(button => button.addEventListener('click', () => selectCatalog(button)));
     switches.forEach(button => button.addEventListener('click', () => {
@@ -1366,7 +1411,15 @@ const mobileCatalogs = {
       if (!isOpen() || event.defaultPrevented || event.button !== 0 ||
           event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
-      if (link && (!link.target || link.target === '_self') && !link.hasAttribute('download')) closeMenu();
+      if (!link || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
+      if (event.detail === 0) {
+        const destination = new URL(link.href);
+        if (destination.origin === location.origin &&
+            (destination.pathname !== location.pathname || destination.search !== location.search)) {
+          history.replaceState({ ...history.state, umsaMobileMenuReturn: true }, '');
+        }
+      }
+      closeMenu();
     };
     header.addEventListener('click', closeOnNavigation);
     mobileMenu.addEventListener('click', closeOnNavigation);
@@ -1392,7 +1445,7 @@ const mobileCatalogs = {
     });
     desktop.addEventListener('change', (event) => {
       const focused = document.activeElement === document.body ? lastNavigationFocus : document.activeElement;
-      closeMegas();
+      selectMega();
       if (event.matches) {
         const mobilePanel = focused?.closest('[data-mobile-catalog-panel]')?.id || focused?.getAttribute('aria-controls');
         const catalog = mobilePanel?.match(/^mobile-(servicios|sectores)$/)?.[1];
@@ -1408,7 +1461,18 @@ const mobileCatalogs = {
         menuToggle.focus({ preventScroll: true });
       }
     });
-    addEventListener('pageshow', () => closeMenu());
+    addEventListener('pageshow', (event) => {
+      closeMenu();
+      if (!history.state?.umsaMobileMenuReturn) return;
+      const state = { ...history.state };
+      delete state.umsaMobileMenuReturn;
+      history.replaceState(state, '');
+      const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+      if (!desktop.matches && (event.persisted || navigation?.type === 'back_forward') &&
+          document.activeElement === document.body) {
+        menuToggle.focus({ preventScroll: true });
+      }
+    });
     addEventListener('popstate', () => closeMenu());
   };
 

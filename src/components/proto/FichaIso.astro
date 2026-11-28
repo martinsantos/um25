@@ -15,7 +15,7 @@ const byCode = new Map(services.map((s) => [s.code, s.name]));
   story.id === 3082 ? (
     <FunctionalScene kind="fiber" />
   ) : (
-    <div class="fiso fiso--scope fiso--functional">
+    <div class:list={["fiso", "fiso--scope", "fiso--functional", { "fiso--single": partes.length === 1 }]}>
       <div class="fiso__lista">
         <Partes
           items={partes.map((p) => ({
@@ -46,6 +46,20 @@ const byCode = new Map(services.map((s) => [s.code, s.name]));
   .fiso--functional :global(.partes .parte) {
     width: 96px;
     height: 96px;
+  }
+  .fiso--single :global(.partes) {
+    grid-template-columns:minmax(0,1fr);
+    border:0;
+  }
+  .fiso--single :global(.partes li) {
+    grid-template-columns:88px minmax(0,1fr);
+    min-height:88px;
+    padding-block:0;
+    border:0;
+  }
+  .fiso--single :global(.partes .parte) {
+    width:88px;
+    height:88px;
   }
   @media (max-width: 600px) {
     .fiso--functional :global(.partes) {
