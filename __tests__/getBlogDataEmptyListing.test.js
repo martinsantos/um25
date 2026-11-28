@@ -63,6 +63,35 @@ describe('fetchBlogListing', () => {
     await expect(fetchBlogListing(2)).resolves.toEqual({ posts: [], total: 1 });
   });
 
+  test.each([
+    [200, { data: [] }, 'missing'],
+    [200, { data: null }, 'unavailable'],
+    [200, { data: [{ slug: 'otra-nota', titulo: 'Otra nota' }] }, 'unavailable'],
+    [403, { data: [] }, 'unavailable'],
+    [429, { data: [] }, 'unavailable'],
+    [503, { errors: [{ message: 'Offline' }] }, 'unavailable'],
+  ])('classifies the note lookup with CMS status %s and payload %j', async (status, payload, expected) => {
+    jest.doMock('../src/config/runtime', () => ({
+      allowMockBlogFallback: () => false,
+      allowPublicBlogFallback: () => false,
+      getDirectusInternalUrl: () => 'https://directus.test',
+      getDirectusToken: () => '',
+      getPublicSiteUrl: () => 'https://www.ultimamilla.com.ar',
+    }));
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: status === 200, status, json: async () => payload,
+    });
+    const { lookupBlogPost } = require('../src/utils/getBlogData');
+    await expect(lookupBlogPost('nota-tecnica')).resolves.toEqual({ status: expected });
+  });
+
+  test('rejects a malformed note URL before consulting the CMS', async () => {
+    global.fetch = jest.fn();
+    const { lookupBlogPost } = require('../src/utils/getBlogData');
+    await expect(lookupBlogPost('__invalid_note__')).resolves.toEqual({ status: 'missing' });
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
   test('public fallback keeps the article cover instead of a cached social thumbnail', async () => {
     jest.doMock('../src/config/runtime', () => ({
       allowMockBlogFallback: () => false,

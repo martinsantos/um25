@@ -306,7 +306,11 @@ async function fetchBlogListingRaw(
   }
 }
 
-async function fetchBlogPostRaw(slug: string): Promise<EntradaBlog | null> {
+type BlogPostLookup = { status: 'published'; post: EntradaBlog } | { status: 'missing' | 'unavailable' };
+
+async function fetchBlogPostRaw(slug: string): Promise<BlogPostLookup> {
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(slug)) return { status: 'missing' };
+  let verifiedAbsent = false;
   try {
     const params = new URLSearchParams();
     addVisibleBlogStatusFilter(params, new Date(), 'filter[_and][0]');
@@ -314,17 +318,24 @@ async function fetchBlogPostRaw(slug: string): Promise<EntradaBlog | null> {
     params.set('limit', '1');
     params.set('fields', '*');
     const res = await directusFetch(`${DIRECTUS_URL}/items/blog_posts?${params.toString()}`);
+    if (!res.ok) throw new Error('Directus blog post request failed');
     const data = await res.json();
-    const post = (data.data || [])[0] as EntradaBlog | undefined;
-    if (post) return preserveBlogPostCovers([post])[0] as EntradaBlog;
-    throw new Error('not found');
+    if (!Array.isArray(data?.data)) throw new Error('Directus blog post returned an invalid payload');
+    const post = data.data[0] as EntradaBlog | undefined;
+    if (post?.slug === slug && typeof post.titulo === 'string' && post.titulo.trim()) {
+      return { status: 'published', post: preserveBlogPostCovers([post])[0] as EntradaBlog };
+    }
+    verifiedAbsent = data.data.length === 0;
   } catch {
-    const publicPost = await fetchPublicBlogPost(slug);
-    if (publicPost) return publicPost;
-
-    if (!allowMockBlogFallback()) return null;
-    return MOCK_POSTS.find(p => p.slug === slug) || null;
+    // A network error, denied access or an invalid payload cannot confirm absence.
   }
+
+  const publicPost = await fetchPublicBlogPost(slug);
+  if (publicPost) return { status: 'published', post: publicPost };
+
+  const mock = allowMockBlogFallback() && MOCK_POSTS.find(post => post.slug === slug);
+  return mock ? { status: 'published', post: mock }
+    : { status: verifiedAbsent ? 'missing' : 'unavailable' };
 }
 
 async function fetchBlogBandRaw(limit = 3): Promise<EntradaBlog[]> {
@@ -422,9 +433,14 @@ export async function fetchBlogListing(page = 1, limit = 10, categoria?: string)
   const listing = await fetchBlogListingRaw(page, limit, categoria);
   return { ...listing, posts: listing.posts.map(correctBlogEditorial) };
 }
+export async function lookupBlogPost(slug: string): Promise<BlogPostLookup> {
+  const lookup = await fetchBlogPostRaw(slug);
+  return lookup.status === 'published' ? { status: 'published', post: correctBlogEditorial(lookup.post) } : lookup;
+}
+
 export async function fetchBlogPost(slug: string) {
-  const post = await fetchBlogPostRaw(slug);
-  return post ? correctBlogEditorial(post) : null;
+  const lookup = await lookupBlogPost(slug);
+  return lookup.status === 'published' ? lookup.post : null;
 }
 export async function fetchBlogBand(limit = 3) {
   return (await fetchBlogBandRaw(limit)).filter(post => isCanonicalBlogSlug(post.slug)).map(correctBlogEditorial);
