@@ -4,6 +4,7 @@
 // servicios, sede y urgencia se suman al mensaje y el tema viaja como originIntent,
 // que el mail usa como asunto.
 import { journeyContext, serviceJourney } from '../../data/propuesta/recorrido';
+import { wineryZoneForCase } from '../../data/propuesta/wineryZones';
 import { CircleCheck } from 'lucide-astro';
 import { shellServiceCopy } from '../../config/i18nShell';
 import { casoDeConsulta } from '../proto/relato';
@@ -21,6 +22,7 @@ import { relatedCaseJourney } from '../proto/relatedCaseGroups';
 import { caseJourney, contactPanelReturn } from '../../lib/caseJourney';
 import { budgetSelections } from '../../data/budgetBrief';
 import { datasheetSource } from '../../utils/datasheets';
+import { englishServiceOverviewHref, homeServiceHref } from '../../data/navigation';
 interface Props { lang?: 'es' | 'en'; withOffice?: boolean }
 const { lang = 'es', withOffice = false } = Astro.props;
 const messageLimit = 1200;
@@ -88,26 +90,28 @@ const returnToWork = resultsJourney ? referenceHref + resultsJourney.query
 const referenceLabel = t('Obra de referencia', 'Reference project');
 const sourceLabel = [referenceLabel, project || (archivo && anioObraArchivo(archivo))].filter(Boolean).join(' · ');
 const sheetCode = dossier ? /^\/servicios\/(10[1-8])\/ficha$/.exec(from)?.[1] : undefined;
-const sheetSource = sheetCode && datasheetSource(params, sheetCode);
-const sheetQuery = sheetSource && (sheetSource.sector ? '?sector=' + sheetSource.sector.slug : sheetSource.desde ? '?desde=' + sheetSource.desde : '');
+const sheetQuery = sheetCode ? datasheetSource(params, sheetCode).query.toString() : '';
 const requestedService = params.get('sistema') || '';
 const fromHomeService = from === '/' && params.get('desde') === 'inicio-servicios' && /^10[1-8]$/.test(requestedService);
+const fromEnglishService = lang === 'en' && from === '/en/services' && /^10[1-8]$/.test(requestedService);
 const fromInlineSheet = dossier && params.get('desde') === 'fichas-portada'
   && ['/', '/nosotros', '/en/about'].includes(from) && /^10[1-8]$/.test(requestedService);
 const panelReturn = lang === 'es' ? contactPanelReturn(from, params, work, carriedSelection?.contact) : undefined;
 const documentationReturn = dossier && from === '/documentacion';
 const sampleDossier = documentationReturn && Boolean(panelReturn);
-const assessmentReturn = assessment && (from === '/' || /^\/servicios\/10[1-8]$/.test(from));
-const returnHref = panelReturn?.href || returnToWork || (sheetCode ? from + sheetQuery
+const assessmentReturn = assessment && (from === '/' || from === '/en' || /^\/servicios\/10[1-8]$/.test(from));
+const returnHref = panelReturn?.href || returnToWork || (sheetCode ? from + (sheetQuery ? '?' + sheetQuery : '')
   : fromInlineSheet ? from + '?ficha=' + requestedService + '#documentacion-de-obra'
   : documentationReturn ? '/documentacion#dossier'
-  : fromHomeService ? (requestedService === '101' ? '/' : '/?servicio=' + requestedService) + '#servicios'
+  : fromHomeService ? homeServiceHref(requestedService)
+  : fromEnglishService ? englishServiceOverviewHref(requestedService)
   : assessmentReturn ? from + '#consulta-principal' : undefined);
 const returnLabel = panelReturn?.label || (returnToWork ? t('Volver a la obra', 'Return to the project')
   : sheetCode || fromInlineSheet ? t('Volver a la ficha técnica', 'Return to the technical sheet')
   : documentationReturn ? t('Volver a Documentación técnica', 'Return to technical documentation')
   : fromHomeService ? t('Volver a Servicios de Inicio', 'Return to services on the home page')
-  : from === '/' ? t('Volver a Inicio', 'Return to the home page')
+  : fromEnglishService ? 'Back to this service'
+  : from === '/' || from === '/en' ? t('Volver a Inicio', 'Return to the home page')
   : t('Volver al servicio', 'Return to the service'));
 const photo = work && /^\/images\/(?:photography|antecedentes)\//.test(work.image) ? thumbOf(work.image) : '';
 const dossierSubject = [t('Solicitud de dossier', 'Dossier request'), context?.subject].filter(Boolean).join(' · ');
@@ -115,28 +119,31 @@ const subject = sampleDossier ? [dossierSubject, project].join(' · ')
   : work ? `${t('Proyecto', 'Project')} ${project} · ${workTitle}`
   : archivo ? [referenceLabel + ' · ' + archiveTitle, archivo.cliente].filter(Boolean).join(' · ')
   : college ? 'Software para colegios profesionales'
-  : fromInlineSheet ? [t('Consulta sobre la ficha técnica', 'Technical sheet enquiry'), context?.subject].filter(Boolean).join(' · ')
+  : sheetCode || fromInlineSheet ? [t('Consulta sobre la ficha técnica', 'Technical sheet enquiry'), context?.subject].filter(Boolean).join(' · ')
   : dossier ? dossierSubject
   : assessment ? [assessmentTitle, context?.subject].filter(Boolean).join(' · ')
-  : context?.subject || sourceTitle || undefined;
-const group = work && Object.values(serviceJourney).flatMap(service => Object.values(service.groups))
+  : context?.subject || (from === '/' ? undefined : sourceTitle || undefined);
+const selectedService = /^10[1-8]$/.test(requestedService) ? serviceJourney[requestedService] : undefined;
+const guidedServices = selectedService ? [selectedService] : Object.values(serviceJourney);
+const group = work && guidedServices.flatMap(service => Object.values(service.groups))
   .find(({reference}) => reference?.id === work.id && (
     samePublicClient(reference.client, work.client) ||
     (reference.client === work.client && reference.title === workTitle)
   ));
-const supportedServices = work && !group && lang === 'es'
+const supportedServices = work && !group && !selectedService
   ? work.serviceCodes.filter(code => pageCaseCandidates([work], undefined, code).length > 0) : [];
-const serviceQuestion = supportedServices.length === 1 ? serviceJourney[supportedServices[0]!]?.question : undefined;
+const inferredService = supportedServices.length === 1 ? serviceJourney[supportedServices[0]!] : undefined;
+const serviceQuestion = lang === 'en' ? inferredService?.questionEn : inferredService?.question;
 if (work && context) budget.push({ label: t('Alcance', 'Scope'), value: context.subject });
 const workQuestion = group && project === 'UM-3104'
   ? t('¿Qué accesos necesitás controlar y en qué sitio?', 'Which entrances do you need to control and where?')
-  : lang === 'es' ? group?.question || serviceQuestion : undefined;
-const question = work && ['directorio', 'inicio', 'obras-realizadas', 'referencia-ficha', 'obras-por-sector'].includes(params.get('desde') || '')
-  ? workQuestion || context?.question
-  : context?.question || workQuestion;
+  : (lang === 'es' ? group?.question : undefined) || serviceQuestion;
+const zoneQuestion = lang === 'es' && work ? wineryZoneForCase(work.id, params.get('zona'))?.question : undefined;
+const taskQuestion = workJourney?.contact.get('desde') === 'sector' ? context?.question : undefined;
+const question = zoneQuestion || taskQuestion || workQuestion || context?.question;
 const messageQuestion = archivo
   ? archiveQuestion || t('¿Qué necesitás resolver y dónde se haría el trabajo?', 'What do you need to address, and where would the work take place?')
-  : fromInlineSheet
+  : sheetCode || fromInlineSheet
   ? t('¿Qué necesitás aclarar de la ficha o de los entregables del servicio?', 'What would you like to clarify about the technical sheet or the service deliverables?')
   : sampleDossier
   ? t('¿Para qué necesitás el dossier?', 'What do you need the dossier for?')
@@ -181,17 +188,20 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
     {budget.length > 0 && <dl class="ctf__brief">{budget.map(item => <div><dt>{item.label}</dt><dd>{item.value}</dd></div>)}</dl>}
   </noscript>
   <form class="ctf__form" id="contactForm" method="post" action="/api/contact" novalidate>
-    {subject && <header class="ctf__context">
-      <div>
-        {referenceHref && <small>{sampleDossier ? `${t('Solicitud de dossier', 'Dossier request')} · ${project}` : sourceLabel}</small>}
-        <h2 class="ctf__subject">{workTitle || subject}</h2>
-        {workClient && isNamedClient(workClient) && <p>{workClient}</p>}
-      </div>
-      {photo && <img src={photo} width="160" height="112" alt="" decoding="async" />}
-    </header>}
-    {budget.length > 0 && <dl class="ctf__brief" data-work-scope={Boolean(work && context && budget.length === 1) || undefined} aria-label={t('Contexto del presupuesto', 'Project brief')}>
-      {budget.map(item => <div data-brief-row data-college-evaluation={college && evaluation && item.value === evaluation ? true : undefined}><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
-    </dl>}
+    {(subject || budget.length > 0) && <div class="ctf__reference">
+      {subject && <header class="ctf__context">
+        <div>
+          {referenceHref && <small>{sampleDossier ? `${t('Solicitud de dossier', 'Dossier request')} · ${project}` : sourceLabel}</small>}
+          <h2 class="ctf__subject">{workTitle || subject}</h2>
+          {workClient && isNamedClient(workClient) && <p>{workClient}</p>}
+        </div>
+        {photo && <img src={photo} width="160" height="112" alt="" decoding="async" />}
+      </header>}
+      {budget.length > 0 && <dl class="ctf__brief" data-work-scope={Boolean(work && context && budget.length === 1) || undefined} aria-label={t('Contexto del presupuesto', 'Project brief')}>
+        {budget.map(item => <div data-brief-row data-college-evaluation={college && evaluation && item.value === evaluation ? true : undefined}><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
+      </dl>}
+      {subject && lang === 'es' && !dossier && !college && !archivo && <ContactScope params={params} work={work} />}
+    </div>}
     <fieldset class="ctf__fields">
       <div class="ctf__field ctf__prompt">
         <label for="message">{messageQuestion || t('¿Qué necesitás resolver?', 'What do you need help with?')}&nbsp;<em aria-hidden="true">*</em></label>
@@ -272,7 +282,6 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
     <input type="hidden" name="startedAt" value="" />
     <input type="hidden" name="contactProof" value="" />
 
-    {subject && lang === 'es' && !dossier && !college && !archivo && <ContactScope params={params} work={work} />}
     <div class="ctf__error-box" role="alert" tabindex="-1" hidden>
       <p data-ctf-error></p>
       <div class="ctf__error-actions">
@@ -359,12 +368,24 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
     const more = root.querySelector<HTMLDetailsElement>('[data-ctf-more]')!;
     const initiallyOpen = more.open;
     const detailSummary = more.querySelector<HTMLElement>('[data-detail-summary]')!;
-    const syncServices = () => {
+    const urgencySelect = form.querySelector<HTMLSelectElement>('select[name="urgency"]')!;
+    const syncOptionalSummary = () => {
       const selected = [...form.querySelectorAll<HTMLInputElement>('input[name="services"]:checked')];
-      detailSummary.textContent = selected.map(input => input.value).join(' · ') || detailSummary.dataset.default!;
+      const serviceSummary = selected.length > 1
+        ? t(`${selected.length} servicios`, `${selected.length} services`)
+        : selected[0]?.value;
+      const summary = [
+        field('site')!.value.trim(),
+        urgencySelect.selectedIndex > 0 ? urgencySelect.value : '',
+        serviceSummary,
+        field('company')!.value.trim(),
+      ].filter(Boolean).join(' · ');
+      detailSummary.textContent = summary || detailSummary.dataset.default!;
     };
-    more.addEventListener('change', syncServices);
-    syncServices();
+    more.addEventListener('input', syncOptionalSummary);
+    more.addEventListener('change', syncOptionalSummary);
+    more.addEventListener('toggle', syncOptionalSummary);
+    syncOptionalSummary();
     const requiredFields = ['name', 'email', 'message'] as const;
     type RequiredField = typeof requiredFields[number];
     const validate = (name: RequiredField) => {
@@ -409,16 +430,16 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
       const topicInput = selectedTopic();
       const services = [...form.querySelectorAll<HTMLInputElement>('input[name="services"]:checked')].map((c) => c.value);
       const site = field('site')!.value.trim();
-      const urgency = (form.elements.namedItem('urgency') as HTMLSelectElement).value;
+      const urgency = urgencySelect.value;
       const header = [
         root.dataset.subject,
         ...[...form.querySelectorAll('[data-brief-row]:not([data-college-evaluation])')].map(row =>
           `${row.querySelector('dt')!.textContent}: ${row.querySelector('dd')!.textContent}`
         ),
-        topicInput ? `Tema: ${topicInput.dataset.label}` : '',
-        services.length ? `Servicios: ${services.join(', ')}` : '',
-        site ? `Ciudad o sede: ${site}` : '',
-        urgency && urgency !== t('Sin urgencia', 'No urgency') ? `Urgencia: ${urgency}` : '',
+        topicInput ? `${t('Tema', 'Enquiry type')}: ${topicInput.dataset.label}` : '',
+        services.length ? `${t('Servicios', 'Services')}: ${services.join(', ')}` : '',
+        site ? `${t('Ciudad o sede', 'City or site')}: ${site}` : '',
+        urgency && urgency !== t('Sin urgencia', 'No urgency') ? `${t('Urgencia', 'Urgency')}: ${urgency}` : '',
       ].filter(Boolean);
       const originUrl = new URL(root.dataset.originPath!, location.origin);
       if (root.dataset.archivo) originUrl.hash = 'archivo-' + root.dataset.archivo;
@@ -465,6 +486,15 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
     });
     form.addEventListener('input', updateEmailFallback);
     form.addEventListener('change', updateEmailFallback);
+    window.addEventListener('pageshow', () => {
+      // Native history can restore form controls after the initial script and pageshow.
+      requestAnimationFrame(() => {
+        updateCount();
+        syncHint();
+        syncOptionalSummary();
+        updateEmailFallback();
+      });
+    });
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -511,7 +541,7 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
           form.hidden = true;
           done.hidden = false;
           receiptHeading.focus();
-          form.reset(); stamp(); updateCount(); syncHint(); syncServices(); more.open = initiallyOpen;
+          form.reset(); stamp(); updateCount(); syncHint(); syncOptionalSummary(); more.open = initiallyOpen;
         } else {
           throw new Error(result.message || t('No se pudo enviar.', 'Your message could not be sent. Please try again.'));
         }
@@ -548,11 +578,20 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
   .ctf__brief { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:12px 24px; margin:0; padding:16px 0; border-block:1px solid var(--x-line); }
   .ctf__brief dt { color:var(--x-muted); font-size:.875rem; }
   .ctf__brief dd { white-space:pre-line; margin:2px 0 0; font-weight:600; }
-  .ctf__brief[data-work-scope] { padding-block:8px; }
-  .ctf__brief[data-work-scope] :is(dt, dd) { display:inline; }
-  .ctf__brief[data-work-scope] dt { margin-inline-end:8px; }
+  .ctf__reference {
+    min-width:0; display:grid; gap:8px;
+    border-inline-start:2px solid var(--x-red); padding-inline-start:14px;
+  }
+  .ctf__reference .ctf__brief { border-block-end:0; padding-block:8px 0; }
+  .ctf__reference .ctf__brief[data-work-scope] { border:0; padding:0; }
+  .ctf__brief[data-work-scope] dd { color:var(--x-text-2); }
+  .ctf__reference:has([data-work-scope] + details:not([open])) {
+    grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); gap:4px 12px; align-items:center;
+  }
+  .ctf__reference:has([data-work-scope] + details:not([open])) > .ctf__context { grid-column:1/-1; }
+  .ctf__brief[data-work-scope] dd { margin-block-start:2px; line-height:1.35; overflow-wrap:break-word; }
   .ctf__field[hidden] { display:none; }
-  .ctf__context { display:grid; grid-template-columns:minmax(0,1fr); align-items:center; gap:4px 12px; border-left:2px solid var(--x-red); padding-left:14px; }
+  .ctf__context { display:grid; grid-template-columns:minmax(0,1fr); align-items:center; gap:4px 12px; }
   .ctf__context:has(> img) { grid-template-columns:minmax(0,1fr) auto; }
   .ctf__context div { min-width:0; }
   .ctf__context-links { display:flex; flex-wrap:wrap; gap:0 20px; margin-top:16px; border-top:1px solid var(--x-line); }
@@ -617,7 +656,7 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
   }
   .ctf__more summary::-webkit-details-marker { display: none; }
   .ctf__optional-fields { display: grid; gap: 18px; padding-block: 12px 20px; }
-  .ctf__more summary small { display: block; font-size: var(--x-fs-meta); font-weight: 400; color: var(--x-muted); }
+  .ctf__more summary small { display: block; font-size: var(--x-fs-meta); font-weight: 400; color: var(--x-muted); overflow-wrap: anywhere; }
   .ctf__more summary:focus-visible { outline: 2px solid var(--x-text); outline-offset: 2px; }
   .ctf__more-icon { position: relative; flex: none; width: 16px; height: 16px; }
   .ctf__more-icon::before, .ctf__more-icon::after { content: ''; position: absolute; left: 3px; top: 7.5px; width: 10px; height: 1.5px; background: var(--x-text-2); transition: transform 160ms var(--x-ease); }

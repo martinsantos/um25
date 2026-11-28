@@ -3,4 +3,4 @@ import NoEncontrada from '../components/proto/NoEncontrada.astro';
 
 Astro.response.status = 404;
 ---
-<NoEncontrada />
+<NoEncontrada matches={Astro.locals.caseRecoveryMatches} />

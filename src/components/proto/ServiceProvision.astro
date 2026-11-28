@@ -4,9 +4,9 @@ import WorkContextActions from './WorkContextActions.astro';
 import SystemPicker from './SystemPicker.astro';
 import Parte from './Parte.astro';
 import WorkScene from './WorkScene.astro';
-import { provisionDestination, serviceWorkExamples, workScene } from '../../data/propuesta/workScenes';
+import { provisionDestination, sectorSystemHref, serviceWorkExamples, workScene } from '../../data/propuesta/workScenes';
 import { featuredServiceProvisions, matchesServiceReference } from './serviceReference';
-import { directoryProvisionId, directoryReturnHref } from '../../data/navigation';
+import { directoryProvisionId, directoryReturnHref, homeServiceHref, sectorFromServiceLink } from '../../data/navigation';
 import { ArrowLeft } from 'lucide-astro';
 import JourneyAction from './JourneyAction.astro';
 import { serviceJourney } from '../../data/propuesta/recorrido';
@@ -27,6 +27,10 @@ const enquiry = Astro.locals.serviceWorkEnquiry;
 const requested = Astro.url.searchParams.get('prestacion');
 const requestedGroup = systems.find(system => system.title === requested);
 const fromCatalog = Astro.url.searchParams.get('via') === 'catalogo';
+const fromHome = Astro.url.searchParams.get('via') === 'inicio';
+const originSector = !fromCatalog && !fromHome ? sectorFromServiceLink(Astro.url.searchParams) : undefined;
+const returnLabel = fromHome ? 'Volver a Servicios de Inicio'
+  : originSector ? 'Volver a ' + originSector.name : 'Volver al catálogo de Servicios';
 const serviceHref = '/servicios/' + props.code;
 const initialGroup = enquiry?.group || requestedGroup?.title || systems[0]?.title;
 const originWork = enquiry && !enquiry.group ? props.stories.find(story => story.id === enquiry.id) : undefined;
@@ -45,6 +49,8 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
         const catalogReturn = (featuredServiceProvisions[props.code] ?? []).some(item => item.group === system.title)
           ? '/servicios#' + directoryProvisionId(serviceHref, id)
           : directoryReturnHref('/servicios', serviceHref);
+        const originHref = fromHome ? homeServiceHref(props.code)
+          : originSector ? sectorSystemHref(originSector.slug, props.code) : fromCatalog ? catalogReturn : undefined;
         const reference = guide?.reference;
         const story = reference && props.stories.find(item => matchesServiceReference(item, reference));
         const fromWork = enquiry?.code === props.code && enquiry.group === system.title && story?.id === enquiry.id;
@@ -58,8 +64,8 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
         <summary>{label}</summary>
         <div id={id} data-system-body tabindex="-1" class:list={['system-body', { 'with-parts': cameraStages || system.parts.length > 0, 'with-scene': hasScene }]}>
           <div class="scope">
-            {fromCatalog && <a class="regreso-catalogo" href={catalogReturn}>
-              <ArrowLeft size={16} aria-hidden="true" /> Volver al catálogo de Servicios
+            {originHref && <a class="regreso-catalogo" href={originHref}>
+              <ArrowLeft size={16} aria-hidden="true" /> {returnLabel}
             </a>}
             {fromWork && <JourneyAction code={props.code} group={system.title} story={story} fromWork />}
             {system.members.map(member => <div data-provision-item>

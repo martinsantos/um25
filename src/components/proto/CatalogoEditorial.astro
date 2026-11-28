@@ -1,5 +1,6 @@
 ---
 import { directoryCardId } from '../../data/navigation';
+import { catalogResultsHref, catalogState } from './catalogFilters';
 import ObraPrincipal from './ObraPrincipal.astro';
 import {
   ArrowDown, ArrowRight, ArrowUpRight, Cctv, ChevronRight, CodeXml, Factory, FileText, Flame,
@@ -31,6 +32,12 @@ interface Props {
 const { title, intro, items, feature, hasWorks = false, sector = false, lang = 'es' } = Astro.props;
 const english = lang === 'en';
 const langOfDetails = english ? 'es-AR' : undefined;
+const archiveSource = english ? 'en-services' : sector ? 'sectores' : 'servicios';
+const archiveLink = (archiveHref: string, href: string) => {
+  const url = new URL(archiveHref, Astro.url);
+  url.searchParams.set('catalogo', archiveSource + ':' + href.split('/').filter(Boolean).at(-1));
+  return catalogResultsHref(catalogState(url.searchParams));
+};
 const jumpLabel = english ? 'Jump to a service' : sector ? 'Ir a un sector' : 'Ir a un servicio';
 const directory = english
   ? { browse: 'Service pages', comparison: 'Compare services', heading: 'Service scope' }
@@ -82,7 +89,7 @@ const icons: Record<string, typeof Network> = {
   <ol role="list" class:list={["catalogo", { "catalogo--sectores": sector }]}>
     {items.map(({ name, summary, count, photo, href, archiveHref, detailHref, detailLabel, reference, shortcuts }) => (
       <li>
-        <a id={directoryCardId(href)} href={href} hreflang={langOfDetails} class="catalogo-ficha" aria-label={english ? `${name} · Service details in Spanish` : name}>
+        <a id={directoryCardId(href)} href={english ? href + '?via=catalogo-en' : href} hreflang={langOfDetails} class="catalogo-ficha" aria-label={english ? `${name} · Service details in Spanish` : name}>
           <img src={photo} srcset={srcsetDe(photo)} sizes={sector ? "auto, (max-width:700px) 27vw, (max-width:960px) 45vw, 30vw" : "auto, (max-width:700px) 27vw, 14vw"}
             alt="" width="1672" height="941" loading="lazy" decoding="async" />
           <h3>{name}<ArrowUpRight size={17} aria-hidden="true" /></h3>
@@ -96,6 +103,18 @@ const icons: Record<string, typeof Network> = {
             ))}
           </ul>
         )}
+        <div class="acciones">
+          <a href={detailHref} aria-label={detailLabel + ' · ' + name}>
+            {detailLabel}<ArrowRight size={16} aria-hidden="true" />
+          </a>
+          {count > 0 && (
+            <a class="archivo" href={archiveLink(archiveHref, href)} hreflang={langOfDetails}
+              aria-label={english ? `${count} ${count === 1 ? 'project' : 'projects'} in Spanish · ${name}` : `Ver ${count} ${count === 1 ? 'antecedente' : 'antecedentes'} · ${name}`}>
+              <FolderOpen size={16} aria-hidden="true" />{count}
+              {english ? count === 1 ? 'project (ES)' : 'projects (ES)' : count === 1 ? 'antecedente' : 'antecedentes'}
+            </a>
+          )}
+        </div>
         {reference && <a id={'obra-' + directoryCardId(href)} href={reference.href + '?' + new URLSearchParams({ desde: 'directorio', [sector ? 'sector' : 'sistema']: href.split('/').filter(Boolean).at(-1)! })} class="obra-ejemplo">
           <FileText size={17} stroke-width={1.65} aria-hidden="true" />
           <span class="obra-ejemplo__identidad">
@@ -103,18 +122,6 @@ const icons: Record<string, typeof Network> = {
             <strong>{reference.title}<span aria-hidden="true">&nbsp;↗</span></strong>
           </span>
         </a>}
-        <div class="acciones">
-          <a href={detailHref} aria-label={detailLabel + ' · ' + name}>
-            {detailLabel}<ArrowRight size={16} aria-hidden="true" />
-          </a>
-          {count > 0 && (
-            <a class="archivo" href={archiveHref} hreflang={langOfDetails}
-              aria-label={english ? `${count} ${count === 1 ? 'project' : 'projects'} in Spanish · ${name}` : `Ver ${count} ${count === 1 ? 'antecedente' : 'antecedentes'} · ${name}`}>
-              <FolderOpen size={16} aria-hidden="true" />{count}
-              {english ? count === 1 ? 'project (ES)' : 'projects (ES)' : count === 1 ? 'antecedente' : 'antecedentes'}
-            </a>
-          )}
-        </div>
       </li>
     ))}
   </ol>
@@ -215,7 +222,7 @@ const icons: Record<string, typeof Network> = {
     .comparacion:has(.salto-catalogo:not([hidden])) .catalogo a { scroll-margin-top:72px; }
   }
   .comparacion:focus-visible { outline:none; }
-  .comparacion:focus-visible > h2 { outline:2px solid var(--red-text); outline-offset:5px; }
+  .comparacion:focus-visible > h2 { text-decoration:underline .08em var(--red-text); text-underline-offset:.18em; }
   .obra-apertura { margin-bottom:clamp(24px,3vw,44px); }
   .catalogo {position:relative;--cols:2;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:18px clamp(20px,2.6vw,44px);padding:0 0 var(--s5);list-style:none;}
   .catalogo--sectores {--cols:3;}
@@ -247,15 +254,43 @@ const icons: Record<string, typeof Network> = {
   .obra-ejemplo:hover svg { color:var(--red-text); }
   .idioma-ficha { display:block; margin-top:4px; color:var(--ink-2); font-size:.875rem; line-height:1.35; }
   .resumen {line-height:1.45;color:var(--ink-2);margin:7px 0;}
-  .acciones {display:flex;gap:0 14px;flex-wrap:wrap;margin-top:auto;}
-  .acciones a {font-size:.9rem;}
-  .catalogo--sectores .acciones > a:first-child { line-height:1.25; padding-block:6px; }
-  .catalogo--sectores .acciones > a:first-child svg { flex:none; color:var(--red-text); }
+  .acciones { display:flex; flex-wrap:wrap; gap:0 16px; }
+  .acciones a { font-size:.9rem; }
+  .acciones svg { flex:none; }
+  .acciones > a:first-child {
+    line-height:1.25; padding-block:6px;
+    text-decoration:underline; text-decoration-color:var(--line); text-underline-offset:.23em;
+  }
+  .acciones > a:first-child:is(:hover,:focus-visible) { text-decoration-color:currentColor; }
+  .acciones > a:first-child svg { color:var(--red-text); }
   .archivo {color:var(--ink-2);}
   a:focus-visible {outline:2px solid currentColor;outline-offset:3px;}
   a:hover {text-decoration:underline;text-underline-offset:4px;}
   .catalogo-ficha:hover {text-decoration:none;}
   .catalogo-ficha:target h3,.catalogo-ficha:hover h3 {text-decoration:underline;text-underline-offset:4px;}
+  @supports (grid-template-rows:subgrid) {
+    @media (min-width:701px) {
+      .catalogo { row-gap:0; }
+      .catalogo > li {
+        display:grid;
+        grid-row:span 4;
+        grid-template-rows:subgrid;
+        padding-block-end:18px;
+      }
+      .catalogo-ficha { grid-row:1; }
+      .prestaciones { grid-row:2; }
+      .acciones { grid-row:3; }
+      .obra-ejemplo { grid-row:4; }
+      .catalogo--sectores .acciones {
+        display:grid;
+        grid-row:2 / span 2;
+        grid-template-rows:subgrid;
+        justify-items:start;
+      }
+      .catalogo--sectores .acciones > a:first-child { grid-row:1; }
+      .catalogo--sectores .archivo { grid-row:2; }
+    }
+  }
   @media(max-width:960px) { .catalogo--sectores {--cols:2;} }
   @media(max-width:700px) {
     .cabecera-catalogo {grid-template-columns:minmax(0,1fr); gap:14px;}

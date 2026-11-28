@@ -18,11 +18,11 @@ const { id } = Astro.params;
 const spec = getServiceSpec(id);
 if (!spec) return Astro.rewrite('/404');
 
-const { sector, desde } = datasheetSource(Astro.url.searchParams, spec.code);
+const { sector, desde, zone, query } = datasheetSource(Astro.url.searchParams, spec.code);
 let back = { href: spec.href + '#provision', label: 'Volver al servicio' };
 if (sector) {
   const destination = sector.href.startsWith('/sectores/')
-    ? '?entrega=' + spec.code + '#entrega-' + spec.code
+    ? '?entrega=' + spec.code + (zone ? '&zona=' + zone : '') + '#entrega-' + spec.code
     : '#entregables';
   back = { href: sector.href + destination, label: 'Volver a la entrega en ' + sector.name };
 } else if (desde === 'documentacion') {
@@ -30,9 +30,9 @@ if (sector) {
 } else if (desde === 'entregables') {
   back = { href: spec.href + '#entregables', label: 'Volver a qué entregamos' };
 }
-const params = new URLSearchParams({ intent: 'documentacion', sistema: spec.code });
-if (sector) params.set('sector', sector.slug);
-if (desde) params.set('desde', desde);
+const params = new URLSearchParams(query);
+params.set('intent', 'documentacion');
+params.set('sistema', spec.code);
 const consult = contactLink(Astro.url.pathname, '/contacto?' + params);
 const issued = new Date().toLocaleDateString('es-AR', { year: 'numeric', month: 'long' });
 const detailUrl = `${SITE_URL}${spec.href}`;

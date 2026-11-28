@@ -39,9 +39,11 @@ test('searches accent-tolerant titles, respects category, and loads only the req
 
 test('accepts Wi-Fi variants and keeps normal empty matches distinct from a failed load', async () => {
   const found = await searchPublishedBlogIndex('wifi', 1, 10);
+  const copied = await searchPublishedBlogIndex('Wi‑Fi', 1, 10);
   const empty = await searchPublishedBlogIndex('wifi', 1, 10, 'empresa');
 
   expect(found.posts).toEqual([{ slug: 'wifi-fibra' }, { slug: 'segmentacion-por-vlan-en-red-wifi' }, { slug: 'switches-para-hoteles' }]);
+  expect(copied).toEqual(found);
   expect(empty).toEqual({ posts: [], total: 0, unavailable: false });
 });
 
@@ -53,6 +55,14 @@ test('a new note still matches its category before the sitemap has that metadata
     total: 1,
     unavailable: false,
   });
+});
+
+test('looks up a pasted note link without accepting a similar slug or bypassing category', async () => {
+  const href = '/blog/segmentacion-por-vlan-en-red-wifi';
+  const result = await searchPublishedBlogIndex(href, 1, 10, 'tecnico');
+  expect(result.posts.map(post => post.slug)).toEqual(['segmentacion-por-vlan-en-red-wifi']);
+  expect((await searchPublishedBlogIndex(href, 1, 10, 'proyectos')).total).toBe(0);
+  expect((await searchPublishedBlogIndex(href + '-inexistente', 1, 10)).total).toBe(0);
 });
 
 test('looks through tags and summaries while giving title matches priority', async () => {

@@ -8,7 +8,7 @@ import { relatedCaseAnchor, sharedRecordedSystem, type RelatedGroup } from './re
 interface Props { cover: string; groups: RelatedGroup[]; query?: string; serviceCodes: readonly string[] }
 const { cover, groups, query = '', serviceCodes } = Astro.props;
 const photos = new Set([projectMediaKey(cover)]);
-const relation = { cliente: 'Mismo cliente', sector: 'Mismo sector', servicio: 'Mismo servicio' };
+const relation = { tecnologia: 'Obra comparable en otro sector', cliente: 'Mismo cliente', sector: 'Mismo sector', servicio: 'Mismo servicio' };
 ---
 {groups.length > 0 && <section class:list={['related', { 'related--single': groups.length === 1 }]} id="obras-relacionadas" tabindex="-1" aria-labelledby="related-heading">
   <div class="wrap">
@@ -17,7 +17,7 @@ const relation = { cliente: 'Mismo cliente', sector: 'Mismo sector', servicio: '
       {groups.map(group => {
         const illustrated = group.works.find(s => /^\/images\/(antecedentes|photography)\//.test(s.image) && !photos.has(projectMediaKey(s.image)));
         if (illustrated) photos.add(projectMediaKey(illustrated.image));
-        return <section data-related-group={group.kind} aria-labelledby={'related-' + group.kind}>
+        return <section data-related-group={group.kind} class:list={[{ compare: group.kind === 'tecnologia' }]} aria-labelledby={'related-' + group.kind}>
           <h3 id={'related-' + group.kind}><span>{relation[group.kind]}</span>{group.name}</h3>
           <ul>{group.works.map(s => {
             const sharedCode = sharedRecordedSystem(serviceCodes, s);
@@ -27,14 +27,14 @@ const relation = { cliente: 'Mismo cliente', sector: 'Mismo sector', servicio: '
                 {s === illustrated && <img src={thumbOf(s.image)} srcset={srcsetDe(s.image)} sizes="(max-width: 550px) 96px, 148px" width="148" height="96" alt="" loading="lazy" decoding="async" />}
                 <span class="record">
                   <strong>{publicCaseTitle(s)}</strong>
-                  {shared && group.kind !== 'servicio' && <span class="shared-service">{shared.name}</span>}
-                  <small>{[group.kind !== 'cliente' && s.client, `UM-${s.id}`, s.year || ''].filter(Boolean).join(' · ')}</small>
+                  {shared && (group.kind === 'cliente' || group.kind === 'sector') && <span class="shared-service">{shared.name}</span>}
+                  <small>{[group.kind !== 'cliente' && s.client, group.kind === 'tecnologia' && s.sector, `UM-${s.id}`, s.year || ''].filter(Boolean).join(' · ')}</small>
                 </span>
                 <ArrowRight size={17} aria-hidden="true" />
               </a>
             </li>;
           })}</ul>
-          <a class="archive" href={group.href + '#obras-filtradas'}>{group.all} <ArrowRight size={16} aria-hidden="true" /></a>
+          {group.href && <a class="archive" href={group.href + '#obras-filtradas'}>{group.all} <ArrowRight size={16} aria-hidden="true" /></a>}
         </section>;
       })}
     </div>
@@ -51,6 +51,22 @@ const relation = { cliente: 'Mismo cliente', sector: 'Mismo sector', servicio: '
   }
   h3 { display:grid; gap:5px; font-size:clamp(1.125rem,1.5vw,1.4rem); margin-bottom:12px; }
   h3 span { color:var(--ink-2); font-size:.875rem; font-weight:500; }
+  .compare {
+    grid-column:1/-1;
+    display:grid; align-items:center; gap:4px clamp(18px,3vw,40px);
+    padding:clamp(14px,2.4vw,28px);
+    border:1px solid var(--line); border-inline-start:3px solid var(--red);
+    background:var(--bg-2);
+  }
+  .compare h3 { margin:0; font-size:clamp(1.2rem,1.8vw,1.6rem); }
+  .compare li { border-block-start:0; }
+  .compare li a { padding-block:8px; }
+  @media(min-width:781px) {
+    .compare { grid-template-columns:minmax(180px,1fr) minmax(0,2fr); }
+  }
+  @media(max-width:780px) {
+    .compare ul { margin-top:6px; border-block-start:1px solid var(--line); }
+  }
   ul { padding: 0; margin: 0; list-style: none; }
   li { border-block-start: 1px solid var(--line); }
   li a { display: flex; gap: clamp(10px,1.4vw,20px); align-items: center; padding-block: 14px; min-height: 52px; scroll-margin-top:calc(var(--top-h) + 16px); }

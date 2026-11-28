@@ -3,6 +3,7 @@ import { catalogPresentationFor } from "../../data/catalogCasePresentation";
 import { casoDestacadoDe } from "../../data/propuesta/casos-destacados";
 import { isNamedClient } from "./catalogEditorial";
 import { despieceDe, type Despiece } from "./despiece";
+import { generateSlug } from "../../utils/slugUtils.js";
 
 const identity = (name: string) =>
   name
@@ -152,6 +153,17 @@ export function publicCaseTitle(story: CaseHeading) {
   return (publicCaseFor(story)?.title || titleFromScope(story) || archiveHeadings.get(story.title) || story.title)
     .replace(/\bIngenieria\b/g, 'Ingeniería')
     .replace(/\bdebiles\b/g, 'débiles');
+}
+
+/** A URL without a valid reference can suggest a public record by its exact slug. */
+export function caseAlternativesBySlug<T extends CaseHeading & { slug: string }>(
+  stories: readonly T[],
+  slug: string,
+): T[] {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return [];
+  const exact = stories.filter(story => story.slug === slug);
+  if (exact.length || slug === 'item') return exact;
+  return stories.filter(story => generateSlug(publicCaseTitle(story)) === slug);
 }
 
 /** Legacy exports append the customer and classification to the job description. */

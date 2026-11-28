@@ -1,3 +1,4 @@
+import { blogNoteReference } from '../lib/blogListingRoute';
 import { getBlogTopicEntry } from './blogTopicMap';
 import { sanitizeBlogExcerpt } from './blogUtils';
 import { fetchBlogPostsBySlugs, fetchBlogSitemapEntries, type BlogSitemapEntry } from './getBlogData';
@@ -8,11 +9,12 @@ let cache: { expiresAt: number; entries: Promise<BlogSitemapEntry[]> } | undefin
 
 function words(value: string): string[] {
   return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-    .replace(/\bwi[\s-]?fi\b/g, 'wifi').match(/[\p{L}\p{N}]+/gu) || [];
+    .replace(/\bwi[\s\p{Dash_Punctuation}]*fi\b/gu, 'wifi').match(/[\p{L}\p{N}]+/gu) || [];
 }
 
 export async function searchPublishedBlogIndex(query: string, page: number, limit: number, category?: string) {
   const entries = await fetchPublishedBlogIndex();
+  const note = blogNoteReference(query);
   const queryWords = words(query);
   const keywords = queryWords.filter(term => !CONNECTORS.has(term));
   const terms = keywords.length ? keywords : queryWords;
@@ -21,6 +23,7 @@ export async function searchPublishedBlogIndex(query: string, page: number, limi
     terms.every(term => index.some(word => word === term || (term.length >= 3 && word.startsWith(term))));
   const candidates = terms.length ? entries.flatMap(entry => {
     if (category && entry.categoria && entry.categoria !== category) return [];
+    if (note) return entry.slug === note ? [{ entry, score: 4 }] : [];
     const title = words(entry.titulo);
     const titlePhrase = title.join(' ');
     if (titlePhrase === phrase) return [{ entry, score: 4 }];

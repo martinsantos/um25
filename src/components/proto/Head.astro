@@ -58,4 +58,34 @@ const structuredData = publicStructuredData(canonicalPath || publicPath, title, 
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="preload" href="/fonts/um-sans/v2.0.0/UMSans2-Variable.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/fonts/um-sans/v2.0.0/um-sans-2.css" />
+<style is:inline>
+  .defer-scene-art [data-scene-art]:not([data-art-ready]) {
+    --equipment: none;
+    --extension: none;
+    --camera-view: none;
+  }
+</style>
+<script is:inline>
+  if ('IntersectionObserver' in window) {
+    const gate = 'defer-scene-art';
+    const root = document.documentElement;
+    root.classList.add(gate);
+    document.addEventListener('DOMContentLoaded', () => {
+      const artwork = document.querySelectorAll('[data-scene-art]');
+      if (!artwork.length) return;
+      try {
+        const observer = new IntersectionObserver(entries => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.setAttribute('data-art-ready', '');
+            observer.unobserve(entry.target);
+          }
+        }, { rootMargin: '280px 0px' });
+        artwork.forEach(stage => observer.observe(stage));
+      } catch {
+        root.classList.remove(gate);
+      }
+    }, { once: true });
+  }
+</script>
 <script is:inline src="/js/propuesta-apertura.js" defer></script>

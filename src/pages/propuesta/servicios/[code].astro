@@ -40,6 +40,7 @@ import { serviceDecisionGuide } from '../../../data/service-decision-guide';
 import { serviceDetailSeo } from '../../../data/serviceDetailSeo';
 import { SERVICE_SPECS } from '../../../data/serviceSpecs';
 import { SOFTWARE_FILM } from '../../../data/cine/scenes';
+import { englishServiceOverviewHref } from '../../../data/navigation';
 
 import ClientDirectory from '../../../components/proto/ClientDirectory.astro';
 import ServiceSectorWorks from '../../../components/proto/ServiceSectorWorks.astro';
@@ -51,6 +52,7 @@ const servicio = await getServicioByCode(Number(code));
 const nav = services.find((s) => s.code === code);
 const spec = SERVICE_SPECS[code];
 if (!servicio || !nav || !spec) return Astro.rewrite('/404');
+const fromEnglishOverview = Astro.url.searchParams.get('via') === 'catalogo-en';
 const isNetworks = code === '101';
 // Software y servicios profesionales se explican con pantallas, trabajo y resultados.
 const functionalPilot = ['102', '108'].includes(code);
@@ -197,6 +199,7 @@ const cierre = cierrePorServicio[code];
       .software-obras h2 { font-size:clamp(1.65rem,3.1vw,3rem);margin:0;letter-spacing:-.04em; }
       .software-obras__head a { display:inline-flex; align-items:center; min-height:44px; }
       .software-case-link { color:var(--ink); font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+      .service-overview-back { justify-self:start; display:inline-flex; align-items:center; gap:8px; min-height:44px; color:var(--ink-2); text-decoration:underline; text-underline-offset:4px; }
       .software-obras > div { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:20px clamp(20px,3vw,56px); }
     </style>
   </head>
@@ -214,6 +217,9 @@ const cierre = cierrePorServicio[code];
       poster={code === '104' ? photo : undefined}
       naturalPhoto={Boolean(detailPhoto) || ['105', '106'].includes(code)}
       imageAlt={detailPhoto?.title ?? (code === '105' ? 'Técnico revisando las conexiones Ethernet de un equipo montado en rack' : code === '106' ? 'Plano de instalación y elementos de relevamiento técnico sobre una mesa' : '')}>
+      {fromEnglishOverview && <a class="service-overview-back" href={englishServiceOverviewHref(code)} lang="en" hreflang="en">
+        <span aria-hidden="true">←</span> Back to services in English
+      </a>}
       <h1 class:list={['service-detail-title', { 'redes-titulo': isNetworks }]} style={code === '103' ? 'font-size:clamp(2rem,3.6vw,3.5rem)' : undefined}>{servicio.name}<span class="dot">.</span></h1>
       <p class="tag">{isNetworks ? 'Cableado, fibra y redes para empresas.' : code === '104' ? 'Portales, trámites e integraciones.' : copy.headline}</p>
       {code === '104' ? <p>

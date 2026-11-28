@@ -10,14 +10,15 @@ import { ChevronRight } from 'lucide-astro';
 import { publicCaseTitle } from './casePresentation';
 import type { Story } from './isoData';
 
-interface Props { matches?: Story[] }
-const { matches = [] } = Astro.props;
+interface Props { matches?: Story[]; blogUnavailable?: App.Locals['blogUnavailable'] }
+const { matches = [], blogUnavailable } = Astro.props;
 const path = publicDespiecePath(Astro.originPathname);
 const archive = path.startsWith('/antecedentes/') || matches.length > 0;
 const en = path === '/en' || path.startsWith('/en/');
 const general = archive
-  ? { title: 'Buscar una obra · ULTIMA MILLA', h1: matches.length ? '¿Qué obra buscabas?' : 'No encontramos esa obra',
-      p: matches.length ? 'Elegí la ficha por cliente, fecha o referencia UM.' : 'Podés buscarla en el archivo por cliente, trabajo o referencia UM.',
+  ? { title: 'Buscar una obra · ULTIMA MILLA',
+      h1: matches.length === 1 ? '¿Buscabas esta obra?' : matches.length ? '¿Qué obra buscabas?' : 'No encontramos esa obra',
+      p: matches.length ? 'Confirmá la ficha por cliente, fecha o referencia UM.' : 'Podés buscarla en el archivo por cliente, trabajo o referencia UM.',
       links: [['/antecedentes', 'Ver todos los antecedentes']] }
   : en
   ? { title: 'Page not found · ULTIMA MILLA', h1: 'This page does not exist', p: 'The address changed or the page was never published. You can continue from one of these sections.', links: [['/en', 'Home'], ['/en/services', 'Services'], ['/antecedentes', 'Projects (Spanish)'], ['/en/contact', 'Contact']] }
@@ -26,7 +27,11 @@ const service = path.startsWith('/servicios/') || path.startsWith('/en/services/
 const sector = path.startsWith('/sectores/');
 const article = path.startsWith('/blog/');
 let t = general;
-if (service) {
+if (blogUnavailable) {
+  t = { title: 'Nota temporalmente no disponible · ULTIMA MILLA', h1: 'La nota no está disponible por el momento',
+    p: 'Podés reintentar en un momento o volver a la lista de notas.',
+    links: [[blogUnavailable.retryHref, 'Reintentar'], [blogUnavailable.returnHref, blogUnavailable.returnLabel]] };
+} else if (service) {
   t = {
     title: en ? 'Service not found · ULTIMA MILLA' : 'Servicio no encontrado · ULTIMA MILLA',
     h1: en ? 'Which service are you looking for?' : '¿Qué servicio buscabas?',
@@ -50,7 +55,7 @@ const directory = service || sector;
 <!doctype html>
 <html lang={en ? 'en' : 'es'}>
   <head>
-    <Head noindex title={t.title} description={t.p} lang={en ? 'en' : 'es'} />
+    <Head noindex={!blogUnavailable} canonicalPath={blogUnavailable ? path : undefined} title={t.title} description={t.p} lang={en ? 'en' : 'es'} />
     <style>
       .noexiste { padding-block: var(--s6) var(--s7, var(--s6)); min-height: 50vh; display: grid; align-content: start; gap: var(--s3); }
       .noexiste p { max-width: 52ch; color: var(--ink-2); font-size: 1.125rem; }
@@ -77,7 +82,7 @@ const directory = service || sector;
   </head>
   <body>
     <Top lang={en ? 'en' : 'es'} />
-    <main id="contenido" class="wrap noexiste">
+    <main id="contenido" class="wrap noexiste" tabindex="-1">
       <h1>{t.h1}{!t.h1.endsWith('?') && <span class="dot">.</span>}</h1>
       <p>{t.p}</p>
       {matches.length > 0 && <ul class="matches">{matches.map(work => {

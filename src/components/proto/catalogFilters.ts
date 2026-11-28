@@ -1,7 +1,8 @@
 import { caseLinkReference } from '../../lib/despieceRoutes';
+import { catalogArchiveOrigin } from '../../data/navigation';
 
 /** Shared filtering for the rendered catalog and its existing public URLs. */
-export type CatalogState = Partial<Record<(typeof filterKeys)[number], string>>;
+export type CatalogState = Partial<Record<(typeof filterKeys)[number] | 'catalogo', string>>;
 export type CatalogItem = { id: number; sector: string; services: string[]; year: string; client: string; search: string; status: string; reviewed?: boolean; documented?: boolean };
 export const filterKeys = ['sector', 'service', 'year', 'cliente', 'q', 'periodo', 'estado', 'orden'] as const;
 export const catalogCriteria = filterKeys.filter((key) => key !== 'orden');
@@ -11,6 +12,8 @@ export function catalogHref(state: CatalogState, without?: (typeof catalogCriter
     const value = state[key];
     if (key !== without && value && !(key === 'orden' && value === 'recent')) params.set(key, value);
   }
+  const origin = catalogArchiveOrigin(state.catalogo);
+  if (origin) params.set('catalogo', origin.key);
   const query = params.toString();
   return query ? `/antecedentes?${query}` : '/antecedentes';
 }
@@ -73,32 +76,53 @@ export const clientDirectoryAnchor = (value: string) => 'cliente-' + clientKey(v
 export const periodOf = (value: string) => { const y = Number(value); return y >= 2024 ? '2024' : y >= 2020 ? '2020' : y >= 2015 ? '2015' : y >= 2010 ? '2010' : 'antes'; };
 export const normalizeCatalogQuery = (value: string) => caseLinkReference(value) || value.trim();
 
+const referenceText = (value: string) => value.trim().replace(/^\p{Punctuation}+|\p{Punctuation}+$/gu, '').trim();
+
 export function catalogReferenceId(query: string): number | undefined {
-  const reference = /^um[\s\p{Dash_Punctuation}]*(\d{1,8})$/iu.exec(query.trim());
+  const reference = /^um[\s\p{Dash_Punctuation}]*(\d{1,8})$/iu.exec(referenceText(query));
   return reference ? Number(reference[1]) : undefined;
 }
 
-export function catalogState(params: URLSearchParams): Record<(typeof filterKeys)[number], string> {
+export function catalogState(params: URLSearchParams): Record<(typeof filterKeys)[number] | 'catalogo', string> {
   const state = Object.fromEntries(filterKeys.map(k => [k, params.get(k) || ''])) as Record<(typeof filterKeys)[number], string>;
   state.q = normalizeCatalogQuery(state.q);
   state.service ||= params.get('servicio') || '';
   state.year ||= params.get('anio') || '';
   if (state.sector === 'gobierno') state.sector = 'gobiernosectorpublico';
   if (!['recent', 'year-desc', 'year-asc', 'client'].includes(state.orden)) state.orden = 'recent';
-  return state;
+  return { ...state, catalogo: catalogArchiveOrigin(params.get('catalogo'))?.key || '' };
 }
-const searchText = (value: string) => normalizeLegalSuffixes(normalizeSearch(value)).replace(/\bwi[\s\p{Dash_Punctuation}]*fi\b/gu, 'wifi');
+const searchText = (value: string) => normalizeLegalSuffixes(normalizeSearch(value))
+  .replace(/\bwi[\s\p{Dash_Punctuation}]*fi\b/gu, 'wifi')
+  .replace(/[^\p{L}\p{N}+#]+/gu, ' ')
+  .replace(/\bum\s*(\d{1,8})\b/gu, 'um-$1')
+  .trim();
 
-function matchesSearch(item: CatalogItem, query: string): boolean {
+const indexedText = new WeakMap<CatalogItem, { source: string; normalized: string }>();
+
+function searchableText(item: CatalogItem) {
+  const cached = indexedText.get(item);
+  if (cached?.source === item.search) return cached.normalized;
+  const normalized = searchText(item.search);
+  indexedText.set(item, { source: item.search, normalized });
+  return normalized;
+}
+
+function compileSearch(query: string): (item: CatalogItem) => boolean {
   const reference = catalogReferenceId(query);
-  if (reference !== undefined) return item.id === reference;
-  const terms = searchText(query).replace(/\bum[\s\p{Dash_Punctuation}]*(\d+)\b/gu, 'um-$1').trim().split(/\s+/);
-  const haystack = searchText(item.search);
-  return terms.every(term => {
-    if (term === 'sa') return /\bsa\b/.test(haystack);
-    if (term === 'srl') return /\bsrl\b/.test(haystack);
-    return haystack.includes(term);
-  });
+  if (reference !== undefined) return item => item.id === reference;
+  const text = searchText(query);
+  if (!text) return () => false;
+  const terms = text.split(' ');
+  return item => {
+    const haystack = searchableText(item);
+    return terms.every(term => {
+      if (term.startsWith('um-')) return item.id === Number(term.slice(3));
+      if (term === 'sa') return /\bsa\b/.test(haystack);
+      if (term === 'srl') return /\bsrl\b/.test(haystack);
+      return haystack.includes(term);
+    });
+  };
 }
 
 export function matchesCatalogSector(sector: string, services: readonly string[], filter?: string): boolean {
@@ -108,14 +132,21 @@ export function matchesCatalogSector(sector: string, services: readonly string[]
     || (wanted === 'seguridad-electronica' && services.includes('102'));
 }
 
+export function catalogMatcher({ sector, service, year, cliente, q, periodo, estado }: CatalogState) {
+  const client = cliente ? clientKey(cliente) : undefined;
+  const search = q ? compileSearch(q) : undefined;
+  return (it: CatalogItem, skip?: string): boolean =>
+    (skip === 'sector' || matchesCatalogSector(it.sector, it.services, sector)) &&
+    (skip === 'service' || !service || (service === 'sin-clasificar' ? it.services.length === 0 : it.services.includes(service))) &&
+    (!year || it.year === year) &&
+    (client === undefined || clientKey(it.client) === client) &&
+    (!periodo || periodOf(it.year) === periodo) &&
+    (!estado || it.status === estado) &&
+    (!search || search(it));
+}
+
 export function matchesCatalog(it: CatalogItem, state: CatalogState, skip?: string): boolean {
-  return (skip === 'sector' || matchesCatalogSector(it.sector, it.services, state.sector)) &&
-    (skip === 'service' || !state.service || (state.service === 'sin-clasificar' ? it.services.length === 0 : it.services.includes(state.service))) &&
-    (!state.year || it.year === state.year) &&
-    (!state.cliente || clientKey(it.client) === clientKey(state.cliente)) &&
-    (!state.q || matchesSearch(it, state.q)) &&
-    (!state.periodo || periodOf(it.year) === state.periodo) &&
-    (!state.estado || it.status === state.estado);
+  return catalogMatcher(state)(it, skip);
 }
 
 /** On an empty intersection, keep the client's archive and the chosen sort. */
@@ -123,8 +154,9 @@ export function catalogClientRecovery(items: readonly CatalogItem[], state: Cata
   const { cliente, orden } = state;
   if (!cliente || !catalogCriteria.some((key) => key !== 'cliente' && state[key])) return;
 
-  const retained = { cliente, orden };
-  const count = items.filter((item) => matchesCatalog(item, retained)).length;
+  const retained = { cliente, orden, catalogo: state.catalogo };
+  const match = catalogMatcher(retained);
+  const count = items.filter(item => match(item)).length;
   if (!count) return;
 
   return {
@@ -140,23 +172,56 @@ export function catalogEmptyMessage(state: CatalogState) {
     : 'Probá con menos palabras o revisá el código UM.';
 }
 
+const recoveryFacets = { year: 'año', periodo: 'período', estado: 'estado', service: 'servicio', sector: 'sector', q: 'texto de búsqueda', cliente: 'cliente' } as const;
+type RecoveryFacet = keyof typeof recoveryFacets;
+
+/** Count the smallest sets of conflicting filters, without trying every possible search. */
+function closestFilterRelaxations(items: readonly CatalogItem[], state: CatalogState, active: RecoveryFacet[]) {
+  const choices = new Map<string, { removed: RecoveryFacet[]; count: number }>();
+  const filters = active.map(key => ({ key, match: catalogMatcher({ [key]: state[key] }) }));
+  let fewest = active.length;
+  for (const item of items) {
+    const removed = filters.filter(({ match }) => !match(item)).map(({ key }) => key);
+    if (!removed.length || removed.length >= active.length || removed.length > fewest) continue;
+    if (removed.length < fewest) {
+      fewest = removed.length;
+      choices.clear();
+    }
+    const key = removed.join(',');
+    const choice = choices.get(key);
+    if (choice) choice.count++;
+    else choices.set(key, { removed, count: 1 });
+  }
+  return [...choices.values()].sort((a, b) => {
+    for (const key of ['q', 'cliente', 'sector', 'service'] as const) {
+      const byIntent = Number(a.removed.includes(key)) - Number(b.removed.includes(key));
+      if (byIntent) return byIntent;
+    }
+    return b.count - a.count || a.removed.join(',').localeCompare(b.removed.join(','));
+  });
+}
+
 /** Offer distinct ways to widen an empty selection while retaining the other filters. */
-export function catalogRecoveryOptions(items: readonly (CatalogItem & { href: string })[], state: CatalogState) {
+export function catalogRecoveryOptions(
+  items: readonly (CatalogItem & { href: string })[],
+  state: CatalogState,
+  labelFor?: (key: RecoveryFacet) => string,
+) {
   const options: { href: string; label: string }[] = [];
-  const reference = /^(?:um[\s\p{Dash_Punctuation}]*)?(\d{1,8})$/iu.exec(state.q?.trim() || '');
+  const reference = /^(?:um[\s\p{Dash_Punctuation}]*)?(\d{1,8})$/iu.exec(referenceText(state.q || ''));
   if (reference) {
     const project = items.find(item => item.id === Number(reference[1]));
     if (project) options.push({ href: project.href, label: `Abrir la ficha UM-${project.id}` });
   }
 
-  if (catalogCriteria.filter(key => state[key]).length < 2) return options;
-  const facets = { year: 'año', periodo: 'período', estado: 'estado', service: 'servicio', sector: 'sector', q: 'texto de búsqueda', cliente: 'cliente' } as const;
-  for (const key of Object.keys(facets) as (keyof typeof facets)[]) {
-    if (!state[key]) continue;
+  const active = (Object.keys(recoveryFacets) as RecoveryFacet[]).filter(key => state[key]);
+  if (active.length < 2) return options;
+  for (const key of active) {
     const retained = { ...state, [key]: '' };
-    const count = items.filter(item => matchesCatalog(item, retained)).length;
+    const match = catalogMatcher(retained);
+    const count = items.filter(item => match(item)).length;
     if (!count) continue;
-    const without = key === 'q' ? 'el texto de búsqueda' : 'el filtro de ' + facets[key];
+    const without = key === 'q' ? 'el texto de búsqueda' : 'el filtro de ' + recoveryFacets[key];
     options.push({
       href: catalogResultsHref(retained),
       label: `Ver ${count} ${count === 1 ? 'obra' : 'obras'} sin ${without}`,
@@ -165,11 +230,28 @@ export function catalogRecoveryOptions(items: readonly (CatalogItem & { href: st
   }
   if (options.length) return options;
 
-  const client = catalogClientRecovery(items, state);
-  if (client) options.push({ ...client, href: client.href + '#obras-filtradas' });
-  if (state.q) {
+  const nearest = active.length > 2 ? closestFilterRelaxations(items, state, active).slice(0, 3) : [];
+  for (const { removed, count } of nearest) {
+    const retained = { ...state };
+    removed.forEach(key => delete retained[key]);
+    const filters = removed.map(key => recoveryFacets[key]);
+    const single = active.length - removed.length === 1 ? active.find(key => retained[key]) : undefined;
+    const kept = single === 'q' ? 'el texto de búsqueda' : single ? labelFor?.(single) : undefined;
+    const result = `${count} ${count === 1 ? 'obra' : 'obras'}`;
+    options.push({
+      href: catalogResultsHref(retained),
+      label: kept ? `Conservar ${kept} · ${result}`
+        : `Ver ${result} sin los filtros de ${filters.slice(0, -1).join(', ')} y ${filters[filters.length - 1]}`,
+    });
+  }
+  if (options.length < 3 && !nearest.some(({ removed }) => !removed.includes('cliente'))) {
+    const client = catalogClientRecovery(items, state);
+    if (client) options.push({ ...client, href: client.href + '#obras-filtradas' });
+  }
+  if (options.length < 3 && state.q && !nearest.some(({ removed }) => !removed.includes('q'))) {
     const retained = { q: state.q, orden: state.orden };
-    const count = items.filter(item => matchesCatalog(item, retained)).length;
+    const match = catalogMatcher(retained);
+    const count = items.filter(item => match(item)).length;
     if (count) options.push({
       href: catalogResultsHref(retained),
       label: `Ver ${count} ${count === 1 ? 'obra' : 'obras'} con este texto en todo el archivo`,

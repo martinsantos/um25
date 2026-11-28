@@ -29,7 +29,9 @@ declare namespace App {
     sectorWorkEnquiry?: ReturnType<typeof import('./lib/caseJourney').sectorWorkEnquiry>;
     caseJourney?: ReturnType<typeof import('./lib/caseJourney').caseJourney>;
     archiveReturnHref?: string;
+    caseRecoveryMatches?: import('./components/proto/isoData').Story[];
     blogReturnHref?: string;
+    blogUnavailable?: { retryHref: string; returnHref: string; returnLabel: string };
     /**
      * Migas explícitas para BreadcrumbList: una página las fija en su frontmatter
      * cuando la jerarquía temática no coincide con la ruta (p. ej. Blog → Tema → Nota).

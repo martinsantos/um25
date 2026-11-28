@@ -19,7 +19,7 @@ export function initFunctionalScenes(root: Document) {
   }
   function update() {
     for (const scene of scenes) {
-      if (!visible.has(scene) || root.hidden || reduced.matches) {
+      if (!visible.has(scene) || root.hidden || reduced.matches || scene.closest("[inert]")) {
         if (timers.has(scene)) seen.delete(scene);
         finish(scene);
         continue;
@@ -61,6 +61,7 @@ export function initFunctionalScenes(root: Document) {
     if (stage) observer.observe(stage);
   });
   root.addEventListener("visibilitychange", update);
+  window.addEventListener("umsa:menu-visibility", update);
   reduced.addEventListener("change", update);
   window.addEventListener("pagehide", () => {
     scenes.forEach(finish);

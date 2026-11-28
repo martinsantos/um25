@@ -9,7 +9,7 @@ import ArticleProject from '../../components/blog/ArticleProject.astro';
 import { loadStories } from '../../components/proto/isoData';
 import { pageCaseCandidates } from '../../components/proto/caseSelection';
 import { publicCaseTitle, samePublicClient } from '../../components/proto/casePresentation';
-import { fetchBlogPost, fetchBlogListing, fetchBlogPostsBySlugs } from '../../utils/getBlogData';
+import { lookupBlogPost, fetchBlogListing, fetchBlogPostsBySlugs } from '../../utils/getBlogData';
 import {
   addContextualTopicLinks,
   postsForCluster,
@@ -44,12 +44,16 @@ if (canonicalSlug !== slug) {
   return Astro.redirect(blogNoteHref(canonicalSlug, readingReturn?.href), 301);
 }
 
-const post = await fetchBlogPost(slug);
-const siteUrl = 'https://www.ultimamilla.com.ar';
-
-if (!post) {
+const lookup = await lookupBlogPost(slug);
+if (lookup.status !== 'published') {
+  if (lookup.status === 'unavailable') {
+    Astro.locals.blogUnavailable = { retryHref: blogNoteHref(encodeURIComponent(slug), readingReturn?.href), returnHref: blogReturnHref, returnLabel: blogReturnLabel };
+    return Astro.rewrite('/503');
+  }
   return Astro.rewrite('/404');
 }
+const { post } = lookup;
+const siteUrl = 'https://www.ultimamilla.com.ar';
 Astro.locals.blogReturnHref = readingReturn?.href;
 
 const normalizeArticleContent = (html: string): string => {

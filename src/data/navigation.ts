@@ -111,6 +111,19 @@ export function directoryProvisionId(href: string, provisionId: string) {
   return directoryCardId(href) + '-' + provisionId;
 }
 
+export function homeServiceHref(code: string) {
+  return (code === '101' ? '/' : '/?servicio=' + code) + '#servicios';
+}
+
+export function englishServiceOverviewHref(code: string) {
+  return '/en/services#' + directoryCardId('/servicios/' + code);
+}
+
+export function sectorFromServiceLink(params: URLSearchParams) {
+  const slug = params.get('sectorOrigen');
+  return NAV_SECTORS.find(sector => sector.slug === slug && sector.href.startsWith('/sectores/'));
+}
+
 /** On a listed detail page, the directory link returns to that same card. */
 export function directoryReturnHref(directory: string, currentPath: string) {
   const path = navigationPath(currentPath);
@@ -118,6 +131,24 @@ export function directoryReturnHref(directory: string, currentPath: string) {
   const entry = entries.find(item => item.href === path ||
     (directory === '/servicios' && path === item.href + '/ficha'));
   return entry ? directory + '#' + directoryCardId(entry.href) : directory;
+}
+
+/** Resolve only cards that exist in one of the three public directories. */
+export function catalogArchiveOrigin(value?: string | null) {
+  const [kind, ...key] = (value || '').split(':');
+  if (key.length !== 1) return;
+  const service = kind === 'servicios' || kind === 'en-services';
+  if (!service && kind !== 'sectores') return;
+  const card = service
+    ? NAV_SERVICES.find(item => item.code === key[0])
+    : NAV_SECTORS.find(item => item.slug === key[0]);
+  if (!card) return;
+  const directory = kind === 'en-services' ? '/en/services' : '/' + kind;
+  return {
+    key: kind + ':' + key[0],
+    href: directory + '#' + directoryCardId(card.href),
+    label: kind === 'en-services' ? 'Volver a Servicios en inglés' : service ? 'Volver a Servicios' : 'Volver a Sectores',
+  };
 }
 
 /** Pestañas de la barra inferior en teléfono (app shell). Cuatro destinos
