@@ -8,8 +8,9 @@ import "../../styles/functional-scene.css";
 import "../../styles/operations-scene.css";
 interface Props {
   content: OperationsContent;
+  compact?: boolean;
 }
-const { content } = Astro.props;
+const { content, compact = false } = Astro.props;
 const { kind } = content;
 const screen = ["software", "payments", "workspace"].includes(kind);
 const server = ["support", "hosting"].includes(kind);
@@ -28,7 +29,7 @@ const labels =
       : ["Solicitud", "Lógica + API", "Respuesta"];
 ---
     <figure
-      class:list={["fs", "ops", `ops--${kind}`]}
+      class:list={["fs", "ops", `ops--${kind}`, { "ops--compact": compact }]}
       data-functional-scene={kind}
       data-state="complete"
       data-phase="2"

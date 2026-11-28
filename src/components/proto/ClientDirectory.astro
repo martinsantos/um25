@@ -35,19 +35,20 @@ const columnLabel = !filter && extra > 0 ? 'Clientes con más obras' : 'Cliente 
         </div>
         <p class="lookup-status" data-client-status role="status"></p>
       </form>}
-      <a class="archive" href={filter ? catalogResultsHref(filter) : '/antecedentes'}><span>{archiveLabel}</span><ArrowRight size={18} aria-hidden="true" /></a>
+      <a class="archive" id="archivo-directorio-clientes" data-regreso-obra="archivo-directorio-clientes" href={filter ? catalogResultsHref(filter) : '/antecedentes'}><span>{archiveLabel}</span><ArrowRight size={18} aria-hidden="true" /></a>
     </header>
     <div class="directory-list" id="client-results">
       <div class="columns" aria-hidden="true"><span data-client-columns data-default={columnLabel}>{columnLabel}</span><span>Antecedentes</span></div>
       {groups.map((entries, index) => {
         if (!entries.length) return null;
         const list = <ul>{entries.map(row => <li data-client-key={row.key} data-client-works={JSON.stringify(row.works)}>
-          <a class="client" id={clientDirectoryAnchor(row.name)} href={row.href}>
+          <a class="client" id={clientDirectoryAnchor(row.name)} href={row.href} data-regreso-obra={clientDirectoryAnchor(row.name)}>
             <span class="identity"><strong>{row.name}</strong>{row.period && <small>{row.period}</small>}</span>
             <span class="count">{row.count}<span class="unit">{row.count === 1 ? ' antecedente' : ' antecedentes'}</span></span>
             <ArrowRight size={17} aria-hidden="true" />
           </a>
-          <a class="client-match" data-client-work hidden><span></span><ArrowRight size={16} aria-hidden="true" /></a>
+          <a class="client-match" id={'coincidencia-' + clientDirectoryAnchor(row.name)} data-client-work
+            data-regreso-obra={clientDirectoryAnchor(row.name)} hidden><span></span><ArrowRight size={16} aria-hidden="true" /></a>
         </li>)}</ul>;
         return index === 0 ? list : <details>
           <summary><span class="expand-label">Ver {extra === 1 ? '1 cliente más' : `los otros ${extra} clientes`}</span><span class="collapse-label">Mostrar menos clientes</span><ChevronDown size={18} aria-hidden="true" /></summary>
@@ -58,6 +59,7 @@ const columnLabel = !filter && extra > 0 ? 'Clientes con más obras' : 'Cliente 
   </div>
 </section>}
 <script>
+  import './regresoObraPortada';
   import { catalogReferenceId, catalogResultsHref, catalogState, clientKey, normalizeCatalogQuery } from './catalogFilters';
 
   for (const form of document.querySelectorAll<HTMLFormElement>('[data-client-search]')) {
@@ -87,16 +89,19 @@ const columnLabel = !filter && extra > 0 ? 'Clientes con más obras' : 'Cliente 
     const scope = catalogState(new URL(archive.href).searchParams);
     let searching = false;
     let wasOpen = false;
+    let submitted = false;
 
     function update() {
       const normalized = normalizeCatalogQuery(query.value);
       const reference = catalogReferenceId(normalized);
-      const terms = clientKey(normalized).split('-').filter(Boolean);
+      const key = clientKey(normalized);
+      const terms = key.split('-').filter(Boolean);
       const requested = reference === undefined ? normalized : 'UM-' + reference;
       const active = terms.length > 0;
       if (active && !searching) wasOpen = details?.open ?? false;
       let visible = 0;
-      for (const { row, name, nameKey, filters, matchLink, works } of rows) {
+      const exact: { href: string; label: string; status: string }[] = [];
+      for (const { row, allWorks, name, nameKey, filters, matchLink, works } of rows) {
         const titleTerms = terms.filter(term => !nameKey.includes(term));
         const nameMatch = reference === undefined && titleTerms.length === 0;
         const matches = nameMatch ? [] : works.filter(work => reference === undefined
@@ -104,12 +109,18 @@ const columnLabel = !filter && extra > 0 ? 'Clientes con más obras' : 'Cliente 
           : work.id === reference);
         row.hidden = !nameMatch && matches.length === 0;
         matchLink.hidden = matches.length === 0;
+        if (active && nameMatch && key === nameKey) {
+          exact.push({ href: allWorks.href, label: 'Ver obras de este cliente', status: name });
+        }
         if (matches.length) {
           const single = matches.length === 1 ? matches[0] : undefined;
           const label = single ? (reference === undefined ? '' : requested + ' · ') + single.title : 'Ver coincidencias de este cliente';
           matchLink.href = catalogResultsHref({ ...filters, q: single ? 'UM-' + single.id : requested });
           matchLink.querySelector('span')!.textContent = label;
           matchLink.setAttribute('aria-label', single ? label : 'Ver coincidencias de ' + name);
+          if (reference !== undefined && single) {
+            exact.push({ href: matchLink.href, label: 'Ver ' + requested + ' en Antecedentes', status: requested + ' · ' + name });
+          }
         }
         if (!row.hidden) visible++;
       }
@@ -121,11 +132,12 @@ const columnLabel = !filter && extra > 0 ? 'Clientes con más obras' : 'Cliente 
       searching = active;
       results.hidden = active && !visible;
       clear.hidden = !query.value;
-      archive.href = active ? catalogResultsHref({ ...scope, q: requested }) : archiveHref;
-      archiveText.textContent = active ? 'Buscar en Antecedentes' : archiveLabel;
-      status.textContent = !active ? '' : visible === 0 ? 'Sin coincidencias en este directorio.'
+      const selected = exact.length === 1 ? exact[0] : undefined;
+      archive.href = selected?.href || (active ? catalogResultsHref({ ...scope, q: requested }) : archiveHref);
+      archiveText.textContent = selected?.label || (active ? 'Buscar en Antecedentes' : archiveLabel);
+      status.textContent = selected?.status || (!active ? '' : visible === 0 ? 'Sin coincidencias en este directorio.'
         : reference !== undefined ? 'Obra ' + requested + ' encontrada'
-        : visible === 1 ? '1 cliente con coincidencias' : visible + ' clientes con coincidencias';
+        : visible === 1 ? '1 cliente con coincidencias' : visible + ' clientes con coincidencias');
     }
 
     query.addEventListener('input', update);
@@ -136,7 +148,9 @@ const columnLabel = !filter && extra > 0 ? 'Clientes con más obras' : 'Cliente 
     });
     form.addEventListener('submit', event => {
       event.preventDefault();
-      if (searching) location.assign(archive.href);
+      if (!searching) return;
+      submitted = true;
+      location.assign(archive.href);
     });
     function revealClient() {
       const target = rows.find(row => '#' + row.allWorks.id === location.hash);
@@ -155,10 +169,17 @@ const columnLabel = !filter && extra > 0 ? 'Clientes con más obras' : 'Cliente 
     if (!query.value && typeof saved === 'string') query.value = saved;
     update();
     revealClient();
-    window.addEventListener('pageshow', update);
+    window.addEventListener('pageshow', event => {
+      update();
+      const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+      if (history.state?.clientDirectoryFocus && (event.persisted || navigation?.type === 'back_forward')) {
+        query.focus({ preventScroll: true });
+      }
+    });
     window.addEventListener('hashchange', revealClient);
     window.addEventListener('pagehide', () => {
-      history.replaceState({ ...history.state, clientDirectoryQuery: query.value }, '');
+      history.replaceState({ ...history.state, clientDirectoryQuery: query.value, clientDirectoryFocus: submitted }, '');
+      submitted = false;
     });
   }
 </script>

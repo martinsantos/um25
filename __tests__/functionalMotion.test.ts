@@ -1,3 +1,4 @@
+import { sceneViewport } from "../src/components/proto/motion-visibility";
 import { initFunctionalScenes } from "../src/components/proto/functional-motion";
 import { initFlowMotion } from "../src/components/proto/service-motion";
 
@@ -7,13 +8,15 @@ describe("functional scenes stay quiet outside the viewport", () => {
   let preference: { matches: boolean; addEventListener: jest.Mock };
   let scene: HTMLElement;
   let stage: HTMLElement;
-  const visibility = (ratio: number) =>
+  const visibility = (ratio: number, height?: number, usableHeight?: number) =>
     callback(
       [
         {
           target: stage,
           isIntersecting: ratio > 0,
           intersectionRatio: ratio,
+          boundingClientRect: height === undefined ? undefined : { height },
+          rootBounds: usableHeight === undefined ? undefined : { height: usableHeight },
         } as IntersectionObserverEntry,
       ],
       {} as IntersectionObserver,
@@ -58,6 +61,17 @@ describe("functional scenes stay quiet outside the viewport", () => {
     jest.advanceTimersByTime(1400);
     expect(scene.dataset.phase).toBe("1");
     visibility(0);
+    expect(scene.dataset.state).toBe("complete");
+    expect(jest.getTimerCount()).toBe(0);
+  });
+  it("waits for most of the usable window when the diagram is taller than the viewport", () => {
+    visibility(0.20, 700, 198);
+    expect(scene.dataset.state).toBe("complete");
+    visibility(0.27, 700, 198);
+    expect(scene.dataset.state).toBe("running");
+    visibility(0.17, 700, 198);
+    expect(scene.dataset.state).toBe("running");
+    visibility(0.14, 700, 198);
     expect(scene.dataset.state).toBe("complete");
     expect(jest.getTimerCount()).toBe(0);
   });
@@ -208,5 +222,64 @@ describe("file-based scenes", () => {
     frames[0]!.querySelector('img')!.dispatchEvent(new Event('error'));
     expect(frames[0]!.querySelector('img')).toBeNull();
     expect(frames[1]!.querySelector('img')?.getAttribute('src')).toBe('/segunda.gif');
+  });
+});
+
+describe("scene viewport", () => {
+  it("excludes the navigation bars, handles breakpoint changes and detaches when cached", () => {
+    document.body.innerHTML =
+      '<header class="um-ops-header"></header><main></main><nav class="um-tabbar"></nav>';
+    const target = document.querySelector("main")!;
+    const header = document.querySelector("header")!;
+    const tabs = document.querySelector("nav")!;
+    let tabHeight = 59;
+    Object.defineProperty(header, "offsetHeight", { value: 64 });
+    Object.defineProperty(tabs, "offsetHeight", { get: () => tabHeight });
+    const measurements: {
+      callback: IntersectionObserverCallback;
+      options: IntersectionObserverInit;
+      observe: jest.Mock;
+      disconnect: jest.Mock;
+    }[] = [];
+    const originalObserver = window.IntersectionObserver;
+    window.IntersectionObserver = jest.fn((callback, options) => {
+      const sample = { callback, options, observe: jest.fn(), disconnect: jest.fn() };
+      measurements.push(sample);
+      return sample;
+    }) as unknown as typeof IntersectionObserver;
+    const receive = jest.fn();
+    const viewport = sceneViewport(document, [target], receive, [0, 0.25]);
+
+    try {
+      viewport.connect();
+      expect(measurements[0]?.options.rootMargin).toBe("-64px 0px -59px 0px");
+      expect(measurements[0]?.observe).toHaveBeenCalledWith(target);
+      window.dispatchEvent(new Event("resize"));
+      expect(measurements).toHaveLength(1);
+
+      document.documentElement.classList.add("um-ops-menu-open");
+      tabHeight = 0;
+      window.dispatchEvent(new Event("resize"));
+      expect(measurements).toHaveLength(1);
+      document.documentElement.classList.remove("um-ops-menu-open");
+      window.dispatchEvent(new Event("umsa:menu-visibility"));
+      expect(measurements[1]?.options.rootMargin).toBe("-64px 0px 0px 0px");
+      expect(measurements[0]?.disconnect).toHaveBeenCalledTimes(1);
+      measurements[0]?.callback([], {} as IntersectionObserver);
+      expect(receive).not.toHaveBeenCalled();
+      measurements[1]?.callback([], {} as IntersectionObserver);
+      expect(receive).toHaveBeenCalledTimes(1);
+      viewport.disconnect();
+      expect(measurements[1]?.disconnect).toHaveBeenCalledTimes(1);
+      tabHeight = 59;
+      window.dispatchEvent(new Event("resize"));
+      expect(measurements).toHaveLength(2);
+      viewport.connect();
+      expect(measurements[2]?.options.rootMargin).toBe("-64px 0px -59px 0px");
+    } finally {
+      viewport.disconnect();
+      document.documentElement.classList.remove("um-ops-menu-open");
+      window.IntersectionObserver = originalObserver;
+    }
   });
 });
