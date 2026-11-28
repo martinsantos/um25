@@ -2,15 +2,79 @@ const startRatio = 0.55;
 const stopRatio = 0.35;
 const resetRatio = 0.02;
 
-export const sceneVisibilityThresholds = [0, resetRatio, stopRatio, startRatio];
+export function sceneHeightCoverage(height: number, usableHeight: number) {
+  return height > 0 && usableHeight > 0 ? Math.min(1, usableHeight / height) : 1;
+}
+
+export function sceneThresholds(coverage = 1): [number, number, number, number] {
+  return [0, resetRatio, Math.min(stopRatio, coverage * 0.55), Math.min(startRatio, coverage * 0.8)];
+}
+
+export const sceneVisibilityThresholds = sceneThresholds();
 
 type Visibility = Pick<IntersectionObserverEntry, "isIntersecting" | "intersectionRatio">;
 
 /** Keep a scene playing across small scroll movements near the entry threshold. */
-export function sceneInView(entry: Visibility, wasVisible: boolean) {
-  return entry.isIntersecting && entry.intersectionRatio >= (wasVisible ? stopRatio : startRatio);
+export function sceneInView(entry: Visibility, wasVisible: boolean, coverage = 1) {
+  const [, , stop, start] = sceneThresholds(coverage);
+  return entry.isIntersecting && entry.intersectionRatio >= (wasVisible ? stop : start);
 }
 
 export function sceneHasLeft(entry: Visibility) {
   return !entry.isIntersecting || entry.intersectionRatio < resetRatio;
+}
+
+/** Observe the content left visible between the sticky header and the mobile tab bar. */
+export function sceneViewport(
+  root: Document,
+  targets: Iterable<Element>,
+  onChange: (entries: IntersectionObserverEntry[]) => void,
+  threshold: number | number[] | ((usableHeight: number) => number[]),
+) {
+  const header = root.querySelector<HTMLElement>(".um-ops-header");
+  const tabBar = root.querySelector<HTMLElement>(".um-tabbar");
+  const elements = [...targets];
+  let observer: IntersectionObserver | undefined;
+  let observerOptions = "";
+
+  function updateBounds() {
+    // The open menu makes the page inert and temporarily removes the tab bar.
+    if (observer && root.documentElement.classList.contains("um-ops-menu-open")) return;
+    const top = header?.offsetHeight ?? 0;
+    const bottom = tabBar?.offsetHeight ?? 0;
+    const rootMargin = `${-top}px 0px ${-bottom}px 0px`;
+    const usableHeight = Math.max(0, root.documentElement.clientHeight - top - bottom);
+    const thresholds = typeof threshold === "function" ? threshold(usableHeight) : threshold;
+    const options = `${rootMargin}|${thresholds}`;
+    if (observer && options === observerOptions) return;
+    observer?.disconnect();
+    observerOptions = options;
+    const current = new IntersectionObserver((entries) => {
+      if (observer === current) onChange(entries);
+    }, { rootMargin, threshold: thresholds });
+    observer = current;
+    for (const target of elements) current.observe(target);
+  }
+
+  const resizing = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(updateBounds);
+  return {
+    connect() {
+      if (observer) return;
+      updateBounds();
+      if (header) resizing?.observe(header);
+      if (tabBar) resizing?.observe(tabBar);
+      if (typeof threshold === "function" && resizing) {
+        for (const target of elements) resizing.observe(target);
+      }
+      window.addEventListener("resize", updateBounds);
+      window.addEventListener("umsa:menu-visibility", updateBounds);
+    },
+    disconnect() {
+      observer?.disconnect();
+      observer = undefined;
+      resizing?.disconnect();
+      window.removeEventListener("resize", updateBounds);
+      window.removeEventListener("umsa:menu-visibility", updateBounds);
+    },
+  };
 }

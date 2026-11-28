@@ -47,7 +47,7 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
   ? [{ items: ordered.slice(0, 1), offset: 0 }, { items: ordered.slice(1), offset: 1 }]
   : [{ items: ordered, offset: 0 }];
 ---
-{obras.length > 0 && <section id={sectionId} tabindex="-1" data-obras-portada class:list={['seleccion',{inset,compact,continuation,home,showcase}]} aria-labelledby={headingId}>
+{obras.length > 0 && <section id={sectionId} tabindex="-1" data-obras-portada data-filtro-obras={themes.length > 1 || undefined} class:list={['seleccion',{inset,compact,continuation,home,showcase}]} aria-labelledby={headingId}>
   <div class:list={[!inset && 'wrap']}>
     <header><h2 id={headingId}>{title}<span class="dot">.</span></h2>
       {!fold && <div class="enlaces-seccion">
@@ -55,9 +55,21 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
         {archiveJump && <a href={archiveJump.href}>{archiveJump.label}<ArrowUpRight size={16} aria-hidden="true" /></a>}
       </div>}
     </header>
-    {themes.length > 1 && <nav class="indice-obras" aria-label="Explorar obras por disciplina">
-      {themes.map(theme => <a href={'#'+theme.id}>{theme.label}<ArrowDown size={15} aria-hidden="true" /></a>)}
-    </nav>}
+    {themes.length > 1 && <>
+      <div class="selector-disciplina">
+        <label for="disciplina-inicio">Disciplina</label>
+        <select id="disciplina-inicio">
+          <option value={sectionId}>Todas las disciplinas</option>
+          {themes.map(theme => <option value={theme.id}>{theme.label}</option>)}
+        </select>
+        <ChevronDown size={17} aria-hidden="true" />
+      </div>
+      <nav class="indice-obras" aria-label="Explorar obras por disciplina">
+        <a href={'#'+sectionId} data-obras-todas hidden>Todas las disciplinas</a>
+        {themes.map(theme => <a href={'#'+theme.id}>{theme.label}<ArrowDown size={15} aria-hidden="true" /></a>)}
+      </nav>
+      <p class="estado-obras" role="status"></p>
+    </>}
     {groups.map(({ items, offset, id, label }) => {
       const Group = id ? 'section' : offset ? 'details' : 'div';
       const ProjectTitle = id ? 'h4' : 'h3';
@@ -121,6 +133,67 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
 </section>}
 <script>
   import './regresoObraPortada';
+
+  for (const section of document.querySelectorAll<HTMLElement>('[data-filtro-obras]')) {
+    const groups = [...section.querySelectorAll<HTMLElement>('.disciplina')];
+    const options = [...section.querySelectorAll<HTMLAnchorElement>('.indice-obras a')];
+    const selector = section.querySelector<HTMLSelectElement>('#disciplina-inicio');
+    const status = section.querySelector<HTMLElement>('.estado-obras');
+    if (!selector || !status) continue;
+
+    const present = () => {
+      const target = document.getElementById(location.hash.slice(1));
+      const active = groups.find(group => target && group.contains(target));
+      for (const group of groups) {
+        group.hidden = Boolean(active && group !== active);
+        group.toggleAttribute('data-disciplina-actual', group === active);
+      }
+      const id = active?.id || section.id;
+      selector.value = id;
+      for (const option of options) {
+        if (option.hash === '#' + id) option.setAttribute('aria-current', 'location');
+        else option.removeAttribute('aria-current');
+      }
+      const count = (active || section).querySelectorAll('[data-obra]').length;
+      status.textContent = count + (count === 1 ? ' obra visible' : ' obras visibles');
+    };
+
+    const choose = (id: string) => {
+      const target = id === section.id || groups.some(group => group.id === id);
+      if (!target) return;
+      if (location.hash !== '#' + id) {
+        const url = new URL(location.href);
+        url.hash = id;
+        const state = { ...history.state };
+        delete state.regresoObra;
+        history.pushState(state, '', url);
+      }
+      section.querySelector('[data-destino-de-regreso]')?.removeAttribute('data-destino-de-regreso');
+      present();
+      section.scrollIntoView({ block: 'start', behavior: 'instant' });
+    };
+
+    for (const option of options) {
+      option.hidden = false;
+      option.addEventListener('click', (event) => {
+        if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        choose(option.hash.slice(1));
+      });
+    }
+    selector.addEventListener('change', () => choose(selector.value));
+    const restore = () => {
+      present();
+      if (groups.some(group => '#' + group.id === location.hash)) {
+        section.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+    };
+    window.addEventListener('hashchange', restore, { capture: true });
+    window.addEventListener('pageshow', restore, { capture: true });
+    window.addEventListener('popstate', present);
+    present();
+    section.setAttribute('data-disciplines-ready', '');
+  }
 </script>
 <style>
   .seleccion { container: obras / inline-size; padding-block:clamp(26px,4vw,66px); scroll-margin-top:var(--top-h); }
@@ -380,5 +453,42 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
   @container obras (max-width:640px) {
     .showcase .lateral { grid-column:auto; }
     .showcase .principal figure { aspect-ratio:3/2; }
+  }
+
+  .selector-disciplina,.indice-obras a[hidden] { display:none; }
+  .estado-obras {
+    position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path:inset(50%);
+  }
+  [data-disciplines-ready] .indice-obras {
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));
+    gap:1px; background:var(--line);
+  }
+  [data-disciplines-ready] .indice-obras a { border:0; background:var(--bg); }
+  [data-disciplines-ready] .indice-obras a[aria-current="location"] {
+    color:var(--ink); background:var(--bg-2); box-shadow:inset 0 -2px var(--red);
+  }
+  [data-disciplines-ready] .disciplina[hidden] { display:none; }
+  [data-disciplines-ready] .disciplina[data-disciplina-actual] {
+    margin-top:clamp(20px,2.7vw,36px); padding-top:0; border-top:0;
+  }
+  @media(max-width:650px) {
+    [data-disciplines-ready] .indice-obras { display:none; }
+    [data-disciplines-ready] .selector-disciplina {
+      position:relative; display:grid; padding:8px 12px 4px;
+      border:1px solid var(--line); border-inline-start:3px solid var(--red); background:var(--bg-2);
+    }
+    .selector-disciplina label { color:var(--ink-2); font-size:.875rem; }
+    .selector-disciplina select {
+      display:block; min-height:44px; width:100%; min-width:0;
+      appearance:none; padding:5px 26px 5px 0; border:0; border-radius:0;
+      color:var(--ink); background:transparent; font:inherit; font-weight:600; color-scheme:dark;
+    }
+    .selector-disciplina :global(svg) {
+      position:absolute; inset-inline-end:13px; inset-block-end:17px; pointer-events:none; color:var(--red-text);
+    }
+    .selector-disciplina:has(select:focus-visible) { outline:2px solid currentColor; outline-offset:-2px; }
+    [data-disciplines-ready] .disciplina[data-disciplina-actual] > h3 {
+      position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path:inset(50%);
+    }
   }
 </style>

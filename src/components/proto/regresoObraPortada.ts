@@ -12,7 +12,7 @@ window.addEventListener('pagehide', () => {
   const enlace = salida || (foco instanceof HTMLAnchorElement && foco.hasAttribute('data-regreso-obra') ? foco : null);
   const state = { ...history.state };
   if (enlace) {
-    state.regresoObra = { grupo: enlace.dataset.regresoObra, href: enlace.getAttribute('href') };
+    state.regresoObra = { grupo: enlace.dataset.regresoObra, id: enlace.id, href: enlace.getAttribute('href') };
   } else if (state.regresoObra) {
     delete state.regresoObra;
   } else {
@@ -54,8 +54,9 @@ window.addEventListener('pageshow', (event) => {
   const volver = guardado && (event.persisted || navigation?.type === 'back_forward');
   const enlaces = volver ? [...document.querySelectorAll<HTMLAnchorElement>('a[data-regreso-obra]')]
     .filter(link => link.dataset.regresoObra === guardado.grupo) : [];
-  // El formulario puede añadir contexto a su URL después de que se renderiza el enlace.
-  const anterior = enlaces.length === 1 ? enlaces[0] : enlaces.find(link => link.getAttribute('href') === guardado.href);
+  // Los enlaces a contacto agregan contexto a su URL al momento de navegar.
+  const anterior = enlaces.find(link => guardado.id && link.id === guardado.id)
+    || (enlaces.length === 1 ? enlaces[0] : enlaces.find(link => link.getAttribute('href') === guardado.href));
   const enlace = anterior || destino;
   if (enlace) enfocarRegreso(enlace);
 });

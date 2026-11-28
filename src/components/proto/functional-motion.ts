@@ -1,4 +1,4 @@
-import { sceneHasLeft, sceneInView, sceneVisibilityThresholds } from "./motion-visibility";
+import { sceneHasLeft, sceneHeightCoverage, sceneInView, sceneThresholds, sceneViewport } from "./motion-visibility";
 
 /** One meaningful sequence per visit to the scene; no work while hidden. */
 export function initFunctionalScenes(root: Document) {
@@ -40,26 +40,31 @@ export function initFunctionalScenes(root: Document) {
       ]);
     }
   }
-  const observer = new IntersectionObserver(
+  const stages = new Map<Element, HTMLElement>();
+  for (const scene of scenes) {
+    scene.setAttribute("data-functional-ready", "");
+    const stage = scene.querySelector("[data-functional-stage]");
+    if (stage) stages.set(stage, scene);
+  }
+  const observer = sceneViewport(
+    root,
+    stages.keys(),
     (entries) => {
       for (const entry of entries) {
-        const scene = (entry.target as HTMLElement).closest<HTMLElement>(
-          "[data-functional-scene]",
-        );
+        const scene = stages.get(entry.target);
         if (!scene) continue;
-        if (sceneInView(entry, visible.has(scene))) visible.add(scene);
+        const coverage = sceneHeightCoverage(entry.boundingClientRect?.height ?? 0, entry.rootBounds?.height ?? 0);
+        if (sceneInView(entry, visible.has(scene), coverage)) visible.add(scene);
         else visible.delete(scene);
         if (sceneHasLeft(entry)) seen.delete(scene);
       }
       update();
     },
-    { threshold: sceneVisibilityThresholds },
+    (height) => [...new Set([...stages.keys()].flatMap((stage) => (
+      sceneThresholds(sceneHeightCoverage(stage.getBoundingClientRect().height, height))
+    )))],
   );
-  scenes.forEach((scene) => {
-    scene.setAttribute("data-functional-ready", "");
-    const stage = scene.querySelector("[data-functional-stage]");
-    if (stage) observer.observe(stage);
-  });
+  observer.connect();
   root.addEventListener("visibilitychange", update);
   window.addEventListener("umsa:menu-visibility", update);
   reduced.addEventListener("change", update);
@@ -70,10 +75,6 @@ export function initFunctionalScenes(root: Document) {
     observer.disconnect();
   });
   window.addEventListener("pageshow", (event) => {
-    if (event.persisted)
-      scenes.forEach((scene) => {
-        const stage = scene.querySelector("[data-functional-stage]");
-        if (stage) observer.observe(stage);
-      });
+    if (event.persisted) observer.connect();
   });
 }

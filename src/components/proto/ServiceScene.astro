@@ -5,13 +5,13 @@ import FunctionalScene from './FunctionalScene.astro';
 import OperationsScene from './OperationsScene.astro';
 import { technicalSceneForService } from '../../data/technicalScenes';
 import { operationsSceneForService } from '../../data/operationsScenes';
-interface Props { code: string; sector?: string }
-const {code, sector}=Astro.props;
+interface Props { code: string; sector?: string; compact?: boolean }
+const {code, sector, compact=false}=Astro.props;
 const technical=technicalSceneForService(code, sector);
 const operations=operationsSceneForService(code);
 ---
 <div class="service-scene" data-service-scene={code}>
-{technical ? <TechnicalScene content={technical}/> : operations ? <OperationsScene content={operations}/> : code==='102' ? <CctvSequence/> : code==='108' ? <FunctionalScene kind="energy"/> : null}
+{technical ? <TechnicalScene content={technical}/> : operations ? <OperationsScene content={operations} {compact}/> : code==='102' ? <CctvSequence/> : code==='108' ? <FunctionalScene kind="energy"/> : null}
 </div>
 <style>
 .service-scene{min-width:0;container-type:inline-size}

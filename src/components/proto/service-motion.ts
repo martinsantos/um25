@@ -1,4 +1,4 @@
-import { sceneHasLeft, sceneInView, sceneVisibilityThresholds } from './motion-visibility';
+import { sceneHasLeft, sceneInView, sceneViewport, sceneVisibilityThresholds } from './motion-visibility';
 
 /** GIFs are loaded only for the diagram the visitor can see. */
 export function initFlowMotion(root: Document) {
@@ -59,7 +59,7 @@ export function initFlowMotion(root: Document) {
     image.src = source;
   }
 
-  const observer = new IntersectionObserver((entries) => {
+  const observer = sceneViewport(root, frames.keys(), (entries) => {
     for (const entry of entries) {
       const diagram = frames.get(entry.target);
       if (!diagram) continue;
@@ -68,12 +68,10 @@ export function initFlowMotion(root: Document) {
       if (sceneHasLeft(entry)) attempted.delete(diagram);
     }
     update();
-  }, { threshold: sceneVisibilityThresholds });
+  }, sceneVisibilityThresholds);
 
-  frames.forEach((diagram, frame) => {
-    diagram.setAttribute('data-flow-ready', '');
-    observer.observe(frame);
-  });
+  diagrams.forEach(diagram => diagram.setAttribute('data-flow-ready', ''));
+  observer.connect();
   root.addEventListener('change', (event) => {
     if (event.target instanceof HTMLInputElement && event.target.matches('.selector,.detalle-control')) update();
   });
@@ -87,6 +85,6 @@ export function initFlowMotion(root: Document) {
     observer.disconnect();
   });
   window.addEventListener('pageshow', (event) => {
-    if (event.persisted) frames.forEach((_diagram, frame) => observer.observe(frame));
+    if (event.persisted) observer.connect();
   });
 }

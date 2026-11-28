@@ -58,10 +58,15 @@ const { steps, label, tone = 'light', stacked = false } = Astro.props;
     background:linear-gradient(var(--step-accent),var(--step-accent)) left top /
       var(--step-rule,100% 2px) no-repeat var(--step-tint);
   }
-  @media(min-width:721px) {
+  @media (min-width:721px), (min-width:560px) and (max-height:480px) {
     .stacked .sequence-steps { grid-template-columns:minmax(0,1fr); }
     .stacked li { padding-block:clamp(8px,1.15vw,16px); }
     .stacked li + li { border-inline-start:0; border-top:1px solid var(--step-border); }
+  }
+  @media (min-width:560px) and (max-width:720px) and (max-height:480px) {
+    .stacked li { padding:6px 10px; }
+    .stacked strong { line-height:1.2; }
+    .stacked p { margin-top:2px; font-size:.9rem; line-height:1.35; }
   }
   @container (max-width:600px) {
     .sequence-caption:not(.stacked) .sequence-steps { grid-template-columns:minmax(0,1fr); --step-rule:2px 100%; }
