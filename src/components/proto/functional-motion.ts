@@ -1,3 +1,5 @@
+import { sceneHasLeft, sceneInView, sceneVisibilityThresholds } from "./motion-visibility";
+
 /** One meaningful sequence per visit to the scene; no work while hidden. */
 export function initFunctionalScenes(root: Document) {
   const scenes = [
@@ -18,9 +20,7 @@ export function initFunctionalScenes(root: Document) {
   function update() {
     for (const scene of scenes) {
       if (!visible.has(scene) || root.hidden || reduced.matches) {
-        // An interrupted running sequence may start again when the visitor can watch it.
-        // A complete sequence stays complete until the visitor leaves its scene.
-        if ((root.hidden || reduced.matches) && timers.has(scene)) seen.delete(scene);
+        if (timers.has(scene)) seen.delete(scene);
         finish(scene);
         continue;
       }
@@ -47,15 +47,13 @@ export function initFunctionalScenes(root: Document) {
           "[data-functional-scene]",
         );
         if (!scene) continue;
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.55)
-          visible.add(scene);
+        if (sceneInView(entry, visible.has(scene))) visible.add(scene);
         else visible.delete(scene);
-        if (!entry.isIntersecting || entry.intersectionRatio < 0.02)
-          seen.delete(scene);
+        if (sceneHasLeft(entry)) seen.delete(scene);
       }
       update();
     },
-    { threshold: [0, 0.02, 0.55] },
+    { threshold: sceneVisibilityThresholds },
   );
   scenes.forEach((scene) => {
     scene.setAttribute("data-functional-ready", "");

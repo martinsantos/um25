@@ -55,7 +55,7 @@ const SECTOR_POR_AREA: Record<string, SectorSlug> = {
 const SERVICIO_POR_TEXTO: [ServiceCode, RegExp][] = [
   [101, /\b(cableado|fibra|red(es)? de datos|switch|rack|patch|wifi|access point|radioenlace)/],
   [102, /\b(cctv|camara|videovigilancia|control de acceso|alarma|intrusion|seguridad electronica)/],
-  [103, /\b(telefon|central telef|voip|radio|telecomunicacion|enlace|antena|intercomunicador|amplificador)/],
+  [103, /\b(telefon|central telef|voip|radio|telecomunicacion|internet dedicado\b|enlace|antena|intercomunicador|amplificador)/],
   [105, /\b(soporte|mantenimiento|mesa de ayuda|servicio tecnico|abono)/],
   [106, /\b(consultoria|consultor(?:es)?|auditoria|relevamiento|ingenieria|proyecto ejecutivo)\b/],
   // Generic detection, detectors, sirens and buttons also occur in other
@@ -99,7 +99,9 @@ function serviciosDe(registro: Registro, contenido: string): ServiceCode[] {
     // This area combines a place and a service; an airport project can be
     // CCTV or fire work without documenting telecommunications.
     .replace(/\bsector\s*:\s*aeropuertos\s*&\s*telecomunicaciones\b/g, ' ')
-    .replace(/\baeropuertos\s*&\s*telecomunicaciones\s*:/g, ' ');
+    .replace(/\baeropuertos\s*&\s*telecomunicaciones\s*:/g, ' ')
+    // An organization named Cámara is not a surveillance device.
+    .replace(/\bcamara\s+(?:de\s+comercio|de\s+diputados|de\s+senadores)\b/g, ' ');
   for (const [codigo, regla] of SERVICIO_POR_TEXTO) if (regla.test(evidenciaServicios)) codigos.add(codigo);
   // Sin evidencia no se inventa un servicio: la ficha dice que el registro no detalla el alcance.
   return [...codigos].slice(0, 3);

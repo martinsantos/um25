@@ -3,19 +3,32 @@ import { ArrowDown, ArrowRight } from 'lucide-astro';
 import { FOUNDING_DATE } from '../../config/publicFacts';
 import { BUSINESS_ADDRESS } from '../../config/seo';
 import { contactLink } from '../../lib/contactEntry';
-import planta from '../../media/home/planta-1440.webp?url';
-import plantaSmall from '../../media/home/planta-720.webp?url';
 
 import { homeReferenceKeys, homeWorkLink, type Project } from './portadaCases';
-interface Props { obrasHref: string; obras: Project[]; servicios: number; sectores: number }
-const { obrasHref, obras, servicios, sectores } = Astro.props;
+interface Props {
+  cover: { large: string; small: string; smallMedia: string; srcset: string };
+  obrasHref: string;
+  obras: Project[];
+}
+const { cover, obrasHref, obras } = Astro.props;
+const mobileReferences = {
+  estadio: { scope: 'puestos de prensa', client: 'Estadio Malvinas' },
+  'fibra-municipal': { scope: 'de fibra aérea', client: 'Municipio de San Martín' },
+  ferrocarril: { scope: 'locomotoras equipadas', client: 'Emepa' },
+};
 const referentes = homeReferenceKeys.flatMap(key => {
   const project = obras.find(o => o.key === key);
-  return project?.measure ? [{ title: project.client, measure: project.measure, ...homeWorkLink(project.links[0].href, key, 'portada-inicio') }] : [];
+  return project?.measure ? [{
+    title: project.client, measure: project.measure, compact: mobileReferences[key],
+    ...homeWorkLink(project.links[0].href, key, 'portada-inicio'),
+  }] : [];
 });
 ---
 <section class="opening" data-cover="planta" aria-labelledby="portada-titulo">
-  <img class="opening-image" src={planta} srcset={`${plantaSmall} 720w, ${planta} 1440w`} sizes="100vw" width="1440" height="960" alt="" fetchpriority="high" />
+  <picture class="opening-art">
+    <source media={cover.smallMedia} srcset={cover.small} />
+    <img class="opening-image" src={cover.large} srcset={cover.srcset} sizes="100vw" width="1440" height="960" alt="" fetchpriority="high" />
+  </picture>
   <div class="wrap opening-grid">
     <header>
       <p class="origen">{BUSINESS_ADDRESS.addressRegion}, Argentina <span aria-hidden="true">/</span> Desde {FOUNDING_DATE.slice(0, 4)}</p>
@@ -23,16 +36,19 @@ const referentes = homeReferenceKeys.flatMap(key => {
       <p class="intro">Integramos redes, seguridad, comunicaciones, software y energía para empresas y organismos públicos.</p>
       <a class="btn" id="consulta-principal" href={contactLink(Astro.url.pathname, '/contacto?intent=relevamiento')}>Pedir un relevamiento</a>
       <nav class="rutas-portada" aria-label="Explorar ULTIMA MILLA">
-        <a href={obrasHref}>Ver obras <ArrowDown size={15} aria-hidden="true" /></a>
-        <a href="#servicios">{servicios} servicios <ArrowDown size={15} aria-hidden="true" /></a>
-        <a href="#lugares">{sectores} sectores <ArrowDown size={15} aria-hidden="true" /></a>
+        <a href={obrasHref}>Obras <ArrowDown size={15} aria-hidden="true" /></a>
+        <a href="#servicios">Servicios <ArrowDown size={15} aria-hidden="true" /></a>
+        <a href="#lugares">Sectores <ArrowDown size={15} aria-hidden="true" /></a>
       </nav>
     </header>
   </div>
   {referentes.length > 0 && <nav class="referencias wrap" aria-label="Cifras de obras destacadas">
-    {referentes.map(({title,measure,href,id}) => <a id={id} data-regreso-obra="apertura" href={href}>
+    {referentes.map(({title,measure,compact,href,id}) => <a id={id} data-regreso-obra="apertura" href={href}
+      aria-label={[measure[0], measure[1], title].join(' ')}>
       <span class="valor">{measure[0]}</span>
-      <span class="prueba">{measure[1]}<small>{title}</small></span><ArrowRight size={18} aria-hidden="true" />
+      <span class="prueba prueba--completa">{measure[1]}<small>{title}</small></span>
+      <span class="prueba prueba--compacta">{compact.scope}<small>{compact.client}</small></span>
+      <ArrowRight size={18} aria-hidden="true" />
     </a>)}
   </nav>}
 </section>
@@ -41,8 +57,9 @@ const referentes = homeReferenceKeys.flatMap(key => {
 </script>
 <style>
   .opening { position: relative; isolation: isolate; background: #101317; color: #fff; }
-  .opening-image, .opening::before { position: absolute; inset: 0; }
-  .opening-image { z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 48% 4%; }
+  .opening-art, .opening::before { position: absolute; inset: 0; }
+  .opening-art { z-index: -2; }
+  .opening-image { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 48% 4%; }
   .opening::before { content: ''; z-index: -1; background: linear-gradient(90deg, transparent 18%, #10141820 36%, #0b1014c9 53%, #090d11f2 79%); }
   .opening-grid { display: grid; align-items: center; min-height: clamp(410px, 52svh, 570px); padding-block: clamp(26px, 3.8vw, 62px); }
   header { justify-self: end; width: 48%; display: grid; justify-items: start; gap: clamp(13px, 1.5vw, 23px); }
@@ -73,13 +90,23 @@ const referentes = homeReferenceKeys.flatMap(key => {
     h1 { font-size: clamp(2.15rem, 8.8vw, 3.7rem); }
     .intro { font-size: 1rem; max-width: 38ch; }
     header .btn { padding: 11px 16px; }
+    .rutas-portada {
+      display: grid;
+      width: 100%;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0;
+      border-block-end: 1px solid #ffffff50;
+    }
+    .rutas-portada a { justify-content: space-between; padding-inline: 8px; white-space: nowrap; }
+    .rutas-portada a:first-child { padding-inline-start: 0; }
+    .rutas-portada a+a { border-inline-start: 1px solid #ffffff30; }
+    .rutas-portada svg { flex: none; }
   }
   @media (max-width: 359px) {
     .opening { --opening-lead: 62px; }
     .opening-grid { padding-block-end: 18px; }
     header { gap: 9px; }
-    .rutas-portada { display:grid; width:100%; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 6px; }
-    .rutas-portada a { font-size:.89rem; line-height:1.2; }
+    .rutas-portada a { font-size:.875rem; line-height:1.2; gap:2px; padding-inline:4px; }
     .rutas-portada svg { flex:none; width:12px; }
   }
   .referencias { position:relative; display:grid;grid-template-columns:repeat(3,minmax(0,1fr)); background:#eceee8;color:#131818; }
@@ -87,12 +114,13 @@ const referentes = homeReferenceKeys.flatMap(key => {
   .referencias a+a { border-inline-start:1px solid #b5bbb6; }
   .referencias .valor { font-size:clamp(2rem,3.4vw,3.85rem); line-height:1;letter-spacing:-.065em;font-weight:600;white-space:nowrap; }
   .prueba { font-size:.96rem;line-height:1.2; font-weight:600; }
+  .prueba--compacta { display:none; }
   .prueba small { display:block;color:#424c49;font-size:.82rem;font-weight:400;margin-top:4px; }
   .referencias svg { flex:none;margin-left:auto; }
   .referencias a:hover .prueba { text-decoration:underline;text-underline-offset:3px; }
   .referencias a:target { box-shadow:inset 0 -3px var(--red); }
   .referencias a:focus-visible { outline:2px solid currentColor;outline-offset:-4px; }
-  @media (min-width: 641px) and (max-width: 880px) {
+  @media (max-width: 880px) {
     .referencias a {
       display:grid;
       grid-template-columns:minmax(0,1fr) auto;
@@ -106,9 +134,22 @@ const referentes = homeReferenceKeys.flatMap(key => {
     .referencias svg { grid-column:2; grid-row:1; }
   }
   @media(max-width:640px) {
-    .referencias {grid-template-columns:1fr;}
-    .referencias a { display:grid; grid-template-columns:clamp(82px,23vw,104px) minmax(0,1fr) auto; min-height:58px; padding:8px 14px; gap:10px; }
-    .referencias .valor { font-size:1.95rem; }
-    .referencias a+a {border-inline-start:0;border-top:1px solid #b5bbb6;}
+    .referencias { grid-template-columns:none; grid-auto-columns:minmax(0,1fr); grid-auto-flow:column; }
+    .referencias a {
+      grid-template-columns:minmax(0,1fr);
+      grid-template-rows:auto 1fr auto;
+      padding:11px clamp(7px,2.2vw,14px) 12px;
+      gap:5px;
+    }
+    .referencias .valor { font-size:clamp(1.5rem,6vw,2.25rem); }
+    .referencias .prueba { font-size:clamp(.8125rem,2.35vw,.95rem); overflow-wrap:normal; text-wrap:pretty; }
+    .prueba--completa { display:none; }
+    .prueba--compacta { display:block; }
+    .referencias .prueba small { font-size:.775rem; }
+    .referencias svg { grid-column:1; grid-row:3; justify-self:end; width:13px; height:13px; }
+  }
+  @media(max-width:359px) {
+    .referencias a { padding-inline:5px; }
+    .referencias .prueba { font-size:.775rem; }
   }
 </style>

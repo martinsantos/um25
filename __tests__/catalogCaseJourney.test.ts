@@ -1,7 +1,7 @@
 import { caseContextQuery } from '../src/components/proto/catalogFilters';
 import type { Story } from '../src/components/proto/isoData';
 import { catalogCaseJourney } from '../src/components/proto/catalogCaseJourney';
-import { relatedCaseJourney, relatedCaseQuery } from '../src/components/proto/relatedCaseGroups';
+import { relatedCaseGroups, relatedCaseJourney, relatedCaseQuery, sharedRecordedSystem } from '../src/components/proto/relatedCaseGroups';
 
 jest.mock('../src/components/proto/isoData', () => ({ services: [] }));
 
@@ -60,12 +60,24 @@ test('a related work retains the source and original results through contact', (
   const params = new URLSearchParams(relatedCaseQuery(origin, { id: origin.id, ...archive }));
   const journey = relatedCaseJourney(related, params, list)!;
 
-  expect(journey.href).toBe(origin.href + archive.query + '#obras-relacionadas');
+  expect(journey.href).toBe(origin.href + archive.query + '#obra-relacionada-4104');
   expect(journey.archive?.href).toBe('/antecedentes?q=UM+3104#resultado-um-3104');
   expect(relatedCaseJourney(related, journey.contact, list)).toEqual(journey);
   expect(relatedCaseJourney(related, new URLSearchParams('desde=relacionada&obraOrigen=4104'), list)).toBeUndefined();
 
   params.set('filtrosArchivo', 'desde=archivo&q=UM+9999');
   expect(relatedCaseJourney(related, params, list)?.archive).toBeUndefined();
-  expect(relatedCaseJourney(related, params, list)?.href).toBe(origin.href + '#obras-relacionadas');
+  expect(relatedCaseJourney(related, params, list)?.href).toBe(origin.href + '#obra-relacionada-4104');
+});
+
+test('recommendations lead with the shared system and the sector group shows other clients', () => {
+  const current = work(3104);
+  const direct = work(4104, 2023);
+  const reviewedFire = { ...work(3126, 2025), serviceCodes: ['107', '102'], title: 'Detección de incendios en el balizamiento' };
+  const otherClient = { ...work(4105, 2024), client: 'Procon S.R.L.', title: 'Control de acceso en el Aeropuerto de San Juan' };
+  const clientOverflow = [work(4106, 2022), work(4107, 2021), work(4108, 2020)];
+  const groups = relatedCaseGroups(current, [current, reviewedFire, direct, otherClient, ...clientOverflow]);
+  expect(sharedRecordedSystem(['102'], reviewedFire)).toBeUndefined();
+  expect(groups[0]?.works[0]?.id).toBe(direct.id);
+  expect(groups[1]?.works.map(story => story.id)).toEqual([otherClient.id]);
 });

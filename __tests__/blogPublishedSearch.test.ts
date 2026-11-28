@@ -5,7 +5,11 @@ jest.mock('../src/utils/getBlogData', () => ({
   fetchBlogPostsBySlugs: jest.fn(),
   fetchBlogSitemapEntries: jest.fn(),
 }));
-jest.mock('../src/utils/blogTopicMap', () => ({ getBlogTopicEntry: () => undefined }));
+jest.mock('../src/utils/blogTopicMap', () => ({
+  getBlogTopicEntry: (slug: string) => slug === 'camaras-en-fabrica'
+    ? { title: 'Cámaras en fábrica', category: 'tecnico', services: [{ evidence: ['control de acceso'] }], sectors: [] }
+    : undefined,
+}));
 
 beforeEach(() => {
   jest.mocked(fetchBlogPostsBySlugs).mockImplementation(async slugs =>
@@ -20,6 +24,8 @@ beforeEach(() => {
     { slug: 'diagnostico-fibra', titulo: 'Diagnóstico de fibra óptica', categoria: 'tecnico' },
     { slug: 'sensores-con-node-red', titulo: 'Sensores con Node-RED' },
     { slug: 'camaras-en-fabrica', titulo: 'Cámaras en fábrica', categoria: 'tecnico' },
+    { slug: 'switches-para-hoteles', titulo: 'Switches para hoteles', resumen: 'Segmentación por VLAN', tags: ['red wifi'], categoria: 'proyectos' },
+    { slug: 'segmentacion-por-vlan-en-red-wifi', titulo: 'Segmentación por VLAN en red Wi-Fi', categoria: 'tecnico' },
   ]);
 });
 
@@ -28,14 +34,14 @@ test('searches accent-tolerant titles, respects category, and loads only the req
 
   expect(page).toEqual({ posts: [{ slug: 'diagnostico-fibra' }], total: 2, unavailable: false });
   expect(fetchBlogPostsBySlugs).toHaveBeenLastCalledWith(['diagnostico-fibra']);
-  expect(fetchBlogSitemapEntries).toHaveBeenCalledWith(-1);
+  expect(fetchBlogSitemapEntries).toHaveBeenCalledWith(-1, { withSearchMetadata: true });
 });
 
 test('accepts Wi-Fi variants and keeps normal empty matches distinct from a failed load', async () => {
   const found = await searchPublishedBlogIndex('wifi', 1, 10);
-  const empty = await searchPublishedBlogIndex('wifi', 1, 10, 'proyectos');
+  const empty = await searchPublishedBlogIndex('wifi', 1, 10, 'empresa');
 
-  expect(found.posts).toEqual([{ slug: 'wifi-fibra' }]);
+  expect(found.posts).toEqual([{ slug: 'wifi-fibra' }, { slug: 'segmentacion-por-vlan-en-red-wifi' }, { slug: 'switches-para-hoteles' }]);
   expect(empty).toEqual({ posts: [], total: 0, unavailable: false });
 });
 
@@ -47,4 +53,15 @@ test('a new note still matches its category before the sitemap has that metadata
     total: 1,
     unavailable: false,
   });
+});
+
+test('looks through tags and summaries while giving title matches priority', async () => {
+  const page = await searchPublishedBlogIndex('segmentación de red wifi', 1, 10);
+  expect(page.posts.map(post => post.slug)).toEqual(['segmentacion-por-vlan-en-red-wifi', 'switches-para-hoteles']);
+});
+
+test('matches editorial topic evidence without loading every article', async () => {
+  const results = await searchPublishedBlogIndex('control de acceso', 1, 10, 'tecnico');
+  expect(results).toEqual({ posts: [{ slug: 'camaras-en-fabrica' }], total: 1, unavailable: false });
+  expect(fetchBlogPostsBySlugs).toHaveBeenLastCalledWith(['camaras-en-fabrica']);
 });

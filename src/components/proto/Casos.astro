@@ -7,9 +7,14 @@ import { homeWorkReturn } from './portadaCases';
 import PruebaProyecto from './PruebaProyecto.astro';
 import { caseIntroduction, publicCaseFor, publicCaseTitle } from './casePresentation';
 import { destacados, srcsetDe, cleanSummary, type Story } from './isoData';
-import { selectCaseProjects, isCaseBoilerplate as boilerplate, type SelectedCase } from './caseSelection';
-interface Props { casos: Caso[]; stories: Story[]; title?: string; max?: number; candidates?: Story[]; selection?: SelectedCase[]; textOnly?: boolean; portada?: boolean }
-const { casos, stories, title, max = 4, candidates = [], selection, textOnly = false, portada = false } = Astro.props;
+import { selectCaseProjects, isCaseBoilerplate as boilerplate, showcaseCaseId, type SelectedCase } from './caseSelection';
+interface Props {
+  casos: Caso[]; stories: Story[]; title?: string; max?: number; candidates?: Story[];
+  selection?: SelectedCase[]; textOnly?: boolean; portada?: boolean;
+  source?: { sector: string } | { sistema: string };
+}
+const { casos, stories, title, max = 4, candidates = [], selection, textOnly = false, portada = false, source } = Astro.props;
+const origin = source && new URLSearchParams({ desde: 'obras-realizadas', ...source });
 // The live public identity wins over historical editorial records.
 const safeCases = casos.filter((c) => {
   const pub = c.publicado ? stories.find((s) => s.id === c.publicado) : undefined;
@@ -25,7 +30,7 @@ const items = selected.map(({ caso: c, pub }) => {
   };
   return { ...c, publicado: pub.id, cliente: pub.client, year: pub.year, titulo, destacado,
     texto: destacado?.introduction || (pub.documentedScope && scope(pub.summary)) || scope(c.texto) || scope(pub.summary),
-    href: pub.href, image: pub.image };
+    href: origin ? pub.href + '?' + origin : pub.href, image: pub.image };
 
 });
 // Keep the historical scope available without suggesting a photo or a public
@@ -40,7 +45,8 @@ const archive = safeCases.filter(c => !c.publicado).slice(0, max)
       {title && <div class="sec__head"><h2>{title}<span class="dot">.</span></h2></div>}
       <div class:list={["casos", { "casos--text": textOnly, "casos--seleccion": !portada }]}>
         {items.map((c, i) => (
-          <article class:list={["caso", { "caso--documentado": c.destacado }]} data-case-id={c.publicado}>
+          <article class:list={["caso", { "caso--documentado": c.destacado }]} data-case-id={c.publicado}
+            id={source ? showcaseCaseId(c.publicado) : undefined} tabindex={source ? -1 : undefined}>
             {!textOnly && <figure><img src={c.image} srcset={srcsetDe(c.image)} sizes={i === 0 || portada ? '(max-width: 900px) calc(100vw - 40px), 48vw' : '(max-width: 600px) 84px, 150px'} alt="" width="1200" height="750" loading="lazy" decoding="async" /></figure>}
             <div class="caso__copy">
               <div class="quien">{c.cliente}{c.year > 0 && <span> · {c.year}</span>}</div>
@@ -63,4 +69,7 @@ const archive = safeCases.filter(c => !c.publicado).slice(0, max)
 )}
 
 <style>
-  .al-archivo { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--s3); }</style>
+  .caso[id]:is(:target,:focus-visible) { outline: 1px solid var(--line); outline-offset: 4px; }
+  .caso:target .caso__titulo { text-decoration: underline; text-underline-offset: .2em; }
+  .al-archivo { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--s3); }
+</style>

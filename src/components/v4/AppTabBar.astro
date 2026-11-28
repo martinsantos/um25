@@ -1,26 +1,19 @@
 ---
-import { pageContactLink } from '../../lib/caseJourney';
+import { pageArchiveLink, pageContactLink } from '../../lib/caseJourney';
 /**
  * Barra de pestañas inferior para teléfono (app shell). Cuatro destinos fijos,
  * estado activo por ruta, safe-area iOS y sin JS obligatorio. Se oculta cuando
  * el menú móvil está abierto y en escritorio no existe.
  */
-import { APP_TABS, directoryReturnHref } from '../../data/navigation';
+import { APP_TABS, directoryReturnHref, navigationCurrent } from '../../data/navigation';
 import { shellLocale, shellRoutes } from '../../config/i18nShell';
 
 interface Props { currentPath?: string }
 const { currentPath = Astro.url.pathname } = Astro.props;
-const clean = currentPath.replace(/\/$/, '') || '/';
 const { lang, t } = shellLocale(currentPath);
 const routes = shellRoutes(lang);
 const tabHref: Record<string, string> = { '/sectores': routes.sectors, '/servicios': routes.services, '/antecedentes': routes.projects, '/contacto': routes.contact };
 const tabLabel: Record<string, string> = { '/sectores': lang === 'en' ? t.destinationLabel(t.nav.sectors) : t.nav.sectors, '/servicios': t.tabs.services, '/antecedentes': lang === 'en' ? t.destinationLabel(t.tabs.projects) : t.tabs.projects, '/contacto': t.tabs.contact };
-function currentSection(href: string) {
-  const target = tabHref[href] || href;
-  if (clean === target) return 'page';
-  if (clean.startsWith(target + '/') ||
-      (target === routes.sectors && ['/software', '/seguridad-electronica'].includes(clean))) return 'location';
-}
 
 const ICONS: Record<(typeof APP_TABS)[number]['icon'], string> = {
   services: '<rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><path d="M7 7h.01M7 17h.01"/>',
@@ -30,12 +23,17 @@ const ICONS: Record<(typeof APP_TABS)[number]['icon'], string> = {
 };
 ---
 <nav class="um-tabbar" aria-label={t.tabs.aria}>
-  {APP_TABS.map((tab) => (
-    <a data-contact-follow={tab.href === '/contacto' || undefined} href={tab.href === '/contacto' ? pageContactLink(Astro, routes.contact) : directoryReturnHref(tabHref[tab.href] || tab.href, currentPath)} class:list={['um-tabbar__item', { 'is-active': Boolean(currentSection(tab.href)) }]} aria-current={currentSection(tab.href)}>
+  {APP_TABS.map((tab) => {
+    const target = tabHref[tab.href] || tab.href;
+    const current = navigationCurrent(target, currentPath);
+    const contact = tab.href === '/contacto';
+    const href = contact ? pageContactLink(Astro, routes.contact)
+      : tab.href === '/antecedentes' ? pageArchiveLink(Astro) : directoryReturnHref(target, currentPath);
+    return <a data-contact-follow={contact || undefined} href={href} class:list={['um-tabbar__item', { 'is-active': Boolean(current) }]} aria-current={current}>
       <svg viewBox="0 0 24 24" aria-hidden="true" set:html={ICONS[tab.icon]} />
       <span>{tabLabel[tab.href] || tab.label}</span>
     </a>
-  ))}
+  })}
 </nav>
 
 <script>

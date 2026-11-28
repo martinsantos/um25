@@ -1,8 +1,8 @@
 ---
-interface Props { id: string; label: string; back: string; change: string }
-const { id, label, back, change } = Astro.props;
+interface Props { id: string; label: string; back: string; change: string; fromQuery?: boolean }
+const { id, label, back, change, fromQuery = false } = Astro.props;
 ---
-<div class="picker" data-system-picker>
+<div class="picker" data-system-picker data-system-from-query={fromQuery || undefined}>
   <nav id={id} aria-label={label} hidden tabindex="-1">
     <button type="button" class="chooser" aria-expanded="false" aria-controls={id + '-opciones'}>
       <span class="choice-label">{change}</span>
@@ -95,7 +95,9 @@ const { id, label, back, change } = Astro.props;
     nav.hidden = false;
     picker.classList.add('enhanced');
     const initial = groups.find(group => group.open) || groups[0]!;
-    select(initial);
+    const saved = history.state?.contactSystem;
+    const restored = typeof saved === 'string' ? entries.find(entry => entry.body.id === saved)?.group : undefined;
+    select(restored || initial);
     const target = () => document.getElementById(location.hash.slice(1));
     reveal(target());
     const firstPanel = entries.find(entry => entry.body === target())?.body;
@@ -109,7 +111,9 @@ const { id, label, back, change } = Astro.props;
         if (event.persisted) return;
         // Native fragment positioning can happen after the component initializes.
         void document.fonts.ready.then(() => requestAnimationFrame(() => {
-          if (!initialNavigation.signal.aborted && target() === firstPanel) reveal(firstPanel, true);
+          const focus = document.activeElement;
+          const canPosition = !focus || focus === document.body || focus === firstPanel;
+          if (!initialNavigation.signal.aborted && canPosition && target() === firstPanel) reveal(firstPanel, true);
           initialNavigation.abort();
         }));
       }, { once: true });

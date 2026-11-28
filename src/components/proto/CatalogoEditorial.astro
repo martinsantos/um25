@@ -2,7 +2,7 @@
 import { directoryCardId } from '../../data/navigation';
 import ObraPrincipal from './ObraPrincipal.astro';
 import {
-  ArrowDown, ArrowRight, ArrowUpRight, Cctv, ChevronRight, CodeXml, Factory, Flame,
+  ArrowDown, ArrowRight, ArrowUpRight, Cctv, ChevronRight, CodeXml, Factory, FileText, Flame,
   FolderOpen, HardHat, Headset, HeartPulse, Landmark, Mountain, Network, Plane, RadioTower, Wine, Workflow, Zap,
 } from 'lucide-astro';
 import type { Project } from './portadaCases';
@@ -24,17 +24,18 @@ interface Props {
     archiveHref: string;
     detailHref: string;
     detailLabel: string;
-    shortcuts?: { href: string; label: string }[];
+    shortcuts?: { href: string; label: string; id?: string }[];
     reference?: { title: string; href: string; client?: string };
   }[];
 }
 const { title, intro, items, feature, hasWorks = false, sector = false, lang = 'es' } = Astro.props;
 const english = lang === 'en';
 const langOfDetails = english ? 'es-AR' : undefined;
+const jumpLabel = english ? 'Jump to a service' : sector ? 'Ir a un sector' : 'Ir a un servicio';
 const directory = english
   ? { browse: 'Service pages', comparison: 'Compare services', heading: 'Service scope' }
   : sector
-    ? { browse: 'Fichas por sector', comparison: 'Comparar sectores', heading: 'Integración por sector' }
+    ? { browse: 'Fichas por sector', comparison: 'Explorar integraciones', heading: 'Integración por sector' }
     : { browse: 'Fichas por servicio', comparison: 'Comparar servicios', heading: 'Servicios y prestaciones' };
 
 const icons: Record<string, typeof Network> = {
@@ -57,10 +58,9 @@ const icons: Record<string, typeof Network> = {
         const key = item.href.split('/').at(-1)!;
         const Icon = icons[key] || ArrowUpRight;
         return <li>
-          <a class="acceso" href={english ? '#' + directoryCardId(item.href) : item.href}
-            aria-label={!english && key === '103' ? item.name : undefined}>
+          <a class="acceso" href={english ? '#' + directoryCardId(item.href) : item.href}>
             <Icon size={19} stroke-width={1.65} aria-hidden="true" />
-            <span>{!english && key === '103' ? 'Telecomuni\u00adcaciones' : item.name}</span>
+            <span>{item.name}</span>
           </a>
         </li>;
       })}
@@ -72,6 +72,13 @@ const icons: Record<string, typeof Network> = {
 
 <section id="catalogo" class="comparacion" tabindex="-1" aria-labelledby="catalogo-titulo">
   <h2 id="catalogo-titulo">{directory.heading}<span class="dot">.</span></h2>
+  <form class="salto-catalogo" data-catalog-jump-control hidden>
+    <select aria-label={jumpLabel}>
+      <option value="">{jumpLabel}</option>
+      {items.map(item => <option value={directoryCardId(item.href)}>{item.name}</option>)}
+    </select>
+    <button type="submit" disabled>{english ? 'Go' : 'Ir'} <ArrowDown size={15} aria-hidden="true" /></button>
+  </form>
   <ol role="list" class:list={["catalogo", { "catalogo--sectores": sector }]}>
     {items.map(({ name, summary, count, photo, href, archiveHref, detailHref, detailLabel, reference, shortcuts }) => (
       <li>
@@ -84,14 +91,17 @@ const icons: Record<string, typeof Network> = {
         </a>
         {shortcuts && shortcuts.length > 0 && (
           <ul class="prestaciones" aria-label={`Accesos a prestaciones de ${name}`}>
-            {shortcuts.map(({ href, label }) => (
-              <li><a href={href}>{label}<ChevronRight size={14} aria-hidden="true" /></a></li>
+            {shortcuts.map(({ href, label, id }) => (
+              <li><a href={href} id={id}>{label}<ChevronRight size={14} aria-hidden="true" /></a></li>
             ))}
           </ul>
         )}
         {reference && <a id={'obra-' + directoryCardId(href)} href={reference.href + '?' + new URLSearchParams({ desde: 'directorio', [sector ? 'sector' : 'sistema']: href.split('/').filter(Boolean).at(-1)! })} class="obra-ejemplo">
-          <span>{reference.client || 'Obra de referencia'}</span>
-          <strong>{reference.title}<span aria-hidden="true">&nbsp;↗</span></strong>
+          <FileText size={17} stroke-width={1.65} aria-hidden="true" />
+          <span class="obra-ejemplo__identidad">
+            <span>{reference.client || 'Obra de referencia'}</span>
+            <strong>{reference.title}<span aria-hidden="true">&nbsp;↗</span></strong>
+          </span>
         </a>}
         <div class="acciones">
           <a href={detailHref} aria-label={detailLabel + ' · ' + name}>
@@ -110,6 +120,36 @@ const icons: Record<string, typeof Network> = {
   </ol>
 </section>
 <slot />
+<script>
+  const jump = document.querySelector<HTMLFormElement>('[data-catalog-jump-control]');
+  if (jump) {
+    const field = jump.querySelector('select')!;
+    const go = jump.querySelector('button')!;
+    const cards = [...(jump.closest('section')?.querySelectorAll<HTMLAnchorElement>('a.catalogo-ficha[id]') ?? [])];
+    const sync = () => {
+      const anchor = document.getElementById(location.hash.slice(1));
+      const item = anchor?.closest('.catalogo > li');
+      field.value = cards.find(card => card.parentElement === item)?.id || '';
+      go.disabled = !field.value;
+    };
+    field.addEventListener('change', () => { go.disabled = !field.value; });
+    jump.addEventListener('submit', event => {
+      event.preventDefault();
+      const card = cards.find(item => item.id === field.value);
+      if (!card) return;
+      if (location.hash !== '#' + card.id) history.pushState(null, '', '#' + card.id);
+      card.focus({ preventScroll: true });
+      card.scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
+    sync();
+    window.addEventListener('popstate', sync);
+    window.addEventListener('hashchange', sync);
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) sync();
+    });
+    jump.hidden = false;
+  }
+</script>
 <style>
   .cabecera-catalogo {
     display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);
@@ -138,12 +178,16 @@ const icons: Record<string, typeof Network> = {
   .acceso:hover { background:var(--ink); color:var(--bg); text-decoration:none; }
   .acceso:hover svg { color:var(--red); }
   .acceso:focus-visible { position:relative; z-index:1; outline-offset:-3px; }
+  @container (max-width:390px) {
+    .atajos:not(.atajos--sectores) .accesos { grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr); }
+  }
   @container (max-width:350px) {
+    .atajos:not(.atajos--sectores) .acceso { font-size:.875rem; }
     .acceso { padding-inline:8px; gap:6px; letter-spacing:-.015em; }
     .acceso svg { width:15px; height:15px; }
   }
   @container (max-width:305px) {
-    .acceso { font-size:.875rem; }
+    .acceso { font-size:.875rem; padding-inline:5px; }
     .acceso svg { display:none; }
   }
   .indice,.acciones a { display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600; }
@@ -154,6 +198,22 @@ const icons: Record<string, typeof Network> = {
   .indice svg { color:var(--red-text); }
   .indice:hover,.indice:focus-visible { border-color:var(--red-text); }
   .comparacion > h2 { font-size:clamp(1.65rem,3vw,2.75rem); margin-bottom:var(--s2); }
+  .salto-catalogo { display:none; }
+  @media(max-width:700px) {
+    .salto-catalogo {
+      position:sticky; top:var(--top-h); z-index:2; display:grid;
+      grid-template-columns:minmax(0,1fr) auto; gap:8px; padding-block:6px;
+      background:var(--bg); border-bottom:1px solid var(--line);
+    }
+    .salto-catalogo select,.salto-catalogo button {
+      min-width:0; min-height:44px; border:1px solid var(--line);
+      font:inherit; font-size:.9375rem; font-weight:600;
+    }
+    .salto-catalogo select { appearance:auto; padding-inline:8px; background:var(--bg-2); color:var(--ink); color-scheme:dark; }
+    .salto-catalogo button { display:inline-flex; align-items:center; gap:6px; padding-inline:12px; background:var(--ink); color:var(--bg); }
+    .salto-catalogo button:disabled { opacity:.55; cursor:default; }
+    .comparacion:has(.salto-catalogo:not([hidden])) .catalogo a { scroll-margin-top:72px; }
+  }
   .comparacion:focus-visible { outline:none; }
   .comparacion:focus-visible > h2 { outline:2px solid var(--red-text); outline-offset:5px; }
   .obra-apertura { margin-bottom:clamp(24px,3vw,44px); }
@@ -173,15 +233,24 @@ const icons: Record<string, typeof Network> = {
   .prestaciones { display:flex; flex-wrap:wrap; gap:0 20px; list-style:none; margin:6px 0 0; padding:0; border-block:1px solid var(--line); }
   .prestaciones li { min-width:0; }
   .prestaciones a { display:inline-flex; align-items:center; gap:5px; min-height:44px; font-size:.9rem; font-weight:600; line-height:1.25; }
+  .prestaciones a:target { outline:2px solid var(--red-text); outline-offset:3px; }
   .prestaciones svg { flex:none; color:var(--red-text); }
-  .obra-ejemplo { scroll-margin-top:calc(var(--top-h) + 10px); display:grid; align-content:start; gap:3px; margin-block:8px; color:var(--ink); min-height:44px; }
-  .obra-ejemplo > span { font-size:.875rem; color:var(--ink-2); }
+  .obra-ejemplo {
+    scroll-margin-top:calc(var(--top-h) + 10px); display:grid; grid-template-columns:auto minmax(0,1fr);
+    align-items:start; gap:8px; min-height:44px; padding:8px 10px; margin-block:10px 4px;
+    background:var(--bg-2); color:var(--ink);
+  }
+  .obra-ejemplo svg { margin-top:2px; color:var(--ink-2); }
+  .obra-ejemplo__identidad { display:grid; gap:3px; overflow-wrap:anywhere; }
+  .obra-ejemplo__identidad > span { font-size:.875rem; color:var(--ink-2); }
   .obra-ejemplo strong { font-size:1rem; font-weight:500; line-height:1.35; }
-  .obra-ejemplo { border-inline-start:2px solid var(--line); padding-inline-start:12px; margin-block:12px 6px; }
+  .obra-ejemplo:hover svg { color:var(--red-text); }
   .idioma-ficha { display:block; margin-top:4px; color:var(--ink-2); font-size:.875rem; line-height:1.35; }
   .resumen {line-height:1.45;color:var(--ink-2);margin:7px 0;}
   .acciones {display:flex;gap:0 14px;flex-wrap:wrap;margin-top:auto;}
   .acciones a {font-size:.9rem;}
+  .catalogo--sectores .acciones > a:first-child { line-height:1.25; padding-block:6px; }
+  .catalogo--sectores .acciones > a:first-child svg { flex:none; color:var(--red-text); }
   .archivo {color:var(--ink-2);}
   a:focus-visible {outline:2px solid currentColor;outline-offset:3px;}
   a:hover {text-decoration:underline;text-underline-offset:4px;}
@@ -199,7 +268,6 @@ const icons: Record<string, typeof Network> = {
     .catalogo .catalogo-ficha h3 { grid-column:2; margin:0; }
     .catalogo .resumen { grid-column:2; margin:0; }
     .catalogo .idioma-ficha { grid-column:2; }
-    .obra-ejemplo { margin-block:10px 2px; }
     .acciones { grid-column:1 / -1; margin-top:6px; }
 
   }

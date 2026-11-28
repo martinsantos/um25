@@ -10,6 +10,7 @@ const params = new URLSearchParams({sistema:code});
 if (group) {
   params.set('grupo', group);
   params.set('desde', 'prestacion');
+  if (Astro.url.searchParams.get('via') === 'catalogo') params.set('via', 'catalogo');
 }
 if (sector) {
   params.set('sector', sector);
@@ -19,8 +20,12 @@ const context = journeyContext(params);
 const origin = group ? 'servicio' : sector ? 'sector' : undefined;
 const projectParams = new URLSearchParams(params);
 if (origin) projectParams.set('desde', origin);
-const projectHref = story && origin && !fromWork ? story.href + '?' + projectParams : story?.href;
-if (fromWork && story) params.set('antecedente', String(story.id));
+const selection = fromWork ? Astro.locals.serviceWorkEnquiry?.archive : undefined;
+const projectHref = story && story.href + (fromWork ? selection?.query || '' : origin ? '?' + projectParams : '');
+if (fromWork && story) {
+  params.set('antecedente', String(story.id));
+  if (selection) selection.contact.forEach((value, key) => params.set(key, value));
+}
 ---
 {(story || context) && <div class="next-step">
   {story && <a class="project" href={projectHref}>

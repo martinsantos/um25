@@ -82,6 +82,32 @@ describe('evidence-backed catalog enrichments', () => {
     expect(correctUnsupportedServices(3334, disks.Cliente, disks.Titulo + ' y desarrollo de software', ['104'])).toEqual(['104']);
   });
 
+  test('keeps non-security codes for reviewed imports and respects new scope from Directus', () => {
+    const corrected = [
+      [3143, ['102', '101'], ['101']],
+      [3375, ['102', '103'], ['103']],
+      [3376, ['102'], []],
+      [3395, ['102', '105'], ['105']],
+      [3489, ['102', '105'], ['105']],
+      [3595, ['102'], []],
+      [3596, ['102'], []],
+      [3604, ['102'], []],
+      [3608, ['102'], []],
+      [3614, ['102'], []],
+      [3621, ['102'], []],
+      [3623, ['102', '108'], ['108']],
+    ];
+    for (const [id, before, after] of corrected) {
+      const source = rows.get(id);
+      expect(correctUnsupportedServices(id, source.Cliente, source.Titulo, before, source.Descripcion)).toEqual(after);
+      expect(correctUnsupportedServices(id, source.Cliente, source.Titulo, before,
+        source.Descripcion + ' Incluye un grabador de CCTV.')).toEqual(before);
+    }
+    const caseWithCctv = rows.get(3631);
+    expect(correctUnsupportedServices(3631, caseWithCctv.Cliente, caseWithCctv.Titulo,
+      ['102'], caseWithCctv.Descripcion)).toEqual(['102']);
+  });
+
   test('prefers a reviewed contextual photo for SGI 9002 and preserves the previous school image', () => {
     const image = curateCatalogImage(9002, '/images/editorial/umsa-sector-gobierno.webp');
     expect(image).toMatch(/^\/images\/photography\/[a-f0-9]+\.webp$/);

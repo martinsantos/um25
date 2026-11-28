@@ -18,6 +18,9 @@ const fichas = SERVICE_SPEC_LIST.map((s) => ({ ...s, pdf: getDatasheetPublicPath
 const { stories } = await loadStories();
 const obra = stories.find(story => story.id === 3102 && Boolean(publicCaseFor(story)));
 const dossierHref = contactLink(Astro.url.pathname, '/contacto?intent=documentacion');
+const sampleDossierHref = obra
+  ? contactLink(Astro.url.pathname, '/contacto?intent=documentacion&desde=muestra-documental&antecedente=' + obra.id)
+  : dossierHref;
 ---
 <!doctype html>
 <html lang="es">
@@ -40,17 +43,16 @@ const dossierHref = contactLink(Astro.url.pathname, '/contacto?intent=documentac
       .fichas-tec h3 :global(svg) { color: var(--red); }
       .fichas-tec a:hover, .fichas-tec a:focus-visible { text-decoration: underline; text-underline-offset: .22em; }
       .pdf { justify-self: end; }
-      .doc-actions { margin-block:8px 0; gap:4px 18px; }
-      .doc-actions .u { display:inline-flex; align-items:center; gap:6px; min-height:44px; }
-      .doc-sample {
+      .doc-actions { display:flex; flex-wrap:wrap; align-items:center; gap:4px 18px; }
+      .doc-actions a,.doc-sample > a { display:inline-flex; align-items:center; gap:6px; min-height:44px; }
+      .doc-apertura {
         --empresa-paper:#e8ebea;
         --empresa-ink:#191e21;
         --empresa-muted:#515b60;
         --empresa-line:#c4ccce;
-        border-top:1px solid var(--line);
-        scroll-margin-top:12px;
+        padding-block:clamp(24px,4.3vw,64px);
       }
-      .doc-sample__grid {
+      .doc-apertura__grid {
         display:grid;
         grid-template-columns:minmax(0,4fr) minmax(0,7fr);
         grid-template-areas:"intro muestra" "dossier muestra";
@@ -58,16 +60,19 @@ const dossierHref = contactLink(Astro.url.pathname, '/contacto?intent=documentac
         gap:var(--s3) clamp(28px,5vw,76px);
         align-items:start;
       }
-      .doc-sample__intro { grid-area:intro; }
-      .doc-sample__intro h2 { font-size:clamp(1.9rem,3.2vw,3.1rem); }
-      .doc-sample__intro p { max-width:43ch; color:var(--ink-2); margin:12px 0 8px; }
-      .doc-sample__intro .u { display:inline-flex; align-items:center; min-height:44px; gap:6px; }
-      .doc-sample__intro svg { flex:none; }
+      .doc-intro { grid-area:intro; display:grid; gap:var(--s2); }
+      .doc-intro h1 { font-size:clamp(2.125rem,4vw,3.625rem); }
+      .doc-intro p,.dossier-request p { max-width:46ch; color:var(--ink-2); }
+      .doc-intro p { font-size:clamp(1rem,1.5vw,1.2rem); line-height:1.5; }
+      .doc-sample { grid-area:muestra; min-width:0; scroll-margin-top:12px; }
+      .doc-sample > a { margin-top:8px; }
+      .doc-actions svg,.doc-sample svg { flex:none; }
       .dossier-request { grid-area:dossier; padding-top:var(--s3); border-top:1px solid var(--line); scroll-margin-top:12px; }
-      .dossier-request p { max-width:43ch; color:var(--ink-2); margin:12px 0 8px; }
+      .dossier-request h2 { font-size:clamp(1.25rem,2vw,1.65rem); }
+      .dossier-request p { margin:8px 0; }
       .dossier-request .btn { margin-top:8px; max-width:100%; }
       @media (max-width:860px) {
-        .doc-sample__grid { grid-template-columns:minmax(0,1fr); grid-template-areas:"intro" "muestra" "dossier"; grid-template-rows:auto; }
+        .doc-apertura__grid { grid-template-columns:minmax(0,1fr); grid-template-areas:"intro" "muestra" "dossier"; grid-template-rows:auto; }
       }
       @media (max-width: 780px) {
         .columnas { display: none; }
@@ -82,18 +87,27 @@ const dossierHref = contactLink(Astro.url.pathname, '/contacto?intent=documentac
   <body>
     <Top />
     <main id="contenido" tabindex="-1">
-    <div class="wrap">
-      <div class="cabecera">
-        <h1>Documentación técnica<span class="dot">.</span></h1>
-        <p>Compará los entregables de cada servicio y mirá cómo documentamos una instalación para que se pueda operar y mantener.</p>
-        <div class="action-links doc-actions">
-          <a class="btn" href="#fichas-tecnicas">Ver fichas por servicio <span aria-hidden="true">↓</span></a>
-          <a class="u" href="#muestra-de-obra">Ver muestra de obra <span aria-hidden="true">↓</span></a>
-          <a class="u" href={dossierHref}>Solicitar un dossier <ArrowUpRight size={15} aria-hidden="true" /></a>
+    <section class="sec doc-apertura" aria-labelledby="doc-titulo">
+      <div class="wrap doc-apertura__grid">
+        <header class="doc-intro">
+          <h1 id="doc-titulo">Documentación técnica<span class="dot">.</span></h1>
+          <p>El inventario indica qué quedó instalado. Los planos y protocolos, según el alcance, muestran dónde están los equipos y qué se probó para que la instalación se pueda mantener y ampliar.</p>
+          <div class="doc-actions">
+            <a class="btn" href="#fichas-tecnicas">Ver fichas por servicio <span aria-hidden="true">↓</span></a>
+            <a class="u" href={dossierHref}>Solicitar un dossier <ArrowUpRight size={15} aria-hidden="true" /></a>
+          </div>
+        </header>
+        <section class="doc-sample" id="muestra-de-obra" tabindex="-1" aria-label="Muestra de documentación de obra">
+          <DossierObraPortada story={obra} headingLevel={2} />
+          {obra && <a class="u" href={obra.href + '?desde=muestra-documental'}>Ver la ficha de General Las Heras <ArrowUpRight size={15} aria-hidden="true" /></a>}
+        </section>
+        <div class="dossier-request" id="dossier" tabindex="-1">
+          <h2>Dossier para compras, auditorías y licitaciones</h2>
+          <p>Indicá para qué lo necesitás y qué documentación te piden. Reunimos los antecedentes, protocolos y fichas pertinentes al alcance.</p>
+          <a class="btn" href={sampleDossierHref}>{obra ? 'Pedir un dossier para una obra similar' : 'Solicitar un dossier'} <ArrowRight size={17} aria-hidden="true" /></a>
         </div>
       </div>
-    
-    </div>
+    </section>
     <section class="sec indice" id="fichas-tecnicas" tabindex="-1" aria-labelledby="titulo-fichas">
       <div class="wrap">
         <div class="sec__head"><h2 id="titulo-fichas">Fichas por servicio<span class="dot">.</span></h2></div>
@@ -110,21 +124,6 @@ const dossierHref = contactLink(Astro.url.pathname, '/contacto?intent=documentac
             {f.pdf && <a class="pdf" href={f.pdf} download aria-label={`Descargar PDF de ${f.name}`}><Download size={17} aria-hidden="true" />PDF</a>}
           </li>
         ))}</ol>
-      </div>
-    </section>
-    <section class="sec doc-sample" id="muestra-de-obra" tabindex="-1" aria-labelledby="muestra-titulo">
-      <div class="wrap doc-sample__grid">
-        <div class="doc-sample__intro">
-          <h2 id="muestra-titulo">Documentación para operar la instalación<span class="dot">.</span></h2>
-          <p>El inventario identifica lo que se instaló. Los planos y protocolos de entrega, según el alcance, ayudan al equipo que recibe la obra a localizar los equipos, revisar las pruebas y planificar ampliaciones.</p>
-          {obra && <a class="u" href={obra.href}>Ver la ficha de General Las Heras <ArrowUpRight size={15} aria-hidden="true" /></a>}
-        </div>
-        <DossierObraPortada story={obra} headingLevel={3} />
-        <div class="dossier-request" id="dossier" tabindex="-1">
-          <h3>Dossier para compras, auditorías y licitaciones</h3>
-          <p>Indicá para qué lo necesitás y qué documentación te piden. Reunimos los antecedentes, protocolos y fichas pertinentes al alcance.</p>
-          <a class="btn" href={dossierHref}>Solicitar un dossier <ArrowRight size={17} aria-hidden="true" /></a>
-        </div>
       </div>
     </section>
     </main>

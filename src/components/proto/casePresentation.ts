@@ -187,6 +187,11 @@ export function archiveIdentity(story: {
   const title = publicCaseTitle(story);
   const terms = [`UM-${story.id}`, story.client, story.title, story.sector, ...story.services, story.summary];
   if (title !== story.title) terms.push(title);
+  if (detail) {
+    terms.push(detail.introduction, ...detail.scope);
+    terms.push(...detail.evidence.map(({ value, label }) => value + ' ' + label));
+    terms.push(...detail.parts.map(({ label }) => label));
+  }
   return { title, reviewed: Boolean(detail), documented: Boolean(story.documentedScope || titleFromScope(story)), search: terms.join(' ') };
 }
 

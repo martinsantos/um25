@@ -14,9 +14,10 @@ interface Props {
   eager?: boolean;
   anchor?: boolean;
   returnHref?: string;
+  compact?: boolean;
 }
 
-const { post, headingLevel = 'h3', eager = false, anchor = false, returnHref } = Astro.props;
+const { post, headingLevel = 'h3', eager = false, anchor = false, returnHref, compact = false } = Astro.props;
 const noteId = anchor ? 'nota-' + post.slug : undefined;
 const listing = noteId && resolveBlogReadingReturn(Astro.url.pathname + Astro.url.search + '#' + noteId);
 const href = blogNoteHref(post.slug, returnHref || (listing ? listing.href : undefined));
@@ -29,10 +30,10 @@ const excerpt = normalizeInlineBlogMarkdown(post.resumen);
 const Heading = headingLevel;
 ---
 
-<article class="bcard" id={noteId} tabindex={anchor ? "-1" : undefined}>
+<article class:list={['bcard', { 'bcard--compact': compact }]} id={noteId} tabindex={anchor ? "-1" : undefined}>
   <a class="bcard__media" href={href} tabindex="-1" aria-hidden="true">
     <img
-      src={imgUrl} srcset={blogImageSrcset(imgUrl)} sizes="(max-width: 720px) 100vw, 32vw"
+      src={imgUrl} srcset={blogImageSrcset(imgUrl)} sizes={compact ? '(max-width: 480px) 80px, 148px' : '(max-width: 720px) 100vw, 32vw'}
       alt={imgAlt}
       width="640"
       height="360"
@@ -47,7 +48,7 @@ const Heading = headingLevel;
       {post.tiempo_lectura ? <span>{post.tiempo_lectura} min de lectura</span> : null}
     </p>
     <Heading class="bcard__title"><a href={href}>{post.titulo}</a></Heading>
-    {excerpt && <p class="bcard__excerpt">{excerpt}</p>}
+    {excerpt && !compact && <p class="bcard__excerpt">{excerpt}</p>}
   </div>
 </article>
 
@@ -109,6 +110,17 @@ const Heading = headingLevel;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
+
+  .bcard--compact {
+    display:grid;
+    grid-template-columns:minmax(80px, min(32%, 148px)) minmax(0,1fr);
+  }
+  .bcard--compact .bcard__media { aspect-ratio:auto; position:relative; min-height:92px; }
+  .bcard--compact .bcard__media img { position:absolute; inset:0; }
+  .bcard--compact .bcard__body { gap:6px; padding:clamp(10px,2vw,18px); justify-content:center; }
+  .bcard--compact .bcard__title { font-size:clamp(1rem,1.65vw,1.3rem); line-height:1.25; overflow-wrap:anywhere; }
+  .bcard--compact .bcard__meta { gap:4px 10px; font-size:.875rem; }
+  .bcard--compact .bcard__meta > * + *::before { margin-right:7px; }
 
   @media (prefers-reduced-motion: reduce) {
     .bcard, .bcard__media img { transition: none; }

@@ -1,7 +1,10 @@
-import { catalogClientRecovery, catalogState, matchesCatalog, orderCatalog } from '../src/components/proto/catalogFilters';
+import { archiveIdentity } from '../src/components/proto/casePresentation';
+import { catalogClientRecovery, catalogRecoveryOptions, catalogState, matchesCatalog, orderCatalog } from '../src/components/proto/catalogFilters';
+import { catalogContext } from '../src/components/proto/catalogContext';
+import { clientsForStories } from '../src/components/proto/clientDirectory';
 
-const airport = { sector: 'aeropuertos', services: ['101', '107'], year: '2024', client: 'Aeropuertos Argentina 2000', search: 'Aeropuertos Argentina 2000 · Instalación de detección de incendios', status: 'mantenimiento' };
-const government = { sector: 'gobiernosectorpublico', services: ['104'], year: '2020', client: 'Municipalidad de Guaymallén', search: 'Municipalidad de Guaymallén · Software de gestión', status: 'verificado' };
+const airport = { id: 3104, sector: 'aeropuertos', services: ['101', '107'], year: '2024', client: 'Aeropuertos Argentina 2000', search: 'Aeropuertos Argentina 2000 · Instalación de detección de incendios', status: 'mantenimiento' };
+const government = { id: 3064, sector: 'gobiernosectorpublico', services: ['104'], year: '2020', client: 'Municipalidad de Guaymallén', search: 'Municipalidad de Guaymallén · Software de gestión', status: 'verificado' };
 
 test('shared old service/year links still constrain results after a sort interaction', () => {
   const state = catalogState(new URLSearchParams('servicio=107&anio=2024&orden=client'));
@@ -47,6 +50,20 @@ test('production client links survive editorial accents and legal-suffix punctua
   expect(matchesCatalog(client, { cliente: 'Otra empresa SA' })).toBe(false);
 });
 
+test('word search treats legal suffixes consistently without mistaking Sala for S.A.', () => {
+  const obras = { ...airport, search: 'Obras S.R.L. · Servicio mensual de infraestructura IT' };
+  const headcomm = { ...airport, search: 'Headcomm SA · Instalación de fibra para Yaguar' };
+  const falseMatch = { ...airport, search: 'Headcomm · Sala técnica sin marcas' };
+  for (const q of ['obras srl', 'Obras S.R.L.', 'Obras S R L', 'Obras SRL infraestructura']) {
+    expect(matchesCatalog(obras, { q })).toBe(true);
+  }
+  for (const q of ['headcomm sa', 'Headcomm S.A.', 'Headcomm S A', 'headcomm sa fibra']) {
+    expect(matchesCatalog(headcomm, { q })).toBe(true);
+    expect(matchesCatalog(falseMatch, { q })).toBe(false);
+  }
+  expect(matchesCatalog(headcomm, { q: 'Headcomm S.R.L.' })).toBe(false);
+});
+
 test('an empty intersection can return to the client archive with the chosen order', () => {
   const state = catalogState(new URLSearchParams('sector=sin-clasificar&cliente=Aeropuertos+Argentina+2000&orden=year-desc'));
   expect(catalogClientRecovery([airport, government, { ...airport, year: '2025' }], state)).toEqual({
@@ -59,6 +76,30 @@ test('an empty intersection can return to the client archive with the chosen ord
 test('an absent or unmatched client has no client-specific recovery action', () => {
   expect(catalogClientRecovery([airport], { sector: 'sin-clasificar' })).toBeUndefined();
   expect(catalogClientRecovery([airport], { sector: 'sin-clasificar', cliente: 'Otro cliente' })).toBeUndefined();
+});
+
+test('offers both useful ways to broaden a sector and service intersection, keeping the sort', () => {
+  const items = [airport, government].map(item => ({ ...item, href: '/antecedentes/' + item.id }));
+  const state = catalogState(new URLSearchParams('sector=aeropuertos&service=104&orden=year-desc'));
+  expect(catalogRecoveryOptions(items, state)).toEqual([
+    { href: '/antecedentes?sector=aeropuertos&orden=year-desc#obras-filtradas', label: 'Ver 1 obra sin el filtro de servicio' },
+    { href: '/antecedentes?service=104&orden=year-desc#obras-filtradas', label: 'Ver 1 obra sin el filtro de sector' },
+  ]);
+  expect(state.service).toBe('104');
+});
+
+test('makes an exact UM reference accessible and rescues the client or text when one relaxation is insufficient', () => {
+  const items = [airport, government].map(item => ({ ...item, href: '/antecedentes/' + item.id }));
+  expect(catalogRecoveryOptions(items, { sector: 'bodegas', service: '104', q: 'UM-3104' })[0]).toEqual({
+    href: '/antecedentes/3104', label: 'Abrir la ficha UM-3104',
+  });
+  const choices = catalogRecoveryOptions(items, {
+    sector: 'bodegas', service: '104', cliente: government.client, q: 'incendios', orden: 'client',
+  });
+  expect(choices.map(option => option.href)).toEqual([
+    '/antecedentes?cliente=Municipalidad+de+Guaymall%C3%A9n&orden=client#obras-filtradas',
+    '/antecedentes?q=incendios&orden=client#obras-filtradas',
+  ]);
 });
 
 test('finds a project by its printed reference and by words across fields in either order', () => {
@@ -81,4 +122,48 @@ test('pasted public project links use the reference in both historical and curre
   for (const q of ['control de acceso', 'https://otro.example/antecedentes/3104', '/antecedentes/3104/obra/extra']) {
     expect(catalogState(new URLSearchParams({ q })).q).toBe(q);
   }
+});
+
+test('a printed UM reference does not match a longer ID or a case that mentions that code', () => {
+  const named = { ...airport, search: 'Actualización de accesos' };
+  const longer = { ...airport, id: 31042, search: 'UM-31042, segunda instalación' };
+  const other = { ...airport, id: 3359, search: 'UM-3359, ampliación de la obra UM-3104' };
+  for (const q of ['UM-3104', 'UM 3104', 'um‑3104', ' UM–3104 ']) {
+    expect([named, longer, other].filter(item => matchesCatalog(item, { q }))).toEqual([named]);
+  }
+});
+
+test('Wi-Fi searches work with hyphens, spaces and unpunctuated text', () => {
+  const work = { ...airport, search: 'Cableado de puestos y Wi-Fi de Yaguar' };
+  for (const q of ['wifi yaguar', 'wi fi yaguar', 'Wi‑Fi Yaguar']) {
+    expect(matchesCatalog(work, { q })).toBe(true);
+  }
+});
+
+test('publicly documented scope is searchable by the words used on the site', () => {
+  const source = {
+    ...airport, id: 3099, client: 'Headcomm S.A.', title: 'Red de datos y fibra óptica',
+    summary: 'Cableado de datos para Yaguar con 10 puestos destinados a AP.',
+  };
+  const search = (client: string) => archiveIdentity({ ...source, client }).search;
+  expect(matchesCatalog({ ...source, search: search(source.client) }, { q: 'wifi yaguar' })).toBe(true);
+  expect(matchesCatalog({ ...source, search: search('Otro cliente') }, { q: 'wifi yaguar' })).toBe(false);
+});
+
+test('the client directory indexes the reviewed work title under the published client name', () => {
+  const clients = clientsForStories([{
+    client: 'Headcomm S.A.', id: 3099, title: 'Implementación de redes de datos y fibra óptica', year: 2024,
+  }]);
+  expect(clients[0]?.name).toBe('Headcomm S.A.');
+  expect(clients[0]?.works).toEqual([{ id: 3099, title: 'Red de datos y fibra óptica para sucursales de Yaguar' }]);
+});
+
+test('the archive points at the public client row on the matching directory', () => {
+  const names = ['Municipalidad de Guaymallén'];
+  const cliente = 'municipalidad de guaymallen';
+  const anchor = '#cliente-municipalidad-de-guaymallen';
+  expect(catalogContext({ cliente, service: '104' }, 36, names).links.directory?.href).toBe('/servicios/104' + anchor);
+  expect(catalogContext({ cliente, sector: 'gobiernosectorpublico' }, 36, names).links.directory?.href).toBe('/sectores/gobiernosectorpublico' + anchor);
+  expect(catalogContext({ cliente, service: '102' }, 36, names).links.directory?.href).toBe('/' + anchor);
+  expect(catalogContext({ cliente: 'Cliente sin publicar' }, 36, names).links.directory).toBeUndefined();
 });

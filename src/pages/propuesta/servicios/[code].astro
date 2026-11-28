@@ -1,6 +1,6 @@
 ---
 import { pageContactLink } from '../../../lib/caseJourney';
-import { serviceOverview, serviceWorkEnquiry } from '../../../components/proto/serviceReference';
+import { serviceDetailReference, serviceWorkEnquiry } from '../../../components/proto/serviceReference';
 import '../../../styles/pilot-fichas.css';
 import '../../../styles/proto-despiece.css';
 import Head from '../../../components/proto/Head.astro';
@@ -30,16 +30,16 @@ import Cierre from '../../../components/proto/Cierre.astro';
 import { getServicioByCode } from '../../../lib/um26-directus';
 import { EDITORIAL_HERO_SIZES, loadStories, services, SERVICE_PHOTO } from '../../../components/proto/isoData';
 import { despieceAgregado, KIT_DE_SERVICIO } from '../../../components/proto/despiece';
-import { caseEquipmentFor, publicCaseFor, publicCaseTitle } from '../../../components/proto/casePresentation';
+import { caseEquipmentFor, publicCaseTitle } from '../../../components/proto/casePresentation';
 import Partes from '../../../components/proto/Partes.astro';
-import { serviceCaseCollection } from '../../../components/proto/serviceCaseCollection';
+import { serviceCaseCollection, serviceCasesBySector } from '../../../components/proto/serviceCaseCollection';
 import DeliveryDocuments from '../../../components/proto/DeliveryDocuments.astro';
 import IndiceFicha from '../../../components/proto/IndiceFicha.astro';
 import { serviceSingleDemoCopy } from '../../../data/serviceSingleDemoSystem';
 import { serviceDecisionGuide } from '../../../data/service-decision-guide';
 import { serviceDetailSeo } from '../../../data/serviceDetailSeo';
 import { SERVICE_SPECS } from '../../../data/serviceSpecs';
-import { SECTORS, SOFTWARE_FILM } from '../../../data/cine/scenes';
+import { SOFTWARE_FILM } from '../../../data/cine/scenes';
 
 import ClientDirectory from '../../../components/proto/ClientDirectory.astro';
 import ServiceSectorWorks from '../../../components/proto/ServiceSectorWorks.astro';
@@ -62,7 +62,7 @@ const security = code === '102';
 const Provision = security ? SecurityProvision : ServiceProvision;
 const { stories } = await loadStories();
 const { own, casos, rankedCases, selectedCases } = serviceCaseCollection(stories, code);
-const heroReference = code !== '104' ? serviceOverview(stories, code).reference : undefined;
+const heroReference = serviceDetailReference(stories, code);
 const archiveHref = `/antecedentes?service=${code}#obras-filtradas`;
 const archiveText = own.length > 0 ? `Ver los ${own.length} antecedentes` : 'Ver todos los antecedentes';
 const agregado = new Map(despieceAgregado(own, caseEquipmentFor).map((p) => [p.key, p]));
@@ -73,19 +73,12 @@ const softwareArchive = code === '104' ? [10817, 10778, 10813].flatMap(id => {
   const record = casos.find(c => c.id === id && !c.publicado);
   return record ? [record] : [];
 }) : [];
+const judicialPortal = softwareArchive.find(record => record.id === 10817);
 const otherCases = casos.filter(c => !softwareArchive.some(s => s.id === c.id));
 const documentedCases = own.filter((c) => c.documentedScope && !selectedCases.some(({ pub }) => pub.id === c.id));
 const moreCases = remainingCaseProjects(rankedCases.filter((c) => !c.documentedScope), selectedCases).slice(0, 8);
 const lower = servicio.name.toLowerCase().replace(/\bit\b/g, 'IT');
-const bySector = SECTORS.filter(sector => sector.slug !== 'software' && sector.slug !== 'seguridad-electronica')
-  .map(sector => ({
-    slug: sector.slug,
-    name: sector.name,
-    count: own.filter(story => story.sectorSlug === sector.slug).length,
-    reference: rankedCases.find(story => story.sectorSlug === sector.slug && (publicCaseFor(story) || story.documentedScope)),
-  }))
-  .filter(sector => sector.count > 0)
-  .sort((a, b) => b.count - a.count);
+const bySector = serviceCasesBySector(own, rankedCases);
 const clientes = clientsForStories(own);
 const anios = own.map((c) => c.year).filter(Boolean);
 const desde = anios.length ? Math.min(...anios) : 0;
@@ -106,18 +99,20 @@ const sceneGroupByCode: Record<string, string> = {
 const provisionGroups = groupServiceProvision(provision);
 const groups = security ? securityProvisionGroups(provision) : provisionGroups;
 const sectionLinks = [
+  ...(softwareArchive.length ? [{ href: '#desarrollos', label: 'Desarrollos realizados' }] : []),
   { href: '#alcance', label: 'Qué cubre' },
   ...(provision.length ? [{ href: '#provision', label: 'Qué proveemos' }] : []),
   { href: '#flujo', label: security ? 'Grabación de CCTV' : 'Cómo funciona' },
   ...(security && groups.some(group => group.title === 'Control de Acceso Biométrico')
     ? [{ href: '#lectura-de-credencial', label: 'Lectura de credencial' }] : []),
-  ...(softwareArchive.length ? [{ href: '#desarrollos', label: 'Desarrollos realizados' }]
-    : selectedCases.length || otherCases.some(c => !c.publicado) ? [{ href: '#casos', label: 'Obras realizadas' }] : []),
+  ...(code === '104' ? [{ href: '#demo-software', label: 'Demo de comunidades' }] : []),
+  ...(!softwareArchive.length && (selectedCases.length || otherCases.some(c => !c.publicado))
+    ? [{ href: '#casos', label: 'Obras realizadas' }] : []),
   { href: '#metodo', label: 'Cómo trabajamos' },
   { href: '#entregables', label: 'Qué entregamos' },
   ...(bySector.length ? [{ href: '#obras-por-sector', label: 'Obras por sector' }] : []),
 ];
-Astro.locals.serviceWorkEnquiry = serviceWorkEnquiry(code, Astro.url.searchParams, own, groups);
+Astro.locals.serviceWorkEnquiry = serviceWorkEnquiry(code, Astro.url.searchParams, stories, groups);
 const sceneGroup = provisionGroups.find(group => group.title === sceneGroupByCode[code])?.title;
 const showProjectArchive = own.length > 0 || isNetworks;
 const copy = serviceSingleDemoCopy[Number(code)]!;
@@ -198,7 +193,10 @@ const cierre = cierrePorServicio[code];
         .caps li { font-size: 1rem; padding: 10px 0; }
       }
       .software-obras { padding-block: 22px 36px; }
-      .software-obras h2 { font-size:clamp(1.65rem,3.1vw,3rem);margin:0 0 20px;letter-spacing:-.04em; }
+      .software-obras__head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 24px; margin-bottom:20px; }
+      .software-obras h2 { font-size:clamp(1.65rem,3.1vw,3rem);margin:0;letter-spacing:-.04em; }
+      .software-obras__head a { display:inline-flex; align-items:center; min-height:44px; }
+      .software-case-link { color:var(--ink); font-weight:600; text-decoration:underline; text-underline-offset:3px; }
       .software-obras > div { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:20px clamp(20px,3vw,56px); }
     </style>
   </head>
@@ -207,7 +205,10 @@ const cierre = cierrePorServicio[code];
     <main id="contenido" tabindex="-1">
 
     <Hero label={servicio.name} image={photo} metrics={code === '104' ? [] : cifras}
-      reference={heroReference && { href: heroReference.href, title: publicCaseTitle(heroReference), client: heroReference.client, year: heroReference.year }}
+      reference={heroReference && {
+        href: heroReference.href + '?' + new URLSearchParams({ desde: 'referencia-ficha', sistema: code }),
+        title: publicCaseTitle(heroReference), client: heroReference.client, year: heroReference.year,
+      }}
       film={code === '104' ? `/cine/media/cine-${SOFTWARE_FILM}.mp4` : undefined}
       mobileFilm={code === '104' ? `/cine/media/cine-${SOFTWARE_FILM}-sq.mp4` : undefined}
       poster={code === '104' ? photo : undefined}
@@ -215,7 +216,10 @@ const cierre = cierrePorServicio[code];
       imageAlt={detailPhoto?.title ?? (code === '105' ? 'Técnico revisando las conexiones Ethernet de un equipo montado en rack' : code === '106' ? 'Plano de instalación y elementos de relevamiento técnico sobre una mesa' : '')}>
       <h1 class:list={['service-detail-title', { 'redes-titulo': isNetworks }]} style={code === '103' ? 'font-size:clamp(2rem,3.6vw,3.5rem)' : undefined}>{servicio.name}<span class="dot">.</span></h1>
       <p class="tag">{isNetworks ? 'Cableado, fibra y redes para empresas.' : code === '104' ? 'Portales, trámites e integraciones.' : copy.headline}</p>
-      <p>{isNetworks ? 'Desde Mendoza diseñamos e instalamos redes LAN/WAN, Wi-Fi corporativo y switching gestionado. Medimos los enlaces y documentamos la obra según su alcance.' : code === '104' ? 'Para la Suprema Corte de Mendoza integramos la validación de usuarios y la certificación de documentos con sello de tiempo en su portal.' : copy.paragraph}</p>
+      {code === '104' ? <p>
+        Para la Suprema Corte de Mendoza integramos la validación de usuarios y la certificación de documentos con sello de tiempo en su portal.
+        {judicialPortal && <> <a class="software-case-link" href={'#archivo-' + judicialPortal.id}>Ver el caso</a></>}
+      </p> : <p>{isNetworks ? 'Desde Mendoza diseñamos e instalamos redes LAN/WAN, Wi-Fi corporativo y switching gestionado. Medimos los enlaces y documentamos la obra según su alcance.' : copy.paragraph}</p>}
       <div class="editorial-actions">
         <a class="btn" data-contact-follow id="consulta-principal"
           href={pageContactLink(Astro, code === '104' ? '/contacto' : '/contacto?intent=relevamiento')}>
@@ -227,7 +231,10 @@ const cierre = cierrePorServicio[code];
     </Hero>
     <IndiceFicha class="wrap" links={sectionLinks} />
     {softwareArchive.length > 0 && <section id="desarrollos" tabindex="-1" class="software-obras wrap" aria-labelledby="software-obras-titulo">
-      <h2 id="software-obras-titulo">Sistemas que desarrollamos<span class="dot">.</span></h2>
+      <header class="software-obras__head">
+        <h2 id="software-obras-titulo">Sistemas que desarrollamos<span class="dot">.</span></h2>
+        <a class="u" href="#demo-software">Ver la demo de comunidades</a>
+      </header>
       <div>{softwareArchive.map(obra => <ObraArchivo obra={obra} returnHref={homeWorkReturn(Astro.url, stories, obra.id)} />)}</div>
     </section>}
     <section class="sec" id="alcance" tabindex="-1">
@@ -252,9 +259,10 @@ const cierre = cierrePorServicio[code];
       </Provision>
     )}
     {!sceneGroup && (operationsScene ? <OperationsSection content={operationsScene} /> : technicalScene ? <TechnicalSection content={technicalScene} /> : functionalPilot ? <FunctionalSection code={code} /> : <FlowSection flow={flowForService(code)} />)}
-    {code === '104' && <SoftwareExperience />}
+    {code === '104' && <div id="demo-software" tabindex="-1"><SoftwareExperience /></div>}
 
-    <Casos casos={otherCases} stories={stories} title={`Lo que hicimos en ${lower}`} selection={selectedCases} textOnly={code === '104'} />
+    <Casos casos={otherCases} stories={stories} title={`Lo que hicimos en ${lower}`} selection={selectedCases}
+      textOnly={code === '104'} source={{ sistema: code }} />
 
     {security && <div class="wrap"><a class="u more" href={archiveHref}>{archiveText} →</a></div>}
     <section class="sec" id="metodo" tabindex="-1">

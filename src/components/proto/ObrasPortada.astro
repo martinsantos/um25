@@ -13,9 +13,11 @@ interface Props {
   home?: boolean;
   destinationLanguage?: 'es-AR';
   jump?: { label: string; href: string };
+  archiveJump?: { label: string; href: string };
 }
 const { obras, title = 'Obras destacadas', inset = false, compact = false, fold = false, continuation = false, home = false, destinationLanguage,
-  jump = { label:'Todos los antecedentes', href:'/antecedentes' } } = Astro.props;
+  jump = { label:'Todos los antecedentes', href:'/antecedentes' }, archiveJump } = Astro.props;
+const showcase = home && !continuation;
 const sectionId = continuation ? 'mas-obras' : 'casos';
 const headingId = continuation ? 'mas-obras-titulo' : 'obras-titulo';
 const JumpIcon = jump.href.startsWith('#') ? ArrowDown : ArrowUpRight;
@@ -25,19 +27,44 @@ const projectImage = (obra: Project) => obra.contextImage || obra.image;
 const ordered = continuation
   ? [...obras.filter(projectImage), ...obras.filter(obra => !projectImage(obra))]
   : obras;
-const groups = folded
+const disciplines = [
+  { id: 'seguridad', label: 'Seguridad e incendios', keys: ['aeropuerto', 'marques'] },
+  { id: 'redes', label: 'Redes y comunicaciones', keys: ['estadio', 'compresoras', 'ferrocarril', 'fibra-municipal', 'wifi-mendoza'] },
+  { id: 'software', label: 'Software y datos', keys: ['justicia', 'gobierno'] },
+  { id: 'energia', label: 'Ingeniería y energía', keys: ['energia', 'pasip'] },
+];
+const otherProjects = home && continuation
+  ? ordered.filter(obra => !disciplines.some(discipline => discipline.keys.includes(obra.key))) : [];
+const themes = home && continuation ? [
+  ...disciplines.flatMap(({ id, label, keys }) => {
+    const items = ordered.filter(obra => keys.includes(obra.key));
+    return items.length ? [{ id: 'obras-' + id, label, items, offset: 0 }] : [];
+  }),
+  ...(otherProjects.length ? [{ id: 'obras-otros', label: 'Otras obras', items: otherProjects, offset: 0 }] : []),
+] : [];
+const groups: { items: Project[]; offset: number; id?: string; label?: string }[] = themes.length > 1 ? themes : folded
   ? [{ items: ordered.slice(0, 1), offset: 0 }, { items: ordered.slice(1), offset: 1 }]
   : [{ items: ordered, offset: 0 }];
 ---
-{obras.length > 0 && <section id={sectionId} tabindex="-1" data-obras-portada class:list={['seleccion',{inset,compact,continuation,home}]} aria-labelledby={headingId}>
+{obras.length > 0 && <section id={sectionId} tabindex="-1" data-obras-portada class:list={['seleccion',{inset,compact,continuation,home,showcase}]} aria-labelledby={headingId}>
   <div class:list={[!inset && 'wrap']}>
     <header><h2 id={headingId}>{title}<span class="dot">.</span></h2>
-      {!fold && <a href={jump.href} hreflang={destinationLanguage}>{jump.label}<JumpIcon size={16} aria-hidden="true" /></a>}</header>
-    {groups.map(({ items, offset }) => {
-      const Group = offset ? 'details' : 'div';
-      return <Group class:list={[offset && 'resto-obras']} data-obras-plegadas={offset ? '' : undefined}>
+      {!fold && <div class="enlaces-seccion">
+        <a href={jump.href} hreflang={destinationLanguage}>{jump.label}<JumpIcon size={16} aria-hidden="true" /></a>
+        {archiveJump && <a href={archiveJump.href}>{archiveJump.label}<ArrowUpRight size={16} aria-hidden="true" /></a>}
+      </div>}
+    </header>
+    {themes.length > 1 && <nav class="indice-obras" aria-label="Explorar obras por disciplina">
+      {themes.map(theme => <a href={'#'+theme.id}>{theme.label}<ArrowDown size={15} aria-hidden="true" /></a>)}
+    </nav>}
+    {groups.map(({ items, offset, id, label }) => {
+      const Group = id ? 'section' : offset ? 'details' : 'div';
+      const ProjectTitle = id ? 'h4' : 'h3';
+      return <Group class:list={[offset && 'resto-obras', id && 'disciplina']} data-obras-plegadas={offset ? '' : undefined}
+        id={id} tabindex={id ? -1 : undefined} aria-labelledby={id ? id+'-titulo' : undefined}>
+        {id && <h3 id={id+'-titulo'}>{label}</h3>}
         {offset > 0 && <summary>Ver {more === 1 ? 'otra obra' : `otras ${more} obras`} <ChevronDown size={18} aria-hidden="true" /></summary>}
-        <div class:list={['obras', { 'obras--lead': fold && offset === 0 }]}>
+        <div class:list={['obras', { 'obras--lead': fold && offset === 0, 'obras--disciplina': id }]}>
           {items.map((obra,i) => {
             const image = projectImage(obra);
             const caseScope = obra.editorialScope;
@@ -49,8 +76,13 @@ const groups = folded
             }));
             const kind = continuation ? (image ? 'galeria' : 'archivo') :
               position === 0 ? 'principal' : position < 3 ? 'lateral' : position < 6 ? 'media' : 'breve';
-            const sizes = kind === 'galeria'
-              ? '(max-width:700px) 94vw, (max-width:940px) 45vw, (max-width:1500px) 31vw, 448px'
+            const sizes = showcase && kind === 'principal'
+              ? '(max-width:850px) 94vw, (max-width:1500px) 49vw, 740px'
+              : showcase && kind === 'lateral'
+              ? '(max-width:640px) 94vw, (max-width:1219px) 45vw, 280px'
+              : kind === 'galeria'
+              ? id ? '(max-width:700px) 94vw, (max-width:1500px) 46vw, 680px'
+                : '(max-width:700px) 94vw, (max-width:940px) 45vw, (max-width:1500px) 31vw, 448px'
               : fold && kind === 'principal'
               ? '(max-width:640px) 94vw, 35vw'
               : caseScope && kind === 'lateral'
@@ -66,7 +98,7 @@ const groups = folded
                 <div class="identidad">
                   <p class="cliente">{obra.client}</p>
                   {!image && !caseScope && obra.measure && <p class="medida"><b>{obra.measure[0]}</b> {obra.measure[1]}</p>}
-                  <h3>{obra.title}</h3>
+                  <ProjectTitle>{obra.title}</ProjectTitle>
                 </div>
                 {!caseScope && obra.fact && <p class="dato">{obra.fact}</p>}
                 {(caseScope || kind === 'principal') && <p class="alcance">{caseScope || obra.scope}</p>}
@@ -95,6 +127,7 @@ const groups = folded
     border-top:1px solid var(--line);
   }
   header { display:flex; align-items:baseline; justify-content:space-between; gap:2px 24px; flex-wrap:wrap; margin-bottom:clamp(14px,2vw,28px); }
+  .enlaces-seccion { display:flex; flex-wrap:wrap; gap:0 20px; }
   h2 { font-size:clamp(1.7rem,3.2vw,3.3rem); line-height:1.04; letter-spacing:-.05em; }
   header a,.destinos a { display:inline-flex; align-items:center; gap:6px; min-height:44px; font-size:.92rem; font-weight:600; }
   a:hover { text-decoration:underline; text-underline-offset:4px; }
@@ -119,14 +152,14 @@ const groups = folded
   .directa .detalle p { position:relative; z-index:2; width:fit-content; }
   .directa:has(a:focus-visible) { outline:2px solid currentColor; outline-offset:3px; }
   @media (hover:hover) {
-    .directa:has(a:hover) h3 { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.13em; }
+    .directa:has(a:hover) :is(h3,h4) { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.13em; }
   }
   article:target, article:has(.ancla-destino:target) { outline:2px solid var(--red); outline-offset:4px; }
   figure { min-width:0; margin:0; overflow:hidden; }
   img { display:block; width:100%; height:100%; object-fit:cover; }
   .cliente,.dato { font-size:.92rem; line-height:1.4; font-weight:570; }
   .cliente {color:var(--ink-2);}
-  h3 { margin:5px 0; font-size:clamp(1.2rem,1.65vw,1.8rem); line-height:1.12; letter-spacing:-.035em; text-wrap:balance; }
+  .identidad :is(h3,h4) { margin:5px 0; font-size:clamp(1.2rem,1.65vw,1.8rem); line-height:1.12; letter-spacing:-.035em; text-wrap:balance; }
   .alcance { max-width:65ch; line-height:1.5; margin-top:8px; }
   .destinos { display:flex; flex-wrap:wrap; gap:0 16px; margin-top:3px; }
   .principal { grid-column:span 7; grid-row:span 2; background:#e8eae5; color:#141818; }
@@ -182,9 +215,57 @@ const groups = folded
     padding-top:14px;
     border-top:1px solid var(--line);
   }
-  .archivo .identidad h3 { text-wrap:pretty; }
+  .archivo .identidad :is(h3,h4) { text-wrap:pretty; }
   .archivo .detalle :global(.evidencia) { border-top:0; margin:8px 0 2px; padding:0; }
   .archivo .detalle :global(.evidencia li) { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 8px; }
+
+  .indice-obras {
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+  }
+  .indice-obras a {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    min-height:52px;
+    padding:8px clamp(10px,1.4vw,22px);
+    font-size:.9375rem;
+    font-weight:600;
+    line-height:1.25;
+  }
+  .indice-obras a + a { border-inline-start:1px solid var(--line); }
+  .indice-obras a :global(svg) { flex:none; color:var(--red-text); }
+  .indice-obras a:focus-visible { outline-offset:-3px; }
+  .disciplina { margin-top:clamp(24px,4vw,52px); }
+  .disciplina + .disciplina { border-top:1px solid var(--line); padding-top:clamp(20px,2.8vw,40px); }
+  .disciplina > h3 {
+    margin-bottom:clamp(14px,2vw,25px);
+    font-size:clamp(1.35rem,2.5vw,2.15rem);
+    line-height:1.15;
+    letter-spacing:-.032em;
+  }
+  .disciplina:target > h3 { text-decoration:underline var(--red); text-underline-offset:.22em; }
+  .obras--disciplina .galeria { grid-column:span 6; align-self:stretch; }
+  @container obras (min-width:851px) {
+    .obras--disciplina:has(.archivo) .galeria {
+      grid-column:1/-1;
+      display:grid;
+      grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    }
+    .obras--disciplina:has(.archivo) .galeria figure { position:relative; aspect-ratio:auto; min-height:235px; }
+    .obras--disciplina:has(.archivo) .galeria img { position:absolute; inset:0; }
+    .obras--disciplina .archivo:only-of-type,
+    .obras--disciplina:has(.galeria) .archivo:nth-child(2):last-child { grid-column:1/-1; }
+  }
+  @container obras (max-width:850px) {
+    .indice-obras { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .indice-obras a:nth-child(odd) { border-inline-start:0; }
+    .indice-obras a:nth-child(n+3) { border-top:1px solid var(--line); }
+    .obras--disciplina:has(.archivo) .galeria { grid-column:1/-1; }
+  }
 
   .compact { padding-block:24px; }
   .compact h2 { font-size:clamp(1.65rem,2.3vw,2.4rem); }
@@ -199,6 +280,7 @@ const groups = folded
   @container obras (max-width:640px) {
     .obras {grid-template-columns:1fr;gap:20px;}
     .principal,.lateral,.media,.breve,.galeria,.archivo {grid-column:auto;grid-row:auto;}
+    .obras--disciplina .galeria { grid-column:auto; }
     .galeria figure { aspect-ratio:2.1; }
     .principal figure {aspect-ratio:2;}
     .lateral,.narrada.lateral,.media,.breve {display:grid;grid-template-columns:30% minmax(0,1fr);gap:12px;align-items:start;border-top:1px solid var(--line);padding-top:14px;}
@@ -212,5 +294,48 @@ const groups = folded
     .narrada.ilustrada.lateral .identidad { grid-column:1 / -1; }
     .narrada:is(.lateral,.media,.breve) .destinos { margin-top:-6px; }
     .medida b {font-size:2.4rem;}
+  }
+  .showcase .principal { grid-column:1 / -1; grid-row:auto; }
+  .showcase .principal figure { aspect-ratio:2.3; }
+  .showcase .principal .detalle {
+    display:grid;
+    align-content:center;
+    padding:clamp(18px,3.2vw,50px);
+  }
+  .showcase .principal .alcance { max-width:50ch; }
+  .showcase .lateral {
+    display:block;
+    grid-column:span 6;
+    padding:0;
+    background:var(--bg-2);
+  }
+  .showcase .lateral figure { height:auto; min-height:0; aspect-ratio:2.35; }
+  .showcase .lateral .detalle { display:block; padding:clamp(14px,1.8vw,26px); }
+  .showcase .lateral .alcance { margin-top:8px; }
+  .showcase .lateral :global(.evidencia) { margin-block:12px 4px; }
+  .showcase .lateral .destinos { margin-top:3px; }
+  .showcase .enlaces-seccion a:last-child {
+    text-decoration:underline;
+    text-decoration-color:var(--line);
+    text-underline-offset:4px;
+  }
+  .showcase .enlaces-seccion a:hover { text-decoration-color:currentColor; }
+  @container obras (min-width:851px) {
+    .showcase .principal.ilustrada {
+      display:grid;
+      grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);
+      grid-template-rows:auto;
+    }
+    .showcase .principal figure { position:relative; aspect-ratio:auto; min-height:clamp(320px,30vw,450px); }
+    .showcase .principal img { position:absolute; inset:0; }
+  }
+  @container obras (min-width:1220px) {
+    .showcase .lateral.ilustrada { display:grid; grid-template-columns:minmax(0,.7fr) minmax(0,1fr); gap:0; align-items:stretch; }
+    .showcase .lateral figure { position:relative; aspect-ratio:auto; }
+    .showcase .lateral img { position:absolute; inset:0; }
+  }
+  @container obras (max-width:640px) {
+    .showcase .lateral { grid-column:auto; }
+    .showcase .principal figure { aspect-ratio:2.05; }
   }
 </style>

@@ -6,6 +6,8 @@ import { isNamedClient } from './catalogEditorial';
 import { publicCaseFor } from './casePresentation';
 
 export type SelectedCase = { caso: Caso; pub: Story };
+export const showcaseCaseId = (id: number) => 'obra-realizada-' + id;
+
 export const projectMediaKey = (image: string) => image.replace(/-(?:480|960|1600)\.(?:webp|avif|jpg)$/, '').replace(/\.(?:webp|avif|jpg)$/, '');
 export const isCaseBoilerplate = (text: string) => /^Para .+Solución implementada por el equipo de ingeniería de Última Milla\.?$/i.test(text.trim());
 

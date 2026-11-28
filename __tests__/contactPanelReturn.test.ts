@@ -1,6 +1,7 @@
 import type { Story } from '../src/components/proto/isoData';
 import { journeyContext } from '../src/data/propuesta/recorrido';
-import { caseJourney, contactPanelReturn } from '../src/lib/caseJourney';
+import { caseJourney, contactPanelReturn, pageContactLink, sectorWorkEnquiry } from '../src/lib/caseJourney';
+import { serviceWorkEnquiry } from '../src/components/proto/serviceReference';
 
 jest.mock('../src/components/proto/isoData', () => ({}));
 
@@ -58,4 +59,69 @@ describe('returning to a technical sector from an actual project', () => {
     expect(caseJourney(accessCase, origin, [accessCase])?.href).toBe('/seguridad-electronica#provision');
     expect(caseJourney({ ...accessCase, serviceCodes: ['101'] }, origin, [])).toBeUndefined();
   });
+
+  test('keeps the service directory origin on a detour through a related work or contact', () => {
+    const source = new URLSearchParams({
+      desde: 'servicio', sistema: '102', grupo: 'Control de Acceso Biométrico', via: 'catalogo',
+    });
+    const journey = caseJourney(accessCase, source, [accessCase])!;
+    const workReturn = new URL(journey.href, 'https://example.invalid');
+    expect(workReturn.pathname).toBe('/servicios/102');
+    expect(workReturn.searchParams.get('via')).toBe('catalogo');
+    expect(workReturn.searchParams.get('prestacion')).toBe('Control de Acceso Biométrico');
+    expect(workReturn.hash).toBe('#prestacion-control-de-acceso-biometrico');
+    expect(journey.contact.get('via')).toBe('catalogo');
+
+    source.set('desde', 'prestacion');
+    const contactReturn = new URL(contactPanelReturn('/servicios/102', source)!.href, workReturn);
+    expect(contactReturn.searchParams.get('via')).toBe('catalogo');
+    expect(contactReturn.hash).toBe(workReturn.hash);
+  });
+
+  test('preserves vetted archive filters on a service or sector detour and through contact', () => {
+    const group = 'Control de Acceso Biométrico';
+    const source = new URLSearchParams({
+      desde: 'obra', antecedente: '3104',
+      seleccionArchivo: 'desde=archivo&q=UM-3104&origen=%2Fotra',
+    });
+    const sector = sectorWorkEnquiry('aeropuertos', source, [accessCase])!;
+    source.set('grupo', group);
+    const service = serviceWorkEnquiry('102', source, [accessCase], [{ title: group }])!;
+    for (const [pathname, enquiry] of [
+      ['/servicios/102', { serviceWorkEnquiry: service }],
+      ['/sectores/aeropuertos', { sectorWorkEnquiry: sector }],
+    ] as const) {
+      const url = new URL(pathname, 'https://example.invalid');
+      const toContact = new URL(pageContactLink({ url, locals: enquiry }), url);
+      const selection = 'desde=archivo&q=UM-3104';
+      expect(toContact.searchParams.get('antecedente')).toBe('3104');
+      expect(toContact.searchParams.get('seleccionArchivo')).toBe(selection);
+      const returned = contactPanelReturn(pathname, toContact.searchParams, accessCase, service.archive?.contact);
+      const location = new URL(returned!.href, url);
+      expect(location.pathname).toBe(pathname);
+      expect(location.searchParams.get('seleccionArchivo')).toBe(selection);
+      expect(location.hash).toBe(pathname.startsWith('/servicios/') ? '#prestacion-control-de-acceso-biometrico' : '#integracion');
+    }
+
+    source.set('seleccionArchivo', 'desde=archivo&q=UM-3105');
+    expect(serviceWorkEnquiry('102', source, [accessCase], [{ title: group }])?.archive).toBeUndefined();
+    expect(sectorWorkEnquiry('aeropuertos', source, [accessCase])?.archive).toBeUndefined();
+    expect(sectorWorkEnquiry('bodegas', source, [accessCase])).toBeUndefined();
+  });
+});
+
+test('only the published UM-3102 can be reached and referenced from the dossier sample', () => {
+  const work = {
+    id: 3102, client: 'FUESMEN · Fundación Escuela Medicina Nuclear',
+  } as Story;
+  const params = new URLSearchParams('desde=muestra-documental&intent=documentacion');
+  expect(caseJourney(work, params, [work])?.href).toBe('/documentacion#muestra-de-obra');
+  expect(caseJourney(work, params, [work])?.contact.toString()).toBe('desde=muestra-documental');
+  expect(contactPanelReturn('/documentacion', params, work)?.href).toBe('/documentacion#dossier');
+  expect(contactPanelReturn('/', params, work)).toBeUndefined();
+  expect(contactPanelReturn('/documentacion', new URLSearchParams('desde=muestra-documental'), work)).toBeUndefined();
+  for (const unverified of [{ ...work, client: 'Cliente reservado' }, { ...work, id: 3104 }]) {
+    expect(caseJourney(unverified, params, [unverified])).toBeUndefined();
+    expect(contactPanelReturn('/documentacion', params, unverified)).toBeUndefined();
+  }
 });

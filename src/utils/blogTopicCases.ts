@@ -85,14 +85,20 @@ const CASE_MIN_RELEVANCE = 60;
 /**
  * Antecedentes reales afines a los clusters de una nota: el servicio principal del
  * antecedente tiene que ser uno de los servicios de la nota; el sector compartido suma.
+ * La ficha de una nota puede pedir además una coincidencia textual concreta.
  * Un cliente por tarjeta. Si no hay coincidencias claras, devuelve menos (o ninguno).
  */
-export function casesForTopics(topics: Pick<BlogTopicEntry, 'services' | 'sectors'>, limit = 3): TopicCase[] {
-  if (topics.services.length === 0) return [];
+export function casesForTopics(
+  topics: Pick<BlogTopicEntry, 'services' | 'sectors'>,
+  limit = 3,
+  sharedEvidence?: readonly string[],
+): TopicCase[] {
+  if (topics.services.length === 0 || sharedEvidence?.length === 0) return [];
   const scored = getTopicCaseIndex()
     .map((item) => {
       const casePrimary = item.services[0];
       if (!casePrimary || casePrimary.relevance < CASE_MIN_RELEVANCE) return null;
+      if (sharedEvidence && !casePrimary.evidence.some(term => sharedEvidence.includes(term))) return null;
       const serviceIndex = topics.services.findIndex((service) => service.key === casePrimary.key);
       const service = topics.services[serviceIndex];
       if (!service) return null;

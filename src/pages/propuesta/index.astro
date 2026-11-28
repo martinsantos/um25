@@ -12,7 +12,7 @@ import ObrasPortada from '../../components/proto/ObrasPortada.astro';
 import Casos from '../../components/proto/Casos.astro';
 import Cierre from '../../components/proto/Cierre.astro';
 import { getServicios } from '../../lib/um26-directus';
-import { loadStories, services } from '../../components/proto/isoData';
+import { loadStories } from '../../components/proto/isoData';
 import ClientDirectory from '../../components/proto/ClientDirectory.astro';
 import { clientsForStories } from '../../components/proto/clientDirectory';
 import { portadaCases } from '../../components/proto/portadaCases';
@@ -21,13 +21,20 @@ import { SECTOR_NAV_MEDIA } from '../../data/navigationMedia';
 
 
 import { yearsOfExperience } from '../../config/publicFacts';
+
+const cover = {
+  large: planta,
+  small: plantaSmall,
+  smallMedia: '(max-width: 440px)',
+  srcset: `${plantaSmall} 720w, ${planta} 1440w`,
+};
 export const prerender = false;
 const [{ total, stories }, catalog] = await Promise.all([loadStories(), getServicios()]);
 const obrasPortada = portadaCases(stories, 'inicio');
 const principales = obrasPortada.slice(0, 3);
 const masObras = obrasPortada.slice(3);
 const enlaceMasObras = masObras.length ? {
-  label: masObras.length === 1 ? 'Ver otra obra' : `Ver las otras ${masObras.length} obras`,
+  label: masObras.length === 1 ? 'Ver otra obra' : `Ver ${masObras.length} obras más`,
   href: '#mas-obras',
 } : undefined;
 const clientes = clientsForStories(stories);
@@ -40,7 +47,8 @@ const anios = yearsOfExperience();
 <html lang="es">
   <head>
     <Head title="Infraestructura IT, redes y seguridad electrónica en Mendoza · ULTIMA MILLA" description={`Redes, seguridad electrónica, telecomunicaciones, software a medida, soporte 24/7 y energía IT. ${anios} años y ${total} antecedentes registrados desde Mendoza.`} image={planta} />
-    <link rel="preload" as="image" type="image/webp" href={planta} imagesrcset={`${plantaSmall} 720w, ${planta} 1440w`} imagesizes="100vw" />
+    <link rel="preload" as="image" type="image/webp" href={cover.small} media={cover.smallMedia} />
+    <link rel="preload" as="image" type="image/webp" href={cover.large} media="(width > 440px)" imagesrcset={cover.srcset} imagesizes="100vw" />
     <script is:inline>
       // Leave the artwork available by default if JavaScript or the observer is unavailable.
       if ('IntersectionObserver' in window) {
@@ -90,10 +98,10 @@ const anios = yearsOfExperience();
     <Top />
     <main id="contenido" tabindex="-1">
 
-    <AperturaPortada obras={obrasPortada} obrasHref={principales.length ? "#casos" : "/antecedentes"}
-      servicios={services.length} sectores={lugares.length} />
+    <AperturaPortada cover={cover} obras={obrasPortada} obrasHref={principales.length ? "#casos" : "/antecedentes"} />
 
-    {principales.length ? <ObrasPortada home obras={principales} jump={enlaceMasObras} /> :
+    {principales.length ? <ObrasPortada home obras={principales} jump={enlaceMasObras}
+      archiveJump={enlaceMasObras ? { label:'Ver archivo completo', href:'/antecedentes' } : undefined} /> :
       <Casos casos={[]} stories={stories} candidates={stories} title="Obras de ULTIMA MILLA" max={3} portada />}
 
     <section class="sec" id="servicios" tabindex="-1" aria-labelledby="explorador-titulo">
@@ -102,7 +110,7 @@ const anios = yearsOfExperience();
         <section id="lugares" class="sectores-home" tabindex="-1" aria-labelledby="sectores-home-title">
           <div class="sectores-head">
             <h2 id="sectores-home-title">Sectores<span class="dot">.</span></h2>
-            <a href="/sectores#catalogo">Comparar sectores <span aria-hidden="true">→</span></a>
+            <a href="/sectores#catalogo">Ver todos los sectores <span aria-hidden="true">→</span></a>
           </div>
           <ul class="lugares">{lugares.map(l => <li>
             <a class="lugar" href={l.href}>
