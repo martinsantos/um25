@@ -96,13 +96,6 @@ const icons: Record<string, typeof Network> = {
             ))}
           </ul>
         )}
-        {reference && <a id={'obra-' + directoryCardId(href)} href={reference.href + '?' + new URLSearchParams({ desde: 'directorio', [sector ? 'sector' : 'sistema']: href.split('/').filter(Boolean).at(-1)! })} class="obra-ejemplo">
-          <FileText size={17} stroke-width={1.65} aria-hidden="true" />
-          <span class="obra-ejemplo__identidad">
-            <span>{reference.client || 'Obra de referencia'}</span>
-            <strong>{reference.title}<span aria-hidden="true">&nbsp;↗</span></strong>
-          </span>
-        </a>}
         <div class="acciones">
           <a href={detailHref} aria-label={detailLabel + ' · ' + name}>
             {detailLabel}<ArrowRight size={16} aria-hidden="true" />
@@ -115,6 +108,13 @@ const icons: Record<string, typeof Network> = {
             </a>
           )}
         </div>
+        {reference && <a id={'obra-' + directoryCardId(href)} href={reference.href + '?' + new URLSearchParams({ desde: 'directorio', [sector ? 'sector' : 'sistema']: href.split('/').filter(Boolean).at(-1)! })} class="obra-ejemplo">
+          <FileText size={17} stroke-width={1.65} aria-hidden="true" />
+          <span class="obra-ejemplo__identidad">
+            <span>{reference.client || 'Obra de referencia'}</span>
+            <strong>{reference.title}<span aria-hidden="true">&nbsp;↗</span></strong>
+          </span>
+        </a>}
       </li>
     ))}
   </ol>
@@ -215,7 +215,7 @@ const icons: Record<string, typeof Network> = {
     .comparacion:has(.salto-catalogo:not([hidden])) .catalogo a { scroll-margin-top:72px; }
   }
   .comparacion:focus-visible { outline:none; }
-  .comparacion:focus-visible > h2 { outline:2px solid var(--red-text); outline-offset:5px; }
+  .comparacion:focus-visible > h2 { text-decoration:underline .08em var(--red-text); text-underline-offset:.18em; }
   .obra-apertura { margin-bottom:clamp(24px,3vw,44px); }
   .catalogo {position:relative;--cols:2;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:18px clamp(20px,2.6vw,44px);padding:0 0 var(--s5);list-style:none;}
   .catalogo--sectores {--cols:3;}
@@ -247,10 +247,15 @@ const icons: Record<string, typeof Network> = {
   .obra-ejemplo:hover svg { color:var(--red-text); }
   .idioma-ficha { display:block; margin-top:4px; color:var(--ink-2); font-size:.875rem; line-height:1.35; }
   .resumen {line-height:1.45;color:var(--ink-2);margin:7px 0;}
-  .acciones {display:flex;gap:0 14px;flex-wrap:wrap;margin-top:auto;}
-  .acciones a {font-size:.9rem;}
-  .catalogo--sectores .acciones > a:first-child { line-height:1.25; padding-block:6px; }
-  .catalogo--sectores .acciones > a:first-child svg { flex:none; color:var(--red-text); }
+  .acciones { display:flex; flex-wrap:wrap; gap:0 16px; }
+  .acciones a { font-size:.9rem; }
+  .acciones svg { flex:none; }
+  .acciones > a:first-child {
+    line-height:1.25; padding-block:6px;
+    text-decoration:underline; text-decoration-color:var(--line); text-underline-offset:.23em;
+  }
+  .acciones > a:first-child:is(:hover,:focus-visible) { text-decoration-color:currentColor; }
+  .acciones > a:first-child svg { color:var(--red-text); }
   .archivo {color:var(--ink-2);}
   a:focus-visible {outline:2px solid currentColor;outline-offset:3px;}
   a:hover {text-decoration:underline;text-underline-offset:4px;}
@@ -267,12 +272,11 @@ const icons: Record<string, typeof Network> = {
       }
       .catalogo-ficha { grid-row:1; }
       .prestaciones { grid-row:2; }
-      .obra-ejemplo { grid-row:3; }
-      .acciones { grid-row:4; margin-top:0; }
-      .catalogo--sectores .obra-ejemplo { grid-row:2; }
+      .acciones { grid-row:3; }
+      .obra-ejemplo { grid-row:4; }
       .catalogo--sectores .acciones {
         display:grid;
-        grid-row:3 / span 2;
+        grid-row:2 / span 2;
         grid-template-rows:subgrid;
         justify-items:start;
       }
