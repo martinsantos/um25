@@ -2,10 +2,19 @@ import type { Story } from '../src/components/proto/isoData';
 import { journeyContext } from '../src/data/propuesta/recorrido';
 import { caseJourney, contactPanelReturn, pageContactLink, sectorWorkEnquiry } from '../src/lib/caseJourney';
 import { serviceWorkEnquiry } from '../src/components/proto/serviceReference';
+import { datasheetSource } from '../src/utils/datasheets';
 
 jest.mock('../src/components/proto/isoData', () => ({}));
 
 describe('returning from a contextual enquiry', () => {
+  test('carries only recognized winery zones through a technical sheet', () => {
+    const query = (input: string) => datasheetSource(new URLSearchParams(input), '101').query.toString();
+    expect(query('sector=bodegas&zona=nave')).toBe('sector=bodegas&zona=nave');
+    expect(query('sector=bodegas&zona=otra')).toBe('sector=bodegas');
+    expect(query('sector=salud&zona=nave')).toBe('sector=salud');
+    expect(query('desde=documentacion&zona=nave')).toBe('desde=documentacion');
+  });
+
   test('lands on the selected prestation, respecting its published alias', () => {
     const params = new URLSearchParams({
       desde: 'prestacion',
@@ -37,6 +46,14 @@ describe('returning from a contextual enquiry', () => {
   });
 });
 
+test('preserves the selected system and its service-works origin on return from contact', () => {
+  const input = new URLSearchParams('desde=sistema&sector=industria&sistema=103&via=obras-por-sector');
+  expect(contactPanelReturn('/sectores/industria', input)?.href).toBe(
+    '/sectores/industria?sistema=103&desde=obras-por-sector#enlace-de-planta',
+  );
+  expect(contactPanelReturn('/sectores/aeropuertos', input)).toBeUndefined();
+});
+
 describe('returning to a technical sector from an actual project', () => {
   const accessCase: Story = {
     id: 3104, slug: 'control-de-acceso', href: '/antecedentes/3104/control-de-acceso',
@@ -60,22 +77,36 @@ describe('returning to a technical sector from an actual project', () => {
     expect(caseJourney({ ...accessCase, serviceCodes: ['101'] }, origin, [])).toBeUndefined();
   });
 
-  test('keeps the service directory origin on a detour through a related work or contact', () => {
+  test.each(['catalogo', 'inicio'])('keeps the %s origin on a detour through a related work or contact', (via) => {
     const source = new URLSearchParams({
-      desde: 'servicio', sistema: '102', grupo: 'Control de Acceso Biométrico', via: 'catalogo',
+      desde: 'servicio', sistema: '102', grupo: 'Control de Acceso Biométrico', via,
     });
     const journey = caseJourney(accessCase, source, [accessCase])!;
     const workReturn = new URL(journey.href, 'https://example.invalid');
     expect(workReturn.pathname).toBe('/servicios/102');
-    expect(workReturn.searchParams.get('via')).toBe('catalogo');
+    expect(workReturn.searchParams.get('via')).toBe(via);
     expect(workReturn.searchParams.get('prestacion')).toBe('Control de Acceso Biométrico');
     expect(workReturn.hash).toBe('#prestacion-control-de-acceso-biometrico');
-    expect(journey.contact.get('via')).toBe('catalogo');
+    expect(journey.contact.get('via')).toBe(via);
 
     source.set('desde', 'prestacion');
     const contactReturn = new URL(contactPanelReturn('/servicios/102', source)!.href, workReturn);
-    expect(contactReturn.searchParams.get('via')).toBe('catalogo');
+    expect(contactReturn.searchParams.get('via')).toBe(via);
     expect(contactReturn.hash).toBe(workReturn.hash);
+  });
+
+  test('retains the sector when visiting a service prestation and its work', () => {
+    const source = new URLSearchParams({
+      desde: 'servicio', sistema: '102', grupo: 'Control de Acceso Biométrico', sectorOrigen: 'aeropuertos',
+    });
+    const journey = caseJourney(accessCase, source, [accessCase])!;
+    expect(new URL(journey.href, 'https://example.invalid').searchParams.get('sectorOrigen')).toBe('aeropuertos');
+    expect(journey.contact.get('sectorOrigen')).toBe('aeropuertos');
+    source.set('desde', 'prestacion');
+    expect(contactPanelReturn('/servicios/102', source)?.href).toContain('sectorOrigen=aeropuertos');
+
+    source.set('sectorOrigen', 'salud/otro');
+    expect(contactPanelReturn('/servicios/102', source)?.href).not.toContain('sectorOrigen');
   });
 
   test('preserves vetted archive filters on a service or sector detour and through contact', () => {

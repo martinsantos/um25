@@ -111,6 +111,19 @@ export function directoryProvisionId(href: string, provisionId: string) {
   return directoryCardId(href) + '-' + provisionId;
 }
 
+export function homeServiceHref(code: string) {
+  return (code === '101' ? '/' : '/?servicio=' + code) + '#servicios';
+}
+
+export function englishServiceOverviewHref(code: string) {
+  return '/en/services#' + directoryCardId('/servicios/' + code);
+}
+
+export function sectorFromServiceLink(params: URLSearchParams) {
+  const slug = params.get('sectorOrigen');
+  return NAV_SECTORS.find(sector => sector.slug === slug && sector.href.startsWith('/sectores/'));
+}
+
 /** On a listed detail page, the directory link returns to that same card. */
 export function directoryReturnHref(directory: string, currentPath: string) {
   const path = navigationPath(currentPath);

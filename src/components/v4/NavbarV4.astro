@@ -26,7 +26,7 @@ const navItems: { href: string; label: string; mega?: 'servicios' | 'sectores' }
 const moreItems = [
   { href: routes.about, label: lang === 'en' ? 'About' : 'Nosotros' },
   { href: routes.cctv, label: lang === 'en' ? 'UMSA CCTV AI (ES)' : 'UMSA CCTV AI' },
-  { href: routes.certifications, label: lang === 'en' ? t.destinationLabel('Technical documentation') : 'Certificaciones' },
+  { href: lang === 'en' ? '/documentacion' : routes.certifications, label: lang === 'en' ? t.destinationLabel('Technical documentation') : 'Certificaciones' },
   { href: routes.contact, label: lang === 'en' ? 'Contact' : 'Contacto' },
 ];
 
@@ -329,8 +329,11 @@ const mobileCatalogs = {
     position: static;
     align-self: stretch;
     display: flex;
+    flex-wrap: wrap;
+    min-width: 0;
     align-items: center;
-    justify-content: center;
+    align-content: center;
+    justify-content: flex-end;
     gap: 2px;
     margin-left: auto;
   }
@@ -933,6 +936,8 @@ const mobileCatalogs = {
   }
 
   .um-ops-mobile__inner {
+    container-type: inline-size;
+    overflow-wrap: anywhere;
     display: flex;
     flex: 1 0 auto;
     flex-direction: column;
@@ -983,6 +988,16 @@ const mobileCatalogs = {
   }
 
   .um-ops-mobile__split .um-ops-mobile__row { border-bottom: 0; }
+  .um-ops-mobile__split .um-ops-mobile__row > span { min-width: 0; }
+
+  @container (max-width: 16em) {
+    .um-ops-mobile__split { grid-template-columns: minmax(0, 1fr); }
+    .um-ops-mobile__split .um-ops-mobile__browse {
+      justify-self: start;
+      padding-inline: 0 12px;
+      border-inline-start: 0;
+    }
+  }
 
   .um-ops-mobile__browse {
     display: inline-flex;
@@ -1086,20 +1101,20 @@ const mobileCatalogs = {
 
   .um-ops-mobile__switch[hidden] { display: none; }
   .um-ops-mobile__switch {
-    position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
     gap: 6px; padding-block: 6px; background: #0a0a0b; border-bottom: 1px solid #414145;
   }
-  .um-ops-mobile__switch div { display: flex; }
+  .um-ops-mobile__switch div { display: flex; flex-wrap: wrap; min-width: 0; }
   .um-ops-mobile__switch button {
-    min-height: 44px; padding-inline: 10px; background: transparent; border: 0;
-    color: #d4d4d8; font: inherit; font-weight: 600; cursor: pointer;
+    min-height: 44px; max-width: 100%; padding-inline: 10px; background: transparent; border: 0;
+    color: #d4d4d8; font: inherit; font-weight: 600; overflow-wrap: anywhere; cursor: pointer;
   }
   .um-ops-mobile__switch button[data-menu-index] { padding-left: 0; }
   .um-ops-mobile__switch button[aria-pressed="true"] { color: #fff; border-bottom: 2px solid #dc2626; }
   .um-ops-mobile__switch button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
   /* Los enlaces dejan sitio para el selector fijo cuando reciben foco. */
   .um-ops-mobile__all,
-  .um-ops-mobile__destinations a { scroll-margin-block-start: 64px; }
+  .um-ops-mobile__destinations a { scroll-margin-block-start: calc(var(--um-mobile-switch-height, 56px) + 8px); }
   .um-ops-mobile[data-browsing] .um-ops-mobile__primary > li:not([data-selected]),
   .um-ops-mobile[data-browsing] :is(.um-ops-mobile__label, .um-ops-mobile__secondary, .um-ops-mobile__foot, .um-ops-mobile__split) { display: none; }
 
@@ -1301,6 +1316,9 @@ const mobileCatalogs = {
 
     const root = document.documentElement;
     const desktop = matchMedia('(min-width: 1111px)');
+    const measureHeader = () => root.style.setProperty('--um-ops-header-h', `${header.offsetHeight}px`);
+    measureHeader();
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(measureHeader).observe(header);
     const focusables = () => [
       ...header.querySelectorAll<HTMLElement>('a[href], button'),
       ...mobileMenu.querySelectorAll<HTMLElement>('a[href], button'),
@@ -1313,7 +1331,7 @@ const mobileCatalogs = {
     const suspended = new Set<HTMLElement>();
     const openMenu = () => {
       savedY = scrollY;
-      root.style.setProperty('--um-ops-header-h', `${Math.max(0, Math.round(header.getBoundingClientRect().bottom))}px`);
+      measureHeader();
       mobileMenu.removeAttribute('hidden');
       root.classList.add('um-ops-menu-open');
       rootScroll = 0;
@@ -1324,6 +1342,7 @@ const mobileCatalogs = {
         el.inert = true;
         suspended.add(el);
       }
+      window.dispatchEvent(new Event('umsa:menu-visibility'));
       menuToggle.setAttribute('aria-expanded', 'true');
       menuToggle.setAttribute('aria-label', menuToggle.dataset.labelClose || 'Cerrar menú');
       const active = mobileMenu.querySelector<HTMLElement>('[data-menu-current]')
@@ -1339,12 +1358,18 @@ const mobileCatalogs = {
       suspended.forEach(el => { el.inert = false; });
       suspended.clear();
       if (Math.abs(scrollY - savedY) > 1) scrollTo({ top: savedY, behavior: 'instant' as ScrollBehavior });
+      window.dispatchEvent(new Event('umsa:menu-visibility'));
       menuToggle.setAttribute('aria-expanded', 'false');
       menuToggle.setAttribute('aria-label', menuToggle.dataset.labelOpen || 'Abrir menú');
       if (restoreFocus) menuToggle.focus({ preventScroll: true });
     };
 
     const catalogs = mobileMenu.querySelector<HTMLElement>('[data-menu-catalogs]')!;
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => {
+        if (catalogs.offsetHeight) mobileMenu.style.setProperty('--um-mobile-switch-height', `${catalogs.offsetHeight}px`);
+      }).observe(catalogs);
+    }
     const groupButtons = [...mobileMenu.querySelectorAll<HTMLButtonElement>('[data-mobile-group-toggle]')];
     const switches = [...catalogs.querySelectorAll<HTMLButtonElement>('[data-menu-catalog]')];
     let rootScroll = 0;

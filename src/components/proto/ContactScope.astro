@@ -22,11 +22,11 @@ let parts: ProvisionPart[] = [];
 let steps: readonly string[] = [];
 
 if (work) {
-  label = 'Alcance de la obra';
+  label = 'Ver alcance de la obra';
   const detail = publicCaseFor(work);
   scope = detail?.scope.length ? detail.scope : [detail?.introduction || work.summary].filter(text => text && text !== publicCaseTitle(work));
 } else if (zone) {
-  label = zone.title;
+  label = 'Ver cómo funciona esta zona';
   scope = [zone.description];
   steps = zone.steps;
 } else if (/^10[1-8]$/.test(code)) {
@@ -49,6 +49,7 @@ const hasDetails = (work && scope.length > 0) || scope.length > 1 || parts.lengt
 {hasDetails ? <details class="scope-preview">
   <summary>{label}<ChevronDown size={16} aria-hidden="true" /></summary>
   <div class="scope-body">
+    {zone && <strong>{zone.title}</strong>}
     {scope.map(text => <p>{text}</p>)}
     {parts.length > 0 && <ul aria-label="Componentes">{parts.map(part =>
       <li><Parte k={part.key} size={52}/><span>{part.label}</span></li>)}</ul>}
@@ -56,8 +57,7 @@ const hasDetails = (work && scope.length > 0) || scope.length > 1 || parts.lengt
   </div>
 </details> : scope.length > 0 && <p class="scope-note">{scope[0]}</p>}
 <style>
-  .scope-preview { margin-top:2px; }
-  summary { display:flex; align-items:center; gap:8px; width:fit-content; min-height:44px; list-style:none; cursor:pointer; color:var(--x-text-2); font-weight:550; }
+  summary { display:flex; align-items:center; gap:8px; width:fit-content; min-height:44px; padding-inline-end:4px; list-style:none; cursor:pointer; color:var(--x-text-2); font-weight:550; }
   summary::-webkit-details-marker { display:none; }
   summary:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
   summary:hover { text-decoration:underline; text-underline-offset:3px; }

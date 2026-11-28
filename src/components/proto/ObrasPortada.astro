@@ -29,7 +29,7 @@ const ordered = continuation
   : obras;
 const disciplines = [
   { id: 'seguridad', label: 'Seguridad e incendios', keys: ['aeropuerto', 'marques'] },
-  { id: 'redes', label: 'Redes y comunicaciones', keys: ['estadio', 'compresoras', 'ferrocarril', 'fibra-municipal', 'wifi-mendoza'] },
+  { id: 'redes', label: 'Redes y comunicaciones', keys: ['estadio', 'compresoras', 'ferrocarril', 'fibra-municipal', 'wifi-mendoza', 'yaguar'] },
   { id: 'software', label: 'Software y datos', keys: ['justicia', 'gobierno'] },
   { id: 'energia', label: 'Ingeniería y energía', keys: ['energia', 'pasip'] },
 ];
@@ -103,10 +103,13 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
                 {!caseScope && obra.fact && <p class="dato">{obra.fact}</p>}
                 {(caseScope || kind === 'principal') && <p class="alcance">{caseScope || obra.scope}</p>}
                 {evidence && <ProjectEvidence evidence={evidence} light={kind === 'principal'} /> }
-                <div class="destinos">{destinations.map(({id, href, label}) =>
-                  <a data-obra-destino={id} data-regreso-obra={sectionId + "-" + obra.key} href={href}
-                    hreflang={destinationLanguage} aria-label={label+' · '+obra.title}>{label}<ArrowUpRight size={14} aria-hidden="true" /></a>
-                )}</div>
+                <div class:list={['destinos', { 'destinos--lista': home && destinations.length > 1 }]}>
+                  {destinations.map(({id, href, label}) =>
+                    <a data-obra-destino={id} data-regreso-obra={sectionId + "-" + obra.key} href={href}
+                      hreflang={destinationLanguage} aria-label={label+' · '+obra.title}>
+                      <span>{label}</span><ArrowUpRight size={16} aria-hidden="true" />
+                    </a>)}
+                </div>
               </div>
             </article>;
           })}
@@ -304,16 +307,55 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
   }
   .showcase .principal .alcance { max-width:50ch; }
   .showcase .lateral {
-    display:block;
+    display:flex;
+    flex-direction:column;
     grid-column:span 6;
     padding:0;
     background:var(--bg-2);
   }
   .showcase .lateral figure { height:auto; min-height:0; aspect-ratio:2.35; }
-  .showcase .lateral .detalle { display:block; padding:clamp(14px,1.8vw,26px); }
+  .showcase .lateral .detalle {
+    display:flex;
+    flex:1;
+    flex-direction:column;
+    align-items:stretch;
+    padding:clamp(14px,1.8vw,26px);
+  }
+  .showcase .lateral .destinos { margin-top:auto; }
+  .showcase .lateral .destinos--lista { padding-top:12px; }
   .showcase .lateral .alcance { margin-top:8px; }
   .showcase .lateral :global(.evidencia) { margin-block:12px 4px; }
-  .showcase .lateral .destinos { margin-top:3px; }
+  .home .destinos--lista {
+    display:grid;
+    gap:0;
+    margin-top:12px;
+    border-block-end:1px solid var(--line);
+  }
+  .home .destinos--lista a {
+    justify-content:space-between;
+    gap:12px;
+    min-width:0;
+    padding:8px 2px;
+    border-block-start:1px solid var(--line);
+    text-decoration:none;
+    line-height:1.35;
+  }
+  .home .destinos--lista a :global(svg) { flex:none; color:var(--red-text); }
+  .home .destinos--lista a:is(:hover,:focus-visible) span {
+    text-decoration:underline;
+    text-underline-offset:3px;
+  }
+  .showcase .principal.directa .destinos { margin-top:12px; }
+  .showcase .principal.directa .destinos a {
+    justify-content:space-between;
+    gap:18px;
+    padding:8px 14px;
+    border:1px solid #424e49;
+    text-decoration:none;
+  }
+  .showcase .principal.directa .destinos a:is(:hover,:focus-visible) { background:#141818; color:#fff; }
+  .home .principal .destinos--lista { --line:#b2b9b3; --red-text:#9b1e22; }
+
   .showcase .enlaces-seccion a:last-child {
     text-decoration:underline;
     text-decoration-color:var(--line);
@@ -336,6 +378,6 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
   }
   @container obras (max-width:640px) {
     .showcase .lateral { grid-column:auto; }
-    .showcase .principal figure { aspect-ratio:2.05; }
+    .showcase .principal figure { aspect-ratio:3/2; }
   }
 </style>

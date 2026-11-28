@@ -44,18 +44,19 @@ const selected = zones.find(zone => zone.key === Astro.url.searchParams.get('zon
     </figure>
     <div class="info">
      <div class="copy"><h3>{zone.title}</h3><p>{zone.description}</p></div>
-     {zone.story && <a class="work" href={zone.story.href + '?zona=' + zone.key}>
+     {zone.story && <a class="work" data-regreso-obra={`bodegas-${zone.key}`} href={zone.story.href + '?zona=' + zone.key}>
       {zone.story.image && <img src={thumbOf(zone.story.image)} alt="" width="68" height="58" loading="lazy"/>}
       <span><small>Obra relacionada · UM-{zone.id}</small><strong>{zone.work}</strong><span class="client">{zone.story.client}</span></span>
       <ArrowUpRight size={17} aria-hidden="true"/>
      </a>}
-     <a class="zone-contact" href={contactLink(Astro.url.pathname, href)} data-contact-subject={`Bodegas · ${zone.label}`} data-contact-question={zone.question}>{zone.cta}<ArrowRight size={18} aria-hidden="true"/></a>
+     <a class="zone-contact" data-regreso-obra={`bodegas-${zone.key}-consulta`} href={contactLink(Astro.url.pathname, href)} data-contact-subject={`Bodegas · ${zone.label}`} data-contact-question={zone.question}>{zone.cta}<ArrowRight size={18} aria-hidden="true"/></a>
     </div>
    </article>
   })}
  </div>
 </section>
 <script>
+ import './regresoObraPortada';
  import { initFlowMotion } from './service-motion';
  initFlowMotion(document);
  const section = document.querySelector('.winery');
@@ -70,6 +71,11 @@ const selected = zones.find(zone => zone.key === Astro.url.searchParams.get('zon
        else link.removeAttribute('aria-current');
      }
      for (const panel of panels) panel.hidden = panel.dataset.zonePanel !== active.dataset.zone;
+     for (const sheet of document.querySelectorAll<HTMLAnchorElement>('a[data-datasheet-zone]')) {
+       const url = new URL(sheet.href);
+       url.searchParams.set('zona', active.dataset.zone!);
+       sheet.href = url.pathname + url.search;
+     }
      window.dispatchEvent(new Event('umsa:zone-selected'));
    };
    for (const link of links) link.addEventListener('click', event => {

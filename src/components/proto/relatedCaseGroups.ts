@@ -5,14 +5,44 @@ import { isNamedClient } from './catalogEditorial';
 import { pageCaseCandidates } from './caseSelection';
 import { caseEquipmentFor, publicCaseFor } from './casePresentation';
 import { catalogCaseJourney } from './catalogCaseJourney';
+import { caseJourney } from '../../lib/caseJourney';
+import { catalogPresentationFor } from '../../data/catalogCasePresentation';
 
-export type RelatedGroup = {
-  name: string;
-  kind: 'cliente' | 'sector' | 'servicio';
-  works: Story[];
-  href: string;
-  all: string;
+export type RelatedGroup = { name: string; works: Story[] } & (
+  | { kind: 'tecnologia'; href?: never; all?: never }
+  | { kind: 'cliente' | 'sector' | 'servicio'; href: string; all: string }
+);
+
+// Some symbols cover multiple functions. Use the recorded label in those cases.
+const technologies: Partial<Record<string, { name: string; label?: RegExp }>> = {
+  '101:ap': { name: 'Puntos de acceso Wi‑Fi' },
+  '101:cableado': { name: 'Cableado de datos' },
+  '101:fibra': { name: 'Fibra óptica' },
+  '101:rack': { name: 'Racks de comunicaciones' },
+  '101:switch': { name: 'Switches de red' },
+  '102:acceso': { name: 'Control de accesos', label: /control de acceso/i },
+  '102:camara': { name: 'Videovigilancia' },
+  '102:nvr': { name: 'Grabación de video' },
+  '103:antena': { name: 'Radioenlaces', label: /radioenlace|enlace de radio/i },
+  '103:central-ip': { name: 'Centrales telefónicas', label: /central/i },
+  '103:telefono': { name: 'Portería IP', label: /porter[oa] ip|portería ip/i },
+  '103:parlante': { name: 'Voceo y amplificación' },
+  '107:central': { name: 'Centrales de detección', label: /central/i },
+  '107:detector': { name: 'Detección de incendios' },
+  '107:pulsador': { name: 'Pulsadores de alarma' },
+  '107:sirena': { name: 'Sirenas de incendio' },
+  '108:tablero': { name: 'Tableros eléctricos', label: /tablero/i },
+  '108:ups': { name: 'Alimentación ininterrumpida', label: /\bUPS\b/i },
 };
+
+function reviewedTechnologies(story: Story): string[] {
+  const parts = publicCaseFor(story)?.parts || catalogPresentationFor(story)?.parts || [];
+  return [...new Set(parts.flatMap(part => {
+    const key = part.code + ':' + part.key;
+    const technology = technologies[key];
+    return technology && (!technology.label || technology.label.test(part.label)) ? [key] : [];
+  }))];
+}
 
 /** Prefer distinct clients without discarding additional works in short lists. */
 function firstPerClient(works: Story[]) {
@@ -62,26 +92,51 @@ export function relatedCaseGroups(current: Story, stories: Story[]): RelatedGrou
     { name: current.client, kind: 'cliente' as const, works: client, href: catalogHref({ cliente: current.client }), all: 'Ver todas las obras del cliente' },
     { name: current.sector, kind: 'sector' as const, works: sectorWorks, href: catalogHref({ sector: current.sectorSlug }), all: 'Ver todas las obras del sector' },
   ].filter(group => group.works.length);
-  if (groups.length > 0) return groups;
+  const servicePriority = (technology: string) => {
+    const position = current.serviceCodes.indexOf(technology.split(':')[0]!);
+    return position < 0 ? current.serviceCodes.length : position;
+  };
+  const technology = reviewedTechnologies(current)
+    .sort((a, b) => servicePriority(a) - servicePriority(b));
+  const crossSector = technology.length && current.sectorSlug
+    ? pageCaseCandidates(eligible.filter(work => work.sectorSlug && work.sectorSlug !== current.sectorSlug
+      && !isClient(work) && isNamedClient(work.client) && !sectorWorks.includes(work)))
+      .map(work => {
+        const reviewed = reviewedTechnologies(work);
+        return { work, shared: technology.filter(key => reviewed.includes(key)) };
+      })
+      .filter(match => match.shared.length)
+      .sort((a, b) => servicePriority(a.shared[0]!) - servicePriority(b.shared[0]!)
+        || b.shared.length - a.shared.length
+        || Number(Boolean(publicCaseFor(b.work))) - Number(Boolean(publicCaseFor(a.work)))
+        || Number(Boolean(b.work.documentedScope)) - Number(Boolean(a.work.documentedScope))
+        || b.work.year - a.work.year || b.work.month - a.work.month)[0]
+    : undefined;
+  const comparison = crossSector ? technologies[crossSector.shared[0]!] : undefined;
+  const comparable: RelatedGroup[] = crossSector && comparison
+    ? [{ kind: 'tecnologia', name: comparison.name, works: [crossSector.work] }]
+    : [];
+  if (groups.length > 0) return [...comparable, ...groups];
   for (const code of current.serviceCodes) {
     const service = services.find(s => s.code === code);
     if (!service) continue;
     const ranked = rank(pageCaseCandidates(eligible.filter(s => s.serviceCodes.includes(code)), undefined, code));
-    const works = firstPerClient(ranked).slice(0, 3);
-    if (works.length) return [{
+    const works = firstPerClient(ranked.filter(work => work.id !== crossSector?.work.id)).slice(0, 3);
+    if (works.length) return [...comparable, {
       name: service.name, kind: 'servicio', works,
       href: catalogHref({ service: code }), all: 'Ver antecedentes del servicio',
     }];
   }
-  return [];
+  return comparable;
 }
 
 export const relatedCaseAnchor = (id: number) => 'obra-relacionada-' + id;
 
 type ArchiveReturn = { id: number; href: string; query: string; label: string };
 
-export function relatedCaseQuery(origin: Story, archive?: ArchiveReturn) {
+export function relatedCaseQuery(origin: Story, archive?: ArchiveReturn, source?: URLSearchParams) {
   const params = new URLSearchParams({ desde: 'relacionada', obraOrigen: String(origin.id) });
+  if (source) params.set('entradaObra', source.toString());
   if (archive) {
     params.set('obraArchivo', String(archive.id));
     params.set('filtrosArchivo', archive.query.slice(1));
@@ -104,10 +159,13 @@ export function relatedCaseJourney(current: Story, params: URLSearchParams, stor
   const archive = archiveWork && selection
     ? { id: archiveWork.id, href: selection.href, query: selection.query, label: selection.label }
     : undefined;
+  const entry = params.get('entradaObra');
+  const source = entry ? caseJourney(origin, new URLSearchParams(entry), stories)?.contact : undefined;
+  const originQuery = archive?.id === origin.id ? archive.query : source ? '?' + source.toString() : '';
   return {
-    href: origin.href + (archive?.id === origin.id ? archive.query : '') + '#' + relatedCaseAnchor(current.id),
+    href: origin.href + originQuery + '#' + relatedCaseAnchor(current.id),
     label: 'Volver a la obra UM-' + origin.id,
-    contact: new URLSearchParams(relatedCaseQuery(origin, archive)),
+    contact: new URLSearchParams(relatedCaseQuery(origin, archive, source)),
     archive,
   };
 }

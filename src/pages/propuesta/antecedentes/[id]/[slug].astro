@@ -32,7 +32,6 @@ import {
 import caseImageDescriptions from "../../../../data/casePhotoAlt.json";
 import { photographForCase } from "../../../../data/photography";
 import CasoEnDetalle from "../../../../components/proto/CasoEnDetalle.astro";
-import PruebaProyecto from "../../../../components/proto/PruebaProyecto.astro";
 import CredentialSequence from "../../../../components/proto/CredentialSequence.astro";
 import CatalogScene from "../../../../components/proto/CatalogScene.astro";
 import ResidentialIntegration from "../../../../components/proto/ResidentialIntegration.astro";
@@ -54,6 +53,7 @@ import { operationsSceneForCase } from "../../../../data/operationsScenes";
 import { technicalSceneForCase } from "../../../../data/technicalScenes";
 import {
   caseIntroduction,
+  caseAlternativesBySlug,
   publicCaseFor,
   publicCaseTitle,
   caseEquipmentFor,
@@ -67,10 +67,13 @@ export const prerender = false;
 const id = Number(Astro.params.id);
 const { stories } = await loadStories();
 const index = stories.findIndex((c) => c.id === id);
-if (index < 0) return Astro.rewrite('/404');
+if (index < 0) {
+  const matches = caseAlternativesBySlug(stories, Astro.params.slug || '');
+  if (matches.length) Astro.locals.caseRecoveryMatches = matches;
+  return Astro.rewrite('/404');
+}
 const c = stories[index];
 const caseDetail = publicCaseFor(c);
-const evidence = caseDetail?.evidence ?? [];
 const pageTitle = publicCaseTitle(c);
 if (Astro.params.slug !== c.slug) return Astro.redirect(c.href + Astro.url.search, 301);
 const selection = catalogCaseJourney(c, Astro.url.searchParams, stories);
@@ -129,7 +132,9 @@ const clientArchive = isNamedClient(c.client) && stories.some(s => s.id !== c.id
   ? catalogHref({ cliente: c.client }) + '#obras-filtradas' : undefined;
 const homeJourney = homeProjectJourney(c, Astro.url.searchParams, stories);
 const relatedJourney = relatedCaseJourney(c, Astro.url.searchParams, stories);
-const journey = homeJourney || selection || relatedJourney || caseJourney(c, Astro.url.searchParams, stories);
+const sourceJourney = !homeJourney && !selection && !relatedJourney
+  ? caseJourney(c, Astro.url.searchParams, stories) : undefined;
+const journey = homeJourney || selection || relatedJourney || sourceJourney;
 Astro.locals.caseJourney = journey;
 Astro.locals.archiveReturnHref = selection?.href || relatedJourney?.archive?.href;
 const returnHref = journey?.href || '/antecedentes';
@@ -139,7 +144,7 @@ const prev = selection?.prev;
 const next = selection?.next;
 const related = relatedCaseGroups(c, stories);
 const relatedArchive = selection ? { id: c.id, ...selection } : relatedJourney?.archive;
-const relatedQuery = homeJourney?.relatedQuery || relatedCaseQuery(c, relatedArchive);
+const relatedQuery = homeJourney?.relatedQuery || relatedCaseQuery(c, relatedArchive, sourceJourney?.contact);
 const photo = Boolean(c.image);
 const imageSet = variantes(c.image);
 const imageSrcset = srcsetDe(c.image);
@@ -223,6 +228,12 @@ const seoTitle = caseSeo.title.includes(ref)
       }
       .project-sections a:is(:hover,:focus-visible) { color:var(--ink); text-decoration:underline; text-underline-offset:.22em; }
       .project-sections :global(svg) { flex: none; }
+      @media (max-width:600px) {
+        .project-sections ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 16px; }
+        .project-sections li:only-child { grid-column:1 / -1; }
+        .project-sections li:nth-child(n+3) { border-top:1px solid var(--line); }
+        .project-sections a { display:flex; justify-content:space-between; padding-block:6px; }
+      }
       .inventario-breve { margin-block:var(--s3) var(--s4); scroll-margin-top:12px; }
       .inventario-breve > .wrap {
         display:grid;
@@ -320,15 +331,6 @@ const seoTitle = caseSeo.title.includes(ref)
         grid-row: 1 / 4;
       }
       .proyecto--sinfoto .project-visual { grid-column: auto; grid-row: auto; }
-      .project-visual :global(.prueba-proyecto) {
-        padding-block: var(--s2);
-        gap: var(--s2);
-      }
-      @media (min-width: 1200px) {
-        .project-visual :global(.prueba-proyecto:has(> :nth-child(4):last-child)) {
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-        }
-      }
       .obra {
         margin: 0;
         overflow: hidden;
@@ -431,35 +433,32 @@ const seoTitle = caseSeo.title.includes(ref)
                 <p class="resumen">{introduction}</p>
               </section>
             ) : <p class="resumen">{introduction}</p>)}
-            <a class="btn project-action" href={contactHref}>
+            {sections.length > 0 && <a class="btn project-action" href={contactHref}>
               {accessProject ? 'Consultar por un acceso similar' : 'Consultar por una obra similar'} <span aria-hidden="true">→</span>
-            </a>
+            </a>}
           </header>
-          {(photo || evidence.length > 0) && (
-            <div class="project-visual">
-              {photo && (
-                <figure class="obra">
-                  <img
-                    src={c.image}
-                    srcset={imageSrcset}
-                    sizes={imageSrcset ? imageSizes : undefined}
-                    alt={photoAlt}
-                    width={imageSet.ancho || 1600}
-                    height={imageSet.ancho === 1536 ? 1024 : 1000}
-                    fetchpriority="high"
-                    decoding="async"
-                  />
-                </figure>
-              )}
-              <PruebaProyecto items={evidence} />
-            </div>
-          )}
           {sections.length > 0 && (
             <nav class="project-sections" aria-label="En esta obra">
               <ul>{sections.map(({ id, label }) => (
                 <li><a href={`#${id}`}>{label}<ArrowDown size={15} aria-hidden="true" /></a></li>
               ))}</ul>
             </nav>
+          )}
+          {photo && (
+            <div class="project-visual">
+              <figure class="obra">
+                <img
+                  src={c.image}
+                  srcset={imageSrcset}
+                  sizes={imageSrcset ? imageSizes : undefined}
+                  alt={photoAlt}
+                  width={imageSet.ancho || 1600}
+                  height={imageSet.ancho === 1536 ? 1024 : 1000}
+                  fetchpriority="high"
+                  decoding="async"
+                />
+              </figure>
+            </div>
           )}
           {(c.sector || svcs.length > 0) && <dl class="tabla">
             {c.sector && <div>

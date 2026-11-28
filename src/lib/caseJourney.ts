@@ -1,7 +1,7 @@
 import type { APIContext } from 'astro';
 import type { Story } from '../components/proto/isoData';
 import { sectorSystemEvidence } from '../components/proto/sectorSystemEvidence';
-import { NAV_SECTORS, NAV_SERVICES, directoryCardId } from '../data/navigation';
+import { NAV_SECTORS, NAV_SERVICES, directoryCardId, sectorFromServiceLink } from '../data/navigation';
 import { matchesServiceReference, serviceDetailReference, serviceOverview } from '../components/proto/serviceReference';
 import { pageCaseCandidates, sectorReference, showcaseCaseId } from '../components/proto/caseSelection';
 import { sectorCaseCollection } from '../components/proto/sectorCaseCollection';
@@ -9,7 +9,7 @@ import { serviceCaseCollection, serviceCasesBySector, serviceSectorWorkId } from
 import { sectorSystemTask } from '../data/propuesta/sector-integration';
 import { sectorJourney, serviceJourney } from '../data/propuesta/recorrido';
 import { wineryContactParams, wineryZoneForCase, wineryZones } from '../data/propuesta/wineryZones';
-import { miningRadioHref, provisionDestination, sectorSystemAnchor } from '../data/propuesta/workScenes';
+import { miningRadioHref, provisionDestination, sectorSystemHref } from '../data/propuesta/workScenes';
 import { contactLink } from './contactEntry';
 import { publicDespiecePath } from './despieceRoutes';
 import { publicCaseFor } from '../components/proto/casePresentation';
@@ -110,7 +110,7 @@ export function caseJourney(story: Story, params: URLSearchParams, stories: Stor
     const task = sectorSystemTask(slug, code) || serviceJourney[code]!.name;
     const fromWorks = technical && params.get('via') === 'obras';
     return {
-      href: technical ? '/' + slug + (fromWorks ? '#casos-sector' : '#provision') : `/sectores/${slug}#${sectorSystemAnchor(slug, code)}`,
+      href: technical ? '/' + slug + (fromWorks ? '#casos-sector' : '#provision') : sectorSystemHref(slug, code),
       label: fromWorks ? 'Obras realizadas · ' + label : technical ? label : label + ' · ' + task,
       contact: new URLSearchParams({ desde: 'sector', sector: slug, sistema: code, ...(fromWorks ? { via: 'obras' } : {}) }),
     };
@@ -120,12 +120,15 @@ export function caseJourney(story: Story, params: URLSearchParams, stories: Stor
   const service = serviceJourney[code];
   if (!service || !Object.prototype.hasOwnProperty.call(service.groups, group) || service.groups[group]?.reference?.id !== id) return;
   const destination = provisionDestination(code, group);
-  const fromCatalog = params.get('via') === 'catalogo';
-  const provisionQuery = fromCatalog ? '?' + new URLSearchParams({ via: 'catalogo', prestacion: group }) : '';
+  const via = params.get('via');
+  const originSector = sectorFromServiceLink(params);
+  const provisionOrigin: Record<string, string> | undefined = via === 'catalogo' || via === 'inicio' ? { via }
+    : originSector ? { sectorOrigen: originSector.slug } : undefined;
+  const provisionQuery = provisionOrigin ? '?' + new URLSearchParams({ ...provisionOrigin, prestacion: group }) : '';
   return {
     href: `/servicios/${code}${provisionQuery}#${destination.id}`,
     label: service.name + ' · ' + destination.label,
-    contact: new URLSearchParams({ desde: 'servicio', sistema: code, grupo: group, ...(fromCatalog ? { via: 'catalogo' } : {}) }),
+    contact: new URLSearchParams({ desde: 'servicio', sistema: code, grupo: group, ...provisionOrigin }),
   };
 }
 
@@ -228,7 +231,10 @@ export function contactPanelReturn(from: string, params: URLSearchParams, work?:
       query.set('antecedente', String(originWork.id));
       if (relatedWork) query.set('grupo', group);
     }
-    if (params.get('via') === 'catalogo') query.set('via', 'catalogo');
+    const via = params.get('via');
+    const originSector = sectorFromServiceLink(params);
+    if (via === 'catalogo' || via === 'inicio') query.set('via', via);
+    else if (originSector) query.set('sectorOrigen', originSector.slug);
     const returnToGroup = source === 'prestacion' || Boolean(relatedWork);
     const anchor = knownGroup && returnToGroup ? provisionDestination(code, group).id : 'provision';
     return { href: from + '?' + query + '#' + anchor, label: returnToGroup ? 'Volver a la prestación' : 'Volver al servicio' };
@@ -238,10 +244,8 @@ export function contactPanelReturn(from: string, params: URLSearchParams, work?:
   const sector = NAV_SECTORS.find(entry => entry.href === from && entry.slug === params.get('sector'));
   if (!sector) return;
   if (sector.href.startsWith('/sectores/')) {
-    const anchor = sectorSystemTask(sector.slug, code)
-      ? sectorSystemAnchor(sector.slug, code)
-      : sector.slug === 'bodegas' ? 'sistemas' : 'integracion';
-    return { href: from + '?sistema=' + code + '#' + anchor, label: 'Volver al sistema' };
+    const origin = params.get('via') === 'obras-por-sector' ? 'obras-por-sector' : undefined;
+    return { href: sectorSystemHref(sector.slug, code, origin), label: 'Volver al sistema' };
   }
   if ((sector.slug === 'software' && code === '104') || (sector.slug === 'seguridad-electronica' && code === '102')) {
     return { href: from + '#provision', label: 'Volver al sistema' };

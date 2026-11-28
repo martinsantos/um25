@@ -29,7 +29,7 @@
   --ease: cubic-bezier(.22, 1, .36, 1);
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: calc(var(--top-h) + 24px); }
+html { scroll-behavior: smooth; scroll-padding-top: calc(max(var(--top-h), var(--um-ops-header-h, 0px)) + 24px); }
 html:has(:focus-visible) { scroll-behavior: auto; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1.0625rem/1.6 'UM Sans 2', 'UM Sans 2 Signos', Arial, system-ui, sans-serif; /* UM Sans 2 y Signos cubren todos los glifos de la propuesta (verificado en las 13 páginas); la fuente de compatibilidad pesaba 220 KB y no se usaba */ font-kerning: normal; font-synthesis: none; -webkit-font-smoothing: antialiased; }
@@ -233,7 +233,7 @@ p { margin: 0; }
 .cierre__copy { display: grid; gap: var(--s3); }
 .cierre__copy p { color: var(--ink-2); max-width: 46ch; font-size: 1.125rem; }
 .cierre__copy .btn { justify-self: start; max-width: 100%; white-space: normal; }
-.cierre__datos { display: grid; gap: var(--s3); padding-top: 6px; }
+.cierre__datos { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); padding-top: 6px; overflow-wrap: anywhere; }
 .cierre__datos div { display: grid; gap: 4px; }
 .cierre__datos span { color: var(--ink-3); font-size: 1rem; }
 .cierre__datos b { font-weight: 600; font-size: 1.05rem; }

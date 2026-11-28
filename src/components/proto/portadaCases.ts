@@ -215,7 +215,7 @@ export function portadaCases(stories: Story[], surface: 'inicio' | 'servicios' |
       links:[{label:'Ver alcance',href:page+'#archivo-'+id}]});
   }
   const order = {
-    inicio:['yaguar','hospitales','bodega','compresoras','ferrocarril','fibra-municipal','aeropuerto','justicia','wifi-mendoza','marques','estadio','pasip','gobierno','energia'],
+    inicio:['bodega','aeropuerto','hospitales','estadio','compresoras','ferrocarril','fibra-municipal','justicia','wifi-mendoza','marques','yaguar','pasip','gobierno','energia'],
     servicios:['estadio','fibra-municipal','wifi-mendoza','energia','justicia','compresoras','campo-vuelo','aeropuerto','yaguar','pasip','marques'],
     sectores:['aeropuerto','hospitales','compresoras','bodega','ferrocarril','torre-cordoba','quilmes','yaguar','marques','civit'],
     antecedentes:['hospitales','estadio','bodega','fibra-municipal','ferrocarril','torre-cordoba','energia','salud-mujer','marques'],
@@ -224,7 +224,12 @@ export function portadaCases(stories: Story[], surface: 'inicio' | 'servicios' |
   }[surface];
   const selected = order.flatMap(key => projects.filter(project => project.key === key));
   return selected.map(project => {
-    const copy = editorialCopy[project.key];
+    const copy = surface === 'inicio' && project.key === 'bodega'
+      ? { ...editorialCopy.bodega,
+          scope: 'Tres intervenciones para sostener la operación de la bodega y respaldar la certificación orgánica.',
+          links: ['Diseño y puesta en marcha del centro de datos', 'Software de trazabilidad para alimentos', 'Datos, telefonía y seguridad en oficinas'],
+        }
+      : editorialCopy[project.key];
     if (!copy) return project;
     return {
       ...project,

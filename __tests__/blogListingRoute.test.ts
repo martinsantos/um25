@@ -32,6 +32,17 @@ describe('blog archive query routing', () => {
       .toBe('/blog?categoria=noticias');
   });
 
+  test('retains a pasted official note link after removing its host and reading parameters', () => {
+    const slug = 'nota-' + 'f'.repeat(130);
+    const query = new URLSearchParams({ q: 'https://www.ultimamilla.com.ar/blog/' + slug + '?lista=%2Fblog#aplicacion' });
+    const route = resolveBlogListingRoute(new URL('https://example.test/blog?' + query));
+    expect(route.search).toBe('/blog/' + slug);
+    expect(route.redirectTo).toBe(blogListingHref(1, undefined, route.search));
+    expect(resolveBlogReadingReturn(route.redirectTo + '#nota-' + slug)?.search).toBe(route.search);
+    expect(resolveBlogListingRoute(new URL('https://example.test/blog?q=https://otro.example/blog/nota')).search)
+      .toBe('https://otro.example/blog/nota');
+  });
+
   test('redirects the current p parameter to the canonical production parameter', () => {
     const route = resolveBlogListingRoute(new URL('https://example.test/blog?categoria=empresa&p=2'));
 

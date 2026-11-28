@@ -2,6 +2,7 @@ import { generateSlug } from '../../utils/slugUtils';
 import { serviceJourney } from './recorrido';
 import { connectionSceneForCase } from '../connectionScenes';
 import { catalogPresentationFor, catalogSceneForCase, type CatalogContent } from '../catalogCasePresentation';
+import { sectorSystemTask } from './sector-integration';
 
 type StoryIdentity = Parameters<typeof connectionSceneForCase>[0];
 type Points = readonly [readonly [number, number], readonly [number, number], readonly [number, number]];
@@ -162,6 +163,16 @@ export function provisionDestination(code: string, title: string) {
 export function sectorSystemAnchor(slug: string, code: string) {
   return sectorWorkExamples[slug]?.[code]?.anchor || `sistema-${code}`;
 }
+
+export function sectorSystemHref(slug: string, code: string, origin?: 'obras-por-sector') {
+  const anchor = origin || sectorSystemTask(slug, code)
+    ? sectorSystemAnchor(slug, code) : slug === 'bodegas' ? 'sistemas' : 'integracion';
+  const query = new URLSearchParams({ sistema: code });
+  if (origin) query.set('desde', origin);
+  return `/sectores/${slug}?${query}#${anchor}`;
+}
+
+export const serviceSectorIntegrationId = (slug: string) => 'integracion-sector-' + slug;
 
 export function miningRadioHref(fromHome = false) {
   return '/sectores/mineria?sistema=103' + (fromHome ? '&desde=inicio' : '') + '#' + sectorSystemAnchor('mineria', '103');

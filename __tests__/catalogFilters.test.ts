@@ -1,5 +1,5 @@
 import { archiveIdentity } from '../src/components/proto/casePresentation';
-import { catalogClientRecovery, catalogRecoveryOptions, catalogState, matchesCatalog, orderCatalog } from '../src/components/proto/catalogFilters';
+import { catalogClientRecovery, catalogMatcher, catalogRecoveryOptions, catalogState, matchesCatalog, orderCatalog } from '../src/components/proto/catalogFilters';
 import { catalogContext } from '../src/components/proto/catalogContext';
 import { clientsForStories } from '../src/components/proto/clientDirectory';
 
@@ -14,6 +14,16 @@ test('search finds accented client and scope with unaccented typing', () => {
   expect(matchesCatalog(government, { q: 'guaymallen' })).toBe(true);
   expect(matchesCatalog(airport, { q: 'deteccion de incendios' })).toBe(true);
   expect(matchesCatalog(government, { q: 'incendios' })).toBe(false);
+});
+test('compiled searches reuse the record text without keeping an outdated scope', () => {
+  const entry = { ...airport, search: 'Fibra óptica y Puestos de datos' };
+  const match = catalogMatcher({ sector: 'bodegas', q: 'fibra optica' });
+  expect(match(entry)).toBe(false);
+  expect(match(entry, 'sector')).toBe(true);
+  expect(catalogMatcher({ q: 'puestos fibra' })(entry)).toBe(true);
+  entry.search = 'Cableado y puesta a tierra';
+  expect(match(entry, 'sector')).toBe(false);
+  expect(catalogMatcher({ q: 'puesta tierra' })(entry)).toBe(true);
 });
 test('existing client slug, period and maintenance filter combine without broadening results', () => {
   const state = catalogState(new URLSearchParams('cliente=aeropuertos-argentina-2000&periodo=2024&estado=mantenimiento'));
@@ -97,9 +107,28 @@ test('makes an exact UM reference accessible and rescues the client or text when
     sector: 'bodegas', service: '104', cliente: government.client, q: 'incendios', orden: 'client',
   });
   expect(choices.map(option => option.href)).toEqual([
-    '/antecedentes?cliente=Municipalidad+de+Guaymall%C3%A9n&orden=client#obras-filtradas',
+    '/antecedentes?service=104&cliente=Municipalidad+de+Guaymall%C3%A9n&orden=client#obras-filtradas',
     '/antecedentes?q=incendios&orden=client#obras-filtradas',
   ]);
+});
+
+test('offers real results while keeping a filter when no pair of the three matches', () => {
+  const winery = { ...airport, id: 3190, sector: 'bodegas', href: '/antecedentes/3190' };
+  const energy = { ...government, id: 3119, services: ['108'], href: '/antecedentes/3119' };
+  const archived = { ...airport, id: 3300, year: '2015', href: '/antecedentes/3300' };
+  const items = [winery, energy, archived];
+  const state = { sector: 'bodegas', service: '108', year: '2015', orden: 'year-desc' };
+  expect(catalogRecoveryOptions(items, state)).toEqual([
+    { href: '/antecedentes?sector=bodegas&orden=year-desc#obras-filtradas', label: 'Ver 1 obra sin los filtros de año y servicio' },
+    { href: '/antecedentes?service=108&orden=year-desc#obras-filtradas', label: 'Ver 1 obra sin los filtros de año y sector' },
+    { href: '/antecedentes?year=2015&orden=year-desc#obras-filtradas', label: 'Ver 1 obra sin los filtros de servicio y sector' },
+  ]);
+  const labelFor = (key: string) => key === 'sector' ? 'Bodegas' : key === 'service' ? 'Eléctricos IT' : '2015';
+  expect(catalogRecoveryOptions(items, state, labelFor).map(option => option.label)).toEqual([
+    'Conservar Bodegas · 1 obra', 'Conservar Eléctricos IT · 1 obra', 'Conservar 2015 · 1 obra',
+  ]);
+  expect(state).toEqual({ sector: 'bodegas', service: '108', year: '2015', orden: 'year-desc' });
+  expect(catalogRecoveryOptions(items, { sector: 'mineria', service: '105', year: '2010' })).toEqual([]);
 });
 
 test('finds a project by its printed reference and by words across fields in either order', () => {
@@ -131,6 +160,22 @@ test('a printed UM reference does not match a longer ID or a case that mentions 
   for (const q of ['UM-3104', 'UM 3104', 'um‑3104', ' UM–3104 ']) {
     expect([named, longer, other].filter(item => matchesCatalog(item, { q }))).toEqual([named]);
   }
+});
+
+test('punctuation around real search terms does not hide matching work', () => {
+  const work = { ...airport, search: 'Aeropuertos Argentina 2000 · Control. Acceso / pañol' };
+  for (const q of ['«UM-3104»', 'Aeropuertos, pañol', 'control/acceso', 'UM-3104; pañol']) {
+    expect(matchesCatalog(work, { q })).toBe(true);
+    expect(matchesCatalog({ ...work, id: 3105 }, { q })).toBe(!q.includes('UM-3104'));
+  }
+  expect(matchesCatalog(work, { q: '« ; »' })).toBe(false);
+});
+
+test('a quoted project code is still recoverable when another active filter excludes it', () => {
+  const items = [{ ...airport, href: '/antecedentes/3104/obra' }];
+  expect(catalogRecoveryOptions(items, { q: '«UM-3104»', sector: 'bodegas' })[0]).toEqual({
+    href: '/antecedentes/3104/obra', label: 'Abrir la ficha UM-3104',
+  });
 });
 
 test('Wi-Fi searches work with hyphens, spaces and unpunctuated text', () => {

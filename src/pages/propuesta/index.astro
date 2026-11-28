@@ -49,30 +49,7 @@ const anios = yearsOfExperience();
     <Head title="Infraestructura IT, redes y seguridad electrónica en Mendoza · ULTIMA MILLA" description={`Redes, seguridad electrónica, telecomunicaciones, software a medida, soporte 24/7 y energía IT. ${anios} años y ${total} antecedentes registrados desde Mendoza.`} image={planta} />
     <link rel="preload" as="image" type="image/webp" href={cover.small} media={cover.smallMedia} />
     <link rel="preload" as="image" type="image/webp" href={cover.large} media="(width > 440px)" imagesrcset={cover.srcset} imagesizes="100vw" />
-    <script is:inline>
-      // Leave the artwork available by default if JavaScript or the observer is unavailable.
-      if ('IntersectionObserver' in window) {
-        const gate = 'defer-home-scene-art';
-        const root = document.documentElement;
-        root.classList.add(gate);
-        document.addEventListener('DOMContentLoaded', () => {
-          try {
-            const observer = new IntersectionObserver((entries) => {
-              for (const entry of entries) {
-                if (!entry.isIntersecting) continue;
-                entry.target.setAttribute('data-art-ready', '');
-                observer.unobserve(entry.target);
-              }
-            }, { rootMargin: '280px 0px' });
-            document.querySelectorAll('#servicios .service-scene').forEach(scene => observer.observe(scene));
-          } catch {
-            root.classList.remove(gate);
-          }
-        }, { once: true });
-      }
-    </script>
     <style>
-      :global(.defer-home-scene-art) #servicios :global(.service-scene:not([data-art-ready]) :is(.ts__object,.fs__sprite)) { background-image:none; }
       :is(#servicios,#lugares):focus-visible { outline:none; }
       #servicios:focus-visible :global(#explorador-titulo), #lugares:focus-visible h2 { text-decoration:underline; text-decoration-color:var(--red-text); text-underline-offset:6px; }
       .sectores-home { margin-top:var(--s5); padding-top:var(--s3); border-top:1px solid var(--line); }

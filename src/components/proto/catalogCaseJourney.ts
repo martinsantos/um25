@@ -1,6 +1,6 @@
 import type { Story } from './isoData';
 import { archiveRecord } from './casePresentation';
-import { caseContextQuery, catalogBatch, catalogState, catalogWindow, catalogWindowHref, matchesCatalog, orderCatalog } from './catalogFilters';
+import { caseContextQuery, catalogBatch, catalogMatcher, catalogState, catalogWindow, catalogWindowHref, orderCatalog } from './catalogFilters';
 
 /** Restore an archive selection only when it still includes this work. */
 export function catalogCaseJourney(story: Story, params: URLSearchParams, stories: Story[]) {
@@ -9,7 +9,8 @@ export function catalogCaseJourney(story: Story, params: URLSearchParams, storie
   const windowSize = catalogWindow(params.get('mostrar'), stories.length);
   if (!caseContextQuery(filters, windowSize)) return;
 
-  const results = orderCatalog(stories.map(archiveRecord).filter(record => matchesCatalog(record, filters)),
+  const match = catalogMatcher(filters);
+  const results = orderCatalog(stories.map(archiveRecord).filter(record => match(record)),
     filters.orden, Boolean(filters.sector || filters.service));
   const index = results.findIndex(record => record.story.id === story.id);
   if (index === -1) return;

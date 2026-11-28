@@ -17,7 +17,7 @@ export function initFlowMotion(root: Document) {
 
   const eligible = (diagram: HTMLElement) =>
     visible.has(diagram) && !root.hidden && !reduced.matches &&
-    diagram.getClientRects().length > 0 &&
+    diagram.getClientRects().length > 0 && !diagram.closest("[inert]") &&
     !diagram.closest('[data-flow-preview]')?.querySelector('.detalle-control:checked');
 
   function stop() {
@@ -78,6 +78,7 @@ export function initFlowMotion(root: Document) {
     if (event.target instanceof HTMLInputElement && event.target.matches('.selector,.detalle-control')) update();
   });
   root.addEventListener('visibilitychange', update);
+  window.addEventListener('umsa:menu-visibility', update);
   reduced.addEventListener('change', update);
   window.addEventListener('pagehide', () => {
     stop();

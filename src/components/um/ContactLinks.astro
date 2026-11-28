@@ -27,7 +27,11 @@
   // Keep the global navigation in step with an explicitly opened system or winery zone.
   const destinations = [...document.querySelectorAll<HTMLAnchorElement>('a[data-contact-follow]')]
     .filter(link => link.pathname === '/contacto' && !isContactPage(location.pathname))
-    .map(link => ({ link, base: link.href }));
+    .map(link => {
+      const params = new URL(link.href).searchParams;
+      const fromWork = params.get('desde') === 'obra' && params.has('antecedente');
+      return { link, base: link.href, fromWork };
+    });
   const savedSystem = history.state?.contactSystem;
   let selectedPanel = typeof savedSystem === 'string'
     ? document.getElementById(savedSystem)?.closest('[data-system-picker] .systems > details') || null
@@ -51,7 +55,10 @@
     const queryPanel = document.querySelector('[data-system-from-query] .systems > details[open]:not([hidden])');
     const panel = activeSelection || queryPanel || (requestedZone === zone?.dataset.zonePanel ? zone : null);
     const action = panel?.querySelector<HTMLAnchorElement>('a[data-contact-question]');
-    for (const { link, base } of destinations) {
+    for (const { link, base, fromWork } of destinations) {
+      // El servidor ya verificó la obra de origen. El panel tiene su propia
+      // acción para consultar por la tarea o prestación que se está viendo.
+      if (fromWork) continue;
       if (action) {
         const target = new URL(action.href);
         const intent = new URL(base).searchParams.get('intent');

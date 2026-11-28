@@ -1,6 +1,7 @@
 ---
 import { loadStories } from '../../../components/proto/isoData';
 import NoEncontrada from '../../../components/proto/NoEncontrada.astro';
+import { caseAlternativesBySlug } from '../../../components/proto/casePresentation';
 
 const segment = Astro.params.id || '';
 const reference = /^(?:um[ -]?)?(\d+)$/i.exec(segment);
@@ -12,8 +13,9 @@ if (id) {
   if (!story) return Astro.rewrite('/404');
   return Astro.redirect(story.href + Astro.url.search, 301);
 }
-const matches = stories.filter(item => item.slug === segment);
-if (matches.length === 1) return Astro.redirect(matches[0]!.href + Astro.url.search, 301);
+const matches = caseAlternativesBySlug(stories, segment);
+const [match] = matches;
+if (matches.length === 1 && match?.slug === segment) return Astro.redirect(match.href + Astro.url.search, 301);
 if (!matches.length) return Astro.rewrite('/404');
 Astro.response.status = 404;
 ---

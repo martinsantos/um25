@@ -107,7 +107,10 @@ const photo = variantes(image);
     const mobile = matchMedia('(max-width: 600px)');
     let visible = false;
     const sync = () => {
-      if (!visible || document.hidden || reduced.matches) { video.pause(); return; }
+      if (!visible || document.hidden || reduced.matches || video.closest('[inert]')) {
+        video.pause();
+        return;
+      }
       const source = (mobile.matches && video.dataset.mobileFilm) || video.dataset.serviceFilm!;
       if (video.getAttribute('src') !== source) {
         delete video.dataset.frameReady;
@@ -123,6 +126,7 @@ const photo = variantes(image);
     }
     video.addEventListener('loadeddata', () => { video.dataset.frameReady = 'true'; });
     document.addEventListener('visibilitychange', sync);
+    window.addEventListener('umsa:menu-visibility', sync);
     reduced.addEventListener('change', sync);
     mobile.addEventListener('change', sync);
   }

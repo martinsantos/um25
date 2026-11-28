@@ -1,6 +1,7 @@
 ---
 import { ArrowRight, ArrowUpRight } from 'lucide-astro';
 import { catalogResultsHref } from './catalogFilters';
+import { sectorSystemHref, serviceSectorIntegrationId } from '../../data/propuesta/workScenes';
 import { publicCaseTitle } from './casePresentation';
 import { serviceSectorWorkId, type serviceCasesBySector } from './serviceCaseCollection';
 
@@ -21,7 +22,8 @@ const { service, name, sectors, unclassified } = Astro.props;
     {sectors.length > 0 && <ul>
       {sectors.map(({ slug, name: market, count, reference }) => <li>
         <div class="sector-summary">
-          <a class="sector" href={`/sectores/${slug}`} aria-label={`Ver ficha del sector: ${market}`}>
+          <a class="sector" id={serviceSectorIntegrationId(slug)}
+            href={sectorSystemHref(slug, service, 'obras-por-sector')} aria-label={`Ver ${name} en ${market}`}>
             {market} <ArrowUpRight size={15} aria-hidden="true" />
           </a>
           <a class="works" href={catalogResultsHref({ service, sector: slug })}
@@ -57,7 +59,7 @@ const { service, name, sectors, unclassified } = Astro.props;
   .sector-summary { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 18px; align-items:center; }
   a { min-height:48px; color:inherit; }
   .sector,.works,.unclassified { display:inline-flex; align-items:center; gap:6px; line-height:1.35; width:fit-content; }
-  .sector { font-weight:650; padding-block:8px; }
+  .sector { font-weight:650; padding-block:8px; scroll-margin-top:12px; }
   .works { color:var(--ink-2); font-size:.96rem; text-align:end; font-variant-numeric:tabular-nums; }
   .reference {
     display:flex; align-items:center; justify-content:space-between; gap:14px;

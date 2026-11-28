@@ -52,9 +52,10 @@ window.addEventListener('pageshow', (event) => {
   const guardado = history.state?.regresoObra;
   const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
   const volver = guardado && (event.persisted || navigation?.type === 'back_forward');
-  const anterior = volver ? [...document.querySelectorAll<HTMLAnchorElement>('a[data-regreso-obra]')].find(
-    link => link.dataset.regresoObra === guardado.grupo && link.getAttribute('href') === guardado.href
-  ) : undefined;
+  const enlaces = volver ? [...document.querySelectorAll<HTMLAnchorElement>('a[data-regreso-obra]')]
+    .filter(link => link.dataset.regresoObra === guardado.grupo) : [];
+  // El formulario puede añadir contexto a su URL después de que se renderiza el enlace.
+  const anterior = enlaces.length === 1 ? enlaces[0] : enlaces.find(link => link.getAttribute('href') === guardado.href);
   const enlace = anterior || destino;
   if (enlace) enfocarRegreso(enlace);
 });

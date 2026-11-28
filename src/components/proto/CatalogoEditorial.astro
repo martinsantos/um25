@@ -82,7 +82,7 @@ const icons: Record<string, typeof Network> = {
   <ol role="list" class:list={["catalogo", { "catalogo--sectores": sector }]}>
     {items.map(({ name, summary, count, photo, href, archiveHref, detailHref, detailLabel, reference, shortcuts }) => (
       <li>
-        <a id={directoryCardId(href)} href={href} hreflang={langOfDetails} class="catalogo-ficha" aria-label={english ? `${name} · Service details in Spanish` : name}>
+        <a id={directoryCardId(href)} href={english ? href + '?via=catalogo-en' : href} hreflang={langOfDetails} class="catalogo-ficha" aria-label={english ? `${name} · Service details in Spanish` : name}>
           <img src={photo} srcset={srcsetDe(photo)} sizes={sector ? "auto, (max-width:700px) 27vw, (max-width:960px) 45vw, 30vw" : "auto, (max-width:700px) 27vw, 14vw"}
             alt="" width="1672" height="941" loading="lazy" decoding="async" />
           <h3>{name}<ArrowUpRight size={17} aria-hidden="true" /></h3>
@@ -256,6 +256,30 @@ const icons: Record<string, typeof Network> = {
   a:hover {text-decoration:underline;text-underline-offset:4px;}
   .catalogo-ficha:hover {text-decoration:none;}
   .catalogo-ficha:target h3,.catalogo-ficha:hover h3 {text-decoration:underline;text-underline-offset:4px;}
+  @supports (grid-template-rows:subgrid) {
+    @media (min-width:701px) {
+      .catalogo { row-gap:0; }
+      .catalogo > li {
+        display:grid;
+        grid-row:span 4;
+        grid-template-rows:subgrid;
+        padding-block-end:18px;
+      }
+      .catalogo-ficha { grid-row:1; }
+      .prestaciones { grid-row:2; }
+      .obra-ejemplo { grid-row:3; }
+      .acciones { grid-row:4; margin-top:0; }
+      .catalogo--sectores .obra-ejemplo { grid-row:2; }
+      .catalogo--sectores .acciones {
+        display:grid;
+        grid-row:3 / span 2;
+        grid-template-rows:subgrid;
+        justify-items:start;
+      }
+      .catalogo--sectores .acciones > a:first-child { grid-row:1; }
+      .catalogo--sectores .archivo { grid-row:2; }
+    }
+  }
   @media(max-width:960px) { .catalogo--sectores {--cols:2;} }
   @media(max-width:700px) {
     .cabecera-catalogo {grid-template-columns:minmax(0,1fr); gap:14px;}

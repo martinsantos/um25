@@ -85,6 +85,19 @@ describe("functional scenes stay quiet outside the viewport", () => {
     expect(scene.dataset.state).toBe("running");
     expect(scene.dataset.phase).toBe("0");
   });
+  it("stops behind the mobile navigation and resumes only if visible when it closes", () => {
+    visibility(0.8);
+    scene.setAttribute("inert", "");
+    window.dispatchEvent(new Event("umsa:menu-visibility"));
+    expect(scene.dataset.state).toBe("complete");
+    expect(jest.getTimerCount()).toBe(0);
+    visibility(0);
+    scene.removeAttribute("inert");
+    window.dispatchEvent(new Event("umsa:menu-visibility"));
+    expect(scene.dataset.state).toBe("complete");
+    visibility(0.8);
+    expect(scene.dataset.state).toBe("running");
+  });
   it("allows a longer scene while still stopping offscreen", () => {
     scene.dataset.duration = "7200";
     visibility(0.8);
@@ -174,6 +187,20 @@ describe("file-based scenes", () => {
     report(0.2, 0);
     expect(frames[0]!.querySelector('img')).toBeNull();
     expect(diagrams[0]!.hasAttribute('data-flow-running')).toBe(false);
+  });
+
+  it('removes the animated image when the mobile navigation covers the scene', () => {
+    report(0.8, 0);
+    const first = frames[0]!.querySelector('img')!;
+    first.dispatchEvent(new Event('load'));
+    diagrams[0]!.setAttribute('inert', '');
+    window.dispatchEvent(new Event('umsa:menu-visibility'));
+    expect(frames[0]!.querySelector('img')).toBeNull();
+    expect(diagrams[0]!.hasAttribute('data-flow-running')).toBe(false);
+    diagrams[0]!.removeAttribute('inert');
+    window.dispatchEvent(new Event('umsa:menu-visibility'));
+    expect(frames[0]!.querySelector('img')).not.toBeNull();
+    expect(frames[0]!.querySelector('img')).not.toBe(first);
   });
 
   it('starts the next visible scene if the first image fails', () => {
