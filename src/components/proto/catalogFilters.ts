@@ -1,7 +1,8 @@
 import { caseLinkReference } from '../../lib/despieceRoutes';
+import { catalogArchiveOrigin } from '../../data/navigation';
 
 /** Shared filtering for the rendered catalog and its existing public URLs. */
-export type CatalogState = Partial<Record<(typeof filterKeys)[number], string>>;
+export type CatalogState = Partial<Record<(typeof filterKeys)[number] | 'catalogo', string>>;
 export type CatalogItem = { id: number; sector: string; services: string[]; year: string; client: string; search: string; status: string; reviewed?: boolean; documented?: boolean };
 export const filterKeys = ['sector', 'service', 'year', 'cliente', 'q', 'periodo', 'estado', 'orden'] as const;
 export const catalogCriteria = filterKeys.filter((key) => key !== 'orden');
@@ -11,6 +12,8 @@ export function catalogHref(state: CatalogState, without?: (typeof catalogCriter
     const value = state[key];
     if (key !== without && value && !(key === 'orden' && value === 'recent')) params.set(key, value);
   }
+  const origin = catalogArchiveOrigin(state.catalogo);
+  if (origin) params.set('catalogo', origin.key);
   const query = params.toString();
   return query ? `/antecedentes?${query}` : '/antecedentes';
 }
@@ -80,14 +83,14 @@ export function catalogReferenceId(query: string): number | undefined {
   return reference ? Number(reference[1]) : undefined;
 }
 
-export function catalogState(params: URLSearchParams): Record<(typeof filterKeys)[number], string> {
+export function catalogState(params: URLSearchParams): Record<(typeof filterKeys)[number] | 'catalogo', string> {
   const state = Object.fromEntries(filterKeys.map(k => [k, params.get(k) || ''])) as Record<(typeof filterKeys)[number], string>;
   state.q = normalizeCatalogQuery(state.q);
   state.service ||= params.get('servicio') || '';
   state.year ||= params.get('anio') || '';
   if (state.sector === 'gobierno') state.sector = 'gobiernosectorpublico';
   if (!['recent', 'year-desc', 'year-asc', 'client'].includes(state.orden)) state.orden = 'recent';
-  return state;
+  return { ...state, catalogo: catalogArchiveOrigin(params.get('catalogo'))?.key || '' };
 }
 const searchText = (value: string) => normalizeLegalSuffixes(normalizeSearch(value))
   .replace(/\bwi[\s\p{Dash_Punctuation}]*fi\b/gu, 'wifi')
@@ -151,7 +154,7 @@ export function catalogClientRecovery(items: readonly CatalogItem[], state: Cata
   const { cliente, orden } = state;
   if (!cliente || !catalogCriteria.some((key) => key !== 'cliente' && state[key])) return;
 
-  const retained = { cliente, orden };
+  const retained = { cliente, orden, catalogo: state.catalogo };
   const match = catalogMatcher(retained);
   const count = items.filter(item => match(item)).length;
   if (!count) return;

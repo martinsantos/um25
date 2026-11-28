@@ -1,5 +1,6 @@
 ---
 import { directoryCardId } from '../../data/navigation';
+import { catalogResultsHref, catalogState } from './catalogFilters';
 import ObraPrincipal from './ObraPrincipal.astro';
 import {
   ArrowDown, ArrowRight, ArrowUpRight, Cctv, ChevronRight, CodeXml, Factory, FileText, Flame,
@@ -31,6 +32,12 @@ interface Props {
 const { title, intro, items, feature, hasWorks = false, sector = false, lang = 'es' } = Astro.props;
 const english = lang === 'en';
 const langOfDetails = english ? 'es-AR' : undefined;
+const archiveSource = english ? 'en-services' : sector ? 'sectores' : 'servicios';
+const archiveLink = (archiveHref: string, href: string) => {
+  const url = new URL(archiveHref, Astro.url);
+  url.searchParams.set('catalogo', archiveSource + ':' + href.split('/').filter(Boolean).at(-1));
+  return catalogResultsHref(catalogState(url.searchParams));
+};
 const jumpLabel = english ? 'Jump to a service' : sector ? 'Ir a un sector' : 'Ir a un servicio';
 const directory = english
   ? { browse: 'Service pages', comparison: 'Compare services', heading: 'Service scope' }
@@ -101,7 +108,7 @@ const icons: Record<string, typeof Network> = {
             {detailLabel}<ArrowRight size={16} aria-hidden="true" />
           </a>
           {count > 0 && (
-            <a class="archivo" href={archiveHref} hreflang={langOfDetails}
+            <a class="archivo" href={archiveLink(archiveHref, href)} hreflang={langOfDetails}
               aria-label={english ? `${count} ${count === 1 ? 'project' : 'projects'} in Spanish · ${name}` : `Ver ${count} ${count === 1 ? 'antecedente' : 'antecedentes'} · ${name}`}>
               <FolderOpen size={16} aria-hidden="true" />{count}
               {english ? count === 1 ? 'project (ES)' : 'projects (ES)' : count === 1 ? 'antecedente' : 'antecedentes'}

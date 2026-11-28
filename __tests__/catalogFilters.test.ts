@@ -1,5 +1,5 @@
 import { archiveIdentity } from '../src/components/proto/casePresentation';
-import { catalogClientRecovery, catalogMatcher, catalogRecoveryOptions, catalogState, matchesCatalog, orderCatalog } from '../src/components/proto/catalogFilters';
+import { caseContextQuery, catalogClientRecovery, catalogHref, catalogMatcher, catalogRecoveryOptions, catalogState, matchesCatalog, orderCatalog } from '../src/components/proto/catalogFilters';
 import { catalogContext } from '../src/components/proto/catalogContext';
 import { clientsForStories } from '../src/components/proto/clientDirectory';
 
@@ -211,4 +211,15 @@ test('the archive points at the public client row on the matching directory', ()
   expect(catalogContext({ cliente, sector: 'gobiernosectorpublico' }, 36, names).links.directory?.href).toBe('/sectores/gobiernosectorpublico' + anchor);
   expect(catalogContext({ cliente, service: '102' }, 36, names).links.directory?.href).toBe('/' + anchor);
   expect(catalogContext({ cliente: 'Cliente sin publicar' }, 36, names).links.directory).toBeUndefined();
+});
+
+
+test('carries only a real catalogue card through an archive query and its result links', () => {
+  const state = catalogState(new URLSearchParams('sector=bodegas&catalogo=sectores%3Abodegas'));
+  expect(catalogContext(state).origin?.href).toBe('/sectores#ficha-bodegas');
+  expect(catalogHref({ ...state, q: 'UM 3168' })).toBe('/antecedentes?sector=bodegas&q=UM+3168&catalogo=sectores%3Abodegas');
+  expect(caseContextQuery({ catalogo: state.catalogo }, 36)).toBe('?desde=archivo&catalogo=sectores%3Abodegas');
+  expect(catalogContext({ catalogo: 'en-services:102' }).origin?.href).toBe('/en/services#ficha-102');
+  expect(catalogHref({ catalogo: 'sectores:https://example.invalid' })).toBe('/antecedentes');
+  expect(catalogState(new URLSearchParams('catalogo=servicios%3A999')).catalogo).toBe('');
 });

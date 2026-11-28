@@ -1,4 +1,4 @@
-import { NAV_SECTORS, NAV_SERVICES } from '../../data/navigation';
+import { NAV_SECTORS, NAV_SERVICES, catalogArchiveOrigin } from '../../data/navigation';
 import { caseContextQuery, catalogBatch, catalogResultsHref, clientDirectoryAnchor, clientKey, type CatalogState } from './catalogFilters';
 
 /** The archive can link back to the commercial fichas named by its active filters. */
@@ -23,10 +23,11 @@ export function catalogContext(state: CatalogState, visible = catalogBatch, name
     qualifier: [client && filters, subject && searchTitle].filter(Boolean).join(' · '),
     search: Boolean(caption),
     client,
+    origin: catalogArchiveOrigin(state.catalogo),
     links: {
       service: serviceEntry && { href: serviceEntry.href + query + '#provision' },
       sector: sectorEntry && { href: sectorEntry.href + sectorQuery + sectorAnchor },
-      client: client && filters ? { href: catalogResultsHref({ cliente: client, orden: state.orden }) } : undefined,
+      client: client && filters ? { href: catalogResultsHref({ cliente: client, orden: state.orden, catalogo: state.catalogo }) } : undefined,
       directory: client ? { href: directoryPath + '#' + clientDirectoryAnchor(client) } : undefined,
     },
   };

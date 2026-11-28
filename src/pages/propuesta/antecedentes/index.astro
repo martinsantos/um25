@@ -152,7 +152,10 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
       #obras-filtradas[data-client-scope] :global(.ficha[data-ficha] .t) { display:none; }
       .scope-head { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:6px 24px; padding-bottom:14px; margin-bottom:20px; border-bottom:1px solid var(--line); }
       #obras-filtradas:focus-visible:has(> .scope-head:not([hidden])) { outline:none; }
-      #obras-filtradas:focus-visible > .scope-head:not([hidden]) { outline:2px solid var(--red-text); outline-offset:4px; }
+      #obras-filtradas:focus-visible > .scope-head:not([hidden]) h2 {
+        text-decoration:underline .08em var(--red-text); text-underline-offset:.18em;
+      }
+      .scope-links [data-catalog-origin]:not([hidden]) { color:var(--ink); font-weight:600; }
       .scope-head[hidden], .scope-head [hidden] { display:none; }
       .scope-head h2 { font-size:clamp(1.5rem,2.5vw,2.45rem); line-height:1.12; overflow-wrap:anywhere; }
       .scope-head p { margin-top:6px; color:var(--ink-2); font-variant-numeric:tabular-nums; }
@@ -276,9 +279,10 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
           <ul class="active-filters" data-active-filters aria-label="Filtros activos" hidden={!chips.length}>
             {chips.map((key) => <li><a href={catalogHref(estado, key) + '#filtros-archivo'} data-remove-filter={key} aria-label={`Quitar filtro: ${labelFor(key)}`}>{labelFor(key)} <span aria-hidden="true">×</span></a></li>)}
           </ul>
-          <a class="clear reset-filters" data-reset-filters href="/antecedentes#filtros-archivo" hidden={activos.length < 2 && estado.orden === 'recent'}>Restablecer filtros</a>
+          <a class="clear reset-filters" data-reset-filters href={catalogHref({ catalogo: estado.catalogo }) + '#filtros-archivo'} hidden={activos.length < 2 && estado.orden === 'recent'}>Restablecer filtros</a>
         </div>
         <form class="catalog-form" id="filtros-archivo" tabindex="-1" method="get" action="/antecedentes#obras-filtradas">
+          {estado.catalogo && <input type="hidden" name="catalogo" value={estado.catalogo} />}
         {(['sector','service','year','estado'] as const).map(key => <input type="hidden" name={key} value={estado[key]} />)}
         <div class="catalog-control catalog-search">
           <label for="catalog-query">Buscar por UM, cliente u obra</label>
@@ -324,13 +328,16 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
       </aside>
 
       <section id="obras-filtradas" tabindex="-1" aria-label="Antecedentes" data-client-scope={Boolean(context.client) || undefined}>
-        <header class="scope-head" data-scope hidden={!scoped}>
+        <header class="scope-head" data-scope hidden={!scoped && !context.origin}>
           <div>
             <h2 data-scope-title>{context.title}</h2>
             <p data-scope-qualifier hidden={!context.qualifier}>{context.qualifier}</p>
             <p data-scope-count>{catalogCount(n)}</p>
           </div>
           <nav class="scope-links" aria-label="Opciones para estos resultados">
+            <a data-catalog-origin href={context.origin?.href} hidden={!context.origin}>
+              <span aria-hidden="true">←</span> <span data-origin-label>{context.origin?.label}</span>
+            </a>
             <a href="#catalog-query" data-edit-search hidden={!context.search}>Editar búsqueda <span aria-hidden="true">↑</span></a>
             <a class="scope-edit" href="#filtros-archivo" data-edit-scope hidden={context.search && activos.every(key => key === 'q') && estado.orden === 'recent'}>Cambiar filtros <span aria-hidden="true">↑</span></a>
             {Object.entries(context.links).map(([kind, link]) => (
@@ -361,7 +368,7 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
           <nav class="empty-recovery" aria-label="Ampliar la búsqueda" data-empty-recovery hidden={recoveryOptions.length === 0}>
             {recoveryOptions.map(({ href, label }) => <a href={href}>{label} <span aria-hidden="true">→</span></a>)}
           </nav>
-          <a class="clear" href="/antecedentes" data-empty-reset hidden={activos.length === 0}>Limpiar filtros y ver el archivo completo</a>
+          <a class="clear" href={catalogHref({ catalogo: estado.catalogo })} data-empty-reset hidden={activos.length === 0}>Limpiar filtros y ver el archivo completo</a>
         </div>
         <div class="catalog-more" data-catalog-more hidden={n <= INICIAL}>
           <p data-loaded-count>Mostrando {Math.min(INICIAL, n)} de {catalogCount(n)}</p>
@@ -432,6 +439,8 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
       const editFilters = scope.querySelector<HTMLAnchorElement>('[data-edit-scope]')!;
       const namedClients = [...root.querySelectorAll<HTMLOptionElement>('option[data-named-client]')].map(option => option.value);
       const scopeLinks = [...scope.querySelectorAll<HTMLAnchorElement>('[data-scope-link]')];
+      const originLink = scope.querySelector<HTMLAnchorElement>('[data-catalog-origin]')!;
+      const originLabel = originLink.querySelector<HTMLElement>('[data-origin-label]')!;
       const updateScope = (n: number) => {
         const context = catalogContext(state, visibles, namedClients);
         results.toggleAttribute('data-client-scope', Boolean(context.client));
@@ -444,7 +453,14 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
         editFilters.hidden = context.search && catalogCriteria.every(key => key === 'q' || !state[key]) && state.orden === 'recent';
         scopeCount.textContent = filterCount.textContent = catalogCount(n);
         const scoped = catalogCriteria.some(key => state[key]) || (Boolean(state.orden) && state.orden !== 'recent');
-        scope.hidden = !scoped;
+        scope.hidden = !scoped && !context.origin;
+        originLink.hidden = !context.origin;
+        if (context.origin) {
+          originLink.href = context.origin.href;
+          originLabel.textContent = context.origin.label;
+        } else {
+          originLink.removeAttribute('href');
+        }
         root.toggleAttribute('data-scoped', scoped);
         for (const link of scopeLinks) {
           const kind = link.dataset.scopeLink as keyof typeof context.links;
