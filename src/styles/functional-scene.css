@@ -231,49 +231,6 @@
   width: 2px;
   background: var(--fs-accent);
 }
-.fs__caption {
-  container-type: inline-size;
-  padding: 24px 0 0;
-}
-.fs__caption ol {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-.fs__caption li {
-  display: flex;
-  gap: 12px;
-  border-top: 1px solid var(--line);
-  padding-top: 16px;
-  transition: border-color 0.2s;
-}
-.fs__step-number {
-  flex: none;
-  color: var(--ink-3);
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.8;
-  white-space: nowrap;
-}
-.fs__caption strong {
-  font-size: 1.0625rem;
-  font-weight: 600;
-}
-.fs__caption p {
-  color: var(--ink-2);
-  font-size: 1rem;
-  line-height: 1.45;
-  margin: 6px 0 0;
-  max-width: 29ch;
-}
-.fs[data-state="running"][data-phase="0"] [data-functional-step="0"],
-.fs[data-state="running"][data-phase="1"] [data-functional-step="1"],
-.fs[data-state="running"][data-phase="2"] [data-functional-step="2"] {
-  border-color: var(--red);
-}
 .fs__input {
   position: absolute;
   left: 6%;
@@ -386,7 +343,8 @@
   background: #a5aeaa;
 }
 .fs__power-output {
-  background: #b97b24;
+  background: currentColor;
+  color: #9a5a1e;
 }
 .fs__power-output:after {
   content: "";
@@ -395,8 +353,8 @@
   top: -3px;
   width: 7px;
   height: 7px;
-  border-top: 2px solid #b97b24;
-  border-right: 2px solid #b97b24;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
   transform: rotate(45deg);
 }
 .fs__power-label {
@@ -461,9 +419,11 @@
 .fs--energy[data-state="running"][data-phase="0"] .fs__lcd-bat {
   display: none;
 }
-.fs--energy[data-state="running"][data-phase="0"] .fs__power-input,
-.fs--energy[data-state="running"][data-phase="0"] .fs__power-output {
+.fs--energy[data-state="running"][data-phase="0"] .fs__power-input {
   background: var(--fs-ok);
+}
+.fs--energy[data-state="running"][data-phase="0"] .fs__power-output {
+  color: var(--fs-ok);
 }
 .fs--energy[data-state="running"][data-phase="0"] .fs__power-label {
   opacity: 0;
@@ -629,35 +589,21 @@
     font-size: 1rem;
     gap: 8px;
   }
-  .fs__caption {
-    padding-top: 20px;
-  }
-  .fs__caption ol {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-  .fs__caption li {
-    padding: 13px 0;
-    gap: 14px;
-  }
-  .fs__caption li + li {
-    border-top-color: var(--line-2);
-  }
-  .fs__caption strong {
-    font-size: 1rem;
-  }
-  .fs__caption p {
-    margin: 3px 0 0;
-    max-width: unset;
-    font-size: 1rem;
-  }
   .fs--energy .fs__stage {
-    height: 410px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 12px 4px;
+    height: auto;
+    padding: 18px 20px 20px;
+  }
+  .fs--energy .fs__eyebrow,
+  .fs__input,
+  .fs__continuity {
+    position: static;
+    grid-column: 1 / -1;
   }
   .fs__input {
-    left: 20px;
-    right: 20px;
-    top: 57px;
     width: auto;
     display: grid;
     grid-template-columns: 1fr 80px;
@@ -674,35 +620,30 @@
     font-size: 0.8125rem;
     grid-row: 2;
   }
-  .fs__ups {
-    left: -5%;
-    top: 114px;
-    width: 59%;
-  }
+  .fs__ups,
   .fs__rack {
-    right: 0;
-    top: 113px;
-    width: 57%;
+    position: relative;
+    inset: auto;
+    justify-self: center;
+    width: min(100%, 220px);
   }
   .fs__lcd {
     font-size: 8px;
   }
   .fs__power-path {
-    left: 22%;
-    right: 18%;
-    bottom: 86px;
+    position: relative;
+    inset: auto;
+    grid-column: 1 / -1;
+    height: 32px;
+    margin-inline: 6%;
     grid-template-columns: 12% 88%;
   }
   .fs__power-label {
-    left: 4%;
-    top: 12px;
+    inset-inline-start: 0;
+    top: 9px;
     font-size: 0.8125rem;
-    white-space: nowrap;
   }
   .fs__continuity {
-    left: 20px;
-    right: 20px;
-    bottom: 20px;
     flex-wrap: wrap;
     gap: 4px 8px;
     font-size: 0.9375rem;

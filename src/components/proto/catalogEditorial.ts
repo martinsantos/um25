@@ -70,16 +70,95 @@ const normalize = (value: string) => value
   .replace(/[^\p{L}\p{N}]+/gu, ' ')
   .trim();
 
+type ServiceCorrection = { client: string; title: string; remove: string[]; add?: string; summary?: string };
+
+const UNSUPPORTED_SERVICE_TAGS: Readonly<Record<number, ServiceCorrection>> = {
+  3164: { client: 'Aeropuertos Argentina 2000', title: 'Detección de Incendios & Seguridad: Insumos de SDI - Aeropuertos Argentina 2000', remove: ['103'] },
+  3221: { client: 'Aeropuertos Argentina 2000', title: 'Video Vigilancia & Seguridad: Insumo de CCTV - Aeropuertos Argentina 2000', remove: ['103'] },
+  3224: { client: 'Obras SRL', title: 'Seguridad Electrónica & SDI: 10 Telefonos IP - Obras SRL', remove: ['102', '107'], add: '103' },
+  3334: { client: 'Bodegas y Viñedos Santa Elena SRL - TYGIA SRL - UTE', title: 'Provisión de discos para servidor de aplicaciones', remove: ['103', '104'] },
+  // These imports describe fiber, audio, IT support or general equipment.
+  // Compare the summary too, so a later, more specific CMS record keeps its tags.
+  3143: {
+    client: "PREMIX S.A",
+    title: "Provisión y despliegue tendido de Fibra Optica",
+    summary: "Provisión y despliegue tendido de Fibra Optica Cliente: PREMIX S.A. Sector: Seguridad Electrónica & SDI.",
+    remove: ['102'],
+  },
+  3375: {
+    client: "PROCON SRL",
+    title: "Desarrollo de Software y Digitalización de Procesos - PROCON SRL (4)",
+    summary: "Sistema de audio para SUM edificio Mitre 6 parlante + amplificador",
+    remove: ['102'],
+  },
+  3376: {
+    client: "PROCON SRL",
+    title: "Seguridad Electrónica & SDI: PC + MONITOR - PROCON SRL",
+    summary: "Seguridad Electrónica & SDI: PC + MONITOR - PROCON SRL Cliente: PROCON SRL. Sector: Seguridad Electrónica & SDI.",
+    remove: ['102'],
+  },
+  3395: {
+    client: "Obras SRL",
+    title: "Soporte de Infraestructura IT de Alta Disponibilidad - Obras SRL - Octubre 2019",
+    summary: "Servicio de soporte mensual de infraestructura IT.",
+    remove: ['102'],
+  },
+  3489: {
+    client: "PROCON SRL",
+    title: "Soporte de Infraestructura IT de Alta Disponibilidad - PROCON SRL - Abril 2018",
+    summary: "Servicio de Soporte IT Nivel 1 en oficinas de Procon SRL",
+    remove: ['102'],
+  },
+  3595: {
+    client: "Obras SRL",
+    title: "CPU + Disco externo",
+    summary: "CPU + Disco externo Cliente: Obras SRL. Sector: Seguridad Electrónica & SDI.",
+    remove: ['102'],
+  },
+  3596: {
+    client: "PROCON SRL",
+    title: "insumo de informatica",
+    summary: "insumo de informatica Cliente: PROCON SRL. Sector: Seguridad Electrónica & SDI.",
+    remove: ['102'],
+  },
+  3604: {
+    client: "Municipalidad de Gral San Martín",
+    title: "2 Camaras Web y 2 Lector de barra",
+    summary: "2 Camaras Web y 2 Lector de barra Cliente: Municipalidad de Gral San Martín. Sector: Video Vigilancia & Seguridad.",
+    remove: ['102'],
+  },
+  3608: {
+    client: "Obras SRL",
+    title: "Computadora completa",
+    summary: "Computadora completa Cliente: Obras SRL. Sector: Seguridad Electrónica & SDI.",
+    remove: ['102'],
+  },
+  3614: {
+    client: "PROCON SRL",
+    title: "Computadora de escritorio",
+    summary: "Computadora de escritorio Cliente: PROCON SRL. Sector: Seguridad Electrónica & SDI.",
+    remove: ['102'],
+  },
+  3621: {
+    client: "PROCON SRL",
+    title: "PC de oficina + disco SSD",
+    summary: "PC de oficina + disco SSD Cliente: PROCON SRL. Sector: Seguridad Electrónica & SDI.",
+    remove: ['102'],
+  },
+  3623: {
+    client: "Obras SRL",
+    title: "Computadora + monitor 22 + UPS",
+    summary: "Computadora + monitor 22 + UPS Cliente: Obras SRL. Sector: Seguridad Electrónica & SDI.",
+    remove: ['102'],
+  },
+};
+
 /** Remove inherited service tags only for an unchanged, identified source record. */
-export function correctUnsupportedServices(id: number, client: string, title: string, services: string[]): string[] {
-  const rules: Record<number, { client: string; title: string; remove: string[]; add?: string }> = {
-    3164: { client: 'Aeropuertos Argentina 2000', title: 'Detección de Incendios & Seguridad: Insumos de SDI - Aeropuertos Argentina 2000', remove: ['103'] },
-    3221: { client: 'Aeropuertos Argentina 2000', title: 'Video Vigilancia & Seguridad: Insumo de CCTV - Aeropuertos Argentina 2000', remove: ['103'] },
-    3224: { client: 'Obras SRL', title: 'Seguridad Electrónica & SDI: 10 Telefonos IP - Obras SRL', remove: ['102', '107'], add: '103' },
-    3334: { client: 'Bodegas y Viñedos Santa Elena SRL - TYGIA SRL - UTE', title: 'Provisión de discos para servidor de aplicaciones', remove: ['103', '104'] },
-  };
-  const rule = rules[id];
-  if (!rule || normalize(client).replace(/\s/g, '') !== normalize(rule.client).replace(/\s/g, '') || normalize(title) !== normalize(rule.title)) return services;
+export function correctUnsupportedServices(id: number, client: string, title: string, services: string[], summary = ''): string[] {
+  const rule = UNSUPPORTED_SERVICE_TAGS[id];
+  if (!rule || normalize(client).replace(/\s/g, '') !== normalize(rule.client).replace(/\s/g, '')
+      || normalize(title) !== normalize(rule.title)
+      || (rule.summary !== undefined && normalize(summary) !== normalize(rule.summary))) return services;
   const corrected = services.filter(code => !rule.remove.includes(code));
   if (rule.add && !corrected.includes(rule.add)) corrected.push(rule.add);
   return corrected;

@@ -17,7 +17,8 @@ const {items,slug,name,stories,miningReference}=Astro.props;
 const delivery = Astro.url.searchParams.get('entrega');
 const requestedItem = items.find(item => item.code === delivery && SERVICE_SPECS[item.code]);
 const requestedSystem = Astro.url.searchParams.get('sistema');
-const initialItem = requestedItem || items.find(item => item.code === requestedSystem) || items[0];
+const requestedTask = requestedItem || items.find(item => item.code === requestedSystem);
+const initialItem = requestedTask || items[0];
 const miningFromHome = slug === 'mineria' && requestedSystem === '103' && Astro.url.searchParams.get('desde') === 'inicio';
 const intros:Record<string,[string,string]>={
  bodegas:['Tecnología entre producción y administración','La misma operación, de la cava al despacho.'],
@@ -36,7 +37,7 @@ const intro=intros[slug] || ['Integración por sistema',`Tecnología para ${name
   {(slug !== 'bodegas' || requestedSystem) && <CatalogResultsReturn />}
   <header><p class="eyebrow">{intro[0]}</p><h2>{intro[1].replace(/\.$/,'')}<span class="dot">.</span></h2><p>{stories.length ? "Elegí una tarea para ver cómo funciona el sistema y consultar por tu instalación." : "Elegí qué necesitás resolver en el sitio para ver la integración y preparar el relevamiento."}</p></header>
   {Astro.locals.sectorWorkEnquiry && <WorkContextActions work={Astro.locals.sectorWorkEnquiry.story} />}
-  <SystemPicker change="Cambiar tarea" id="tareas-del-sector" label="Tareas del sector" back="Ver tareas">
+  <SystemPicker change="Cambiar tarea" id="tareas-del-sector" label="Tareas del sector" back="Ver tareas" fromQuery={Boolean(requestedTask && !Astro.locals.sectorWorkEnquiry)}>
     <div class="systems">
   {items.map((item)=>{ const Icon=icons[item.code] || Network;
     const { story, caseScene, example } = sectorSystemEvidence(stories, slug, item.code);

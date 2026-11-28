@@ -33,6 +33,36 @@ describe('fetchBlogListing', () => {
     expect(global.fetch).toHaveBeenCalledTimes(2);
   });
 
+  test('distinguishes a source failure from a verified empty listing', async () => {
+    jest.doMock('../src/config/runtime', () => ({
+      allowMockBlogFallback: () => false,
+      allowPublicBlogFallback: () => false,
+      getDirectusInternalUrl: () => 'https://directus.test',
+      getDirectusToken: () => '',
+      getPublicSiteUrl: () => 'https://www.ultimamilla.com.ar',
+    }));
+    global.fetch = jest.fn().mockRejectedValue(new Error('Offline'));
+    const { fetchBlogListing } = require('../src/utils/getBlogData');
+    await expect(fetchBlogListing()).resolves.toEqual({ posts: [], total: 0, unavailable: true });
+  });
+
+  test('reports unavailable article details without inventing listing cards', async () => {
+    jest.doMock('../src/config/runtime', () => ({
+      allowMockBlogFallback: () => false,
+      allowPublicBlogFallback: () => true,
+      getDirectusInternalUrl: () => 'https://directus.test',
+      getDirectusToken: () => '',
+      getPublicSiteUrl: () => 'https://www.ultimamilla.com.ar',
+    }));
+    const sitemap = '<url><loc>https://www.ultimamilla.com.ar/blog/nota-tecnica</loc></url>';
+    global.fetch = jest.fn(async (url) => url.endsWith('/sitemap-blog.xml')
+      ? { ok: true, status: 200, text: async () => sitemap }
+      : { ok: false, status: 503 });
+    const { fetchBlogListing } = require('../src/utils/getBlogData');
+    await expect(fetchBlogListing()).resolves.toEqual({ posts: [], total: 1, unavailable: true });
+    await expect(fetchBlogListing(2)).resolves.toEqual({ posts: [], total: 1 });
+  });
+
   test('public fallback keeps the article cover instead of a cached social thumbnail', async () => {
     jest.doMock('../src/config/runtime', () => ({
       allowMockBlogFallback: () => false,

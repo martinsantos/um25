@@ -5,7 +5,9 @@ import SystemPicker from './SystemPicker.astro';
 import Parte from './Parte.astro';
 import WorkScene from './WorkScene.astro';
 import { provisionDestination, serviceWorkExamples, workScene } from '../../data/propuesta/workScenes';
-import { matchesServiceReference } from './serviceReference';
+import { featuredServiceProvisions, matchesServiceReference } from './serviceReference';
+import { directoryProvisionId, directoryReturnHref } from '../../data/navigation';
+import { ArrowLeft } from 'lucide-astro';
 import JourneyAction from './JourneyAction.astro';
 import { serviceJourney } from '../../data/propuesta/recorrido';
 import { groupedProvisionParts } from '../../data/propuesta/service-provision-visuals';
@@ -23,7 +25,10 @@ const systems: System[] = 'systems' in props ? props.systems : groupServiceProvi
 const { introduction } = props;
 const enquiry = Astro.locals.serviceWorkEnquiry;
 const requested = Astro.url.searchParams.get('prestacion');
-const initialGroup = enquiry?.group || systems.find(system => system.title === requested)?.title || systems[0]?.title;
+const requestedGroup = systems.find(system => system.title === requested);
+const fromCatalog = Astro.url.searchParams.get('via') === 'catalogo';
+const serviceHref = '/servicios/' + props.code;
+const initialGroup = enquiry?.group || requestedGroup?.title || systems[0]?.title;
 const originWork = enquiry && !enquiry.group ? props.stories.find(story => story.id === enquiry.id) : undefined;
 ---
 <section id="provision" tabindex="-1" class="sec" data-provision aria-labelledby="provision-title">
@@ -32,11 +37,14 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
     <h2 id="provision-title">Qué proveemos<span class="dot">.</span></h2>
     {originWork && <WorkContextActions work={originWork} />}
     {introduction && <p class="intro">{introduction}</p>}
-    <SystemPicker change="Cambiar sistema" id="sistemas-del-servicio" label="Sistemas y prestaciones" back="Ver opciones">
+    <SystemPicker change="Cambiar sistema" id="sistemas-del-servicio" label="Sistemas y prestaciones" back="Ver opciones" fromQuery={Boolean(requestedGroup && !enquiry)}>
     <div class="systems">
       {systems.map(system => {
         const guide = serviceJourney[props.code]?.groups[system.title];
         const { id, label } = provisionDestination(props.code, system.title);
+        const catalogReturn = (featuredServiceProvisions[props.code] ?? []).some(item => item.group === system.title)
+          ? '/servicios#' + directoryProvisionId(serviceHref, id)
+          : directoryReturnHref('/servicios', serviceHref);
         const reference = guide?.reference;
         const story = reference && props.stories.find(item => matchesServiceReference(item, reference));
         const fromWork = enquiry?.code === props.code && enquiry.group === system.title && story?.id === enquiry.id;
@@ -50,6 +58,10 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
         <summary>{label}</summary>
         <div id={id} data-system-body tabindex="-1" class:list={['system-body', { 'with-parts': cameraStages || system.parts.length > 0, 'with-scene': hasScene }]}>
           <div class="scope">
+            {fromCatalog && <a class="regreso-catalogo" href={catalogReturn}>
+              <ArrowLeft size={16} aria-hidden="true" /> Volver al catálogo de Servicios
+            </a>}
+            {fromWork && <JourneyAction code={props.code} group={system.title} story={story} fromWork />}
             {system.members.map(member => <div data-provision-item>
               {system.members.length > 1 && <h3>{member.group?.heading || member.title}</h3>}
               {member.summary && <p>{member.summary}</p>}
@@ -72,9 +84,9 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
               </figure>)}
             </div>}
           </div>}
-          <div class="work-evidence">
-            <JourneyAction code={props.code} group={system.title} story={example && !scene && !fromWork ? undefined : story} fromWork={Boolean(fromWork)} />
-          </div>
+          {!fromWork && <div class="work-evidence">
+            <JourneyAction code={props.code} group={system.title} story={example && !scene ? undefined : story} />
+          </div>}
         </div>
       </details>})}
     </div>
@@ -102,6 +114,12 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
   .scope { min-width:0; display:grid; gap:16px; max-width:68ch; }
   .scope h3 { font-size:1.05rem; }
   .scope p { color:var(--ink-2); margin:4px 0 0; line-height:1.5; }
+  .regreso-catalogo {
+    display:inline-flex; justify-self:start; align-items:center; gap:8px;
+    min-height:44px; color:var(--ink-2); font-weight:600; line-height:1.3;
+  }
+  .regreso-catalogo :global(svg) { flex:none; color:var(--red-text); }
+  .regreso-catalogo:is(:hover,:focus-visible) { color:var(--ink); text-decoration:underline; text-underline-offset:4px; }
   .work-evidence :global(.next-step) { margin-top:0; }
   .parts {
     display:grid; grid-template-columns:repeat(auto-fit,minmax(min(108px,100%),1fr));

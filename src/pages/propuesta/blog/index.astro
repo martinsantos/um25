@@ -27,7 +27,7 @@ const POR_PAGINA = 10;
 const pagina = route.page;
 const listing = search
   ? await searchPublishedBlogIndex(search, pagina, POR_PAGINA, categoria)
-  : { ...(await fetchBlogListing(pagina, POR_PAGINA, categoria)), unavailable: false };
+  : await fetchBlogListing(pagina, POR_PAGINA, categoria);
 const { posts, total, unavailable } = listing;
 const paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
 if (!unavailable && pagina > paginas) return Astro.rewrite('/404');
@@ -43,7 +43,7 @@ const pageTitle = [categoria ? getCategoryLabel(categoria) : 'Blog', ...(pagina 
 ---
 <!doctype html>
 <html lang="es">
-  <head><Head title={pageTitle} description="Novedades de ULTIMA MILLA: servicios, proyectos y evolución de la empresa de servicios IT con sede en Guaymallén, Mendoza." canonicalPath={canonicalPath} noindex={Boolean(search || (categoria && total === 0))} /><style>
+  <head><Head title={pageTitle} description="Notas de campo y guías técnicas de ULTIMA MILLA sobre redes, seguridad electrónica, telecomunicaciones, software y operación IT." canonicalPath={canonicalPath} noindex={Boolean(search || (categoria && !unavailable && total === 0))} /><style>
       .cabecera { grid-template-columns:minmax(0,1fr) minmax(260px,440px); gap:10px clamp(24px,4vw,64px); align-items:end; }
       .blog-search { min-width:0; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px 8px; }
       .blog-search label { grid-column:1/-1; color:var(--ink-2); font-size:.9375rem; }
@@ -103,8 +103,8 @@ const pageTitle = [categoria ? getCategoryLabel(categoria) : 'Blog', ...(pagina 
         </div>
         <form class="blog-search" role="search" aria-label="Buscar en el blog" action="/blog" method="get">
           {categoria && <input type="hidden" name="categoria" value={categoria} />}
-          <label for="buscar-notas">Buscar por título</label>
-          <input type="search" id="buscar-notas" name="q" value={search} placeholder="Ej. Node-RED" maxlength="100" enterkeyhint="search" />
+          <label for="buscar-notas">Buscar por título o tema</label>
+          <input type="search" id="buscar-notas" name="q" value={search} placeholder="Ej. fibra óptica o Node-RED" maxlength="100" enterkeyhint="search" />
           <button class="btn" type="submit"><Search size={16} aria-hidden="true" /> Buscar</button>
         </form>
         <div class="blog-controls">
@@ -146,7 +146,7 @@ const pageTitle = [categoria ? getCategoryLabel(categoria) : 'Blog', ...(pagina 
           <h2 id="blog-empty-title">{unavailable ? 'No pudimos cargar las notas'
             : search ? `Sin notas para «${search}»`
             : categoria ? `Sin artículos publicados en ${getCategoryLabel(categoria).toLowerCase()}` : 'Sin artículos disponibles'}</h2>
-          {unavailable ? <a class="u" href={listingPath}>Reintentar</a>
+          {unavailable ? <a class="u" href={listingPath}>Volver a intentar <span aria-hidden="true">↻</span></a>
             : search && categoria ? <a class="u" href={blogListingHref(1, undefined, search)}>Buscar en todas las categorías <span aria-hidden="true">→</span></a>
             : !search && categoria && <a class="u" href="/blog">Ver todas las notas <span aria-hidden="true">→</span></a>}
         </section>

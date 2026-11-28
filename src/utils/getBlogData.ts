@@ -145,7 +145,10 @@ async function fetchPublicBlogIndex(categoria?: string): Promise<BlogSitemapEntr
 
   publicBlogIndexCache.set(cacheKey, { at: Date.now(), promise });
   // Un fallo no queda cacheado: el próximo request vuelve a intentar.
-  promise.catch(() => publicBlogIndexCache.delete(cacheKey));
+  const clearFailedIndex = () => {
+    if (publicBlogIndexCache.get(cacheKey)?.promise === promise) publicBlogIndexCache.delete(cacheKey);
+  };
+  void promise.then(entries => { if (!entries.length) clearFailedIndex(); }, clearFailedIndex);
   return promise;
 }
 
@@ -208,7 +211,13 @@ async function fetchPublicBlogPostUncached(slug: string): Promise<EntradaBlog | 
   }
 }
 
-async function fetchPublicBlogListing(page: number, limit: number, categoria?: string): Promise<{ posts: EntradaBlog[]; total: number } | null> {
+interface BlogListing {
+  posts: EntradaBlog[];
+  total: number;
+  unavailable?: boolean;
+}
+
+async function fetchPublicBlogListing(page: number, limit: number, categoria?: string): Promise<BlogListing | null> {
   if (!ENABLE_PUBLIC_BLOG_FALLBACK) return null;
 
   try {
@@ -217,25 +226,14 @@ async function fetchPublicBlogListing(page: number, limit: number, categoria?: s
     const pageItems = all.slice(offset, offset + limit);
     if (pageItems.length === 0) return { posts: [], total: all.length };
 
-    const posts = await Promise.all(pageItems.map(async (slug) => {
-      const full = await fetchPublicBlogPost(slug);
-      return full || {
-        id: `public-${slug}`,
-        status: 'published' as const,
-        slug,
-        titulo: slug.replace(/-/g, ' '),
-        resumen: '',
-        contenido: '',
-        imagen_portada: null,
-        imagen_portada_alt: slug.replace(/-/g, ' '),
-        categoria: categoria || 'noticias',
-        tags: [],
-        fecha_publicacion: new Date().toISOString(),
-        tiempo_lectura: 4,
-      };
-    }));
+    const details = await Promise.all(pageItems.map(fetchPublicBlogPost));
+    const posts = details.filter((post): post is EntradaBlog => post !== null);
 
-    return { posts: preserveBlogPostCovers(posts) as EntradaBlog[], total: all.length };
+    return {
+      posts: preserveBlogPostCovers(posts) as EntradaBlog[],
+      total: all.length,
+      ...(posts.length < pageItems.length && { unavailable: true }),
+    };
   } catch {
     return null;
   }
@@ -245,7 +243,7 @@ async function fetchBlogListingRaw(
   page = 1,
   limit = 10,
   categoria?: string
-): Promise<{ posts: EntradaBlog[]; total: number }> {
+): Promise<BlogListing> {
   const fields = 'id,slug,titulo,resumen,imagen_portada,imagen_portada_alt,categoria,tags,fecha_publicacion,fecha_modificacion,tiempo_lectura,meta_title,meta_description,meta_keywords';
   const offset = (page - 1) * limit;
   const now = new Date();
@@ -295,10 +293,10 @@ async function fetchBlogListingRaw(
     return { posts, total: Math.max(posts.length, total) };
   } catch {
     const publicListing = await fetchPublicBlogListing(page, limit, categoria);
-    if (publicListing && publicListing.posts.length > 0) return publicListing;
+    if (publicListing && publicListing.total > 0) return publicListing;
 
     if (!allowMockBlogFallback()) {
-      return { posts: [], total: 0 };
+      return { posts: [], total: 0, unavailable: true };
     }
 
     const filtered = (categoria ? MOCK_POSTS.filter(p => p.categoria === categoria) : MOCK_POSTS)
@@ -387,19 +385,22 @@ export interface BlogSitemapEntry {
   fecha_modificacion?: string;
   imagen_portada?: string | null;
   categoria?: string;
+  resumen?: string;
+  tags?: string[];
 }
 
 /**
  * Entradas para sitemap/índices: la misma cadena de fuentes que el blog
  * renderizado (Directus → sitio público), sin traer cuerpos.
  */
-async function fetchBlogSitemapEntriesRaw(limit = 500): Promise<BlogSitemapEntry[]> {
+async function fetchBlogSitemapEntriesRaw(limit: number, withSearchMetadata: boolean): Promise<BlogSitemapEntry[]> {
   try {
     const params = addVisibleBlogStatusFilter(new URLSearchParams());
     params.set('filter[slug][_nin]', [...nonCanonicalBlogSlugs].join(','));
     params.set('sort', '-fecha_publicacion');
     params.set('limit', String(limit));
-    params.set('fields', 'slug,titulo,categoria,fecha_publicacion,fecha_modificacion,imagen_portada');
+    const fields = 'slug,titulo,categoria,fecha_publicacion,fecha_modificacion,imagen_portada';
+    params.set('fields', withSearchMetadata ? fields + ',resumen,tags' : fields);
     const res = await directusFetch(`${DIRECTUS_URL}/items/blog_posts?${params.toString()}`);
     if (!res.ok) throw new Error(`Directus ${res.status}`);
     const data = await res.json();
@@ -431,6 +432,6 @@ export async function fetchBlogBand(limit = 3) {
 export async function fetchBlogPostsBySlugs(slugs: string[]) {
   return (await fetchBlogPostsBySlugsRaw(slugs)).map(correctBlogEditorial);
 }
-export async function fetchBlogSitemapEntries(limit = 500) {
-  return (await fetchBlogSitemapEntriesRaw(limit)).map(correctBlogEditorial);
+export async function fetchBlogSitemapEntries(limit = 500, { withSearchMetadata = false } = {}) {
+  return (await fetchBlogSitemapEntriesRaw(limit, withSearchMetadata)).map(correctBlogEditorial);
 }

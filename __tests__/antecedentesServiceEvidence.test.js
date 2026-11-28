@@ -65,6 +65,20 @@ describe('antecedente service inference evidence', () => {
     expect(detection.serviceCodes).toContain(107);
   });
 
+  test('distinguishes chamber names from cameras and recognizes dedicated Internet', async () => {
+    const { mapearAntecedentes } = await import('../src/lib/um26-data/antecedentesReales');
+    const [wifi, internet, surveillance] = mapearAntecedentes([
+      { id: 1, Titulo: 'Servicio de WiFi para evento', Cliente: 'Cámara de Comercio',
+        Descripcion: 'Red de datos para el evento de la Cámara de Comercio.' },
+      { id: 2, Titulo: 'Servicio de Internet dedicado para Cámara de Comercio', Cliente: 'Cámara de Comercio' },
+      { id: 3, Titulo: 'Cámaras para Cámara de Comercio', Cliente: 'Cámara de Comercio',
+        Descripcion: 'Instalación de dos cámaras de CCTV.' },
+    ]);
+    expect(wifi.serviceCodes).toEqual([101]);
+    expect(internet.serviceCodes).toEqual([103]);
+    expect(surveillance.serviceCodes).toEqual([102]);
+  });
+
   test('does not identify a generic detector as fire work without evidence', async () => {
     const { mapearAntecedentes } = await import('../src/lib/um26-data/antecedentesReales');
     const [ambiguous, explicit, fireArea] = mapearAntecedentes([

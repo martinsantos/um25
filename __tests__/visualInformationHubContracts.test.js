@@ -42,7 +42,7 @@ describe('Information hub visual contracts', () => {
     expect(navbar).toMatch(/\.um-ops-ticker\s*\{[\s\S]*display:\s*none;/);
     expect(navbar).not.toContain('class="um-ops-tag"');
     expect(navbar).not.toContain('class="um-ops-ticker"');
-    expect(navbar).toContain('<a data-contact-follow href={pageContactLink(Astro)} class="um-ops-cta">');
+    expect(navbar).toMatch(/<a data-contact-follow href=\{pageContactLink\(Astro, routes\.contact\)\} class="um-ops-cta"[^>]*>/);
     expect(navbar).toContain("document.addEventListener('astro:page-load', initOpsNavigation)");
     expect(navbar).toContain("menuToggle.dataset.bound = 'true'");
     // Rediseño 2026-09: el rótulo del menú móvil es un kicker de 13 px (mínimo del

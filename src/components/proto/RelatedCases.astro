@@ -1,12 +1,12 @@
 ---
 import { ArrowRight } from 'lucide-astro';
-import { srcsetDe, thumbOf } from './isoData';
+import { services, srcsetDe, thumbOf } from './isoData';
 import { projectMediaKey } from './caseSelection';
 import { publicCaseTitle } from './casePresentation';
-import type { RelatedGroup } from './relatedCaseGroups';
+import { relatedCaseAnchor, sharedRecordedSystem, type RelatedGroup } from './relatedCaseGroups';
 
-interface Props { cover: string; groups: RelatedGroup[]; query?: string }
-const { cover, groups, query = '' } = Astro.props;
+interface Props { cover: string; groups: RelatedGroup[]; query?: string; serviceCodes: readonly string[] }
+const { cover, groups, query = '', serviceCodes } = Astro.props;
 const photos = new Set([projectMediaKey(cover)]);
 const relation = { cliente: 'Mismo cliente', sector: 'Mismo sector', servicio: 'Mismo servicio' };
 ---
@@ -19,14 +19,21 @@ const relation = { cliente: 'Mismo cliente', sector: 'Mismo sector', servicio: '
         if (illustrated) photos.add(projectMediaKey(illustrated.image));
         return <section data-related-group={group.kind} aria-labelledby={'related-' + group.kind}>
           <h3 id={'related-' + group.kind}><span>{relation[group.kind]}</span>{group.name}</h3>
-          <ul>{group.works.map(s => <li>
-            <a href={s.href + query} data-related-case={s.id}>
-              {s === illustrated && <img src={thumbOf(s.image)} srcset={srcsetDe(s.image)} sizes="(max-width: 550px) 96px, 148px" width="148" height="96" alt="" loading="lazy" decoding="async" />}
-              <span class="record"><strong>{publicCaseTitle(s)}</strong>
-                <small>{[group.kind !== 'cliente' && s.client, `UM-${s.id}`, s.year || ''].filter(Boolean).join(' · ')}</small></span>
-              <ArrowRight size={17} aria-hidden="true" />
-            </a>
-          </li>)}</ul>
+          <ul>{group.works.map(s => {
+            const sharedCode = sharedRecordedSystem(serviceCodes, s);
+            const shared = services.find(service => service.code === sharedCode);
+            return <li>
+              <a href={s.href + query} id={relatedCaseAnchor(s.id)} data-related-case={s.id}>
+                {s === illustrated && <img src={thumbOf(s.image)} srcset={srcsetDe(s.image)} sizes="(max-width: 550px) 96px, 148px" width="148" height="96" alt="" loading="lazy" decoding="async" />}
+                <span class="record">
+                  <strong>{publicCaseTitle(s)}</strong>
+                  {shared && group.kind !== 'servicio' && <span class="shared-service">{shared.name}</span>}
+                  <small>{[group.kind !== 'cliente' && s.client, `UM-${s.id}`, s.year || ''].filter(Boolean).join(' · ')}</small>
+                </span>
+                <ArrowRight size={17} aria-hidden="true" />
+              </a>
+            </li>;
+          })}</ul>
           <a class="archive" href={group.href + '#obras-filtradas'}>{group.all} <ArrowRight size={16} aria-hidden="true" /></a>
         </section>;
       })}
@@ -46,11 +53,13 @@ const relation = { cliente: 'Mismo cliente', sector: 'Mismo sector', servicio: '
   h3 span { color:var(--ink-2); font-size:.875rem; font-weight:500; }
   ul { padding: 0; margin: 0; list-style: none; }
   li { border-block-start: 1px solid var(--line); }
-  li a { display: flex; gap: clamp(10px,1.4vw,20px); align-items: center; padding-block: 14px; min-height: 52px; }
+  li a { display: flex; gap: clamp(10px,1.4vw,20px); align-items: center; padding-block: 14px; min-height: 52px; scroll-margin-top:calc(var(--top-h) + 16px); }
   img { width: clamp(96px,10.4vw,148px); height: auto; aspect-ratio: 3 / 2; object-fit: cover; flex: none; }
   .record { flex: 1; min-width: 0; display: grid; gap: 4px; overflow-wrap: anywhere; }
   strong { font-weight: 600; line-height: 1.35; }
+  .shared-service { font-size:.875rem; color:var(--red-text); font-weight:550; }
   small { font-size: .9375rem; line-height: 1.45; color: var(--ink-2); }
+  li a:target { outline:2px solid var(--red-text); outline-offset:2px; }
   a :global(svg) { flex: none; }
   .archive { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: underline; text-underline-offset: .25em; }
   li a:hover strong, li a:focus-visible strong { text-decoration: underline; text-underline-offset: .2em; }

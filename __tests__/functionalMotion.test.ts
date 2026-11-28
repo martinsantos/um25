@@ -1,4 +1,5 @@
 import { initFunctionalScenes } from "../src/components/proto/functional-motion";
+import { initFlowMotion } from "../src/components/proto/service-motion";
 
 describe("functional scenes stay quiet outside the viewport", () => {
   let callback: IntersectionObserverCallback;
@@ -71,6 +72,19 @@ describe("functional scenes stay quiet outside the viewport", () => {
     visibility(0.8);
     expect(scene.dataset.state).toBe("running");
   });
+  it("keeps a running sequence across small scroll movements and restarts only when an interruption mattered", () => {
+    visibility(0.8);
+    jest.advanceTimersByTime(1400);
+    visibility(0.49);
+    expect(scene.dataset.state).toBe("running");
+    expect(scene.dataset.phase).toBe("1");
+    visibility(0.3);
+    expect(scene.dataset.state).toBe("complete");
+    expect(jest.getTimerCount()).toBe(0);
+    visibility(0.8);
+    expect(scene.dataset.state).toBe("running");
+    expect(scene.dataset.phase).toBe("0");
+  });
   it("allows a longer scene while still stopping offscreen", () => {
     scene.dataset.duration = "7200";
     visibility(0.8);
@@ -116,5 +130,56 @@ describe("functional scenes stay quiet outside the viewport", () => {
     document.dispatchEvent(new Event("visibilitychange"));
     expect(scene.dataset.state).toBe("complete");
     expect(jest.getTimerCount()).toBe(0);
+  });
+});
+
+describe("file-based scenes", () => {
+  let callback: IntersectionObserverCallback;
+  let diagrams: HTMLElement[];
+  let frames: Element[];
+
+  const report = (...ratios: number[]) => callback(ratios.map((ratio, index) => ({
+    target: frames[index],
+    isIntersecting: ratio > 0,
+    intersectionRatio: ratio,
+  } as IntersectionObserverEntry)), {} as IntersectionObserver);
+
+  beforeEach(() => {
+    document.body.innerHTML = ['primera', 'segunda'].map(name =>
+      `<figure data-flow-gif="/${name}.gif"><div data-flow-art></div></figure>`
+    ).join('');
+    diagrams = [...document.querySelectorAll<HTMLElement>('[data-flow-gif]')];
+    frames = diagrams.map(diagram => diagram.firstElementChild!);
+    diagrams.forEach(diagram =>
+      jest.spyOn(diagram, 'getClientRects').mockReturnValue([{ width: 300, height: 180 }] as unknown as DOMRectList)
+    );
+    Object.defineProperty(document, 'hidden', { configurable: true, value: false });
+    window.matchMedia = jest.fn(() => ({ matches: false, addEventListener: jest.fn() }) as unknown as MediaQueryList);
+    window.IntersectionObserver = jest.fn((cb: IntersectionObserverCallback) => {
+      callback = cb;
+      return { observe: jest.fn(), disconnect: jest.fn() };
+    }) as unknown as typeof IntersectionObserver;
+    initFlowMotion(document);
+  });
+
+  afterEach(() => window.dispatchEvent(new Event('pagehide')));
+
+  it('keeps the same image across nearby scroll positions and removes it when mostly hidden', () => {
+    report(0.8, 0);
+    const first = frames[0]!.querySelector('img')!;
+    first.dispatchEvent(new Event('load'));
+    report(0.49, 0);
+    expect(frames[0]!.querySelector('img')).toBe(first);
+    expect(diagrams[0]!.hasAttribute('data-flow-running')).toBe(true);
+    report(0.2, 0);
+    expect(frames[0]!.querySelector('img')).toBeNull();
+    expect(diagrams[0]!.hasAttribute('data-flow-running')).toBe(false);
+  });
+
+  it('starts the next visible scene if the first image fails', () => {
+    report(0.8, 0.8);
+    frames[0]!.querySelector('img')!.dispatchEvent(new Event('error'));
+    expect(frames[0]!.querySelector('img')).toBeNull();
+    expect(frames[1]!.querySelector('img')?.getAttribute('src')).toBe('/segunda.gif');
   });
 });

@@ -22,15 +22,16 @@ import Ficha from '../../../components/proto/Ficha.astro';
 import { shortCaseImageSizes } from '../../../components/proto/catalogImageSizes';
 import CaseLinks from '../../../components/proto/CaseLinks.astro';
 import Casos from '../../../components/proto/Casos.astro';
-import { selectCaseProjects, remainingCaseProjects, pageCaseCandidates, sectorReference } from '../../../components/proto/caseSelection';
+import { remainingCaseProjects } from '../../../components/proto/caseSelection';
+import { sectorCaseCollection } from '../../../components/proto/sectorCaseCollection';
 import Cierre from '../../../components/proto/Cierre.astro';
 import Partes from '../../../components/proto/Partes.astro';
 import { publicCaseTitle, caseEquipmentFor } from '../../../components/proto/casePresentation';
 import { sectorDeclaredServices } from '../../../data/propuesta/sector-integration';
 import { getSectorBySlug } from '../../../lib/um26-directus';
-import { EDITORIAL_HERO_SIZES, loadStories, services, SITE_OF, SECTOR_PHOTO, destacados } from '../../../components/proto/isoData';
+import { EDITORIAL_HERO_SIZES, loadStories, services, SITE_OF, SECTOR_PHOTO } from '../../../components/proto/isoData';
 import { despieceAgregado } from '../../../components/proto/despiece';
-import { CASOS_SECTOR, casosDe, sectorRelato, EMPRESA } from '../../../components/proto/relato';
+import { sectorRelato, EMPRESA } from '../../../components/proto/relato';
 import { SECTORS } from '../../../data/cine/scenes';
 
 import ClientDirectory from '../../../components/proto/ClientDirectory.astro';
@@ -44,19 +45,13 @@ const slug = Astro.params.slug === 'gobierno' ? 'gobiernosectorpublico' : String
 const sector = await getSectorBySlug(slug === 'gobiernosectorpublico' ? 'gobierno' : slug);
 if (!sector) return Astro.rewrite('/404');
 const { stories } = await loadStories();
-const own = stories.filter((c) => c.sectorSlug === slug);
-Astro.locals.sectorWorkEnquiry = sectorWorkEnquiry(slug, Astro.url.searchParams, own);
+const { own, casos, rankedCases, reference, selectedCases } = sectorCaseCollection(stories, slug);
+Astro.locals.sectorWorkEnquiry = sectorWorkEnquiry(slug, Astro.url.searchParams, stories);
 // Gobierno es una operación distribuida: no se representa con un edificio genérico.
 const site = slug === 'gobiernosectorpublico' ? undefined : SITE_OF[slug];
 const detailPhoto = detailPhotographs[slug];
 const photo = detailPhoto?.src || SECTOR_PHOTO[slug] || SECTOR_PHOTO.constructoras;
 const relato = sectorRelato(slug);
-const casos = casosDe(CASOS_SECTOR[slug] || []);
-const showcase = pageCaseCandidates(own, slug);
-const rankedCases = destacados(showcase, showcase.length);
-const directoryReference = sectorReference(slug, showcase);
-const selectedCases = selectCaseProjects(casos, stories, rankedCases, 4, directoryReference?.id);
-const reference = directoryReference || selectedCases[0]?.pub;
 const documentedCases = own.filter((c) => c.documentedScope && !selectedCases.some(({ pub }) => pub.id === c.id));
 const moreCases = remainingCaseProjects(rankedCases.filter((c) => !c.documentedScope), selectedCases).slice(0, 8);
 const name = SECTORS.find((s) => s.slug === slug)?.name || sector.name;
@@ -94,7 +89,10 @@ const cifras: [string, string, string?][] = own.length ? [[String(own.length), o
     <main id="contenido" tabindex="-1">
 
     <ServiceEditorialHero label={name} image={photo} metrics={cifras} imageAlt={detailPhoto?.title} naturalPhoto={Boolean(detailPhoto)}
-      reference={reference && { href: reference.href, title: publicCaseTitle(reference), client: reference.client, year: reference.year }}>
+      reference={reference && {
+        href: reference.href + '?' + new URLSearchParams({ desde: 'referencia-ficha', sector: slug }),
+        title: publicCaseTitle(reference), client: reference.client, year: reference.year,
+      }}>
       <a class="sector-back" href={directoryReturnHref('/sectores', `/sectores/${slug}`)}>← Todos los sectores</a>
       <h1 style="font-size:clamp(2rem,3.6vw,3.6rem)">{relato.headline || name}<span class="dot">.</span></h1>
       <p>{relato.summary || sector.description}</p>
@@ -124,7 +122,7 @@ const cifras: [string, string, string?][] = own.length ? [[String(own.length), o
 
     {displayedServices.length > 0 && <SectorSystems stories={own} slug={slug} name={name} items={displayedServices} miningReference={miningReference} />}
 
-    <Casos casos={casos} stories={stories} title={`Lo que hicimos en ${lower}`} selection={selectedCases} />
+    <Casos casos={casos} stories={stories} title={`Lo que hicimos en ${lower}`} selection={selectedCases} source={{ sector: slug }} />
 
     <ClientDirectory clients={clientes} filter={{sector: slug}} archiveLabel={`Ver todos los antecedentes en ${lower}`} />
 

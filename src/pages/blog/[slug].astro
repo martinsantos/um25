@@ -50,6 +50,7 @@ const siteUrl = 'https://www.ultimamilla.com.ar';
 if (!post) {
   return Astro.rewrite('/404');
 }
+Astro.locals.blogReturnHref = readingReturn?.href;
 
 const normalizeArticleContent = (html: string): string => {
   const replacements: Record<string, string> = {
@@ -82,10 +83,7 @@ const hardenBodyImages = (html: string): string => html.replace(/<img\b([^>]*)>/
 });
 
 const normalizedContent = normalizeArticleContent(post.contenido || '');
-const { html: headingHtml, headings } = await addHeadingIds(normalizedContent);
-const articleSections = headings.filter(({ level }) => level === 2 || level === 3);
-const hasArticleTOC = articleSections.length > 1;
-const sectionLinks = articleSections.map(({ id, text }) => ({ href: '#' + id, label: text }));
+const { html: headingHtml, headings: articleHeadings } = await addHeadingIds(normalizedContent);
 // Mapa temático: clusters de servicio y sector de esta nota, según su propio texto.
 const topics = resolveBlogTopics(post);
 // Enlaces contextuales: hasta 2, primera aparición de una frase clara del cluster.
@@ -115,13 +113,15 @@ const seoDesc = blogSeo.description;
 
 const articleLead = normalizeBlogLead(post.resumen);
 
-const { posts: allRecent } = await fetchBlogListing(1, 20);
+const [{ posts: allRecent }, topicRelated] = await Promise.all([
+  fetchBlogListing(1, 20),
+  fetchBlogPostsBySlugs(relatedBlogSlugsByTopic(topics, 3)),
+]);
 const idx = allRecent.findIndex((p) => p.slug === slug);
 const prevPost = idx > 0 ? allRecent[idx - 1] : null;
 const nextPost = idx >= 0 && idx < allRecent.length - 1 ? allRecent[idx + 1] : null;
 const otherPosts = allRecent.filter((p) => p.slug !== slug);
 // Relacionados por cluster temático; si faltan, se completa con recientes de la misma categoría.
-const topicRelated = await fetchBlogPostsBySlugs(relatedBlogSlugsByTopic(topics, 3));
 const relatedPosts = [
   ...topicRelated,
   ...otherPosts.filter((p) => p.categoria === post.categoria),
@@ -145,8 +145,12 @@ const topicServiceLinks = topicServices.map(({ cluster }) => ({
   label: cluster.label,
   summary: SERVICE_SUMMARIES[cluster.key]?.summary || cluster.schemaName,
 }));
-const topicSectorLinks = topicSectors.map(({ cluster }) => ({ href: '/sectores/' + cluster.key, label: cluster.label }));
-const candidates = primaryTopic ? casesForTopics({ services: topics.services.slice(0, 1), sectors: topics.sectors }, 8) : [];
+const topicSectorLinks = topicSectors.map(({ cluster }) => ({ href: cluster.href, label: cluster.label }));
+const primaryEvidence = topicServices[0]?.ref.evidence || [];
+const sharedEvidence = primaryTopic?.terms
+  .filter(({ t, w }) => w === 3 && primaryEvidence.includes(t))
+  .map(({ t }) => t) || [];
+const candidates = primaryTopic ? casesForTopics({ services: topics.services.slice(0, 1), sectors: topics.sectors }, 8, sharedEvidence) : [];
 const eligible = candidates.length && primaryTopic
   ? pageCaseCandidates((await loadStories()).stories.filter(story => story.serviceCodes.includes(primaryTopic.key)), undefined, primaryTopic.key)
   : [];
@@ -280,6 +284,14 @@ const articlePageStructuredData = [
 
 const catalogCount = getAntecedentesCatalogCount();
 const hasApplication = Boolean(project || topicServiceLinks.length || topicSectorLinks.length);
+const applicationTitle = project ? 'Obra relacionada'
+  : topicServiceLinks.length && topicSectorLinks.length ? 'Servicios y sectores relacionados'
+  : topicServiceLinks.length ? 'Servicios relacionados' : 'Sectores relacionados';
+const headings = articleHeadings.filter(({ level }) => level === 2 || level === 3);
+if (hasApplication) headings.push({ id: 'aplicacion-en-obra', level: 2, text: applicationTitle });
+const hasArticleTOC = headings.length > 1;
+const sectionLinks = headings.map(({ id, text }) => ({ href: '#' + id, label: text }));
+const [leadRelated, ...furtherRelated] = relatedPosts;
 Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=3600');
 ---
 
@@ -351,7 +363,7 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-re
 
         <a class="bp-return" data-blog-return={readingReturn ? undefined : post.slug} href={blogReturnHref}><span aria-hidden="true">←</span> {blogReturnLabel}</a>
 
-        {hasApplication && <ArticleProject project={project} services={topicServiceLinks} sectors={topicSectorLinks} />}
+        {hasApplication && <ArticleProject title={applicationTitle} project={project} services={topicServiceLinks} sectors={topicSectorLinks} />}
 
         <section class="bp-author" aria-label="Sobre el autor">
           <a class="bp-author__name" href="/nosotros">ULTIMA MILLA · Equipo técnico <span aria-hidden="true">↗</span></a>
@@ -366,14 +378,19 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-re
 
   {(relatedPosts.length > 0 || adjacentPosts.length > 0 || topicHub) && (
     <section class="bp-related bp-shell" aria-labelledby="bp-related-title">
-      <h2 id="bp-related-title">Seguir leyendo</h2>
-      {relatedPosts.length > 0 && <div class="bp-related__grid">
-        {relatedPosts.map((related) => <BlogCard post={related} returnHref={readingReturn?.href} />)}
+      <header class="bp-related__head">
+        <h2 id="bp-related-title">Seguir leyendo</h2>
+        {topicHub && <a class="bp-topic-next" href={topicHub.href}>Más notas de {topicHub.label} <span aria-hidden="true">→</span></a>}
+      </header>
+      {leadRelated && <div class="bp-related__grid">
+        <BlogCard post={leadRelated} returnHref={readingReturn?.href} />
+        {furtherRelated.length > 0 && <div class="bp-related__more">
+          {furtherRelated.map(related => <BlogCard post={related} compact returnHref={readingReturn?.href} />)}
+        </div>}
       </div>}
-      <div class="lecturas-enlaces">
+      {adjacentPosts.length > 0 && <nav class="lecturas-enlaces" aria-label="Notas por fecha">
         {adjacentPosts.map(({post: item, label}) => item && <a href={blogNoteHref(item.slug, readingReturn?.href)}><small>{label}</small>{item.titulo}</a>)}
-        {topicHub && <a href={topicHub.href}>Más notas de {topicHub.label} <span aria-hidden="true">→</span></a>}
-      </div>
+      </nav>}
     </section>
   )}
 
@@ -538,14 +555,18 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-re
   .bp-author__bio { margin:0; color:var(--x-muted); font-size:1rem; line-height:1.5; }
 
   .bp-related { padding-block:32px 48px; margin-top:32px; border-top:1px solid var(--x-line); }
-  .lecturas-enlaces { display:flex; flex-wrap:wrap; gap:4px 28px; margin-top:12px; }
-  .lecturas-enlaces a { display:block; align-content:center; max-width:42ch; min-height:44px; padding-block:8px; color:inherit; font-weight:600; }
+  .bp-related__head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px 24px; margin-bottom:20px; }
+  .bp-topic-next { display:inline-flex; align-items:center; gap:8px; min-height:44px; color:inherit; font-weight:600; text-decoration:underline; text-underline-offset:.2em; }
+  .lecturas-enlaces { display:flex; flex-wrap:wrap; gap:4px 28px; margin-top:20px; border-top:1px solid var(--x-line); }
+  .lecturas-enlaces a { display:block; align-content:center; max-width:42ch; min-height:44px; padding-block:12px; color:inherit; font-weight:600; }
   .lecturas-enlaces small { display:block; color:var(--x-muted); font-weight:400; }
   .bp-related h2 {
-    margin: 0 0 48px; font-family: var(--um-font-editorial);
+    margin: 0; font-family: var(--um-font-editorial);
     font-size: var(--x-fs-h2); line-height: 1.08; font-weight: 600; letter-spacing: -.02em; color: var(--x-text);
   }
-  .bp-related__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .bp-related__grid { display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); gap:16px; align-items:start; }
+  .bp-related__grid:not(:has(.bp-related__more)) { grid-template-columns:minmax(0,36rem); }
+  .bp-related__more { display:grid; gap:12px; min-width:0; }
 
   .bp-kicker a { color: inherit; text-decoration: none; }
   .bp-kicker a:hover { color: var(--x-text); }
@@ -564,7 +585,6 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-re
       display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden;
     }
     :global(html[data-ficha-index]) .prose :global(:is(h2,h3)[id]) { scroll-margin-top:0; }
-    .bp-related__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 680px) {
     .blog-reading { --x-gutter: 20px; --x-fs-meta: 1rem; --x-fs-kicker: 1rem; --x-fs-lead: 1.0625rem; padding-top: 32px; }
@@ -577,7 +597,7 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-re
     .bp-title { font-size: clamp(2rem, 8.6vw, 2.5rem) !important; }
     .bp-head .bp-title { overflow-wrap: anywhere !important; }
     .bp-meta div { padding-right: 16px; margin-right: 16px; border-right: 0; }
-    .bp-related__grid { grid-template-columns: 1fr; gap: 16px; }
+    .bp-related__grid { grid-template-columns:minmax(0,1fr); }
     .prose { font-size: 1.0625rem; }
     .prose :global(pre) { margin-inline: calc(-1 * var(--x-gutter)); border-left: 0; border-right: 0; }
   }

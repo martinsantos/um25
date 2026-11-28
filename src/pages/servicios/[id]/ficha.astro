@@ -1,9 +1,10 @@
 ---
 import '@astrojs/tailwind/base.css';
+import { ArrowUpRight, Printer } from 'lucide-astro';
 /**
  * Ficha técnica imprimible de un frente de servicio (A4). Es el origen del PDF
  * de public/datasheets/<slug>.pdf (scripts/datasheets/build-datasheets.mjs) y
- * la versión "imprimible" enlazada desde el detalle. Sin layout ni navegación.
+ * la versión "imprimible" enlazada desde el detalle. Las acciones sólo se ven en pantalla.
  */
 import UMLogo from '../../../components/brand/UMLogo.astro';
 import ServiceSpecSheet from '../../../components/cine/ServiceSpecSheet.astro';
@@ -73,10 +74,15 @@ const detailUrl = `${SITE_URL}${spec.href}`;
       .ds__foot { margin-top: 28px; padding-top: 12px; border-top: 1px solid #d9dadd; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 16px; color: #5f6368; }
       .ds__foot a { color: #111; text-decoration: none; min-width: 0; max-width: 100%; overflow-wrap: anywhere; word-break: break-all; }
       .ds__foot span, .ds__foot small { min-width: 0; overflow-wrap: anywhere; }
-      .ds__actions { width: min(100%, 182mm); margin: 0 auto; padding: 16px; display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center; border-bottom: 1px solid #d9dadd; }
-      .ds__actions a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-underline-offset: .22em; }
-      .ds__print { min-height: 44px; padding: 0 16px; border: 1px solid #111; background: #fff; color: #111; font: 600 16px var(--um-font-body); cursor: pointer; }
-      .ds__consult { display: inline-flex; align-items: center; min-height: 44px; margin-top: 16px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+      .ds__return { width: min(100%, 182mm); margin: 0 auto; padding: 6px 16px; border-bottom: 1px solid var(--x-line); }
+      .ds__return a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-underline-offset: .22em; }
+      .ds__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-bottom: 24px; }
+      .ds__print,.ds__consult { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; }
+      .ds__actions svg { flex: none; }
+      .ds__print { padding: 0 14px; border: 1px solid #111; background: #111; color: #fff; cursor: pointer; }
+      .ds__print:hover { background: #343434; }
+      .ds__consult { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
+      .ds__return a:focus-visible,.ds__actions :is(a,button):focus-visible { outline: 2px solid #111; outline-offset: 3px; }
       @media screen and (max-width: 560px) {
         .ds__head { align-items: flex-start; flex-direction: column; gap: 12px; }
         .ds__meta { text-align: left; font-size: .875rem; }
@@ -86,13 +92,14 @@ const detailUrl = `${SITE_URL}${spec.href}`;
         .ds__title { font-size: 20pt; }
         .ds__promise { font-size: 12pt; margin-bottom: 4mm; }
         .ds__foot { margin-top: 5mm; break-inside: avoid; }
-        .ds__consult,.ds__actions { display: none; } .ds { padding: 0; width: auto; } }
+        .ds__return,.ds__actions { display: none; }
+        .ds { padding: 0; width: auto; }
+      }
     </style>
   </head>
   <body>
-    <nav class="ds__actions" aria-label="Acciones de la ficha">
+    <nav class="ds__return" aria-label="Regresar a la página de origen">
       <a href={back.href}>← {back.label}</a>
-      <button class="ds__print" type="button" onclick="window.print()">Imprimir o guardar PDF</button>
     </nav>
     <main class="ds">
       <header class="ds__head">
@@ -105,8 +112,11 @@ const detailUrl = `${SITE_URL}${spec.href}`;
       </header>
       <h1 class="ds__title">{spec.name}</h1>
       <p class="ds__promise">{spec.promise}</p>
+      <div class="ds__actions" role="group" aria-label="Acciones de la ficha">
+        <button class="ds__print" type="button" onclick="window.print()"><Printer size={17} aria-hidden="true" />Imprimir o guardar PDF</button>
+        <a class="ds__consult" href={consult}>Consultar por esta ficha <ArrowUpRight size={16} aria-hidden="true" /></a>
+      </div>
       <ServiceSpecSheet spec={spec} print />
-      <a class="ds__consult" href={consult}>Consultar por esta ficha →</a>
       <footer class="ds__foot">
         <span>ULTIMA MILLA · Houssay 1159, Guaymallén, Mendoza · contacto@ultimamilla.com.ar</span>
         <a href={detailUrl}>{detailUrl.replace(/^https?:\/\//, '')}</a>

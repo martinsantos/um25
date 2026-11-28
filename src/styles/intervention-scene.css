@@ -377,14 +377,6 @@
 .intervention[data-state="running"] .flange-detail__contact {
   animation: intervention-receive 4.8s ease both;
 }
-.intervention[data-state="running"] [data-functional-step] {
-  border-color: var(--line);
-}
-.intervention[data-state="running"][data-phase="0"] [data-functional-step="0"],
-.intervention[data-state="running"][data-phase="1"] [data-functional-step="1"],
-.intervention[data-state="running"][data-phase="2"] [data-functional-step="2"] {
-  border-color: #ad282b;
-}
 .intervention:not([data-state="running"]) * {
   animation: none;
   transition: none;

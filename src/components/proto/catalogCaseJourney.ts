@@ -27,3 +27,9 @@ export function catalogCaseJourney(story: Story, params: URLSearchParams, storie
     contact: new URLSearchParams({ seleccionArchivo: query.slice(1) }),
   };
 }
+
+/** A link from a work can carry its archive selection into a different page. */
+export function carriedCatalogCaseJourney(story: Story, input: URLSearchParams, stories: Story[]) {
+  const selection = input.get('seleccionArchivo');
+  return selection ? catalogCaseJourney(story, new URLSearchParams(selection), stories) : undefined;
+}

@@ -29,7 +29,7 @@ const selected = zones.find(zone => zone.key === Astro.url.searchParams.get('zon
    {!Astro.url.searchParams.has('sistema') && <CatalogResultsReturn />}
    <h2 id="zone-title">La bodega, zona por zona<span class="dot">.</span></h2>
    <nav aria-label="Zonas de la bodega">{zones.map(({key,label,icon:Icon}) =>
-    <a data-zone={key} aria-current={key===selected.key ? 'true' : undefined} href={`?zona=${key}#integracion`}><Icon size={19} aria-hidden="true"/>{label}</a>
+    <a data-zone={key} aria-current={key===selected.key ? 'true' : undefined} href={`?zona=${key}#integracion`}><Icon size={19} aria-hidden="true"/><span>{label}</span></a>
    )}</nav>
   </header>
   {zones.map(zone => {
@@ -87,6 +87,7 @@ const selected = zones.find(zone => zone.key === Astro.url.searchParams.get('zon
  .zone-head h2{font-size:clamp(2rem,3.6vw,3.5rem);line-height:1.08}
  nav{display:flex;gap:4px;border-bottom:1px solid var(--line)}
  nav a{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:10px 15px;min-height:46px;color:var(--ink-2);font-size:1rem;font-weight:600;border-bottom:2px solid transparent}
+ nav a :global(svg){flex:none}
  nav a[aria-current]{color:var(--ink);border-color:var(--red);background:var(--bg-2)}
  .zone-panel{display:grid;grid-template-columns:minmax(0,1.34fr) minmax(0,1fr);border:1px solid var(--line);background:var(--bg-2)}
  .zone-panel[hidden]{display:none}
@@ -109,8 +110,11 @@ const selected = zones.find(zone => zone.key === Astro.url.searchParams.get('zon
  .zone-contact:hover,.work:hover strong{text-decoration:underline;text-underline-offset:4px}
  .winery a:focus-visible{outline:2px solid var(--red-text);outline-offset:2px}
  @media(max-width:800px){
-  .zone-head{display:grid;gap:14px;margin-bottom:0}.zone-head nav{width:100%}
-  nav a{padding:10px 12px}.zone-panel{grid-template-columns:1fr}.scene{min-height:0;aspect-ratio:1.85}
+  .zone-head{display:grid;gap:14px;margin-bottom:0}
+  .zone-head nav{display:grid;grid-template-columns:auto minmax(0,1fr)}
+  nav a{padding:10px clamp(8px,3vw,12px);text-align:center}
+  nav a:first-child span{white-space:nowrap}
+  .zone-panel{grid-template-columns:1fr}.scene{min-height:0;aspect-ratio:1.85}
   .info{padding:20px;gap:16px}.copy h3{max-width:none;font-size:1.65rem}.copy p{margin-top:8px;font-size:1rem}
   .zone-art{height:auto}
   figcaption{

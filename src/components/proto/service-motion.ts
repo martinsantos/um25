@@ -1,3 +1,5 @@
+import { sceneHasLeft, sceneInView, sceneVisibilityThresholds } from './motion-visibility';
+
 /** GIFs are loaded only for the diagram the visitor can see. */
 export function initFlowMotion(root: Document) {
   if (typeof IntersectionObserver === 'undefined') return;
@@ -48,7 +50,11 @@ export function initFlowMotion(root: Document) {
       if (eligible(diagram)) diagram.setAttribute('data-flow-running', '');
       else update();
     }, { once: true });
-    image.addEventListener('error', () => { if (active === run) stop(); }, { once: true });
+    image.addEventListener('error', () => {
+      if (active !== run) return;
+      stop();
+      update();
+    }, { once: true });
     frame.append(image);
     image.src = source;
   }
@@ -57,14 +63,12 @@ export function initFlowMotion(root: Document) {
     for (const entry of entries) {
       const diagram = frames.get(entry.target);
       if (!diagram) continue;
-      if (entry.isIntersecting && entry.intersectionRatio >= .55) visible.add(diagram);
-      else {
-        visible.delete(diagram);
-        attempted.delete(diagram);
-      }
+      if (sceneInView(entry, visible.has(diagram))) visible.add(diagram);
+      else visible.delete(diagram);
+      if (sceneHasLeft(entry)) attempted.delete(diagram);
     }
     update();
-  }, { threshold: [0, .55] });
+  }, { threshold: sceneVisibilityThresholds });
 
   frames.forEach((diagram, frame) => {
     diagram.setAttribute('data-flow-ready', '');

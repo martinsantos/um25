@@ -84,13 +84,36 @@ export const NAV_SECTORS: NavSector[] = SECTOR_ROWS.map((s) => ({
   href: ['software', 'seguridad-electronica'].includes(s.slug) ? `/${s.slug}` : `/sectores/${s.slug}`,
 }));
 
+function navigationPath(path: string) {
+  const normalized = path.replace(/\/$/, '') || '/';
+  const sector = NAV_SECTORS.find(({ slug }) =>
+    normalized === '/' + slug || normalized === '/sectores/' + slug,
+  );
+  return sector?.href ?? normalized;
+}
+
+/** Keeps the same exact-page and parent-section semantics in both navigation bars. */
+export function navigationCurrent(href: string, path: string): 'page' | 'location' | undefined {
+  const target = navigationPath(href);
+  const current = navigationPath(path);
+  if (current === target) return 'page';
+  if (target === '/' || target === '/en') return undefined;
+  const inSection = current.startsWith(target + '/') ||
+    (target === '/sectores' && NAV_SECTORS.some(sector => current === sector.href));
+  return inSection ? 'location' : undefined;
+}
+
 export function directoryCardId(href: string) {
   return 'ficha-' + href.split('/').filter(Boolean).pop();
 }
 
+export function directoryProvisionId(href: string, provisionId: string) {
+  return directoryCardId(href) + '-' + provisionId;
+}
+
 /** On a listed detail page, the directory link returns to that same card. */
 export function directoryReturnHref(directory: string, currentPath: string) {
-  const path = currentPath.replace(/\/$/, '');
+  const path = navigationPath(currentPath);
   const entries = directory === '/servicios' ? NAV_SERVICES : directory === '/sectores' ? NAV_SECTORS : [];
   const entry = entries.find(item => item.href === path ||
     (directory === '/servicios' && path === item.href + '/ficha'));

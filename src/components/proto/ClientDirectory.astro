@@ -1,6 +1,6 @@
 ---
 import { ArrowRight, ChevronDown, Search } from 'lucide-astro';
-import { catalogResultsHref, clientKey } from './catalogFilters';
+import { catalogResultsHref, clientDirectoryAnchor, clientKey } from './catalogFilters';
 import type { clientsForStories } from './clientDirectory';
 
 interface Props {
@@ -11,10 +11,10 @@ interface Props {
 }
 const {clients, filter, archiveLabel, title = 'Antecedentes por cliente'} = Astro.props;
 const first = 5;
-const rows = clients.map(({name, count, years}) => {
+const rows = clients.map(({name, count, years, works}) => {
   const dates = [...years].sort((a, b) => a - b);
   const period = dates.length > 1 ? `${dates[0]}–${dates[dates.length - 1]}` : dates[0];
-  return {name, count, period, key: clientKey(name), href: catalogResultsHref({...filter, cliente: name})};
+  return {name, count, period, works, key: clientKey(name), href: catalogResultsHref({...filter, cliente: name})};
 });
 const extra = rows.length - first;
 const groups = [rows.slice(0, first)];
@@ -25,28 +25,29 @@ const columnLabel = !filter && extra > 0 ? 'Clientes con más obras' : 'Cliente 
   <div class="wrap directory-layout">
     <header>
       <h2 id="clientes-title">{title}<span class="dot">.</span></h2>
-      {extra > 0 && <form role="search" class="client-lookup" data-client-search hidden>
-        <label for="buscar-cliente">Buscar obras por cliente</label>
+      {rows.length > 1 && <form role="search" class="client-lookup" data-client-search hidden>
+        <label for="buscar-cliente">Buscar por cliente u obra</label>
         <div class="client-field">
           <Search size={18} aria-hidden="true" />
           <input id="buscar-cliente" type="search" aria-controls="client-results"
-            placeholder="Nombre o parte del nombre" maxlength="140" enterkeyhint="search" />
+            placeholder="Cliente, obra o código UM" maxlength="140" enterkeyhint="search" />
           <button type="button" data-clear-client hidden>Limpiar</button>
         </div>
         <p class="lookup-status" data-client-status role="status"></p>
       </form>}
-      <a class="archive" href={filter ? catalogResultsHref(filter) : '/antecedentes'}>{archiveLabel}<ArrowRight size={18} aria-hidden="true" /></a>
+      <a class="archive" href={filter ? catalogResultsHref(filter) : '/antecedentes'}><span>{archiveLabel}</span><ArrowRight size={18} aria-hidden="true" /></a>
     </header>
     <div class="directory-list" id="client-results">
       <div class="columns" aria-hidden="true"><span data-client-columns data-default={columnLabel}>{columnLabel}</span><span>Antecedentes</span></div>
       {groups.map((entries, index) => {
         if (!entries.length) return null;
-        const list = <ul>{entries.map(row => <li data-client-key={row.key}>
-          <a class="client" href={row.href}>
+        const list = <ul>{entries.map(row => <li data-client-key={row.key} data-client-works={JSON.stringify(row.works)}>
+          <a class="client" id={clientDirectoryAnchor(row.name)} href={row.href}>
             <span class="identity"><strong>{row.name}</strong>{row.period && <small>{row.period}</small>}</span>
             <span class="count">{row.count}<span class="unit">{row.count === 1 ? ' antecedente' : ' antecedentes'}</span></span>
             <ArrowRight size={17} aria-hidden="true" />
           </a>
+          <a class="client-match" data-client-work hidden><span></span><ArrowRight size={16} aria-hidden="true" /></a>
         </li>)}</ul>;
         return index === 0 ? list : <details>
           <summary><span class="expand-label">Ver {extra === 1 ? '1 cliente más' : `los otros ${extra} clientes`}</span><span class="collapse-label">Mostrar menos clientes</span><ChevronDown size={18} aria-hidden="true" /></summary>
@@ -57,40 +58,74 @@ const columnLabel = !filter && extra > 0 ? 'Clientes con más obras' : 'Cliente 
   </div>
 </section>}
 <script>
-  import { clientKey } from './catalogFilters';
+  import { catalogReferenceId, catalogResultsHref, catalogState, clientKey, normalizeCatalogQuery } from './catalogFilters';
 
   for (const form of document.querySelectorAll<HTMLFormElement>('[data-client-search]')) {
     const directory = form.closest<HTMLElement>('.directory')!;
     const results = directory.querySelector<HTMLElement>('.directory-list')!;
-    const details = results.querySelector<HTMLDetailsElement>('details')!;
-    const rows = [...results.querySelectorAll<HTMLElement>('[data-client-key]')];
+    const details = results.querySelector<HTMLDetailsElement>('details');
+    const rows = [...results.querySelectorAll<HTMLElement>('[data-client-key]')].map(row => {
+      const allWorks = row.querySelector<HTMLAnchorElement>('.client')!;
+      return {
+        row, allWorks, nameKey: row.dataset.clientKey!,
+        name: allWorks.querySelector('strong')!.textContent!.trim(),
+        filters: catalogState(new URL(allWorks.href).searchParams),
+        matchLink: row.querySelector<HTMLAnchorElement>('[data-client-work]')!,
+        works: (JSON.parse(row.dataset.clientWorks || '[]') as Array<{ id: number; title: string }>).map(work => ({
+          ...work, key: clientKey(work.title),
+        })),
+      };
+    });
     const column = results.querySelector<HTMLElement>('[data-client-columns]')!;
     const query = form.querySelector<HTMLInputElement>('input')!;
     const status = form.querySelector<HTMLElement>('[data-client-status]')!;
     const clear = form.querySelector<HTMLButtonElement>('[data-clear-client]')!;
+    const archive = directory.querySelector<HTMLAnchorElement>('header .archive')!;
+    const archiveText = archive.querySelector('span')!;
+    const archiveHref = archive.getAttribute('href')!;
+    const archiveLabel = archiveText.textContent!;
+    const scope = catalogState(new URL(archive.href).searchParams);
     let searching = false;
     let wasOpen = false;
 
     function update() {
-      const terms = clientKey(query.value).split('-').filter(Boolean);
+      const normalized = normalizeCatalogQuery(query.value);
+      const reference = catalogReferenceId(normalized);
+      const terms = clientKey(normalized).split('-').filter(Boolean);
+      const requested = reference === undefined ? normalized : 'UM-' + reference;
       const active = terms.length > 0;
-      if (active && !searching) wasOpen = details.open;
+      if (active && !searching) wasOpen = details?.open ?? false;
       let visible = 0;
-      for (const row of rows) {
-        const match = terms.every(term => row.dataset.clientKey!.includes(term));
-        row.hidden = !match;
-        if (match) visible++;
+      for (const { row, name, nameKey, filters, matchLink, works } of rows) {
+        const titleTerms = terms.filter(term => !nameKey.includes(term));
+        const nameMatch = reference === undefined && titleTerms.length === 0;
+        const matches = nameMatch ? [] : works.filter(work => reference === undefined
+          ? titleTerms.every(term => work.key.includes(term))
+          : work.id === reference);
+        row.hidden = !nameMatch && matches.length === 0;
+        matchLink.hidden = matches.length === 0;
+        if (matches.length) {
+          const single = matches.length === 1 ? matches[0] : undefined;
+          const label = single ? (reference === undefined ? '' : requested + ' · ') + single.title : 'Ver coincidencias de este cliente';
+          matchLink.href = catalogResultsHref({ ...filters, q: single ? 'UM-' + single.id : requested });
+          matchLink.querySelector('span')!.textContent = label;
+          matchLink.setAttribute('aria-label', single ? label : 'Ver coincidencias de ' + name);
+        }
+        if (!row.hidden) visible++;
       }
       if (searching !== active) {
-        details.open = active || wasOpen;
+        if (details) details.open = active || wasOpen;
         results.toggleAttribute('data-filtering', active);
         column.textContent = active ? 'Clientes encontrados' : column.dataset.default!;
       }
       searching = active;
       results.hidden = active && !visible;
       clear.hidden = !query.value;
-      status.textContent = !active ? '' : visible === 0 ? 'No encontramos clientes con ese nombre.'
-        : visible === 1 ? '1 cliente encontrado' : visible + ' clientes encontrados';
+      archive.href = active ? catalogResultsHref({ ...scope, q: requested }) : archiveHref;
+      archiveText.textContent = active ? 'Buscar en Antecedentes' : archiveLabel;
+      status.textContent = !active ? '' : visible === 0 ? 'Sin coincidencias en este directorio.'
+        : reference !== undefined ? 'Obra ' + requested + ' encontrada'
+        : visible === 1 ? '1 cliente con coincidencias' : visible + ' clientes con coincidencias';
     }
 
     query.addEventListener('input', update);
@@ -101,11 +136,30 @@ const columnLabel = !filter && extra > 0 ? 'Clientes con más obras' : 'Cliente 
     });
     form.addEventListener('submit', event => {
       event.preventDefault();
-      if (searching) results.querySelector<HTMLAnchorElement>('li[data-client-key]:not([hidden]) a')?.focus();
+      if (searching) location.assign(archive.href);
     });
+    function revealClient() {
+      const target = rows.find(row => '#' + row.allWorks.id === location.hash);
+      if (!target) return;
+      if (target.row.hidden) {
+        query.value = '';
+        update();
+      }
+      const group = target.row.closest('details');
+      if (group) group.open = true;
+      target.allWorks.focus({ preventScroll: true });
+      target.allWorks.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
     form.hidden = false;
+    const saved = history.state?.clientDirectoryQuery;
+    if (!query.value && typeof saved === 'string') query.value = saved;
     update();
+    revealClient();
     window.addEventListener('pageshow', update);
+    window.addEventListener('hashchange', revealClient);
+    window.addEventListener('pagehide', () => {
+      history.replaceState({ ...history.state, clientDirectoryQuery: query.value }, '');
+    });
   }
 </script>
 <style>
@@ -138,6 +192,12 @@ const columnLabel = !filter && extra > 0 ? 'Clientes con más obras' : 'Cliente 
   small,.count {color:var(--ink-2);font-size:.9rem;font-variant-numeric:tabular-nums;line-height:1.4}
   .count {font-size:1.125rem;font-weight:600;color:var(--ink)}
   .client :global(svg),.archive :global(svg) {color:var(--red-text);flex:none}
+  .client[id] {scroll-margin-top:12px}
+  .client:target {background:var(--bg-2);border-inline-start:3px solid var(--red-text);padding-inline-start:7px}
+  .directory-list[data-filtering] .client:has(+ .client-match:not([hidden])) {border-bottom:0}
+  .client-match {display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--bg-2);color:var(--ink-2);font-size:.9375rem;line-height:1.35}
+  .client-match :global(svg) {flex:none;color:var(--red-text)}
+  .client-match:hover {text-decoration:underline;text-underline-offset:3px}
   .client:hover strong,summary:hover span {text-decoration:underline;text-underline-offset:4px}
   summary {cursor:pointer;list-style:none;padding:8px 2px}
   summary::-webkit-details-marker {display:none}

@@ -2,14 +2,22 @@ import type { APIContext } from 'astro';
 import type { Story } from '../components/proto/isoData';
 import { sectorSystemEvidence } from '../components/proto/sectorSystemEvidence';
 import { NAV_SECTORS, NAV_SERVICES, directoryCardId } from '../data/navigation';
-import { matchesServiceReference, serviceOverview } from '../components/proto/serviceReference';
-import { pageCaseCandidates, sectorReference } from '../components/proto/caseSelection';
+import { matchesServiceReference, serviceDetailReference, serviceOverview } from '../components/proto/serviceReference';
+import { pageCaseCandidates, sectorReference, showcaseCaseId } from '../components/proto/caseSelection';
+import { sectorCaseCollection } from '../components/proto/sectorCaseCollection';
+import { serviceCaseCollection, serviceCasesBySector, serviceSectorWorkId } from '../components/proto/serviceCaseCollection';
 import { sectorSystemTask } from '../data/propuesta/sector-integration';
 import { sectorJourney, serviceJourney } from '../data/propuesta/recorrido';
 import { wineryContactParams, wineryZoneForCase, wineryZones } from '../data/propuesta/wineryZones';
 import { miningRadioHref, provisionDestination, sectorSystemAnchor } from '../data/propuesta/workScenes';
 import { contactLink } from './contactEntry';
 import { publicDespiecePath } from './despieceRoutes';
+import { publicCaseFor } from '../components/proto/casePresentation';
+import { carriedCatalogCaseJourney } from '../components/proto/catalogCaseJourney';
+
+function isDocumentationSample(story: Story | undefined, origin: string | null) {
+  return origin === 'muestra-documental' && story?.id === 3102 && Boolean(publicCaseFor(story));
+}
 
 /** The caller's query identifies a journey only when the catalogue links that task to this work. */
 export function caseJourney(story: Story, params: URLSearchParams, stories: Story[]) {
@@ -23,6 +31,13 @@ export function caseJourney(story: Story, params: URLSearchParams, stories: Stor
 
   const code = params.get('sistema') || '';
   const origin = params.get('desde');
+  if (isDocumentationSample(story, origin)) {
+    return {
+      href: '/documentacion#muestra-de-obra',
+      label: 'Volver a la muestra de documentación',
+      contact: new URLSearchParams({ desde: 'muestra-documental' }),
+    };
+  }
   if (origin === 'ejemplo-mineria' && sectorSystemEvidence(stories, 'industria', '103').story?.id === id) {
     return {
       href: miningRadioHref(params.get('via') === 'inicio'),
@@ -31,6 +46,39 @@ export function caseJourney(story: Story, params: URLSearchParams, stories: Stor
     };
   }
 
+  const detailSector = params.get('sector') || '';
+  if (origin === 'obras-por-sector') {
+    const service = NAV_SERVICES.find(entry => entry.code === code);
+    if (!service || !detailSector) return;
+    const { own, rankedCases } = serviceCaseCollection(stories, code);
+    const row = serviceCasesBySector(own, rankedCases).find(entry => entry.slug === detailSector);
+    if (!row || row.reference?.id !== id) return;
+    return {
+      href: service.href + '#' + serviceSectorWorkId(row.slug),
+      label: 'Dónde lo hicimos · ' + row.name,
+      contact: new URLSearchParams({ desde: origin, sistema: code, sector: row.slug }),
+    };
+  }
+  if (origin === 'obras-realizadas' || origin === 'referencia-ficha') {
+    const service = NAV_SERVICES.find(entry => entry.code === code);
+    const sector = NAV_SECTORS.find(entry => entry.slug === detailSector && entry.href.startsWith('/sectores/'));
+    if (Boolean(code) === Boolean(detailSector)) return;
+    const source = service || sector;
+    if (!source) return;
+    const cover = origin === 'referencia-ficha';
+    if (cover) {
+      const reference = service ? serviceDetailReference(stories, code) : sectorCaseCollection(stories, detailSector).reference;
+      if (reference?.id !== id) return;
+    } else {
+      const { selectedCases } = service ? serviceCaseCollection(stories, code) : sectorCaseCollection(stories, detailSector);
+      if (!selectedCases.some(({ pub }) => pub.id === id)) return;
+    }
+    return {
+      href: source.href + '#' + (cover ? 'obra-de-referencia' : showcaseCaseId(id)),
+      label: (cover ? 'Obra de referencia' : 'Obras realizadas') + ' · ' + source.name,
+      contact: new URLSearchParams({ desde: origin, ...(service ? { sistema: code } : { sector: detailSector }) }),
+    };
+  }
   if (origin === 'directorio' || origin === 'inicio') {
     const slug = params.get('sector');
     const entry = slug ? NAV_SECTORS.find(sector => sector.slug === slug) : NAV_SERVICES.find(service => service.code === code);
@@ -72,19 +120,23 @@ export function caseJourney(story: Story, params: URLSearchParams, stories: Stor
   const service = serviceJourney[code];
   if (!service || !Object.prototype.hasOwnProperty.call(service.groups, group) || service.groups[group]?.reference?.id !== id) return;
   const destination = provisionDestination(code, group);
+  const fromCatalog = params.get('via') === 'catalogo';
+  const provisionQuery = fromCatalog ? '?' + new URLSearchParams({ via: 'catalogo', prestacion: group }) : '';
   return {
-    href: `/servicios/${code}#${destination.id}`,
+    href: `/servicios/${code}${provisionQuery}#${destination.id}`,
     label: service.name + ' · ' + destination.label,
-    contact: new URLSearchParams({ desde: 'servicio', sistema: code, grupo: group }),
+    contact: new URLSearchParams({ desde: 'servicio', sistema: code, grupo: group, ...(fromCatalog ? { via: 'catalogo' } : {}) }),
   };
 }
 
 /** Link only to the sector registered for this public work. */
-export function sectorWorkLink(story: Story) {
+export function sectorWorkLink(story: Story, archive?: URLSearchParams) {
   const entry = NAV_SECTORS.find(sector => sector.slug === story.sectorSlug);
   if (!entry) return;
 
-  const source = new URLSearchParams({ desde: 'obra', antecedente: String(story.id) });
+  const source = new URLSearchParams(archive);
+  source.set('desde', 'obra');
+  source.set('antecedente', String(story.id));
   const anchor = entry.href.startsWith('/sectores/')
     ? entry.slug === 'bodegas' ? '#sistemas' : '#integracion'
     : '#provision';
@@ -100,7 +152,16 @@ export function sectorWorkEnquiry(slug: string, query: URLSearchParams, stories:
   const id = query.get('antecedente');
   if (!id || !/^\d{1,8}$/.test(id)) return;
   const story = stories.find(item => item.sectorSlug === slug && String(item.id) === id);
-  return story && sectorWorkLink(story);
+  if (!story) return;
+  const archive = carriedCatalogCaseJourney(story, query, stories);
+  const link = sectorWorkLink(story, archive?.contact);
+  return link && { ...link, archive };
+}
+
+/** Return to a verified archive selection from any step that carries it. */
+export function pageArchiveLink({ locals }: Pick<APIContext, 'locals'>) {
+  return locals.archiveReturnHref || locals.serviceWorkEnquiry?.archive?.href ||
+    locals.sectorWorkEnquiry?.archive?.href || '/antecedentes';
 }
 
 /** Render the same work, task or explicitly chosen winery zone in all contact links. */
@@ -123,19 +184,24 @@ export function pageContactLink({ url: from, locals }: Pick<APIContext, 'url' | 
     ? new URLSearchParams({
         sistema: enquiry.code,
         antecedente: String(enquiry.id),
-        ...(enquiry.group ? { grupo: enquiry.group } : { desde: 'obra' }),
+        desde: 'obra',
+        ...(enquiry.group ? { grupo: enquiry.group } : {}),
       })
     : zone ? wineryContactParams(zone) : sectorEnquiry?.contact ?? (journey && journey.contact);
   params?.forEach((value, key) => target.searchParams.set(key, value));
+  enquiry?.archive?.contact.forEach((value, key) => target.searchParams.set(key, value));
   return contactLink(from.pathname, target.pathname + target.search);
 }
 
 /** The page restores only a selection available in its current catalogue. */
-export function contactPanelReturn(from: string, params: URLSearchParams, work?: Story) {
+export function contactPanelReturn(from: string, params: URLSearchParams, work?: Story, archive?: URLSearchParams) {
   const source = params.get('desde');
+  if (from === '/documentacion' && params.get('intent') === 'documentacion' && isDocumentationSample(work, source)) {
+    return { href: '/documentacion#dossier', label: 'Volver a la solicitud de dossier' };
+  }
   if (source === 'obra' && work) {
     const sector = NAV_SECTORS.find(item => item.href === from && item.slug === params.get('sector'));
-    const enquiry = sector && work.sectorSlug === sector.slug ? sectorWorkLink(work) : undefined;
+    const enquiry = sector && work.sectorSlug === sector.slug ? sectorWorkLink(work, archive) : undefined;
     if (enquiry) return { href: enquiry.href, label: 'Volver al sector' };
   }
 
@@ -147,22 +213,25 @@ export function contactPanelReturn(from: string, params: URLSearchParams, work?:
     if (zone) return { href: from + '?zona=' + zone.key + '#integracion', label: 'Volver a la zona' };
   }
 
-  if (source === 'obra' && from === '/servicios/' + code && work?.serviceCodes.includes(code)) {
-    const query = new URLSearchParams({ desde: 'obra', antecedente: String(work.id) });
-    return { href: from + '?' + query + '#provision', label: 'Volver al servicio' };
-  }
-
-  if (source === 'prestacion' && from === '/servicios/' + code) {
-    const group = params.get('grupo')?.trim();
-    if (!group || group.length > 160) return;
+  if (from === '/servicios/' + code && (source === 'obra' || source === 'prestacion')) {
+    if (source === 'obra' && !work?.serviceCodes.includes(code)) return;
+    const group = params.get('grupo')?.trim() || '';
+    if (source === 'prestacion' && (!group || group.length > 160)) return;
     const groups = serviceJourney[code]!.groups;
     const knownGroup = Object.prototype.hasOwnProperty.call(groups, group);
     const reference = knownGroup ? groups[group]?.reference : undefined;
-    const query = work && reference && matchesServiceReference(work, reference)
-      ? new URLSearchParams({ desde: 'obra', grupo: group, antecedente: String(work.id) })
-      : new URLSearchParams({ prestacion: group });
-    const anchor = knownGroup ? provisionDestination(code, group).id : 'provision';
-    return { href: from + '?' + query + '#' + anchor, label: 'Volver a la prestación' };
+    const relatedWork = work && reference && matchesServiceReference(work, reference) ? work : undefined;
+    const originWork = source === 'obra' ? work : relatedWork;
+    const query = originWork ? new URLSearchParams(archive) : new URLSearchParams({ prestacion: group });
+    if (originWork) {
+      query.set('desde', 'obra');
+      query.set('antecedente', String(originWork.id));
+      if (relatedWork) query.set('grupo', group);
+    }
+    if (params.get('via') === 'catalogo') query.set('via', 'catalogo');
+    const returnToGroup = source === 'prestacion' || Boolean(relatedWork);
+    const anchor = knownGroup && returnToGroup ? provisionDestination(code, group).id : 'provision';
+    return { href: from + '?' + query + '#' + anchor, label: returnToGroup ? 'Volver a la prestación' : 'Volver al servicio' };
   }
 
   if (source !== 'sistema') return;

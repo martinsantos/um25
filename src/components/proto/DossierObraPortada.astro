@@ -3,10 +3,10 @@ import { ClipboardCheck, FileText, Map, Network } from 'lucide-astro';
 import { publicCaseFor } from './casePresentation';
 import type { Story } from './isoData';
 
-interface Props { story?: Story; lang?: 'es' | 'en'; headingLevel?: 3 | 4 }
+interface Props { story?: Story; lang?: 'es' | 'en'; headingLevel?: 2 | 3 | 4 }
 const { story, lang = 'es', headingLevel = 4 } = Astro.props;
-const Title = headingLevel === 3 ? 'h3' : 'h4';
-const SectionTitle = headingLevel === 3 ? 'h4' : 'h5';
+const headings = { 2: ['h2', 'h3'], 3: ['h3', 'h4'], 4: ['h4', 'h5'] } as const;
+const [Title, SectionTitle] = headings[headingLevel];
 const caso = story?.id === 3102 ? publicCaseFor(story) : undefined;
 const t = (es: string, en: string) => lang === 'en' ? en : es;
 const labels: Record<string, string> = {
@@ -20,7 +20,9 @@ const labels: Record<string, string> = {
   <header class="dossier-obra__cabecera">
     <p class="dossier-obra__rotulo"><FileText size={18} stroke-width={1.6} aria-hidden="true" /> {caso ? t('Muestra de obra', 'Project example') : t('Ejemplo de entrega', 'Handover example')}</p>
     <Title class="dossier-obra__titulo">{caso ? 'Hospital General Las Heras' : t('Una instalación de cableado', 'A cabling installation')}</Title>
-    {caso && <p class="dossier-obra__meta">{['Tupungato, Mendoza', story?.year, `UM-${caso.id}`].filter(Boolean).join(' · ')}</p>}
+    {caso && <p class="dossier-obra__meta">
+      {['Tupungato, Mendoza', story?.year].filter(Boolean).join(' · ')} · <span>UM-{caso.id}</span>
+    </p>}
   </header>
 
   <section class="dossier-obra__paso">
@@ -85,6 +87,7 @@ const labels: Record<string, string> = {
     text-wrap: balance;
   }
   .dossier-obra__meta { margin-top: 4px; color: var(--empresa-muted); }
+  .dossier-obra__meta span { white-space: nowrap; }
   .dossier-obra__paso {
     display: grid;
     grid-template-columns: 23px minmax(0, 1fr);
@@ -137,4 +140,16 @@ const labels: Record<string, string> = {
     line-height: 1.3;
   }
   .dossier-obra__referencia + .dossier-obra__paso { border-top: 0; }
+  @media (max-width: 480px) {
+    .dossier-obra__inventario { grid-template-columns: 1fr; gap: 0; }
+    .dossier-obra__inventario > div {
+      display: grid;
+      grid-template-columns: 4.5rem minmax(0, 1fr);
+      align-items: baseline;
+      gap: 8px;
+      padding-block: 8px;
+    }
+    .dossier-obra__inventario > div + div { border-top: 1px solid var(--empresa-line); }
+    .dossier-obra__inventario dd { font-size: 1.125rem; white-space: nowrap; }
+  }
 </style>
