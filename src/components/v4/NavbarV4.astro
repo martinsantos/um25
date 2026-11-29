@@ -332,7 +332,8 @@ const mobileCatalogs = {
     flex-wrap: wrap;
     min-width: 0;
     align-items: center;
-    align-content: center;
+    /* El área activa debe llegar hasta el panel desplegable. */
+    align-content: stretch;
     justify-content: flex-end;
     gap: 2px;
     margin-left: auto;
@@ -1258,16 +1259,27 @@ const mobileCatalogs = {
     type Mega = (typeof megas)[number];
     let activeMega: Mega | undefined;
     let pointerPreview = false;
+    let pointerTimer: number | undefined;
     function showMega(mega: Mega, visible: boolean) {
       mega.container.classList.toggle('is-open', visible);
       mega.toggle.setAttribute('aria-expanded', String(visible));
       mega.panel.inert = !visible;
     }
     function selectMega(mega?: Mega, preview = false) {
+      window.clearTimeout(pointerTimer);
       if (activeMega && activeMega !== mega) showMega(activeMega, false);
       activeMega = mega;
       pointerPreview = preview;
       if (mega) showMega(mega, true);
+    }
+    function movePreview(mega?: Mega) {
+      window.clearTimeout(pointerTimer);
+      // Da tiempo para cruzar en diagonal de la cabecera al panel.
+      pointerTimer = window.setTimeout(() => {
+        if (pointerPreview && !activeMega?.panel.contains(document.activeElement)) {
+          selectMega(mega, Boolean(mega));
+        }
+      }, 220);
     }
     megas.forEach(mega => {
       const { container, toggle, panel } = mega;
@@ -1288,15 +1300,14 @@ const mobileCatalogs = {
         }
       });
       container.addEventListener('pointerenter', event => {
-        if (event.pointerType !== 'mouse' || activeMega === mega) return;
-        if (!activeMega || (pointerPreview && !activeMega.panel.contains(document.activeElement))) {
-          selectMega(mega, true);
-        }
+        if (event.pointerType !== 'mouse') return;
+        window.clearTimeout(pointerTimer);
+        if (activeMega === mega) return;
+        if (!activeMega) selectMega(mega, true);
+        else if (pointerPreview && !activeMega.panel.contains(document.activeElement)) movePreview(mega);
       });
       container.addEventListener('pointerleave', event => {
-        if (event.pointerType === 'mouse' && activeMega === mega && pointerPreview && !panel.contains(document.activeElement)) {
-          selectMega();
-        }
+        if (event.pointerType === 'mouse' && pointerPreview) movePreview();
       });
     });
     document.addEventListener('keydown', (event) => {

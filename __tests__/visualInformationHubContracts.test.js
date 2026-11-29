@@ -697,6 +697,14 @@ describe('Information hub visual contracts', () => {
 });
 
 describe('mega-menú de escritorio', () => {
+  test('el área activa del disparador llega hasta el panel', () => {
+    const navbar = read('src/components/v4/NavbarV4.astro');
+
+    expect(cssBlock(navbar, '.um-ops-nav')).toMatch(/align-content:\s*stretch;/);
+    expect(cssBlock(navbar, '.um-ops-mega')).toMatch(/align-self:\s*stretch;/);
+    expect(cssBlock(navbar, '.um-ops-mega__panel')).toMatch(/top:\s*100%;/);
+  });
+
   test('el ítem no se posiciona: el panel se ancla al ancho completo del header', () => {
     const navbar = read('src/components/v4/NavbarV4.astro');
     const itemRules = [...navbar.matchAll(/\n\s*\.um-ops-mega\s*\{([^}]*)\}/g)].map((m) => m[1]);
