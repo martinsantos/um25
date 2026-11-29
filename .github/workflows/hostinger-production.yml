@@ -199,16 +199,17 @@ jobs:
             installed=$(du -sc -B1 dist node_modules package.json package-lock.json | awk 'END {print $1}')
             backup_floor=$((10 * 1024**3 + size + installed))
             if (( backup_floor > required )); then required=$backup_floor; fi
+            retirement_floor=$((10 * 1024**3))
             ops=scripts/ops/hostinger-migration
             program="$RUNNER_TEMP/prune-navegacion-20261129-archive.py"
             sed '/^if __name__ == /,$d' "$ops/prune-reviewed-migration.py" > "$program"
             sed '/^if __name__==/,$d' "$ops/prune-20261115-equipment-packages.py" >> "$program"
             cat "$ops/prune-navegacion-20261129-archive.py" >> "$program"
-            result=$(ssh "${opts[@]}" root@179.198.115.115 "python3 -B - inspect $required" < "$program")
+            result=$(ssh "${opts[@]}" root@179.198.115.115 "python3 -B - inspect $retirement_floor" < "$program")
             printf '%s\n' "$result"
             snapshot=$(jq -er '.snapshot_sha256' <<< "$result")
             [[ "$snapshot" =~ ^[0-9a-f]{64}$ ]]
-            ssh "${opts[@]}" root@179.198.115.115 "env GITHUB_ACTIONS=true python3 -B - apply $required $snapshot" < "$program"
+            ssh "${opts[@]}" root@179.198.115.115 "env GITHUB_ACTIONS=true python3 -B - apply $retirement_floor $snapshot" < "$program"
             available=$(ssh "${opts[@]}" root@179.198.115.115 "df -B1 --output=avail /srv | tail -n 1" | tr -d '[:space:]')
             [[ "$available" =~ ^[0-9]+$ ]]
           fi
