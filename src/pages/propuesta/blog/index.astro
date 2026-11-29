@@ -40,6 +40,7 @@ if (!unavailable && pagina > paginas) {
 const listingPath = enlace(pagina);
 const canonicalPath = search ? blogListingHref(1, categoria) : route.canonicalPath || '/blog';
 const primeraPagina = pagina === 1 && !categoria && !search;
+if (!primeraPagina) Astro.locals.blogReturnHref = listingPath + resultsAnchor;
 const obras = primeraPagina && posts.length ? portadaCases((await loadStories()).stories, 'blog') : [];
 const topics = primeraPagina && posts.length > 0 ? publishableServiceHubs() : [];
 const showTopics = topics.length > 0;

@@ -27,9 +27,10 @@ const ICONS: Record<(typeof APP_TABS)[number]['icon'], string> = {
     const target = tabHref[tab.href] || tab.href;
     const current = navigationCurrent(target, currentPath);
     const contact = tab.href === '/contacto';
+    const archive = tab.href === '/antecedentes';
     const href = contact ? pageContactLink(Astro, routes.contact)
-      : tab.href === '/antecedentes' ? pageArchiveLink(Astro) : directoryReturnHref(target, currentPath);
-    return <a data-contact-follow={contact || undefined} href={href} class:list={['um-tabbar__item', { 'is-active': Boolean(current) }]} aria-current={current}>
+      : archive ? pageArchiveLink(Astro) : directoryReturnHref(target, currentPath);
+    return <a data-contact-follow={contact || undefined} data-archive-navigation={archive || undefined} href={href} class:list={['um-tabbar__item', { 'is-active': Boolean(current) }]} aria-current={current}>
       <svg viewBox="0 0 24 24" aria-hidden="true" set:html={ICONS[tab.icon]} />
       <span>{tabLabel[tab.href] || tab.label}</span>
     </a>
