@@ -170,6 +170,31 @@ jobs:
             available=$(ssh "${opts[@]}" root@179.198.115.115 "df -B1 --output=avail /srv | tail -n 1" | tr -d '[:space:]')
             [[ "$available" =~ ^[0-9]+$ ]]
           fi
+          if [[ "$PREVIOUS_MASTER" == '11efebe62dc325a9f9bd292498e300f17b371a34' ]]; then
+            installed=$(du -sc -B1 dist node_modules package.json package-lock.json | awk 'END {print $1}')
+            backup_floor=$((10 * 1024**3 + size + installed))
+            if (( backup_floor > required )); then required=$backup_floor; fi
+            ops=scripts/ops/hostinger-migration
+            program="$ops/share-menu-20261129.py"
+            after_sharing_floor=$((required - 2120663040))
+            remote_command=$(python3 "$program" command "$after_sharing_floor")
+            receipt="$RUNNER_TEMP/umsa-menu-20261129-sharing.jsonl"
+            ssh "${opts[@]}" -o ServerAliveInterval=30 root@179.198.115.115 "$remote_command" < "$program" | tee "$receipt"
+            python3 "$program" verify "$after_sharing_floor" < "$receipt"
+            available=$(ssh "${opts[@]}" root@179.198.115.115 "df -B1 --output=avail /srv | tail -n 1" | tr -d '[:space:]')
+            [[ "$available" =~ ^[0-9]+$ ]]
+            program="$RUNNER_TEMP/prune-menu-20261129-archive.py"
+            sed '/^if __name__ == /,$d' "$ops/prune-reviewed-migration.py" > "$program"
+            sed '/^if __name__==/,$d' "$ops/prune-20261115-equipment-packages.py" >> "$program"
+            cat "$ops/prune-menu-20261129-archive.py" >> "$program"
+            result=$(ssh "${opts[@]}" root@179.198.115.115 "python3 -B - inspect $required" < "$program")
+            printf '%s\n' "$result"
+            snapshot=$(jq -er '.snapshot_sha256' <<< "$result")
+            [[ "$snapshot" =~ ^[0-9a-f]{64}$ ]]
+            ssh "${opts[@]}" root@179.198.115.115 "env GITHUB_ACTIONS=true python3 -B - apply $required $snapshot" < "$program"
+            available=$(ssh "${opts[@]}" root@179.198.115.115 "df -B1 --output=avail /srv | tail -n 1" | tr -d '[:space:]')
+            [[ "$available" =~ ^[0-9]+$ ]]
+          fi
           case "$PREVIOUS_MASTER" in
             5db725a2f8af15564cb355b2d0f557d4118f03db)
               retirement=prune-pr728-transports.py
