@@ -1,5 +1,5 @@
 import { archiveIdentity } from '../src/components/proto/casePresentation';
-import { caseContextQuery, catalogClientRecovery, catalogHref, catalogMatcher, catalogRecoveryOptions, catalogState, matchesCatalog, orderCatalog } from '../src/components/proto/catalogFilters';
+import { caseContextQuery, catalogClientRecovery, catalogHref, catalogMatcher, catalogNavigationHref, catalogRecoveryOptions, catalogState, matchesCatalog, orderCatalog } from '../src/components/proto/catalogFilters';
 import { catalogContext } from '../src/components/proto/catalogContext';
 import { clientsForStories } from '../src/components/proto/clientDirectory';
 
@@ -222,4 +222,12 @@ test('carries only a real catalogue card through an archive query and its result
   expect(catalogContext({ catalogo: 'en-services:102' }).origin?.href).toBe('/en/services#ficha-102');
   expect(catalogHref({ catalogo: 'sectores:https://example.invalid' })).toBe('/antecedentes');
   expect(catalogState(new URLSearchParams('catalogo=servicios%3A999')).catalogo).toBe('');
+});
+
+test('keeps active results and the expanded window in the archive navigation link', () => {
+  expect(catalogNavigationHref({}, 36)).toBe('/antecedentes');
+  expect(catalogNavigationHref({ service: '101', q: 'red', orden: 'recent' }, 72))
+    .toBe('/antecedentes?service=101&q=red&mostrar=72#obras-filtradas');
+  expect(catalogNavigationHref({ catalogo: 'sectores:bodegas' }, 36))
+    .toBe('/antecedentes?catalogo=sectores%3Abodegas#obras-filtradas');
 });

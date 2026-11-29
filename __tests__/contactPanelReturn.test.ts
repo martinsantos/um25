@@ -1,12 +1,20 @@
 import type { Story } from '../src/components/proto/isoData';
 import { journeyContext } from '../src/data/propuesta/recorrido';
-import { caseJourney, contactPanelReturn, pageContactLink, sectorWorkEnquiry } from '../src/lib/caseJourney';
+import { caseJourney, contactDetailReturn, contactPanelReturn, pageContactLink, sectorWorkEnquiry } from '../src/lib/caseJourney';
 import { serviceWorkEnquiry } from '../src/components/proto/serviceReference';
 import { datasheetSource } from '../src/utils/datasheets';
 
 jest.mock('../src/components/proto/isoData', () => ({}));
 
 describe('returning from a contextual enquiry', () => {
+  test('returns from global contact to a known public detail', () => {
+    expect(contactDetailReturn('/servicios/103', 'es')).toEqual({ href: '/servicios/103', label: 'Volver al servicio' });
+    expect(contactDetailReturn('/sectores/bodegas', 'es')).toEqual({ href: '/sectores/bodegas', label: 'Volver al sector' });
+    expect(contactDetailReturn('/seguridad-electronica', 'en')?.href).toBe('/seguridad-electronica');
+    expect(contactDetailReturn('/servicios/999', 'es')).toBeUndefined();
+    expect(contactDetailReturn('/antecedentes/3104', 'es')).toBeUndefined();
+  });
+
   test('carries only recognized winery zones through a technical sheet', () => {
     const query = (input: string) => datasheetSource(new URLSearchParams(input), '101').query.toString();
     expect(query('sector=bodegas&zona=nave')).toBe('sector=bodegas&zona=nave');

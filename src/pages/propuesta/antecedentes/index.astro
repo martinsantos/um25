@@ -19,7 +19,7 @@ import { loadStories, services, posterOf, SCENE_OF, type Story } from '../../../
 import { SECTORS } from '../../../data/cine/scenes';
 import { catalogImageSizes } from '../../../components/proto/catalogImageSizes';
 import { catalogContext } from '../../../components/proto/catalogContext';
-import { caseContextQuery, catalogBatch, catalogWindow, catalogNextHref, toggleCatalogHref, clientKey, catalogCount, catalogResultAction, catalogPeriods, catalogPeriodLabel, catalogEmptyMessage, catalogRecoveryOptions, catalogCriteria, catalogHref, catalogState, catalogMatcher, orderCatalog, showCatalogHighlights } from '../../../components/proto/catalogFilters';
+import { caseContextQuery, catalogBatch, catalogWindow, catalogNavigationHref, catalogNextHref, toggleCatalogHref, clientKey, catalogCount, catalogResultAction, catalogPeriods, catalogPeriodLabel, catalogEmptyMessage, catalogRecoveryOptions, catalogCriteria, catalogHref, catalogState, catalogMatcher, orderCatalog, showCatalogHighlights } from '../../../components/proto/catalogFilters';
 
 export const prerender = false;
 const { stories: sourceStories } = await loadStories();
@@ -31,6 +31,7 @@ const stories = orderCatalog(records, estado.orden, Boolean(estado.sector || est
 const total = stories.length;
 const INICIAL = catalogWindow(Astro.url.searchParams.get('mostrar'), total);
 const caseQuery = caseContextQuery(estado, INICIAL);
+Astro.locals.archiveReturnHref = catalogNavigationHref(estado, INICIAL);
 // La misma regla que el guion del muro: cada lente cuenta dentro de lo que filtran las otras.
 const matchCatalog = catalogMatcher(estado);
 const cumple = (c: Story, salvo?: string) => matchCatalog(indexStory(c), salvo);
@@ -412,7 +413,7 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
       import { catalogImageSizes } from '../../../components/proto/catalogImageSizes';
       import { catalogContext } from '../../../components/proto/catalogContext';
       import { caseLinkReference } from '../../../lib/despieceRoutes';
-      import { caseContextQuery, catalogNextHref, catalogWindow, catalogWindowHref, toggleCatalogHref, clientKey, catalogCount, catalogResultAction, catalogPeriodLabel, catalogEmptyMessage, catalogRecoveryOptions, catalogCriteria, catalogHref, catalogState, catalogMatcher, orderCatalog, showCatalogHighlights } from '../../../components/proto/catalogFilters';
+      import { caseContextQuery, catalogNextHref, catalogWindow, catalogWindowHref, catalogNavigationHref, toggleCatalogHref, clientKey, catalogCount, catalogResultAction, catalogPeriodLabel, catalogEmptyMessage, catalogRecoveryOptions, catalogCriteria, catalogHref, catalogState, catalogMatcher, orderCatalog, showCatalogHighlights } from '../../../components/proto/catalogFilters';
       type Datos = { prefijo: string; fichas: { id: number; slug: string; cliente: string; titulo: string; reviewed?: boolean; documented?: boolean; sector: string; sectorSlug: string; servicios: string; anio: number; foto: string; busqueda: string; estado: string }[] };
       type Item = { id: number; href: string; reviewed?: boolean; documented?: boolean; sector: string; services: string[]; year: string; client: string; search: string; status: string; el?: HTMLElement; crear: (sizes: string) => HTMLElement };
       const root = document.querySelector<HTMLElement>('[data-muro]')!;
@@ -557,10 +558,16 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
       };
       const catalogHash = () => location.hash.startsWith('#resultado-um-') ? '' : location.hash;
       const archiveHref = () => catalogWindowHref(state, visibles);
+      const archiveNavigation = document.querySelectorAll<HTMLAnchorElement>('[data-archive-navigation]');
+      const syncArchiveNavigation = () => {
+        const href = catalogNavigationHref(state, visibles);
+        archiveNavigation.forEach(link => { link.href = href; });
+      };
       let renderedHref = archiveHref();
       let editingSearch = false;
       const writeHistory = (mode: 'push' | 'replace', hash = catalogHash()) => {
         const next = archiveHref() + hash;
+        syncArchiveNavigation();
         if (next === location.pathname + location.search + location.hash) return;
         const saved = { ...history.state };
         delete saved.catalogReturn;
@@ -676,6 +683,7 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
           return link;
         }));
         renderedHref = archiveHref();
+        syncArchiveNavigation();
         return true;
       };
       const commitFilters = (fallbackHash?: string, destinationHash?: string) => {
@@ -852,6 +860,7 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
         const params = new URLSearchParams(location.search);
         Object.assign(state, catalogState(params));
         visibles = catalogWindow(params.get('mostrar'), Number(root.dataset.total));
+        syncArchiveNavigation();
         syncFields();
         if (renderedHref === archiveHref() || await apply()) restoreAfterNavigation();
       });

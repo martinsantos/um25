@@ -20,7 +20,7 @@ import { loadStories, thumbOf } from '../proto/isoData';
 import { contactOrigin, contextualParams } from '../../lib/contactEntry';
 import { carriedCatalogCaseJourney } from '../proto/catalogCaseJourney';
 import { relatedCaseJourney } from '../proto/relatedCaseGroups';
-import { caseJourney, contactPanelReturn } from '../../lib/caseJourney';
+import { caseJourney, contactDetailReturn, contactPanelReturn } from '../../lib/caseJourney';
 import { budgetSelections } from '../../data/budgetBrief';
 import { datasheetSource } from '../../utils/datasheets';
 import { englishServiceOverviewHref, homeServiceHref } from '../../data/navigation';
@@ -104,19 +104,20 @@ const panelReturn = lang === 'es' ? contactPanelReturn(from, params, work, carri
 const documentationReturn = dossier && from === '/documentacion';
 const sampleDossier = documentationReturn && Boolean(panelReturn);
 const assessmentReturn = assessment && (from === '/' || from === '/en' || /^\/servicios\/10[1-8]$/.test(from));
+const detailReturn = contactDetailReturn(from, lang);
 const returnHref = panelReturn?.href || returnToWork || (sheetCode ? from + (sheetQuery ? '?' + sheetQuery : '')
   : fromInlineSheet ? from + '?ficha=' + requestedService + '#documentacion-de-obra'
   : documentationReturn ? '/documentacion#dossier'
   : fromHomeService ? homeServiceHref(requestedService)
   : fromEnglishService ? englishServiceOverviewHref(requestedService)
-  : assessmentReturn ? from + '#consulta-principal' : undefined);
+  : assessmentReturn ? from + '#consulta-principal' : detailReturn?.href);
 const returnLabel = panelReturn?.label || (returnToWork ? t('Volver a la obra', 'Return to the project')
   : sheetCode || fromInlineSheet ? t('Volver a la ficha técnica', 'Return to the technical sheet')
   : documentationReturn ? t('Volver a Documentación técnica', 'Return to technical documentation')
   : fromHomeService ? t('Volver a Servicios de Inicio', 'Return to services on the home page')
   : fromEnglishService ? 'Back to this service'
   : from === '/' || from === '/en' ? t('Volver a Inicio', 'Return to the home page')
-  : t('Volver al servicio', 'Return to the service'));
+  : detailReturn?.label || t('Volver al servicio', 'Return to the service'));
 const photo = work && /^\/images\/(?:photography|antecedentes)\//.test(work.image) ? thumbOf(work.image) : '';
 const dossierSubject = [t('Solicitud de dossier', 'Dossier request'), context?.subject].filter(Boolean).join(' · ');
 const subject = sampleDossier ? [dossierSubject, project].join(' · ')
@@ -193,6 +194,10 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
     <p>{t('Enviá tu consulta por email a', 'Email your enquiry to')} <a class="ctf__email" href={emailLink}>{emailRecipient}</a>.</p>
     {budget.length > 0 && <dl class="ctf__brief">{budget.map(item => <div><dt>{item.label}</dt><dd>{item.value}</dd></div>)}</dl>}
   </noscript>
+  {(returnHref || returnToResults) && <nav class="ctf__context-links" aria-label={t('Volver desde la consulta', 'Return from the enquiry')}>
+    {returnHref && <a class="ctf__return" href={returnHref}><span aria-hidden="true">←</span> {returnLabel}</a>}
+    {returnToResults && <a class="ctf__return" href={returnToResults.href}>{returnToResults.label}</a>}
+  </nav>}
   <form class="ctf__form" id="contactForm" method="post" action="/api/contact" novalidate>
     {(subject || budget.length > 0) && <div class="ctf__reference">
       {subject && <header class="ctf__context">
@@ -317,10 +322,6 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
     </div>}
     <button type="button" class="ctf__btn ctf__btn--ghost" data-ctf-again>{t('Enviar otra consulta', 'Send another enquiry')}</button>
   </section>
-  {(returnHref || returnToResults) && <nav class="ctf__context-links" aria-label={t('Volver desde la consulta', 'Return from the enquiry')}>
-    {returnHref && <a class="ctf__return" href={returnHref}><span aria-hidden="true">←</span> {returnLabel}</a>}
-    {returnToResults && <a class="ctf__return" href={returnToResults.href}>{returnToResults.label}</a>}
-  </nav>}
 </div>
 
 {withOffice && <ContactOffice lang={lang} emailLink={emailLink} address={emailRecipient} />}
@@ -610,7 +611,7 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
   .ctf__context { display:grid; grid-template-columns:minmax(0,1fr); align-items:center; gap:4px 12px; }
   .ctf__context:has(> img) { grid-template-columns:minmax(0,1fr) auto; }
   .ctf__context div { min-width:0; }
-  .ctf__context-links { display:flex; flex-wrap:wrap; gap:0 20px; margin-top:16px; border-top:1px solid var(--x-line); }
+  .ctf__context-links { display:flex; flex-wrap:wrap; gap:0 20px; margin-bottom:16px; border-bottom:1px solid var(--x-line); }
   .ctf__context small,.ctf__done-context small { display:block; margin-bottom:4px; color:var(--x-muted); font-size:.9375rem; }
   .ctf__context p { margin:4px 0 0; color:var(--x-text-2); font-size:1rem; line-height:1.4; }
   .ctf__return { display:inline-flex; align-items:center; gap:6px; min-height:44px; color:var(--x-text-2); text-decoration:underline; text-underline-offset:3px; }

@@ -209,6 +209,14 @@ export function pageContactLink({ url: from, locals }: Pick<APIContext, 'url' | 
   return contactLink(from.pathname, target.pathname + target.search);
 }
 
+/** The global contact entry from a detail page can return to that public page. */
+export function contactDetailReturn(from: string, lang: 'es' | 'en') {
+  const service = NAV_SERVICES.find(item => item.href === from);
+  if (service) return { href: service.href, label: lang === 'en' ? 'Back to the service' : 'Volver al servicio' };
+  const sector = NAV_SECTORS.find(item => item.href === from);
+  return sector ? { href: sector.href, label: lang === 'en' ? 'Back to the sector' : 'Volver al sector' } : undefined;
+}
+
 /** The page restores only a selection available in its current catalogue. */
 export function contactPanelReturn(from: string, params: URLSearchParams, work?: Story, archive?: URLSearchParams) {
   const source = params.get('desde');
