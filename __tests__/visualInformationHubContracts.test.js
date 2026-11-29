@@ -329,7 +329,7 @@ describe('Information hub visual contracts', () => {
     const blogSingle = read('src/pages/blog/[slug].astro');
     const toc = read('src/components/blog/BlogTOC.astro');
     const layoutIndex = blogSingle.indexOf("class:list={['bp-layout'");
-    const tocIndex = blogSingle.indexOf('<BlogTOC headings={headings} />');
+    const tocIndex = blogSingle.indexOf('<BlogTOC headings={headings}');
     const proseIndex = blogSingle.indexOf('class="prose"');
     const header = blogSingle.slice(blogSingle.indexOf('<header class="bp-head'), blogSingle.indexOf('</header>'));
 

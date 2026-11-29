@@ -7,6 +7,7 @@ import { publicCaseFor } from './casePresentation';
 
 export type SelectedCase = { caso: Caso; pub: Story };
 export const showcaseCaseId = (id: number) => 'obra-realizada-' + id;
+export const additionalCaseId = (id: number) => 'otro-proyecto-' + id;
 
 export const projectMediaKey = (image: string) => image.replace(/-(?:480|960|1600)\.(?:webp|avif|jpg)$/, '').replace(/\.(?:webp|avif|jpg)$/, '');
 export const isCaseBoilerplate = (text: string) => /^Para .+Solución implementada por el equipo de ingeniería de Última Milla\.?$/i.test(text.trim());
@@ -79,6 +80,14 @@ export function remainingCaseProjects(candidates: Story[], selected: SelectedCas
     if (ids.has(s.id) || images.has(key)) return false;
     ids.add(s.id); images.add(key); return true;
   });
+}
+
+export function additionalCaseProjects(own: Story[], ranked: Story[], selected: SelectedCase[]) {
+  const selectedIds = new Set(selected.map(({ pub }) => pub.id));
+  return {
+    documentedCases: own.filter(story => story.documentedScope && !selectedIds.has(story.id)),
+    moreCases: remainingCaseProjects(ranked.filter(story => !story.documentedScope), selected).slice(0, 8),
+  };
 }
 
 const genericTitle = /^(?:implementaci[oó]n de redes de datos y fibra [oó]ptica|desarrollo de software y digitalizaci[oó]n de procesos|soporte de infraestructura IT de alta disponibilidad|mantenimiento cr[ií]tico)/i;

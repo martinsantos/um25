@@ -3,7 +3,7 @@ import type { Story } from '../components/proto/isoData';
 import { sectorSystemEvidence } from '../components/proto/sectorSystemEvidence';
 import { NAV_SECTORS, NAV_SERVICES, directoryCardId, sectorFromServiceLink } from '../data/navigation';
 import { matchesServiceReference, serviceDetailReference, serviceOverview } from '../components/proto/serviceReference';
-import { pageCaseCandidates, sectorReference, showcaseCaseId } from '../components/proto/caseSelection';
+import { additionalCaseId, additionalCaseProjects, pageCaseCandidates, sectorReference, showcaseCaseId } from '../components/proto/caseSelection';
 import { sectorCaseCollection } from '../components/proto/sectorCaseCollection';
 import { serviceCaseCollection, serviceCasesBySector, serviceSectorWorkId } from '../components/proto/serviceCaseCollection';
 import { sectorSystemTask } from '../data/propuesta/sector-integration';
@@ -59,12 +59,25 @@ export function caseJourney(story: Story, params: URLSearchParams, stories: Stor
       contact: new URLSearchParams({ desde: origin, sistema: code, sector: row.slug }),
     };
   }
-  if (origin === 'obras-realizadas' || origin === 'referencia-ficha') {
+  if (origin === 'obras-realizadas' || origin === 'referencia-ficha' || origin === 'mas-proyectos') {
     const service = NAV_SERVICES.find(entry => entry.code === code);
     const sector = NAV_SECTORS.find(entry => entry.slug === detailSector && entry.href.startsWith('/sectores/'));
     if (Boolean(code) === Boolean(detailSector)) return;
     const source = service || sector;
     if (!source) return;
+    if (origin === 'mas-proyectos') {
+      if (code === '102') return;
+      const { own, rankedCases, selectedCases } = service
+        ? serviceCaseCollection(stories, code)
+        : sectorCaseCollection(stories, detailSector);
+      const { documentedCases, moreCases } = additionalCaseProjects(own, rankedCases, selectedCases);
+      if (!documentedCases.some(work => work.id === id) && !moreCases.some(work => work.id === id)) return;
+      return {
+        href: source.href + '#' + additionalCaseId(id),
+        label: 'Más proyectos · ' + source.name,
+        contact: new URLSearchParams({ desde: origin, ...(service ? { sistema: code } : { sector: detailSector }) }),
+      };
+    }
     const cover = origin === 'referencia-ficha';
     if (cover) {
       const reference = service ? serviceDetailReference(stories, code) : sectorCaseCollection(stories, detailSector).reference;

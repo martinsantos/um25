@@ -143,8 +143,11 @@ const neighborQuery = selection?.query || '';
 const prev = selection?.prev;
 const next = selection?.next;
 const related = relatedCaseGroups(c, stories);
-const relatedArchive = selection ? { id: c.id, ...selection } : relatedJourney?.archive;
-const relatedQuery = homeJourney?.relatedQuery || relatedCaseQuery(c, relatedArchive, sourceJourney?.contact);
+const relatedQuery = relatedJourney?.nextQuery || relatedCaseQuery(
+  c,
+  selection ? { id: c.id, ...selection } : undefined,
+  homeJourney?.contact || sourceJourney?.contact,
+);
 const photo = Boolean(c.image);
 const imageSet = variantes(c.image);
 const imageSrcset = srcsetDe(c.image);
@@ -179,6 +182,9 @@ const sections = [
   { show: showScene, id: "flujo", label: accessProject ? "Lectura de credencial" : "Cómo funciona" },
   { show: related.length > 0, id: "obras-relacionadas", label: "Obras relacionadas" },
 ].filter(section => section.show);
+const showClosing = sections.length > 0 || svcs.length > 0;
+const contactLabel = accessProject ? "Consultar por un acceso similar" :
+  showClosing ? "Consultar por una obra similar" : "Consultar por este trabajo";
 const ref = `UM-${c.id}`;
 const contactHref = pageContactLink(Astro, `/contacto?antecedente=${c.id}#formulario`);
 const introduction = caseDetail?.introduction || caseIntroduction(c.summary, pageTitle, c.client);
@@ -408,6 +414,12 @@ const seoTitle = caseSeo.title.includes(ref)
           letter-spacing: -0.025em;
         }
       }
+      @media (max-width: 600px) {
+        .hoja-cab { margin-top: 10px; }
+        .proyecto { padding-top: 16px; }
+        .proyecto .resumen { font-size: 1rem; line-height: 1.5; }
+        .project-identity .project-action { min-height: 48px; max-width: 100%; padding: 10px 14px; }
+      }
     </style>
   </head>
   <body class="hoja-trabajo">
@@ -433,17 +445,10 @@ const seoTitle = caseSeo.title.includes(ref)
                 <p class="resumen">{introduction}</p>
               </section>
             ) : <p class="resumen">{introduction}</p>)}
-            {sections.length > 0 && <a class="btn project-action" href={contactHref}>
-              {accessProject ? 'Consultar por un acceso similar' : 'Consultar por una obra similar'} <span aria-hidden="true">→</span>
-            </a>}
+            <a class="btn project-action" id={showClosing ? undefined : "contacto"} href={contactHref}>
+              {contactLabel} <span aria-hidden="true">→</span>
+            </a>
           </header>
-          {sections.length > 0 && (
-            <nav class="project-sections" aria-label="En esta obra">
-              <ul>{sections.map(({ id, label }) => (
-                <li><a href={`#${id}`}>{label}<ArrowDown size={15} aria-hidden="true" /></a></li>
-              ))}</ul>
-            </nav>
-          )}
           {photo && (
             <div class="project-visual">
               <figure class="obra">
@@ -459,6 +464,13 @@ const seoTitle = caseSeo.title.includes(ref)
                 />
               </figure>
             </div>
+          )}
+          {sections.length > 0 && (
+            <nav class="project-sections" aria-label="En esta obra">
+              <ul>{sections.map(({ id, label }) => (
+                <li><a href={`#${id}`}>{label}<ArrowDown size={15} aria-hidden="true" /></a></li>
+              ))}</ul>
+            </nav>
           )}
           {(c.sector || svcs.length > 0) && <dl class="tabla">
             {c.sector && <div>
@@ -511,27 +523,29 @@ const seoTitle = caseSeo.title.includes(ref)
       }
       <RelatedCases cover={c.image} groups={related} query={relatedQuery} serviceCodes={scope.partes.map(part => part.code)} />
       <div class="wrap">
-        <section id="contacto" class:list={["project-close", { "project-close--single": !svcs.length }]} aria-labelledby="consulta-obra">
-          <div>
-            <h2 id="consulta-obra">¿Tenés un proyecto similar?</h2>
-            <p>Contanos qué necesitás resolver. La consulta lleva la referencia <strong>{ref}</strong>.</p>
-            <a class="btn" href={contactHref}>Iniciar consulta <ArrowRight size={17} aria-hidden="true" /></a>
-          </div>
-          {svcs.length > 0 && (
-            <nav aria-labelledby="servicios-obra">
-              <h3 id="servicios-obra">Servicios de esta obra</h3>
-              <ul role="list">{svcs.map(service => (
-                <li><a href={service.href}>
-                  <span>
-                    <strong>{service.provision || service.name}</strong>
-                    {service.provision && <small>{service.name}</small>}
-                  </span>
-                  <ArrowUpRight size={16} aria-hidden="true" />
-                </a></li>
-              ))}</ul>
-            </nav>
-          )}
-        </section>
+        {showClosing && (
+          <section id="contacto" class:list={["project-close", { "project-close--single": !svcs.length }]} aria-labelledby="consulta-obra">
+            <div>
+              <h2 id="consulta-obra">¿Tenés un proyecto similar?</h2>
+              <p>Contanos qué necesitás resolver. La consulta lleva la referencia <strong>{ref}</strong>.</p>
+              <a class="btn" href={contactHref}>Iniciar consulta <ArrowRight size={17} aria-hidden="true" /></a>
+            </div>
+            {svcs.length > 0 && (
+              <nav aria-labelledby="servicios-obra">
+                <h3 id="servicios-obra">Servicios de esta obra</h3>
+                <ul role="list">{svcs.map(service => (
+                  <li><a href={service.href}>
+                    <span>
+                      <strong>{service.provision || service.name}</strong>
+                      {service.provision && <small>{service.name}</small>}
+                    </span>
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                  </a></li>
+                ))}</ul>
+              </nav>
+            )}
+          </section>
+        )}
         {selection && (
           <nav class="case-return" aria-label="Navegar los resultados">
             <div class="case-return__head">
