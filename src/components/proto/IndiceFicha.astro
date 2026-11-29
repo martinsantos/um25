@@ -20,10 +20,12 @@ const { links, class: className, label = 'En esta ficha' } = Astro.props;
   const index = document.querySelector<HTMLElement>('.indice-ficha');
   if (index) {
     const shell = document.querySelector<HTMLElement>('.um-ops-header');
+    const inner = index.querySelector<HTMLElement>('.indice-inner')!;
     const toggle = index.querySelector<HTMLButtonElement>('.indice-toggle')!;
     const list = index.querySelector('ul')!;
     const currentLabel = toggle.querySelector<HTMLElement>('[data-indice-actual]')!;
-    const compact = matchMedia('(max-width:1110px)');
+    const narrow = matchMedia('(max-width:1110px)');
+    const compact = () => index.hasAttribute('data-compact');
     const entries = [...list.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')].flatMap(link => {
       const section = document.getElementById(link.hash.slice(1));
       return section ? [{ link, section }] : [];
@@ -31,7 +33,7 @@ const { links, class: className, label = 'En esta ficha' } = Astro.props;
     const root = document.documentElement;
     function expand(open: boolean) {
       toggle.setAttribute('aria-expanded', String(open));
-      if (!open || !compact.matches) return;
+      if (!open || !compact()) return;
       const bounds = index!.getBoundingClientRect();
       const footer = document.querySelector<HTMLElement>('.um-tabbar')?.offsetHeight || 0;
       if (bounds.bottom + list.offsetHeight + footer <= innerHeight) return;
@@ -68,7 +70,30 @@ const { links, class: className, label = 'En esta ficha' } = Astro.props;
     function requestUpdate() {
       if (!frame) frame = requestAnimationFrame(updateSection);
     }
-    function measure() {
+    let measuredWidth = 0;
+    function updateMode(force: boolean) {
+      const width = inner.clientWidth;
+      if (!width || (!force && width === measuredWidth)) return;
+      measuredWidth = width;
+
+      let useCompact = narrow.matches;
+      if (!useCompact) {
+        // Measure the same links in their single-row style, including loaded fonts.
+        index!.setAttribute('data-measuring', '');
+        useCompact = list.getBoundingClientRect().width > width;
+        index!.removeAttribute('data-measuring');
+      }
+      if (useCompact === compact()) return;
+
+      const focused = document.activeElement;
+      index!.toggleAttribute('data-compact', useCompact);
+      expand(false);
+      if (useCompact && list.contains(focused)) toggle.focus({ preventScroll: true });
+      if (!useCompact && focused === toggle) (active || entries[0]?.link)?.focus({ preventScroll: true });
+    }
+
+    function measure(force = false) {
+      updateMode(force);
       const height = index!.offsetHeight;
       root.toggleAttribute('data-ficha-index', height > 0);
       if (!height) return;
@@ -81,11 +106,13 @@ const { links, class: className, label = 'En esta ficha' } = Astro.props;
     toggle.hidden = false;
     measure();
     if (typeof ResizeObserver !== 'undefined') {
-      const size = new ResizeObserver(measure);
-      size.observe(index);
+      const size = new ResizeObserver(() => measure());
+      size.observe(inner);
       if (shell) size.observe(shell);
     }
-    addEventListener('resize', measure);
+    addEventListener('resize', () => measure(true));
+    void document.fonts.ready.then(() => measure(true));
+    document.fonts.addEventListener('loadingdone', () => measure(true));
     addEventListener('scroll', requestUpdate, { passive: true });
     addEventListener('hashchange', requestUpdate);
     addEventListener('pageshow', event => {
@@ -106,7 +133,7 @@ const { links, class: className, label = 'En esta ficha' } = Astro.props;
 
     toggle.addEventListener('click', () => expand(!expanded()));
     index.addEventListener('keydown', event => {
-      if (event.key !== 'Escape' || !compact.matches || !expanded()) return;
+      if (event.key !== 'Escape' || !compact() || !expanded()) return;
       event.preventDefault();
       expand(false);
       toggle.focus();
@@ -120,13 +147,6 @@ const { links, class: className, label = 'En esta ficha' } = Astro.props;
     });
     document.addEventListener('click', event => {
       if (expanded() && event.target instanceof Node && !index.contains(event.target)) expand(false);
-    });
-    compact.addEventListener('change', () => {
-      if (compact.matches && list.contains(document.activeElement)) toggle.focus({ preventScroll: true });
-      else if (!compact.matches && document.activeElement === toggle) {
-        (active || entries[0]?.link)?.focus({ preventScroll: true });
-      }
-      expand(false);
     });
   }
 </script>
@@ -165,21 +185,26 @@ const { links, class: className, label = 'En esta ficha' } = Astro.props;
     .indice-ficha:not([data-enhanced]) li:nth-child(n+3) { border-top:1px solid var(--line,#44474b); }
     .indice-ficha:not([data-enhanced]) a { padding-block:7px; }
   }
-  @media(max-width:1110px) {
-    [data-enhanced] .indice-toggle {
-      width:100%; display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:10px;
-      padding-block:8px; min-height:var(--indice-toggle-height,46px); text-align:start; font-size:.9375rem; color:var(--ink-2,#b9bcbe);
-    }
-    .indice-toggle strong { justify-self:end; text-align:end; color:var(--ink,#f4f4f5); line-height:1.25; }
-    .indice-toggle[aria-expanded=true] svg { transform:rotate(180deg); }
-    [data-enhanced] .indice-toggle[aria-expanded=false] + ul { display:none; }
-    [data-enhanced] ul {
-      display:block; position:absolute; inset:100% 0 auto; overflow:auto; overscroll-behavior:contain;
-      max-height:calc(100dvh - var(--ficha-shell-height,var(--top-h,66px)) - var(--ficha-index-height,46px) - var(--um-tabbar-height,0px) - 16px);
-      padding:0; background:var(--bg-2,#101215); border:1px solid var(--line,#44474b); border-top:2px solid var(--red,var(--um-red,#dc2626));
-    }
-    [data-enhanced] li + li { border-top:1px solid var(--line,#44474b); }
-    [data-enhanced] li a { padding:8px 12px; }
-    [data-enhanced] a[aria-current] { box-shadow:inset 3px 0 var(--red,var(--um-red,#dc2626)); }
+  .indice-ficha[data-enhanced] ul { flex-wrap:nowrap; }
+  [data-compact] .indice-toggle {
+    width:100%; display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:10px;
+    padding-block:8px; min-height:var(--indice-toggle-height,46px); text-align:start; font-size:.9375rem; color:var(--ink-2,#b9bcbe);
   }
+  .indice-toggle strong { justify-self:end; text-align:end; color:var(--ink,#f4f4f5); line-height:1.25; }
+  .indice-toggle[aria-expanded=true] svg { transform:rotate(180deg); }
+  [data-compact]:not([data-measuring]) .indice-toggle[aria-expanded=false] + ul { display:none; }
+  [data-compact] ul {
+    display:block; position:absolute; inset:100% 0 auto auto; width:min(100%,32rem); overflow:auto; overscroll-behavior:contain;
+    max-height:calc(100dvh - var(--ficha-shell-height,var(--top-h,66px)) - var(--ficha-index-height,46px) - var(--um-tabbar-height,0px) - 16px);
+    padding:0; background:var(--bg-2,#101215); border:1px solid var(--line,#44474b); border-top:2px solid var(--red,var(--um-red,#dc2626));
+  }
+  [data-compact] li + li { border-top:1px solid var(--line,#44474b); }
+  [data-compact] li a { padding:8px 12px; }
+  [data-compact] a[aria-current] { box-shadow:inset 3px 0 var(--red,var(--um-red,#dc2626)); }
+  .indice-ficha[data-measuring] ul {
+    display:flex; position:absolute; inset:0 auto auto 0; width:max-content; max-height:none;
+    padding:2px 0; border:0; overflow:visible; white-space:nowrap;
+  }
+  [data-measuring] li + li { border:0; }
+  [data-measuring] li a { padding:0; }
 </style>

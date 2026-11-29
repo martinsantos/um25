@@ -1,11 +1,9 @@
 ---
 import { ArrowRight } from 'lucide-astro';
 import { contactLink } from '../../lib/contactEntry';
-import { homeWorkReturn } from './portadaCases';
 import { homeWorkContext } from './portadaCases';
-import { sinTitulo } from './isoData';
 import { anioObraArchivo, tituloObraArchivo } from './titulosArchivo';
-import { alcancesArchivo } from './alcancesArchivo';
+import { archiveScopeFor } from './alcancesArchivo';
 import PruebaProyecto from './PruebaProyecto.astro';
 import type { Caso } from './relato';
 
@@ -13,8 +11,7 @@ interface Props { obra: Caso; returnHref?: string }
 const { obra, returnHref } = Astro.props;
 const title = tituloObraArchivo(obra);
 const year = anioObraArchivo(obra);
-const scope = alcancesArchivo[obra.id];
-const description = scope?.description ?? sinTitulo(obra.texto, title, obra.cliente);
+const { description, functions, evidence } = archiveScopeFor(obra);
 const origin = returnHref ? homeWorkContext(Astro.url.searchParams) : undefined;
 const contact = new URLSearchParams({ archivo: String(obra.id), ...origin });
 ---
@@ -24,7 +21,10 @@ const contact = new URLSearchParams({ archivo: String(obra.id), ...origin });
     <h3>{title}</h3>
   </header>
   {description && <p class="alcance-archivo">{description}</p>}
-  {scope?.evidence && <PruebaProyecto items={scope.evidence} compact />}
+  {functions && <ul class="funciones" aria-label="Funciones del sistema">
+    {functions.map(item => <li>{item}</li>)}
+  </ul>}
+  {evidence && <PruebaProyecto items={evidence} compact />}
   <div class="acciones">
     <a class="consulta-archivo" href={contactLink(Astro.url.pathname, `/contacto?${contact}`)}
       aria-label={`Consultar por una obra similar a ${title}`}>
@@ -35,7 +35,7 @@ const contact = new URLSearchParams({ archivo: String(obra.id), ...origin });
 </article>
 <style>
   .obra-archivo {
-    display:grid; align-content:start; gap:12px; min-width:0;
+    display:flex; flex-direction:column; gap:12px; min-width:0;
     padding:16px clamp(12px,2vw,24px) 10px;
     border-top:1px solid var(--line);
     background:var(--bg-2);
@@ -47,7 +47,9 @@ const contact = new URLSearchParams({ archivo: String(obra.id), ...origin });
   h3 { margin-top:6px; font-size:clamp(1.22rem,1.7vw,1.55rem); line-height:1.16; text-wrap:pretty; }
   .alcance-archivo { max-width:65ch; line-height:1.52; }
   .obra-archivo :global(.prueba-proyecto) { padding-block:12px 0; }
-  .acciones { display:flex; flex-wrap:wrap; align-items:center; gap:0 18px; }
+  .funciones { list-style:none; margin:0; padding:0; }
+  .funciones li { border-top:1px solid var(--line); padding-block:7px; font-size:.9375rem; font-weight:550; }
+  .acciones { display:flex; flex-wrap:wrap; align-items:center; gap:0 18px; margin-top:auto; }
   .acciones a { display:inline-flex; align-items:center; min-height:44px; }
   .consulta-archivo { gap:8px; font-weight:600; }
   .consulta-archivo :global(svg) { flex:none; color:var(--red); }

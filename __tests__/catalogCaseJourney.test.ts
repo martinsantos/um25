@@ -94,6 +94,26 @@ test('a related work restores the verified service entry through contact', () =>
   expect(unrelatedEntry.contact.has('entradaObra')).toBe(false);
 });
 
+test('two related works preserve both return steps and the original search', () => {
+  const origin = work(3104);
+  const next = work(4104);
+  const last = work(4105);
+  const entries = [origin, next, last];
+  const archive = catalogCaseJourney(origin, new URLSearchParams('desde=archivo&q=UM+3104'), entries)!;
+  const firstQuery = relatedCaseQuery(origin, { id: origin.id, ...archive });
+  const firstStep = relatedCaseJourney(next, new URLSearchParams(firstQuery), entries)!;
+  const lastStep = relatedCaseJourney(last, new URLSearchParams(firstStep.nextQuery), entries)!;
+
+  expect(lastStep.href).toBe(next.href + firstQuery + '#obra-relacionada-4105');
+  expect(lastStep.archive?.href).toBe(archive.href);
+  expect(relatedCaseJourney(last, lastStep.contact, entries)).toEqual(lastStep);
+  expect(firstStep.href).toBe(origin.href + archive.query + '#obra-relacionada-4104');
+
+  const invalid = new URLSearchParams(firstStep.nextQuery);
+  invalid.set('obrasPrevias', '99999');
+  expect(relatedCaseJourney(last, invalid, entries)).toBeUndefined();
+});
+
 test('recommendations lead with the shared system and the sector group shows other clients', () => {
   const current = work(3104);
   const direct = work(4104, 2023);

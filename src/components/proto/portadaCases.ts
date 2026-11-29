@@ -308,6 +308,5 @@ export function homeProjectJourney(current: Story, input: URLSearchParams, stori
     href: onFeatured ? home : original.pathname + original.search + '#obras-relacionadas',
     label: onFeatured ? 'Volver a obras de Inicio' : 'Volver a la obra destacada',
     contact: onFeatured ? params : relatedParams,
-    relatedQuery: '?' + relatedParams.toString(),
   };
 }

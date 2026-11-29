@@ -7,7 +7,7 @@ export interface CasoDestacado {
   kicker: string;
   title: string;
   introduction: string;
-  scope: string[];
+  scope: Array<{ label: string; description: string }>;
   evidence: Array<{ value: string; label: string }>;
   parts: Parte[];
   sourceRefs: string[];
@@ -23,8 +23,8 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
     title: 'Detección de incendios en el balizamiento del aeropuerto',
     introduction: 'La detección de incendios se instaló y montó en el balizamiento principal, los sectores norte y sur y el área de Mantenimiento Central del aeropuerto.',
     scope: [
-      'Instalación y montaje de sistemas de detección de incendios.',
-      'Cobertura en balizamiento principal, norte, sur y Mantenimiento Central.',
+      { label: 'Detección', description: 'Instalamos y montamos el sistema con centrales, placas de red y detectores Notifier.' },
+      { label: 'Cobertura operativa', description: 'La intervención abarcó el balizamiento principal, los sectores norte y sur y Mantenimiento Central.' },
     ],
     evidence: [
       { value: '3', label: 'centrales Notifier NFS-320-SP' },
@@ -46,9 +46,8 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
     title: 'Cableado estructurado para la Casa de la Salud de la Mujer',
     introduction: 'El nuevo edificio de la Casa de la Salud de la Mujer contempla cableado Cat. 6 LSZH para datos y telefonía, racks murales y fibra monomodo.',
     scope: [
-      'Cableado estructurado para el nuevo edificio.',
-      'Puestos diferenciados para datos y telefonía.',
-      'Racks murales y tendido de fibra monomodo.',
+      { label: 'Puestos de datos y telefonía', description: 'Se especificó cableado Cat. 6 LSZH y puestos diferenciados para cada uso en el edificio nuevo.' },
+      { label: 'Distribución y fibra', description: 'El alcance incluye racks murales de 9U y tendido de fibra monomodo.' },
     ],
     evidence: [
       { value: '43', label: 'puestos de datos Cat. 6 LSZH' },
@@ -72,8 +71,8 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
     title: 'Tableros eléctricos para circuitos de informática',
     introduction: 'La remodelación de tableros eléctricos para informática en el Edificio II del Poder Judicial en San Martín incluye gabinetes IP65 y unidades auxiliares.',
     scope: [
-      'Armado de tableros eléctricos para circuitos de informática.',
-      'Gabinetes secundarios destinados a funciones auxiliares.',
+      { label: 'Alimentación de informática', description: 'Se armaron los tableros para los circuitos de informática del Edificio II en San Martín.' },
+      { label: 'Gabinetes auxiliares', description: 'La remodelación incluyó unidades secundarias para funciones auxiliares y un gabinete principal IP65.' },
     ],
     evidence: [
       { value: '8', label: 'tableros eléctricos' },
@@ -93,12 +92,11 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
     client: 'Kristich Desarrollos',
     kicker: 'Construcción · portería IP y CCTV',
     title: 'Portería IP y CCTV para el complejo DTP Marqués',
-    introduction: 'El complejo de departamentos DTP Marqués combina portería IP y CCTV con estaciones interiores, cámaras analógicas, switches PoE, grabación y UPS.',
+    introduction: 'En DTP Marqués integramos la portería de los departamentos y la videovigilancia del complejo, con grabación y respaldo eléctrico.',
     scope: [
-      'Sistema de portería IP para el complejo de departamentos.',
-      'CCTV con 13 cámaras analógicas y un DVR de 16 canales.',
-      'Cuatro switches PoE para alimentación de equipamiento.',
-      'Rack mural con canal de tensión y UPS.',
+      { label: 'Portería IP', description: 'Conectamos el frente de portería con las estaciones interiores del complejo.' },
+      { label: 'Videovigilancia', description: 'Instalamos cámaras analógicas y grabación en un DVR de 16 canales.' },
+      { label: 'Distribución y respaldo', description: 'La instalación incluyó switches PoE, rack mural, canal de tensión y UPS.' },
     ],
     evidence: [
       { value: '31', label: 'estaciones interiores' },
@@ -125,9 +123,8 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
     title: 'Cableado estructurado para el Hospital General Las Heras',
     introduction: 'En el Hospital General Las Heras, en Tupungato, el alcance de cableado de datos especifica Cat. 6 LSZH, puestos simples y dobles y racks de piso y murales.',
     scope: [
-      'Cableado estructurado para el hospital.',
-      'Puestos de datos Categoría 6 LSZH.',
-      'Racks de piso y racks murales.',
+      { label: 'Puestos de trabajo', description: 'El cableado de datos Cat. 6 LSZH distingue puestos simples y dobles.' },
+      { label: 'Distribución', description: 'El alcance combina un rack de piso de 40U con racks murales de 15U.' },
     ],
     evidence: [
       { value: '45', label: 'puestos simples de datos Cat. 6 LSZH' },
@@ -149,16 +146,16 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
     client: 'Headcomm S.A.',
     kicker: 'Comercio mayorista · datos y fibra óptica',
     title: 'Red de datos y fibra óptica para sucursales de Yaguar',
-    introduction: 'El alcance de las sucursales de Yaguar en Mendoza y San Juan combina 16 puestos de datos Cat. 6, fibra monomodo de 12 hilos entre racks y equipamiento de distribución.',
+    introduction: 'Para las sucursales de Yaguar en Mendoza y San Juan, integramos la red que conecta los puestos de trabajo y los equipos Wi-Fi.',
     scope: [
-      'Cableado Cat. 6 para 16 puestos de datos: 6 estándar y 10 destinados a puntos de acceso Wi-Fi (AP).',
-      'Tendido de fibra monomodo entre racks.',
-      'Instalación de rack mural, ODF y fusionado de fibra.',
+      { label: 'Puestos cableados y Wi-Fi', description: 'El tendido Cat. 6 separa los puestos estándar de los destinados a puntos de acceso Wi-Fi.' },
+      { label: 'Red entre racks', description: 'La fibra monomodo conecta los racks. El trabajo incluyó el distribuidor óptico (ODF) y la fusión de las fibras.' },
+      { label: 'Canalización y montaje', description: 'Instalamos la cañería secundaria y el rack mural con canal de tensión.' },
     ],
     evidence: [
       { value: '16', label: 'puestos de datos Cat. 6' },
       { value: '6', label: 'puestos estándar' },
-      { value: '10', label: 'puestos de datos destinados a AP' },
+      { value: '10', label: 'puestos para puntos de acceso Wi-Fi' },
       { value: '12 hilos', label: 'fibra monomodo entre racks' },
       { value: '12U', label: 'rack mural' },
     ],
@@ -179,9 +176,8 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
     title: 'Cableado y puestos de datos para el Hospital Uspallata',
     introduction: 'La red del Hospital Uspallata incluye puestos de datos Cat. 6 LSZH, canalización, cableado hacia los puestos de trabajo y un rack mural.',
     scope: [
-      'Puestos simples de datos Categoría 6 LSZH.',
-      'Canalización y cableado para puestos de trabajo.',
-      'Rack mural de 15U.',
+      { label: 'Puestos de trabajo', description: 'El cableado Cat. 6 LSZH llega a los puestos simples de datos por la canalización prevista.' },
+      { label: 'Distribución', description: 'La instalación reúne el cableado en un rack mural de 15U.' },
     ],
     evidence: [
       { value: '33', label: 'puestos de datos Cat. 6 LSZH' },
@@ -202,8 +198,8 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
     title: 'Redes de datos y tableros para el Hospital Perrupato',
     introduction: 'El proyecto del Hospital Perrupato reúne redes de datos y tableros eléctricos. El alcance de datos documenta puestos Cat. 6 LSZH simples y dobles.',
     scope: [
-      'Cableado estructurado y redes de datos para el Hospital Perrupato.',
-      'Tableros eléctricos.',
+      { label: 'Red de datos', description: 'El cableado estructurado Cat. 6 LSZH distingue puestos simples y dobles e incluye racks murales.' },
+      { label: 'Infraestructura eléctrica', description: 'El alcance relevado incluye tableros eléctricos para el hospital.' },
     ],
     evidence: [
       { value: '56', label: 'puestos simples Cat. 6 LSZH' },
@@ -225,9 +221,8 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
     title: 'Cámaras de seguridad para camarines y oficina de elaboración',
     introduction: 'En camarines y oficina de elaboración se colocaron cámaras de seguridad con UTP Cat. 6 interior y accesorios; las cámaras fueron provistas por Quilmes.',
     scope: [
-      'Colocación de cámaras en distintos sectores.',
-      'Camarines y oficina de elaboración.',
-      'Cableado UTP Cat. 6 interior y accesorios de conexión.',
+      { label: 'Videovigilancia', description: 'Instalamos las cámaras provistas por Quilmes en camarines y en la oficina de elaboración.' },
+      { label: 'Cableado y conexión', description: 'El trabajo incluyó el tendido de UTP Cat. 6 interior y los accesorios de conexión.' },
     ],
     evidence: [
       { value: '5', label: 'cámaras de seguridad' },
@@ -247,11 +242,10 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
     client: 'Aeropuertos Argentina 2000',
     kicker: 'Aeropuertos · control de acceso',
     title: 'Control de acceso para pañol y taller en el campo de vuelo',
-    introduction: 'El acceso perimetral a los activos de obra en el campo de vuelo incluye pañol y taller; la intervención contempla instalación, montaje, testeo, pruebas y control.',
+    introduction: 'Instalamos y probamos el control de acceso al pañol y al taller del campo de vuelo, donde se resguardaban los activos de obra.',
     scope: [
-      'Control de acceso perimetral para activos de obra.',
-      'Intervención en pañol y taller de trabajo del campo de vuelo.',
-      'Instalación, montaje, testeo, pruebas y control.',
+      { label: 'Control perimetral', description: 'Montamos el sistema de acceso para el pañol y el taller donde se guardaban los activos de obra.' },
+      { label: 'Pruebas de funcionamiento', description: 'El alcance incluyó las pruebas y el control del sistema instalado.' },
     ],
     evidence: [],
     parts: [
@@ -267,8 +261,7 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
     title: 'CCTV para los mostradores de cobro del parking del aeropuerto',
     introduction: 'En los mostradores de cobro del parking del aeropuerto de Mendoza se instaló y puso en marcha un sistema CCTV para Aeropuertos Argentina 2000.',
     scope: [
-      'Provisión y montaje de un sistema CCTV.',
-      'Puesta en marcha en los mostradores de cobro del parking.',
+      { label: 'Videovigilancia en los puestos de cobro', description: 'La provisión, el montaje y la puesta en marcha cubrieron los mostradores del estacionamiento.' },
     ],
     evidence: [],
     parts: [
@@ -284,8 +277,8 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
     title: 'Cableado de datos y punto de acceso para Bodega Sur de los Andes',
     introduction: 'En una suite de Bodega Sur de los Andes, el alcance une cableado de datos con provisión y configuración de un punto de acceso para Luna Maya.',
     scope: [
-      'Cableado de datos para una suite.',
-      'Provisión y configuración de un punto de acceso.',
+      { label: 'Cableado de datos', description: 'El tendido de red corresponde a una suite de la bodega.' },
+      { label: 'Acceso inalámbrico', description: 'El alcance incluye la provisión y configuración de un punto de acceso.' },
     ],
     evidence: [],
     parts: [

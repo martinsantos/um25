@@ -1,7 +1,7 @@
 ---
 /**
  * Índice del artículo: lista de h2/h3 con resaltado de la sección visible.
- * Sin dependencias: IntersectionObserver en un script propio.
+ * El índice sigue la última sección que cruzó el inicio de lectura.
  */
 interface Heading {
   level: number;
@@ -11,8 +11,9 @@ interface Heading {
 interface Props {
   headings: Heading[];
   showLabel?: boolean;
+  listing?: { href: string; label: string; slug?: string };
 }
-const { headings, showLabel = true } = Astro.props;
+const { headings, showLabel = true, listing } = Astro.props;
 const items = headings.filter((h) => h.level === 2 || h.level === 3);
 ---
 
@@ -26,35 +27,69 @@ const items = headings.filter((h) => h.level === 2 || h.level === 3);
         </li>
       ))}
     </ol>
+    {listing && <a class="btoc__return" href={listing.href} data-blog-return={listing.slug}>
+      <span aria-hidden="true">←</span> {listing.label}
+    </a>}
   </nav>
 )}
 
 <script>
-  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.btoc__link'));
-  if (links.length && 'IntersectionObserver' in window) {
-    const byId = new Map(links.map((link) => [link.dataset.tocTarget, link]));
-    const setActive = (id: string) => {
-      links.forEach((link) => {
-        const active = link.dataset.tocTarget === id;
-        link.classList.toggle('is-active', active);
-        if (active) link.setAttribute('aria-current', 'location');
-        else link.removeAttribute('aria-current');
-      });
-    };
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting && byId.has(entry.target.id)) setActive(entry.target.id);
-      });
-    }, { rootMargin: '-15% 0px -70% 0px' });
-    byId.forEach((_link, id) => {
+  const toc = document.querySelector<HTMLElement>('.btoc');
+  const list = toc?.querySelector<HTMLOListElement>('.btoc__list');
+  if (toc && list) {
+    const sections = [...list.querySelectorAll<HTMLAnchorElement>('.btoc__link')].flatMap(link => {
+      const id = link.dataset.tocTarget;
       const target = id ? document.getElementById(id) : null;
-      if (target) observer.observe(target);
+      return target ? [{ link, target }] : [];
     });
+    let active: HTMLAnchorElement | undefined;
+    let frame = 0;
+
+    function updateSection() {
+      frame = 0;
+      if (!toc!.getClientRects().length) return;
+      const top = parseFloat(getComputedStyle(toc!).top) || 0;
+      let next: HTMLAnchorElement | undefined;
+      for (let i = sections.length - 1; i >= 0; i--) {
+        const { link, target } = sections[i]!;
+        if (target.getBoundingClientRect().top <= top + 24) {
+          next = link;
+          break;
+        }
+      }
+      if (active === next) return;
+      active?.removeAttribute('aria-current');
+      active = next;
+      if (!next) return;
+      next.setAttribute('aria-current', 'location');
+      const link = next.getBoundingClientRect();
+      const rail = list!.getBoundingClientRect();
+      if (link.top < rail.top) list!.scrollTop += link.top - rail.top;
+      if (link.bottom > rail.bottom) list!.scrollTop += link.bottom - rail.bottom;
+    }
+
+    function requestUpdate() {
+      if (!frame) frame = requestAnimationFrame(updateSection);
+    }
+
+    for (const { link, target } of sections) {
+      link.addEventListener('click', () => {
+        if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
+      });
+    }
+    window.addEventListener('scroll', requestUpdate, { passive: true });
+    window.addEventListener('resize', requestUpdate);
+    window.addEventListener('hashchange', requestUpdate);
+    window.addEventListener('pageshow', requestUpdate);
+    requestUpdate();
   }
 </script>
 
 <style>
-  .btoc { position: sticky; top: 112px; max-height: calc(100vh - 144px); overflow-y: auto; padding-right: 8px; }
+  .btoc {
+    position: sticky; top: 112px; max-height: calc(100dvh - 136px);
+    display: flex; flex-direction: column;
+  }
   .btoc__label {
     display: flex;
     align-items: center;
@@ -67,12 +102,14 @@ const items = headings.filter((h) => h.level === 2 || h.level === 3);
     color: var(--x-muted);
   }
   .btoc__label::before { content: ''; flex: none; width: 28px; height: 2px; background: var(--x-red); }
-  .btoc__list { margin: 0; padding: 0; list-style: none; border-left: 1px solid var(--x-line); }
+  .btoc__list {
+    min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+    margin: 0; padding: 0 5px 0 0; list-style: none; border-left: 1px solid var(--x-line);
+  }
   .btoc__link {
     display: block;
-    margin-left: -1px;
     padding: 8px 0 8px 16px;
-    border-left: 1px solid transparent;
+    border-left: 2px solid transparent;
     font-size: var(--x-fs-meta);
     line-height: 1.45;
     color: var(--x-muted);
@@ -81,5 +118,13 @@ const items = headings.filter((h) => h.level === 2 || h.level === 3);
   }
   .btoc__item--sub .btoc__link { padding-left: 28px; }
   .btoc__link:hover { color: var(--x-text); }
-  .btoc__link.is-active { color: var(--x-text); border-left-color: var(--x-text); }
+  .btoc__link[aria-current] {
+    color:var(--x-text); background:var(--x-panel); border-left-color:var(--x-red);
+  }
+  .btoc__return {
+    display:inline-flex; align-items:center; gap:8px; align-self:start;
+    min-height:44px; margin-top:12px; font-size:var(--x-fs-meta); font-weight:600;
+    color:var(--x-text); text-decoration:underline; text-underline-offset:3px;
+  }
+  a:focus-visible { outline:2px solid currentColor; outline-offset:-2px; }
 </style>

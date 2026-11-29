@@ -1,5 +1,5 @@
 ---
-import { ArrowRight, ChevronDown, Search } from 'lucide-astro';
+import { ChevronDown, Search } from 'lucide-astro';
 import { catalogResultsHref, clientDirectoryAnchor, clientKey } from './catalogFilters';
 import type { clientsForStories } from './clientDirectory';
 
@@ -20,8 +20,16 @@ const extra = rows.length - first;
 const groups = [rows.slice(0, first)];
 if (extra > 0) groups.push(rows.slice(first));
 const columnLabel = !filter && extra > 0 ? 'Clientes con más obras' : 'Cliente y año';
+const lookup = rows.length > 1 ? JSON.stringify(Object.fromEntries(rows.map(row => [
+  row.key, row.works.map(({id, title}) => [id, title]),
+]))).replace(/</g, '\\u003c') : '';
+
 ---
 {rows.length > 0 && <section id="clientes" class="sec directory" aria-labelledby="clientes-title">
+  <svg width="0" height="0" class="directory-icons" aria-hidden="true">
+    <defs><path id="client-directory-arrow" d="M5 12h14m-7-7 7 7-7 7" /></defs>
+  </svg>
+  {lookup && <script type="application/json" data-client-index set:html={lookup} />}
   <div class="wrap directory-layout">
     <header>
       <h2 id="clientes-title">{title}<span class="dot">.</span></h2>
@@ -35,20 +43,20 @@ const columnLabel = !filter && extra > 0 ? 'Clientes con más obras' : 'Cliente 
         </div>
         <p class="lookup-status" data-client-status role="status"></p>
       </form>}
-      <a class="archive" id="archivo-directorio-clientes" data-regreso-obra="archivo-directorio-clientes" href={filter ? catalogResultsHref(filter) : '/antecedentes'}><span>{archiveLabel}</span><ArrowRight size={18} aria-hidden="true" /></a>
+      <a class="archive" id="archivo-directorio-clientes" data-regreso-obra="archivo-directorio-clientes" href={filter ? catalogResultsHref(filter) : '/antecedentes'}><span>{archiveLabel}</span><svg class="client-arrow" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><use href="#client-directory-arrow" /></svg></a>
     </header>
     <div class="directory-list" id="client-results">
       <div class="columns" aria-hidden="true"><span data-client-columns data-default={columnLabel}>{columnLabel}</span><span>Antecedentes</span></div>
       {groups.map((entries, index) => {
         if (!entries.length) return null;
-        const list = <ul>{entries.map(row => <li data-client-key={row.key} data-client-works={JSON.stringify(row.works)}>
+        const list = <ul>{entries.map(row => <li data-client-key={row.key}>
           <a class="client" id={clientDirectoryAnchor(row.name)} href={row.href} data-regreso-obra={clientDirectoryAnchor(row.name)}>
             <span class="identity"><strong>{row.name}</strong>{row.period && <small>{row.period}</small>}</span>
             <span class="count">{row.count}<span class="unit">{row.count === 1 ? ' antecedente' : ' antecedentes'}</span></span>
-            <ArrowRight size={17} aria-hidden="true" />
+            <svg class="client-arrow" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><use href="#client-directory-arrow" /></svg>
           </a>
           <a class="client-match" id={'coincidencia-' + clientDirectoryAnchor(row.name)} data-client-work
-            data-regreso-obra={clientDirectoryAnchor(row.name)} hidden><span></span><ArrowRight size={16} aria-hidden="true" /></a>
+            data-regreso-obra={clientDirectoryAnchor(row.name)} hidden><span></span><svg class="client-arrow" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#client-directory-arrow" /></svg></a>
         </li>)}</ul>;
         return index === 0 ? list : <details>
           <summary><span class="expand-label">Ver {extra === 1 ? '1 cliente más' : `los otros ${extra} clientes`}</span><span class="collapse-label">Mostrar menos clientes</span><ChevronDown size={18} aria-hidden="true" /></summary>
@@ -73,9 +81,6 @@ const columnLabel = !filter && extra > 0 ? 'Clientes con más obras' : 'Cliente 
         name: allWorks.querySelector('strong')!.textContent!.trim(),
         filters: catalogState(new URL(allWorks.href).searchParams),
         matchLink: row.querySelector<HTMLAnchorElement>('[data-client-work]')!,
-        works: (JSON.parse(row.dataset.clientWorks || '[]') as Array<{ id: number; title: string }>).map(work => ({
-          ...work, key: clientKey(work.title),
-        })),
       };
     });
     const column = results.querySelector<HTMLElement>('[data-client-columns]')!;
@@ -91,6 +96,16 @@ const columnLabel = !filter && extra > 0 ? 'Clientes con más obras' : 'Cliente 
     let wasOpen = false;
     let submitted = false;
 
+    type Work = { id: number; title: string; key: string };
+    let workIndex: Map<string, Work[]> | undefined;
+    function readWorkIndex() {
+      const data = directory.querySelector<HTMLScriptElement>('[data-client-index]')!;
+      const entries = JSON.parse(data.textContent || '{}') as Record<string, [number, string][]>;
+      return new Map(Object.entries(entries).map(([name, works]) => [
+        name, works.map(([id, title]) => ({ id, title, key: clientKey(title) })),
+      ]));
+    }
+
     function update() {
       const normalized = normalizeCatalogQuery(query.value);
       const reference = catalogReferenceId(normalized);
@@ -98,13 +113,14 @@ const columnLabel = !filter && extra > 0 ? 'Clientes con más obras' : 'Cliente 
       const terms = key.split('-').filter(Boolean);
       const requested = reference === undefined ? normalized : 'UM-' + reference;
       const active = terms.length > 0;
+      if (active) workIndex ??= readWorkIndex();
       if (active && !searching) wasOpen = details?.open ?? false;
       let visible = 0;
       const exact: { href: string; label: string; status: string }[] = [];
-      for (const { row, allWorks, name, nameKey, filters, matchLink, works } of rows) {
+      for (const { row, allWorks, name, nameKey, filters, matchLink } of rows) {
         const titleTerms = terms.filter(term => !nameKey.includes(term));
         const nameMatch = reference === undefined && titleTerms.length === 0;
-        const matches = nameMatch ? [] : works.filter(work => reference === undefined
+        const matches = nameMatch ? [] : (workIndex?.get(nameKey) ?? []).filter(work => reference === undefined
           ? titleTerms.every(term => work.key.includes(term))
           : work.id === reference);
         row.hidden = !nameMatch && matches.length === 0;
@@ -184,6 +200,8 @@ const columnLabel = !filter && extra > 0 ? 'Clientes con más obras' : 'Cliente 
   }
 </script>
 <style>
+  .directory-icons {position:absolute;pointer-events:none}
+  .client-arrow {fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .directory-layout {display:grid;grid-template-columns:minmax(0, 4fr) minmax(0, 7fr);gap:clamp(32px,6vw,96px);align-items:start}
   header {display:grid;grid-template-columns:minmax(0,1fr);min-width:0;justify-items:start;gap:16px}
   h2 {max-width:13ch}
