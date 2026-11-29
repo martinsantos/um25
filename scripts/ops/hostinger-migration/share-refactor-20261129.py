@@ -21,10 +21,6 @@ TARGETS = (
     ('dependencies', '5b3126173e887f1cb51879b39f8ff4d2def3a05c-45978067788-1'),
     ('dependencies', '22d51a5e7b55947a320ce8a976eaf3e63b1c368e-45722065914-1'),
     ('dependencies', '2e3f76b99044bbd05fe3bc30a555f6dba598398a-44924065945-1'),
-    ('dependencies', 'cd55cedf308e4904916cf57e8a3a29871c6cbd82-44913286978-1'),
-    ('dependencies', '866d00cdb5855c0488dcd74cda7d9f1b318dee00-44828517985-1'),
-    ('dependencies', 'a5d3fbaf8dfecd08c43aba7900eab486c1ba573b-44789660605-1'),
-    ('dependencies', '50a46ceb966aaa68f64c1560ccb9d8a0d23dab48-44776779756-1'),
 )
 PATHS = {'static': 'dist/client', 'dependencies': 'node_modules'}
 
