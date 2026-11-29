@@ -48,6 +48,12 @@ export function catalogWindowHref(state: CatalogState, limit: number) {
   return limit > catalogBatch ? path + (path.includes('?') ? '&' : '?') + 'mostrar=' + limit : path;
 }
 
+/** Keep the menu on the current results when the archive has an active selection. */
+export function catalogNavigationHref(state: CatalogState, visible: number) {
+  const href = catalogWindowHref(state, visible);
+  return href.includes('?') ? href + '#obras-filtradas' : href;
+}
+
 /** Use the clean public URL until the archive has a filter, order or expanded list to restore. */
 export function caseContextQuery(state: CatalogState, visible: number) {
   const query = catalogWindowHref(state, visible).split('?')[1];

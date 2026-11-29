@@ -113,7 +113,7 @@ const mobileCatalogs = {
             </div>
           </div>
         ) : (
-          <a href={navHref(item.href)} class:list={['um-ops-nav__link', { 'is-active': isActive(item.href) }]} aria-current={currentMarker(item.href)}>
+          <a href={navHref(item.href)} data-archive-navigation={item.href === routes.projects || undefined} class:list={['um-ops-nav__link', { 'is-active': isActive(item.href) }]} aria-current={currentMarker(item.href)}>
             {item.label}
           </a>
         ))}
@@ -206,7 +206,7 @@ const mobileCatalogs = {
                 </div>
               </>
             ) : (
-              <a href={navHref(item.href)} class:list={['um-ops-mobile__row', { 'is-active': current }]}
+              <a href={navHref(item.href)} data-archive-navigation={item.href === routes.projects || undefined} class:list={['um-ops-mobile__row', { 'is-active': current }]}
                 data-menu-current={current || undefined} aria-current={currentMarker(item.href)}>{item.label}</a>
             )}
           </li>
