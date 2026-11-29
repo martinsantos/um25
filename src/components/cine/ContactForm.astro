@@ -9,6 +9,7 @@ import { CircleCheck } from 'lucide-astro';
 import { shellServiceCopy } from '../../config/i18nShell';
 import { casoDeConsulta } from '../proto/relato';
 import { anioObraArchivo, tituloObraArchivo } from '../proto/titulosArchivo';
+import { archiveScopeFor } from '../proto/alcancesArchivo';
 import ContactScope from '../proto/ContactScope.astro';
 import ContactOffice from '../proto/ContactOffice.astro';
 import { isNamedClient } from '../proto/catalogEditorial';
@@ -63,7 +64,8 @@ const archiveParams = archivo && contextualParams(new URLSearchParams(), from);
 if (archivo && archiveParams && archiveParams.get('sector') === archivo.sector && archivo.servicios.length === 1) {
   archiveParams.set('sistema', archivo.servicios[0]!);
 }
-const archiveQuestion = archiveParams && journeyContext(archiveParams, lang)?.question;
+const archiveScope = archivo ? archiveScopeFor(archivo) : undefined;
+const archiveQuestion = (lang === 'es' && archiveScope?.question) || (archiveParams && journeyContext(archiveParams, lang)?.question);
 const archiveTitle = archivo ? tituloObraArchivo(archivo) : '';
 const archiveHref = archivo ? from + '#archivo-' + archivo.id : undefined;
 const project = work ? `UM-${work.id}` : '';
@@ -137,6 +139,8 @@ const supportedServices = work && !group && !selectedService
 const inferredService = supportedServices.length === 1 ? serviceJourney[supportedServices[0]!] : undefined;
 const serviceQuestion = lang === 'en' ? inferredService?.questionEn : inferredService?.question;
 if (work && context) budget.push({ label: t('Alcance', 'Scope'), value: context.subject });
+const showScope = Boolean(subject && lang === 'es' && !dossier && !college);
+const workScope = showScope && work && context && budget.length === 1 ? budget[0] : undefined;
 const workQuestion = group && project === 'UM-3104'
   ? t('¿Qué accesos necesitás controlar y en qué sitio?', 'Which entrances do you need to control and where?')
   : (lang === 'es' ? group?.question : undefined) || serviceQuestion;
@@ -170,7 +174,7 @@ const services = ['Redes', 'Seguridad electrónica', 'Telecomunicaciones', 'Soft
   .map((name, index) => shellServiceCopy(lang, String(101 + index), name, '').name);
 const code = params.get('sistema') || '';
 const selectedServices = new Set(params.getAll('servicio').map(value => value.toLowerCase()));
-for (const serviceCode of new Set([code, ...(work?.serviceCodes || [])])) {
+for (const serviceCode of new Set([code, ...(work?.serviceCodes || archivo?.servicios || [])])) {
   if (/^10[1-8]$/.test(serviceCode)) selectedServices.add(services[Number(serviceCode) - 101]!.toLowerCase());
 }
 const optionalHint = t('Empresa, sede, servicios y urgencia', 'Company, site, services and urgency');
@@ -199,10 +203,10 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
         </div>
         {photo && <img src={photo} width="160" height="112" alt="" decoding="async" />}
       </header>}
-      {budget.length > 0 && <dl class="ctf__brief" data-work-scope={Boolean(work && context && budget.length === 1) || undefined} aria-label={t('Contexto del presupuesto', 'Project brief')}>
+      {budget.length > 0 && !workScope && <dl class="ctf__brief" aria-label={t('Contexto del presupuesto', 'Project brief')}>
         {budget.map(item => <div data-brief-row data-college-evaluation={college && evaluation && item.value === evaluation ? true : undefined}><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
       </dl>}
-      {subject && lang === 'es' && !dossier && !college && !archivo && <ContactScope params={params} work={work} />}
+      {showScope && <ContactScope params={params} work={work} archive={archiveScope} workScope={workScope} />}
     </div>}
     <fieldset class="ctf__fields">
       <div class="ctf__field ctf__prompt">
@@ -602,13 +606,6 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
     border-inline-start:2px solid var(--x-red); padding-inline-start:14px;
   }
   .ctf__reference .ctf__brief { border-block-end:0; padding-block:8px 0; }
-  .ctf__reference .ctf__brief[data-work-scope] { border:0; padding:0; }
-  .ctf__brief[data-work-scope] dd { color:var(--x-text-2); }
-  .ctf__reference:has([data-work-scope] + details:not([open])) {
-    grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); gap:4px 12px; align-items:center;
-  }
-  .ctf__reference:has([data-work-scope] + details:not([open])) > .ctf__context { grid-column:1/-1; }
-  .ctf__brief[data-work-scope] dd { margin-block-start:2px; line-height:1.35; overflow-wrap:break-word; }
   .ctf__field[hidden] { display:none; }
   .ctf__context { display:grid; grid-template-columns:minmax(0,1fr); align-items:center; gap:4px 12px; }
   .ctf__context:has(> img) { grid-template-columns:minmax(0,1fr) auto; }

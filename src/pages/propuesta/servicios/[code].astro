@@ -25,7 +25,7 @@ import CaseLinks from '../../../components/proto/CaseLinks.astro';
 import { homeWorkReturn } from '../../../components/proto/portadaCases';
 import ObraArchivo from '../../../components/proto/ObraArchivo.astro';
 import Casos from '../../../components/proto/Casos.astro';
-import { remainingCaseProjects } from '../../../components/proto/caseSelection';
+import { additionalCaseId, additionalCaseProjects } from '../../../components/proto/caseSelection';
 import Cierre from '../../../components/proto/Cierre.astro';
 import { getServicioByCode } from '../../../lib/um26-directus';
 import { EDITORIAL_HERO_SIZES, loadStories, services, SERVICE_PHOTO } from '../../../components/proto/isoData';
@@ -77,8 +77,9 @@ const softwareArchive = code === '104' ? [10817, 10778, 10813].flatMap(id => {
 }) : [];
 const judicialPortal = softwareArchive.find(record => record.id === 10817);
 const otherCases = casos.filter(c => !softwareArchive.some(s => s.id === c.id));
-const documentedCases = own.filter((c) => c.documentedScope && !selectedCases.some(({ pub }) => pub.id === c.id));
-const moreCases = remainingCaseProjects(rankedCases.filter((c) => !c.documentedScope), selectedCases).slice(0, 8);
+const { documentedCases, moreCases } = additionalCaseProjects(own, rankedCases, selectedCases);
+const hasMoreCases = !security && (documentedCases.length > 0 || moreCases.length > 0);
+const additionalCaseQuery = '?' + new URLSearchParams({ desde: 'mas-proyectos', sistema: code });
 const lower = servicio.name.toLowerCase().replace(/\bit\b/g, 'IT');
 const bySector = serviceCasesBySector(own, rankedCases);
 const clientes = clientsForStories(own);
@@ -113,6 +114,7 @@ const sectionLinks = [
   { href: '#metodo', label: 'Cómo trabajamos' },
   { href: '#entregables', label: 'Qué entregamos' },
   ...(bySector.length ? [{ href: '#obras-por-sector', label: 'Obras por sector' }] : []),
+  ...(hasMoreCases ? [{ href: '#mas-proyectos', label: 'Más proyectos' }] : []),
 ];
 Astro.locals.serviceWorkEnquiry = serviceWorkEnquiry(code, Astro.url.searchParams, stories, groups);
 const sceneGroup = provisionGroups.find(group => group.title === sceneGroupByCode[code])?.title;
@@ -307,11 +309,11 @@ const cierre = cierrePorServicio[code];
     )}
 
     {!security && showProjectArchive && (
-      <section class="sec">
+      <section class="sec" id="mas-proyectos" tabindex="-1">
         <div class="wrap">
           <div class="sec__head"><h2>Más proyectos de {lower}<span class="dot">.</span></h2></div>
-          <CaseLinks stories={documentedCases} />
-          {code === '104' ? <CaseLinks stories={moreCases} /> : moreCases.length > 0 && <ol class:list={["fichas", { "fichas--short": moreCases.length < 3 }]}>{moreCases.map(c => <Ficha story={c} imageSizes={moreCases.length < 3 ? shortCaseImageSizes : undefined} />)}</ol>}
+          <CaseLinks stories={documentedCases} query={additionalCaseQuery} />
+          {code === '104' ? <CaseLinks stories={moreCases} query={additionalCaseQuery} /> : moreCases.length > 0 && <ol class:list={["fichas", { "fichas--short": moreCases.length < 3 }]}>{moreCases.map(c => <Ficha story={c} href={c.href + additionalCaseQuery} linkId={additionalCaseId(c.id)} imageSizes={moreCases.length < 3 ? shortCaseImageSizes : undefined} />)}</ol>}
           <a class="u more" href={archiveHref}>{archiveText}</a>
         </div>
       </section>

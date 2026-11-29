@@ -6,6 +6,7 @@ import { pageCaseCandidates } from './caseSelection';
 import { caseEquipmentFor, publicCaseFor } from './casePresentation';
 import { catalogCaseJourney } from './catalogCaseJourney';
 import { caseJourney } from '../../lib/caseJourney';
+import { homeProjectJourney } from './portadaCases';
 import { catalogPresentationFor } from '../../data/catalogCasePresentation';
 
 export type RelatedGroup = { name: string; works: Story[] } & (
@@ -133,10 +134,12 @@ export function relatedCaseGroups(current: Story, stories: Story[]): RelatedGrou
 export const relatedCaseAnchor = (id: number) => 'obra-relacionada-' + id;
 
 type ArchiveReturn = { id: number; href: string; query: string; label: string };
+const maxEarlierWorks = 12;
 
-export function relatedCaseQuery(origin: Story, archive?: ArchiveReturn, source?: URLSearchParams) {
+export function relatedCaseQuery(origin: Story, archive?: ArchiveReturn, source?: URLSearchParams, earlier: readonly Story[] = []) {
   const params = new URLSearchParams({ desde: 'relacionada', obraOrigen: String(origin.id) });
   if (source) params.set('entradaObra', source.toString());
+  if (earlier.length) params.set('obrasPrevias', earlier.map(work => work.id).join('.'));
   if (archive) {
     params.set('obraArchivo', String(archive.id));
     params.set('filtrosArchivo', archive.query.slice(1));
@@ -152,6 +155,18 @@ export function relatedCaseJourney(current: Story, params: URLSearchParams, stor
   const origin = stories.find(story => String(story.id) === originId);
   if (!origin || !relatedCaseGroups(origin, stories).some(group => group.works.some(story => story.id === current.id))) return;
 
+  const trail = params.get('obrasPrevias') || '';
+  // Keep shareable URLs bounded. Each back link validates the connection it restores.
+  const ids = trail ? trail.split('.') : [];
+  if (ids.length > maxEarlierWorks) return;
+  const earlier: Story[] = [];
+  for (const id of ids) {
+    if (!/^\d{1,8}$/.test(id)) return;
+    const ancestor = stories.find(story => String(story.id) === id);
+    if (!ancestor) return;
+    earlier.push(ancestor);
+  }
+
   const archiveId = params.get('obraArchivo') || '';
   const filters = params.get('filtrosArchivo') || '';
   const archiveWork = filters && /^\d{1,8}$/.test(archiveId) ? stories.find(story => String(story.id) === archiveId) : undefined;
@@ -159,13 +174,18 @@ export function relatedCaseJourney(current: Story, params: URLSearchParams, stor
   const archive = archiveWork && selection
     ? { id: archiveWork.id, href: selection.href, query: selection.query, label: selection.label }
     : undefined;
-  const entry = params.get('entradaObra');
-  const source = entry ? caseJourney(origin, new URLSearchParams(entry), stories)?.contact : undefined;
-  const originQuery = archive?.id === origin.id ? archive.query : source ? '?' + source.toString() : '';
+  const entry = new URLSearchParams(params.get('entradaObra') || '');
+  const first = earlier[0] || origin;
+  const source = (homeProjectJourney(first, entry, stories) || caseJourney(first, entry, stories))?.contact;
+  const previous = earlier.at(-1);
+  const originQuery = previous ? relatedCaseQuery(previous, archive, source, earlier.slice(0, -1))
+    : archive?.id === origin.id ? archive.query : source ? '?' + source.toString() : '';
+  const nextTrail = [...earlier, origin].slice(-maxEarlierWorks);
   return {
     href: origin.href + originQuery + '#' + relatedCaseAnchor(current.id),
     label: 'Volver a la obra UM-' + origin.id,
-    contact: new URLSearchParams(relatedCaseQuery(origin, archive, source)),
+    contact: new URLSearchParams(relatedCaseQuery(origin, archive, source, earlier)),
+    nextQuery: relatedCaseQuery(current, archive, earlier.length < maxEarlierWorks ? source : undefined, nextTrail),
     archive,
   };
 }

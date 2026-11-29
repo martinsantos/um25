@@ -1,5 +1,11 @@
-type ArchiveScope = {
+import { sinTitulo } from './isoData';
+import type { Caso } from './relato';
+import { tituloObraArchivo } from './titulosArchivo';
+
+export type ArchiveScope = {
   description: string;
+  functions?: readonly string[];
+  question?: string;
   evidence?: readonly { value: string; label: string }[];
 };
 
@@ -35,15 +41,27 @@ export const alcancesArchivo: Readonly<Partial<Record<number, ArchiveScope>>> = 
     description: 'Diseñamos la infraestructura de telecomunicaciones y el centro de datos del Parque PASIP, en Palmira, Mendoza.',
   },
   10778: {
-    description: 'Reunimos los sitios de ministerios y servicios, el directorio de contactos, el buscador y la API de trámites en un portal. La entrega incluyó capacitación a usuarios y mantenimiento.',
+    description: 'Reunimos los sitios de los ministerios y servicios provinciales en un portal único. La entrega incluyó capacitación a usuarios y mantenimiento.',
+    functions: ['Buscador y directorio de contactos', 'API de trámites'],
+    question: '¿Qué sitios, trámites y servicios necesitás reunir en el portal?',
   },
   10798: {
     description: 'Diseñamos e instalamos en las oficinas la red de datos, la telefonía, el control de acceso y la detección de incendios.',
   },
   10813: {
-    description: 'Desarrollamos el software para registrar la trazabilidad de los alimentos y respaldar el proceso de certificación orgánica de la bodega.',
+    description: 'Desarrollamos un sistema para respaldar el proceso de certificación orgánica de la bodega.',
+    functions: ['Registro de trazabilidad de alimentos'],
+    question: '¿Qué productos necesitás rastrear y en qué etapas del proceso?',
   },
   10817: {
-    description: 'El portal validaba usuarios y certificaba documentos con sello de tiempo mediante blockchain. Integramos los servicios web internos con un asistente de consultas.',
+    description: 'Integramos un asistente de consultas con los servicios web internos de la Suprema Corte.',
+    functions: ['Validación de usuarios', 'Certificación de documentos con sello de tiempo mediante blockchain'],
+    question: '¿Qué documentos necesitás certificar y con qué sistemas debe integrarse el portal?',
   },
 };
+
+export function archiveScopeFor(obra: Caso): ArchiveScope {
+  return alcancesArchivo[obra.id] || {
+    description: sinTitulo(obra.texto, tituloObraArchivo(obra), obra.cliente),
+  };
+}

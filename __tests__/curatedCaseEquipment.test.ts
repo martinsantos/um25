@@ -102,8 +102,9 @@ describe('parts curados con cantidades respaldadas', () => {
     expect(part(3085, /Racks murales/).qty).toBeUndefined();
     expect(snapshot.data.find(item => item.id === 3085)?.Titulo).toMatch(/tableros/i);
     expect(part(3085, /^Tableros eléctricos$/).qty).toBeUndefined();
-    expect(caseFor(3085).scope).toContain('Tableros eléctricos.');
-    expect(caseFor(3085).scope.join(' ')).not.toMatch(/instalaci[oó]n de tableros/i);
+    const scope = caseFor(3085).scope.map(({ description }) => description).join(' ');
+    expect(scope).toMatch(/tableros eléctricos/i);
+    expect(scope).not.toMatch(/(?:instalaci[oó]n|armado) de tableros/i);
     expect(caseFor(3085).introduction).not.toMatch(/se instalaron|se instaló|instalación de tableros/i);
   });
 

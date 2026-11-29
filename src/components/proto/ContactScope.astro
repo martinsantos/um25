@@ -9,9 +9,16 @@ import { groupServiceProvision, securityProvisionGroups, serviceProvisionItems }
 import { publicCaseFor, publicCaseTitle } from './casePresentation';
 import type { Story } from './isoData';
 import Parte from './Parte.astro';
+import PruebaProyecto from './PruebaProyecto.astro';
+import type { ArchiveScope } from './alcancesArchivo';
 
-interface Props { params: URLSearchParams; work?: Story }
-const { params, work } = Astro.props;
+interface Props {
+  params: URLSearchParams;
+  work?: Story;
+  archive?: ArchiveScope;
+  workScope?: { label: string; value: string };
+}
+const { params, work, archive, workScope } = Astro.props;
 const code = params.get('sistema') || '';
 const group = params.get('grupo');
 const sector = params.get('sector') || '';
@@ -24,7 +31,12 @@ let steps: readonly string[] = [];
 if (work) {
   label = 'Ver alcance de la obra';
   const detail = publicCaseFor(work);
-  scope = detail?.scope.length ? detail.scope : [detail?.introduction || work.summary].filter(text => text && text !== publicCaseTitle(work));
+  scope = detail?.scope.length
+    ? detail.scope.map(({ description }) => description)
+    : [detail?.introduction || work.summary].filter(text => text && text !== publicCaseTitle(work));
+} else if (archive) {
+  label = 'Ver alcance de la obra';
+  scope = archive.description ? [archive.description] : [];
 } else if (zone) {
   label = 'Ver cómo funciona esta zona';
   scope = [zone.description];
@@ -44,13 +56,24 @@ if (work) {
     }
   }
 }
-const hasDetails = (work && scope.length > 0) || scope.length > 1 || parts.length > 0 || steps.length > 0;
+const hasDetails = workScope || ((work || archive) && scope.length > 0)
+  || archive?.functions?.length || archive?.evidence?.length || scope.length > 1 || parts.length > 0 || steps.length > 0;
 ---
 {hasDetails ? <details class="scope-preview">
   <summary>{label}<ChevronDown size={16} aria-hidden="true" /></summary>
   <div class="scope-body">
+    {workScope && <dl class="scope-brief" aria-label="Contexto del presupuesto">
+      <div data-brief-row>
+        <dt>{workScope.label}</dt>
+        <dd>{workScope.value}</dd>
+      </div>
+    </dl>}
     {zone && <strong>{zone.title}</strong>}
     {scope.map(text => <p>{text}</p>)}
+    {archive?.functions && <ul class="scope-functions" aria-label="Funciones del sistema">
+      {archive.functions.map(item => <li>{item}</li>)}
+    </ul>}
+    {archive?.evidence && <div class="scope-evidence"><PruebaProyecto items={archive.evidence} compact /></div>}
     {parts.length > 0 && <ul aria-label="Componentes">{parts.map(part =>
       <li><Parte k={part.key} size={52}/><span>{part.label}</span></li>)}</ul>}
     {steps.length > 0 && <ol aria-label="Secuencia de funcionamiento">{steps.map(step => <li>{step}</li>)}</ol>}
@@ -63,11 +86,17 @@ const hasDetails = (work && scope.length > 0) || scope.length > 1 || parts.lengt
   summary:hover { text-decoration:underline; text-underline-offset:3px; }
   details[open] summary svg { transform:rotate(180deg); }
   .scope-body { display:grid; gap:8px; padding:4px 0 12px; }
+  .scope-brief { margin:0; }
+  .scope-brief dt { color:var(--x-muted); font-size:.875rem; }
+  .scope-brief dd { margin:2px 0 0; font-weight:600; overflow-wrap:anywhere; }
   .scope-note,.scope-body p { margin:6px 0 0; max-width:58ch; color:var(--x-text-2); font-size:.96rem; line-height:1.5; }
   ul,ol { padding:0; margin:4px 0 0; list-style:none; }
   ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr)); gap:8px 12px; }
   li { display:flex; align-items:center; gap:8px; font-size:.92rem; line-height:1.35; }
   li :global(.parte) { flex:none; background:#e3e8e6; padding:2px; }
+  .scope-functions { grid-template-columns:minmax(0,1fr); }
+  .scope-functions li { border-block-start:1px solid var(--x-line); padding-block:5px; }
+  .scope-evidence { --ink-2:var(--x-text-2); --line:var(--x-line); }
   ol { display:flex; flex-wrap:wrap; gap:6px; }
   ol li + li::before { content:'→'; color:var(--x-muted); }
 </style>

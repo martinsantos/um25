@@ -1,18 +1,20 @@
 ---
 import { publicCaseTitle } from './casePresentation';
+import { additionalCaseId } from './caseSelection';
 import type { Story } from './isoData';
 
 interface Props {
   stories: Story[];
+  query: string;
 }
-const { stories } = Astro.props;
+const { stories, query } = Astro.props;
 ---
 {stories.length > 0 && (
   <ul class="project-link-list">
     {stories.map((story) => (
-      <li><a href={story.href}>
+      <li><a href={story.href + query} id={additionalCaseId(story.id)}>
         <strong>{publicCaseTitle(story)}</strong>
-        <span>{story.client} · {story.year}</span>
+        <span>{[story.client, story.year || ''].filter(Boolean).join(' · ')}</span>
         <span aria-hidden="true">→</span>
       </a></li>
     ))}

@@ -22,7 +22,7 @@ import Ficha from '../../../components/proto/Ficha.astro';
 import { shortCaseImageSizes } from '../../../components/proto/catalogImageSizes';
 import CaseLinks from '../../../components/proto/CaseLinks.astro';
 import Casos from '../../../components/proto/Casos.astro';
-import { remainingCaseProjects } from '../../../components/proto/caseSelection';
+import { additionalCaseId, additionalCaseProjects } from '../../../components/proto/caseSelection';
 import { sectorCaseCollection } from '../../../components/proto/sectorCaseCollection';
 import Cierre from '../../../components/proto/Cierre.astro';
 import Partes from '../../../components/proto/Partes.astro';
@@ -52,8 +52,8 @@ const site = slug === 'gobiernosectorpublico' ? undefined : SITE_OF[slug];
 const detailPhoto = detailPhotographs[slug];
 const photo = detailPhoto?.src || SECTOR_PHOTO[slug] || SECTOR_PHOTO.constructoras;
 const relato = sectorRelato(slug);
-const documentedCases = own.filter((c) => c.documentedScope && !selectedCases.some(({ pub }) => pub.id === c.id));
-const moreCases = remainingCaseProjects(rankedCases.filter((c) => !c.documentedScope), selectedCases).slice(0, 8);
+const { documentedCases, moreCases } = additionalCaseProjects(own, rankedCases, selectedCases);
+const additionalCaseQuery = '?' + new URLSearchParams({ desde: 'mas-proyectos', sector: slug });
 const name = SECTORS.find((s) => s.slug === slug)?.name || sector.name;
 const lower = name.toLowerCase();
 const declared = new Set([...sector.services.map(String), ...sectorDeclaredServices(slug)]);
@@ -71,7 +71,8 @@ const sectionLinks = [
   ...(isWinery ? [{ href: '#integracion', label: 'Zonas de la bodega' }] : []),
   { href: '#alcance-sector', label: 'Qué cubre' },
   ...(displayedServices.length ? [{ href: isWinery ? '#sistemas' : '#integracion', label: 'Sistemas y entrega' }] : []),
-  ...(worksHref ? [{ href: worksHref, label: 'Obras realizadas' }] : []),
+  ...(worksHref ? [{ href: worksHref, label: worksHref === '#mas-proyectos' ? 'Más proyectos' : 'Obras realizadas' }] : []),
+  ...(hasMoreCases && worksHref !== '#mas-proyectos' ? [{ href: '#mas-proyectos', label: 'Más proyectos' }] : []),
   { href: '#metodo-sector', label: 'Cómo trabajamos' },
 ];
 const byCode = new Map(services.map((s) => [s.code, s.name]));
@@ -139,8 +140,8 @@ const cifras: [string, string, string?][] = own.length ? [[String(own.length), o
       <section class="sec" id="mas-proyectos" tabindex="-1">
         <div class="wrap">
           <div class="sec__head"><h2>Más proyectos en {lower}<span class="dot">.</span></h2></div>
-          <CaseLinks stories={documentedCases} />
-          {moreCases.length > 0 && <ol class:list={["fichas", { "fichas--short": moreCases.length < 3 }]}>{moreCases.map(c => <Ficha story={c} imageSizes={moreCases.length < 3 ? shortCaseImageSizes : undefined} showSector={false} />)}</ol>}
+          <CaseLinks stories={documentedCases} query={additionalCaseQuery} />
+          {moreCases.length > 0 && <ol class:list={["fichas", { "fichas--short": moreCases.length < 3 }]}>{moreCases.map(c => <Ficha story={c} href={c.href + additionalCaseQuery} linkId={additionalCaseId(c.id)} imageSizes={moreCases.length < 3 ? shortCaseImageSizes : undefined} showSector={false} />)}</ol>}
           <a class="u more" href={`/antecedentes?sector=${slug}#obras-filtradas`}>Ver los {own.length} antecedentes</a>
         </div>
       </section>

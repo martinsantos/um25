@@ -1,42 +1,88 @@
 ---
 import type { CasoDestacado } from '../../data/propuesta/casos-destacados';
 import PruebaProyecto from './PruebaProyecto.astro';
+
 interface Props { caso: CasoDestacado; original?: string }
 const { caso, original } = Astro.props;
 ---
 <section class="caso-detalle sec" id="alcance-del-proyecto" tabindex="-1" aria-labelledby="titulo-alcance-del-proyecto">
-  <div class="wrap caso-detalle__grid">
-    <div class="caso-detalle__resumen">
+  <div class:list={['wrap caso-detalle__grid', { 'caso-detalle__grid--medidas': caso.evidence.length > 0 }]}>
+    <header class="caso-detalle__resumen">
       <p class="caso-detalle__kicker">{caso.kicker}</p>
       <h2 id="titulo-alcance-del-proyecto">Qué incluyó el trabajo<span class="dot">.</span></h2>
       {caso.outcome && <p class="caso-detalle__resultado">{caso.outcome}</p>}
-      <PruebaProyecto items={caso.evidence} />
-    </div>
+    </header>
     <div class="caso-detalle__contenido">
-      <ul>{caso.scope.map((point) => <li>{point}</li>)}</ul>
+      <ul aria-label="Intervenciones">
+        {caso.scope.map(({ label, description }) => (
+          <li>
+            <h3>{label}</h3>
+            <p>{description}</p>
+          </li>
+        ))}
+      </ul>
       {original && <details><summary>Ver descripción del registro</summary><p>{original}</p></details>}
     </div>
+    {caso.evidence.length > 0 && <div class="caso-detalle__medidas"><PruebaProyecto items={caso.evidence} /></div>}
   </div>
 </section>
 <style>
-  .caso-detalle { --ink: #17191d; --ink-2: #4d525a; --line: #cfd1d3; --red: #c51f25; background: #f2f2f0; color: var(--ink); }
-  .caso-detalle__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px clamp(28px, 4vw, 72px); }
-  .caso-detalle__kicker { margin-bottom: 16px; color: var(--ink-2); font-size: 1rem; }
-  .caso-detalle h2 { max-width: 16ch; font-size: clamp(1.75rem, 3vw, 2.5rem); }
-  .caso-detalle__contenido { display: grid; gap: clamp(16px,2.5vw,28px); min-width: 0; }
-  .caso-detalle__resumen { min-width: 0; }
-  .caso-detalle__resumen > :global(.prueba-proyecto) { gap: 14px 20px; margin-top: 20px; padding-block: 14px; }
-  .caso-detalle__resumen > :global(.prueba-proyecto dt) { font-size: .9375rem; }
-  .caso-detalle__contenido summary:is(:hover,:focus-visible) { text-decoration: underline; text-underline-offset: 4px; }
-  .caso-detalle ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
-  .caso-detalle li { position: relative; padding-left: 20px; font-size: 1.125rem; line-height: 1.6; }
-  .caso-detalle li::before { content: ''; position: absolute; left: 0; top: .68em; width: 5px; height: 5px; background: var(--red); }
-  .caso-detalle summary { cursor: pointer; padding-block: 10px; font-weight: 600; font-size: 1rem; }
-  .caso-detalle details p { margin-top: 12px; max-width: 65ch; color: var(--ink-2); }
-  .caso-detalle__resultado { margin-top: 24px; font-size: 1.125rem; }
+  .caso-detalle {
+    --ink: #17191d; --ink-2: #4d525a; --line: #cfd1d3; --red: #c51f25;
+    background: #f2f2f0;
+    color: var(--ink);
+  }
+  .caso-detalle__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-areas: "title work";
+    align-items: start;
+    gap: 20px clamp(28px, 5vw, 84px);
+  }
+  .caso-detalle__grid--medidas {
+    grid-template-areas: "title work" "metrics work";
+    grid-template-rows: auto 1fr;
+  }
+  .caso-detalle__resumen { grid-area: title; }
+  .caso-detalle__kicker { color: var(--ink-2); font-size: .9375rem; margin-bottom: 10px; }
+  .caso-detalle h2 { max-width: 18ch; font-size: clamp(1.75rem, 3vw, 2.5rem); }
+  .caso-detalle__contenido { grid-area: work; min-width: 0; }
+  .caso-detalle__medidas { grid-area: metrics; min-width: 0; }
+  .caso-detalle__medidas > :global(.prueba-proyecto) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px clamp(12px, 2vw, 26px);
+    padding-block: 14px;
+  }
+  .caso-detalle__medidas :global(.prueba-proyecto dt) { font-size: .9375rem; }
+  .caso-detalle ul { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+  .caso-detalle li {
+    display: grid;
+    grid-template-columns: minmax(9rem, 1fr) minmax(0, 2.3fr);
+    gap: 4px clamp(14px, 2vw, 28px);
+    align-items: baseline;
+    border-bottom: 1px solid var(--line);
+    padding-block: 14px;
+  }
+  .caso-detalle h3 { font-size: 1.0625rem; line-height: 1.35; }
+  .caso-detalle li p, .caso-detalle details p { color: var(--ink-2); font-size: 1rem; line-height: 1.55; }
+  .caso-detalle summary {
+    cursor: pointer;
+    display: list-item;
+    align-content: center;
+    min-height: 44px;
+    width: fit-content;
+    margin-top: 6px;
+    font-weight: 600;
+  }
+  .caso-detalle summary:is(:hover,:focus-visible) { text-decoration: underline; text-underline-offset: 4px; }
+  .caso-detalle details p { margin-top: 6px; max-width: 65ch; }
+  .caso-detalle__resultado { margin-top: 12px; font-size: 1.0625rem; }
   @media (max-width: 900px) {
-    .caso-detalle__grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-    .caso-detalle__kicker { margin-bottom: 6px; }
-    .caso-detalle__resultado { margin-top: 12px; }
+    .caso-detalle__grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "work"; }
+    .caso-detalle__grid--medidas { grid-template-areas: "title" "work" "metrics"; grid-template-rows: auto; }
+    .caso-detalle h2 { max-width: none; }
+  }
+  @media (max-width: 540px) {
+    .caso-detalle li { grid-template-columns: minmax(0, 1fr); padding-block: 12px; }
   }
 </style>

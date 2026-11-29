@@ -326,7 +326,8 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-re
   <article class="bp" aria-labelledby="bp-title">
     <div class:list={['bp-layout', 'bp-shell', !hasArticleTOC && 'bp-layout--single']}>
       <div class="bp-aside">
-        <BlogTOC headings={headings} />
+        <BlogTOC headings={headings}
+          listing={{ href: blogReturnHref, label: blogReturnLabel, slug: readingReturn ? undefined : post.slug }} />
       </div>
       <div class="bp-main">
     <header class="bp-head bp-shell">
@@ -403,15 +404,18 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-re
 
   <script>
     import { resolveBlogReadingReturn } from '../../lib/blogListingRoute';
-    const back = document.querySelector<HTMLAnchorElement>('[data-blog-return]');
-    if (back && document.referrer) {
+    const backLinks = document.querySelectorAll<HTMLAnchorElement>('[data-blog-return]');
+    const note = backLinks[0]?.dataset.blogReturn;
+    if (note && document.referrer) {
       const previous = new URL(document.referrer);
       const listing = previous.origin === location.origin
-        ? resolveBlogReadingReturn(previous.pathname + previous.search + '#nota-' + back.dataset.blogReturn)
+        ? resolveBlogReadingReturn(previous.pathname + previous.search + '#nota-' + note)
         : undefined;
       if (listing) {
-        back.href = listing.href;
-        back.lastChild!.textContent = ' ' + listing.label;
+        for (const back of backLinks) {
+          back.href = listing.href;
+          back.lastChild!.textContent = ' ' + listing.label;
+        }
         const originLink = document.querySelector<HTMLAnchorElement>('[data-blog-origin]');
         if (originLink) {
           originLink.href = listing.href;
@@ -493,7 +497,7 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-re
     gap: clamp(24px, 4vw, 52px);
     align-items: start;
   }
-  .bp-aside { position: sticky; top: 112px; }
+  .bp-aside { align-self: stretch; }
   .bp-layout--single { grid-template-columns: minmax(0, 68ch); }
   .bp-layout--single .bp-aside { display: none; }
   .bp-main { min-width: 0; }

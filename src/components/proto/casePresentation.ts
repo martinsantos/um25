@@ -200,7 +200,8 @@ export function archiveIdentity(story: {
   const terms = [`UM-${story.id}`, story.client, story.title, story.sector, ...story.services, story.summary];
   if (title !== story.title) terms.push(title);
   if (detail) {
-    terms.push(detail.introduction, ...detail.scope);
+    terms.push(detail.introduction);
+    for (const { label, description } of detail.scope) terms.push(label, description);
     terms.push(...detail.evidence.map(({ value, label }) => value + ' ' + label));
     terms.push(...detail.parts.map(({ label }) => label));
   }
