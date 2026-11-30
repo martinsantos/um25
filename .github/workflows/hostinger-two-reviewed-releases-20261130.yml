@@ -1,0 +1,37 @@
+name: Hostinger UMSA two reviewed inactive releases
+on:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/hostinger-two-reviewed-releases-20261130.yml'
+permissions:
+  contents: read
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+concurrency:
+  group: hostinger-umsa-production
+  cancel-in-progress: false
+jobs:
+  share:
+    if: github.event.before == 'e3ee14d73fdd71cdbcb287b8f5f1afc4f054ca38' && vars.UMSA_PRODUCTION_TARGET == 'hostinger'
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /scripts/ops/hostinger-migration/
+          persist-credentials: false
+      - uses: webfactory/ssh-agent@v0.10.0
+        with:
+          ssh-private-key: ${{ secrets.HOSTINGER_MIGRATION_KEY }}
+      - name: Share only identical blocks in the two reviewed directories
+        shell: bash
+        run: |
+          set -euo pipefail
+          ops=scripts/ops/hostinger-migration
+          program="$ops/share-reviewed-blocks-20261130.py"
+          remote_command=$(python3 "$program" command)
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ops/known_hosts" -o ServerAliveInterval=30 root@179.198.115.115 "$remote_command" < "$program" | tee "$RUNNER_TEMP/umsa-two-receipts.jsonl"
+          python3 "$program" verify < "$RUNNER_TEMP/umsa-two-receipts.jsonl"
