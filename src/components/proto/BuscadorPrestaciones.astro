@@ -1,35 +1,49 @@
 ---
 import { ArrowRight, Search } from 'lucide-astro';
 import { pageContactLink } from '../../lib/caseJourney';
+import { catalogResultsHref, normalizeSearch } from './catalogFilters';
+import { SERVICE_PHOTO, thumbOf } from './isoData';
+import type { NavService } from '../../data/navigation';
 import type { ProvisionResult } from './provisionSearch';
-interface Props { query: string; results: ProvisionResult[]; quotationSubject?: string; combined?: boolean }
-const { query, results, quotationSubject, combined = false } = Astro.props;
-const contactLabel = quotationSubject !== undefined ? 'Pedir una cotización'
+interface Props { query: string; results: ProvisionResult[]; quotationSubject?: string; combined?: boolean; service?: NavService }
+const { query, results, quotationSubject, combined = false, service } = Astro.props;
+const archiveTerm = quotationSubject === undefined ? query
+  : results.find(result => normalizeSearch(result.label) === quotationSubject)?.label ?? quotationSubject;
+const archiveHref = catalogResultsHref({
+  ...(service ? { service: service.code } : { q: archiveTerm }), catalogo: 'buscador-servicios:' + query,
+});
+const contactLabel = combined ? 'Cotizar este pedido' : quotationSubject !== undefined ? 'Pedir una cotización'
   : results.length ? `Consultar por «${query}»` : 'Consultar al equipo';
 ---
 <div class="buscador">
-  <form role="search" action="/servicios#buscar-prestacion" method="get" aria-label="Buscar una prestación" id={query ? undefined : 'buscar-prestacion'} tabindex={query ? undefined : -1}>
-    <label for="equipo">Buscar por equipo o prestación</label>
+  <form role="search" action="/servicios#buscar-prestacion" method="get" aria-label="Buscar en Servicios y por referencia de obra" id={query ? undefined : 'buscar-prestacion'} tabindex={query ? undefined : -1}>
+    <label for="equipo">Buscar equipo, prestación o referencia UM</label>
     <div class="campo-equipo">
-      <input type="search" id="equipo" name="equipo" value={query} maxlength="80" placeholder="UPS, cámaras, fibra óptica…" />
+      <input type="search" id="equipo" name="equipo" value={query} maxlength="80" placeholder="Ej. UPS, fibra óptica o UM-3104" />
       <button type="submit" aria-label="Buscar"><Search size={20} aria-hidden="true" /></button>
     </div>
   </form>
   {query && <>
+    {service && <a class="ficha-servicio" href={service.href} aria-label={'Ver ficha de ' + service.name}>
+      <img src={thumbOf(SERVICE_PHOTO[service.code]!)} width="96" height="80" alt="" />
+      <span><strong>{service.name}</strong><small>{service.text}</small></span>
+      <ArrowRight size={20} aria-hidden="true" />
+    </a>}
     {quotationSubject === '' ? <p class="conteo">¿Qué necesitás cotizar? Podés buscar un equipo o enviarnos el detalle de tu proyecto.</p> :
-    combined ? <p class="conteo">Tu pedido abarca varias prestaciones. Podés consultarlas juntas.</p> :
-    <p class="conteo">{results.length ? (results.length === 1 ? 'Una coincidencia' : results.length + ' coincidencias') : 'Sin coincidencias'} para «{query}».</p>}
+    combined ? <p class="conteo">{results.length} prestaciones relacionadas con tu pedido.</p> :
+    <p class="conteo">{results.length ? (results.length === 1 ? 'Una prestación relacionada.' : results.length + ' prestaciones relacionadas.') : 'Sin coincidencias en Servicios para «' + query + '».'}</p>}
     {results.length > 0 && <ul role="list" class="resultados">{results.map(result =>
       <li><a id={result.id} href={result.href}>
-        <span><small>{result.service}{result.group && ' · ' + result.group}</small>{result.label}</span><ArrowRight size={16} aria-hidden="true" />
+        <span>{result.label}{(result.service !== service?.name || result.group) && <small>{[result.service !== service?.name && result.service, result.group].filter(Boolean).join(' · ')}</small>}</span><ArrowRight size={16} aria-hidden="true" />
       </a></li>
     )}</ul>}
     <div class="acciones-busqueda">
-      <a class="consultar" data-search-enquiry href={pageContactLink(Astro)}>
+      <a class:list={['consultar', { cotizar: quotationSubject !== undefined }]} data-search-enquiry href={pageContactLink(Astro)}>
         <span>{contactLabel}</span><ArrowRight size={16} aria-hidden="true" />
       </a>
-      <a class="limpiar" href="/servicios#fichas">Ver los ocho servicios</a>
+      {archiveTerm && !combined && <a class="limpiar" href={archiveHref}>{service ? 'Ver obras de ' + service.name : 'Buscar obras en Antecedentes'}</a>}
     </div>
+    <a class="limpiar" href="/servicios#fichas">Ver los ocho servicios</a>
   </>}
 </div>
 
@@ -42,16 +56,26 @@ const contactLabel = quotationSubject !== undefined ? 'Pedir una cotización'
   .campo-equipo input { min-width:0; flex:1; padding-inline:10px; font-size:1rem; }
   .campo-equipo button { width:46px; min-height:44px; display:grid; place-items:center; border-inline-start:1px solid var(--line); cursor:pointer; }
   .campo-equipo button:hover { background:var(--ink); color:var(--bg); }
+  .ficha-servicio { display:grid; grid-template-columns:clamp(68px,16vw,96px) minmax(0,1fr) auto; align-items:center; gap:12px; margin-block:18px 12px; padding:8px 12px 8px 8px; border:1px solid var(--line); background:var(--bg-2); }
+  .ficha-servicio img { width:100%; height:76px; object-fit:cover; }
+  .ficha-servicio strong,.ficha-servicio small { display:block; }
+  .ficha-servicio strong { font-size:1.15rem; line-height:1.2; }
+  .ficha-servicio small { margin-top:4px; color:var(--ink-2); font-size:.9rem; line-height:1.35; }
+  .ficha-servicio svg { color:var(--red-text); }
+  .ficha-servicio:hover strong { text-decoration:underline; text-underline-offset:3px; }
   .conteo { margin:10px 0 4px; overflow-wrap:anywhere; }
   .resultados { list-style:none; margin:0; padding:0; }
   .resultados a { display:flex; gap:8px; align-items:center; justify-content:space-between; min-height:44px; border-bottom:1px solid var(--line); padding-block:7px; line-height:1.25; font-weight:600; }
-  .resultados small { display:block; color:var(--ink-2); font-weight:400; margin-bottom:2px; }
+  .resultados small { display:block; color:var(--ink-2); font-weight:400; margin-top:2px; }
   .resultados svg { color:var(--red-text); flex:none; }
-  .acciones-busqueda { display:flex; flex-wrap:wrap; align-items:center; gap:0 18px; }
+  .acciones-busqueda { display:flex; flex-wrap:wrap; align-items:center; gap:4px 18px; margin-top:12px; }
   .consultar { display:inline-flex; align-items:center; gap:6px; min-height:44px; font-weight:600; }
   .consultar span { overflow-wrap:anywhere; }
   .consultar svg { flex:none; color:var(--red-text); }
   .consultar:hover { text-decoration:underline; text-underline-offset:3px; }
+  .cotizar { padding-inline:16px; background:var(--ink); color:var(--bg); gap:12px; }
+  .cotizar svg { color:currentColor; }
   .limpiar { display:inline-flex; align-items:center; min-height:44px; text-decoration:underline; text-underline-offset:3px; }
   .resultados a:target,.buscador a:focus-visible,.campo-equipo button:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+  .buscador .cotizar:focus-visible { outline-color:var(--ink); }
 </style>

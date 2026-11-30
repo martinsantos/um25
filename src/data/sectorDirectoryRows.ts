@@ -1,3 +1,23 @@
+// Las dos especialidades reúnen obras de varias actividades en el archivo.
+export function isSectorSpecialty(slug: string) {
+  return slug === 'seguridad-electronica' || slug === 'software';
+}
+
+export function sectorChoiceGroups<T>(items: readonly T[], slugOf: (item: T) => string) {
+  const activities: T[] = [], specialties: T[] = [], unclassified: T[] = [];
+  for (const item of items) {
+    const slug = slugOf(item);
+    if (slug === 'sin-clasificar') unclassified.push(item);
+    else if (isSectorSpecialty(slug)) specialties.push(item);
+    else activities.push(item);
+  }
+  return [
+    { label: 'Por actividad', items: activities },
+    { label: 'Especialidades', items: specialties },
+    { label: 'Otros registros', items: unclassified },
+  ].filter(group => group.items.length);
+}
+
 // Datos públicos para navegación, filtros y escenas.
 export const SECTOR_ROWS = [
   { slug: 'aeropuertos', name: 'Aeropuertos', text: 'Accesos de campo de vuelo y detección de incendios', scene: 'aeropuerto' },

@@ -1,3 +1,4 @@
+import { NAV_SERVICES } from '../../data/navigation';
 import { equipmentSingular, normalizeSearch } from './catalogFilters';
 
 export const provisionQuery = (params: URLSearchParams) => (params.get('equipo') || '').trim().slice(0, 80);
@@ -6,14 +7,28 @@ function words(text: string) {
   return normalizeSearch(text).match(/[a-z0-9]+/g) ?? [];
 }
 
-// Un pedido genérico devuelve una cadena vacía. Una búsqueda técnica directa sigue intacta.
-export function quotationSubject(query: string): string | undefined {
+const quotePrefix = /^(?:(?:necesito|quiero|quisiera|solicito|solicitar) )?(?:(?:un|una) )?(?:cotizar|cotizacion|presupuesto)\b/;
+const tenderPrefix = /^(?:licitacion(?: (?:publica|privada))?|pliego)(?: (?:de|para|del) |$)/;
+const tenderSuffix = / (?:para (?:una? |la |el )?|segun (?:el |la )?)(?:licitacion(?: (?:publica|privada))?|pliego)$/;
+const withoutArticle = (text: string) => text.replace(/^(?:un|una|el|la|los|las)\b\s*/, '');
+
+export function provisionRequest(query: string) {
   const normalized = words(query).join(' ');
-  const request = /^(?:(?:necesito|quiero|quisiera|solicito|solicitar) )?(?:(?:un|una) )?(?:cotizar|cotizacion|presupuesto)\b/.exec(normalized);
-  if (!request) return;
-  return normalized.slice(request[0].length).trim()
-    .replace(/^(?:de|del|para|por)\b\s*/, '')
-    .replace(/^(?:un|una|el|la|los|las)\b\s*/, '');
+  const quote = quotePrefix.exec(normalized);
+  const scope = quote ? withoutArticle(normalized.slice(quote[0].length).trim().replace(/^(?:de|del|para|por)\b\s*/, '')) : normalized;
+  const tender = tenderPrefix.test(scope) || tenderSuffix.test(scope);
+  if (!quote && !tender) return;
+  const subject = tender ? withoutArticle(scope.replace(tenderSuffix, '').replace(tenderPrefix, '')) : scope;
+  return { subject, tender };
+}
+
+export function quotationSubject(query: string) {
+  return provisionRequest(query)?.subject;
+}
+
+export function namedService(subject: string) {
+  const name = words(subject).join(' ');
+  return name ? NAV_SERVICES.find(service => words(service.name).join(' ') === name) : undefined;
 }
 
 export function matchesProvision(query: string, text: string) {

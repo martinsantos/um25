@@ -18,9 +18,10 @@ import Ficha from '../../../components/proto/Ficha.astro';
 import Cierre from '../../../components/proto/Cierre.astro';
 import { loadStories, services, posterOf, SCENE_OF, type Story } from '../../../components/proto/isoData';
 import { SECTORS } from '../../../data/cine/scenes';
+import { sectorChoiceGroups } from '../../../data/sectorDirectoryRows';
 import { catalogImageSizes } from '../../../components/proto/catalogImageSizes';
 import { catalogContext } from '../../../components/proto/catalogContext';
-import { caseContextQuery, catalogBatch, catalogWindow, catalogNavigationHref, catalogNextHref, toggleCatalogHref, clientKey, catalogCount, catalogResultAction, catalogPeriods, catalogPeriodLabel, catalogEmptyMessage, catalogRecoveryOptions, catalogCriteria, catalogRefinements, catalogRefinementLabel, catalogHref, catalogState, catalogMatcher, orderCatalog, showCatalogHighlights } from '../../../components/proto/catalogFilters';
+import { catalogCardFacts, caseContextQuery, catalogBatch, catalogWindow, catalogNavigationHref, catalogNextHref, toggleCatalogHref, clientKey, catalogCount, catalogResultAction, catalogPeriods, catalogPeriodLabel, catalogEmptyMessage, catalogRecoveryOptions, catalogCriteria, catalogRefinements, catalogRefinementLabel, catalogHref, catalogState, catalogMatcher, orderCatalog, showCatalogHighlights } from '../../../components/proto/catalogFilters';
 
 export const prerender = false;
 const { stories: sourceStories } = await loadStories();
@@ -28,7 +29,7 @@ const estado = catalogState(Astro.url.searchParams);
 const records = sourceStories.map(archiveRecord);
 const byId = new Map(records.map((item) => [item.story.id, item]));
 const indexStory = (story: Story) => byId.get(story.id)!;
-const stories = orderCatalog(records, estado.orden, Boolean(estado.sector || estado.service)).map(item => item.story);
+const stories = orderCatalog(records, estado.orden, Boolean(estado.sector || estado.service), estado.q).map(item => item.story);
 const total = stories.length;
 const INICIAL = catalogWindow(Astro.url.searchParams.get('mostrar'), total);
 const caseQuery = caseContextQuery(estado, INICIAL);
@@ -115,6 +116,7 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
       .facet[open] > summary::after { transform: rotate(225deg); }
       .facet-value { margin-left: auto; text-align: right; color: var(--ink-2); font-size: .9375rem; font-weight: 400; overflow-wrap: anywhere; }
       .facet-fields { display: grid; gap: 16px; }
+      .facet-group { margin:10px 0 4px; color:var(--ink-2); font-size:.875rem; font-weight:600; }
       .facet > :last-child:not(summary) { margin-bottom: 16px; }
       .facet summary:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
       .catalog-title { margin-bottom: 12px; font-size: clamp(1.5rem, 2vw, 2rem); font-weight: 600; line-height: 1.15; letter-spacing: -.025em; }
@@ -170,29 +172,27 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
       .scope-links a:is(:hover,:focus-visible),.scope-origin:is(:hover,:focus-visible) { color:var(--ink); }
       .scope-links .scope-edit { display:none; }
       #filtros-archivo, #catalog-query { scroll-margin-top: calc(var(--top-h) + 16px); }
-      @media (max-width:900px) {
-        .scope-links .scope-edit:not([hidden]) { display:inline-flex; }
-      }
       .empty {
         display:none; max-width:48rem; padding:clamp(16px,3vw,28px);
         color:var(--ink-2); background:var(--bg-2); border-top:1px solid var(--line);
       }
       .empty.on { display: block; }
       .empty-recovery:not([hidden]) { display:grid; margin-top:12px; border-top:1px solid var(--line); }
-      .empty-recovery a {
+      .empty-recovery :global(a) {
         display:flex; justify-content:space-between; align-items:center; gap:12px;
         padding-block:8px; min-height:46px; border-bottom:1px solid var(--line);
         color:var(--ink); font-weight:600; line-height:1.35;
       }
-      .empty-recovery a span { color:var(--red-text); flex:none; }
-      .empty-recovery a:is(:hover,:focus-visible) { text-decoration:underline; text-underline-offset:4px; }
+      .empty-recovery :global(a span) { color:var(--red-text); flex:none; }
+      .empty-recovery :global(a:is(:hover,:focus-visible)) { text-decoration:underline; text-underline-offset:4px; }
       .empty .clear { display:inline-flex; align-items:center; min-height:44px; margin-top:6px; }
       .empty .clear[hidden] { display:none; }
       .catalog-more { display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; margin-top:var(--s4); }
       .catalog-more p { color:var(--ink-2); font-variant-numeric:tabular-nums; }
       .mas { border:0; cursor:pointer; }
       .fichas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      @media (max-width: 900px) {
+      @media (max-width: 900px), (max-width: 960px) and (max-height: 480px) and (orientation: landscape) {
+        .scope-links .scope-edit:not([hidden]) { display:inline-flex; }
         .muro { grid-template-columns: minmax(0, 1fr); gap: var(--s3); } .panel { position: static; gap: var(--s3); max-height: none; overflow: visible; padding-right: 0; } .fichas { grid-template-columns: 1fr 1fr; }
         .muro { padding-top: 28px; }
         .catalog-title { font-size: clamp(2rem, 7.5vw, 2.6rem); font-weight: 600; line-height: 1.08; letter-spacing: -.025em; color: var(--ink); }
@@ -259,6 +259,12 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
       }
       .fichas:not(.fichas--short) :global(.case-scope > span + span) { display:none; }
       .fichas.fichas--short { grid-template-columns:minmax(0,1fr); gap:0; }
+      .fichas--short:not([data-unique]) :global(.ficha > a) { position:relative; }
+      .fichas--short:not([data-unique]) :global(.ficha b) { padding-inline-end:22px; }
+      .fichas--short:not([data-unique]) :global(.case-action) {
+        display:flex; position:absolute; inset-inline-end:0; inset-block-start:clamp(14px,2vw,22px); color:var(--red-text);
+      }
+      .fichas--short:not([data-unique]) :global(.case-action span) { display:none; }
       .fichas[data-unique] :global(.ficha > a) {
         background:var(--bg-2); border:1px solid var(--line); padding:clamp(16px,2.1vw,28px);
         gap:8px clamp(16px,2.1vw,32px);
@@ -282,8 +288,9 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
         .fichas[data-unique] :global(.ficha > a:has(img) > *) { grid-column:1; grid-row:auto; }
         .fichas[data-unique] :global(.ficha figure) { aspect-ratio:1.9; margin-bottom:4px; }
       }
-      @media (max-width: 760px) and (max-height: 480px) and (orientation: landscape) {
+      @media (max-width: 960px) and (max-height: 480px) and (orientation: landscape) {
         #resultados { grid-template-columns:minmax(0,1fr); gap:12px; }
+        #resultados :global(.ficha--rec) { grid-column:1 / -1; }
         #resultados :global(.ficha) { padding-block:12px; border-top:1px solid var(--line); border-bottom:0; }
         #resultados :global(.ficha > a:has(figure img)) {
           grid-template-columns:minmax(0,min(34%,210px)) minmax(0,1fr);
@@ -348,7 +355,10 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
         <div class="filtros__cuerpo" id="filtros-cuerpo">
           <details class="facet" name="archivo-facetas">
             <summary><span>Sector</span><span class="facet-value" data-choice="sector">{sectors.find(s => s.on)?.name || estado.sector || 'Todos'}</span></summary>
-            <ul class="servicios">{sectors.map((s) => <li><a href={toggleCatalogHref(estado, 'sector', s.slug)} data-lens="sector" data-value={s.slug} aria-current={s.on ? 'true' : 'false'} data-zero={s.zero || undefined} style={`--w:${s.w}`}>{s.name}<span data-n>{s.count}</span><i></i></a></li>)}</ul>
+            {sectorChoiceGroups(sectors, sector => sector.slug).map(group => <>
+              <p class="facet-group">{group.label}</p>
+              <ul class="servicios" aria-label={group.label}>{group.items.map((s) => <li><a href={toggleCatalogHref(estado, 'sector', s.slug)} data-lens="sector" data-value={s.slug} aria-current={s.on ? 'true' : 'false'} data-zero={s.zero || undefined} style={`--w:${s.w}`}>{s.name}<span data-n>{s.count}</span><i></i></a></li>)}</ul>
+            </>)}
           </details>
           <details class="facet" name="archivo-facetas">
             <summary><span>Servicio</span><span class="facet-value" data-choice="service">{svcs.find(s => s.on)?.name || estado.service || 'Todos'}</span></summary>
@@ -415,12 +425,12 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
               </a>
             </li>
           ) : (
-            <Ficha href={p.story!.href + caseQuery} archiveTitle={indexStory(p.story!).title} facts={indexStory(p.story!).facts} story={p.story!} eager={p.eager} primera={!mostrarVisitas && index === 0} imageSizes={catalogImageSizes(mostrarVisitas, index === 0, n)} />
+            <Ficha href={p.story!.href + caseQuery} archiveTitle={indexStory(p.story!).title} facts={catalogCardFacts(indexStory(p.story!).facts, estado.q)} story={p.story!} eager={p.eager} primera={!mostrarVisitas && index === 0} imageSizes={catalogImageSizes(mostrarVisitas, index === 0, n)} />
           ))}
         </ol>
         <div class:list={['empty', { on: n === 0 }]} data-empty>
           <p data-empty-message>{catalogEmptyMessage(estado)}</p>
-          <nav class="empty-recovery" aria-label="Ampliar la búsqueda" data-empty-recovery hidden={recoveryOptions.length === 0}>
+          <nav class="empty-recovery" aria-label="Opciones de búsqueda" data-empty-recovery hidden={recoveryOptions.length === 0}>
             {recoveryOptions.map(({ href, label }) => <a href={href}>{label} <span aria-hidden="true">→</span></a>)}
           </nav>
           <a class="clear" href={catalogHref({ catalogo: estado.catalogo })} data-empty-reset hidden={activos.length === 0}>Limpiar filtros y ver el archivo completo</a>
@@ -440,10 +450,10 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
       import { catalogImageSizes } from '../../../components/proto/catalogImageSizes';
       import { catalogContext } from '../../../components/proto/catalogContext';
       import { caseLinkReference } from '../../../lib/despieceRoutes';
-      import { caseContextQuery, catalogNextHref, catalogWindow, catalogWindowHref, catalogNavigationHref, toggleCatalogHref, clientKey, catalogCount, catalogResultAction, catalogPeriodLabel, catalogEmptyMessage, catalogRecoveryOptions, catalogCriteria, catalogRefinements, catalogRefinementLabel, catalogHref, catalogState, catalogMatcher, orderCatalog, showCatalogHighlights } from '../../../components/proto/catalogFilters';
+      import { catalogCardFacts, caseContextQuery, catalogNextHref, catalogWindow, catalogWindowHref, catalogNavigationHref, toggleCatalogHref, clientKey, catalogCount, catalogResultAction, catalogPeriodLabel, catalogEmptyMessage, catalogRecoveryOptions, catalogCriteria, catalogRefinements, catalogRefinementLabel, catalogHref, catalogState, catalogMatcher, orderCatalog, showCatalogHighlights } from '../../../components/proto/catalogFilters';
       import type { CasoDestacado } from '../../../data/propuesta/casos-destacados';
-      type Datos = { prefijo: string; fichas: { id: number; slug: string; cliente: string; titulo: string; facts?: CasoDestacado['evidence']; reviewed?: boolean; documented?: boolean; sector: string; sectorSlug: string; servicios: string; anio: number; foto: string; busqueda: string; estado: string }[] };
-      type Item = { id: number; href: string; reviewed?: boolean; documented?: boolean; sector: string; services: string[]; year: string; client: string; search: string; status: string; el?: HTMLElement; crear: (sizes: string) => HTMLElement };
+      type Datos = { prefijo: string; fichas: { id: number; slug: string; cliente: string; titulo: string; facts?: CasoDestacado['evidence']; moreFacts?: CasoDestacado['evidence']; reviewed?: boolean; documented?: boolean; sector: string; sectorSlug: string; servicios: string; anio: number; foto: string; busqueda: string; estado: string }[] };
+      type Item = { id: number; facts?: CasoDestacado['evidence']; title: string; href: string; reviewed?: boolean; documented?: boolean; sector: string; services: string[]; year: string; client: string; search: string; status: string; el?: HTMLElement; crear: (sizes: string) => HTMLElement };
       const root = document.querySelector<HTMLElement>('[data-muro]')!;
       const activeFilters = root.querySelector<HTMLElement>('[data-active-filters]')!;
       const resetFilters = root.querySelector<HTMLAnchorElement>('[data-reset-filters]')!;
@@ -562,21 +572,26 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
         li.querySelector('b')!.textContent = f.titulo;
         li.querySelector('.t')!.textContent = f.cliente;
         li.querySelector('.small')!.textContent = [`UM-${f.id}`, f.sector, f.anio || ''].filter(Boolean).join(' · ');
-        if (f.facts?.length) {
-          const scope = document.createElement('span');
-          scope.className = 'case-scope';
-          for (const fact of f.facts) {
-            const line = document.createElement('span');
-            const value = document.createElement('strong');
-            value.textContent = fact.value;
-            line.append(value, ' ' + fact.label);
-            scope.append(line);
-          }
-          li.querySelector('.small')!.prepend(scope);
-        }
         return li;
       };
-      const desdeDatos = (d: Datos): Item[] => d.fichas.map((f) => ({ id: f.id, href: `/antecedentes/${f.id}/${f.slug}`, reviewed: f.reviewed, documented: f.documented, sector: f.sectorSlug, services: f.servicios.split(' ').filter(Boolean), year: String(f.anio), client: f.cliente, search: f.busqueda, status: f.estado, el: enDom.get(String(f.id)), crear: (sizes) => armar(f, d, sizes) }));
+      const updateFacts = (card: HTMLElement, facts: CasoDestacado['evidence']) => {
+        const selected = catalogCardFacts(facts, state.q)!;
+        const scope = card.querySelector('.case-scope') || document.createElement('span');
+        if (scope.children.length === selected.length && selected.every((fact, i) =>
+          scope.children[i]?.textContent === fact.value + ' ' + fact.label)) return;
+        scope.replaceChildren(...selected.map(fact => {
+          const line = document.createElement('span');
+          const value = document.createElement('strong');
+          value.textContent = fact.value;
+          line.append(value, ' ' + fact.label);
+          return line;
+        }));
+        if (!scope.parentElement) {
+          scope.className = 'case-scope';
+          card.querySelector('.small')!.prepend(scope);
+        }
+      };
+      const desdeDatos = (d: Datos): Item[] => d.fichas.map((f) => ({ id: f.id, facts: f.moreFacts ? [...(f.facts || []), ...f.moreFacts] : f.facts, title: f.titulo, href: `/antecedentes/${f.id}/${f.slug}`, reviewed: f.reviewed, documented: f.documented, sector: f.sectorSlug, services: f.servicios.split(' ').filter(Boolean), year: String(f.anio), client: f.cliente, search: f.busqueda, status: f.estado, el: enDom.get(String(f.id)), crear: (sizes) => armar(f, d, sizes) }));
       const loading = root.querySelector<HTMLElement>('[data-catalog-loading]')!;
       let pedido: Promise<Item[]> | undefined;
       // Revalida al primer filtro para que el listado coincida con el HTML servido.
@@ -640,7 +655,7 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
           if (current === revision) loading.hidden = true;
         }
         if (current !== revision) return;
-        const items = orderCatalog(loaded, state.orden, Boolean(state.sector || state.service));
+        const items = orderCatalog(loaded, state.orden, Boolean(state.sector || state.service), state.q);
         const matches = catalogMatcher(state);
         const filtered = items.filter(it => matches(it));
         const n = filtered.length;
@@ -658,6 +673,7 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
           const it = filtered[i];
           const sizes = catalogImageSizes(showHighlights, i === 0, n);
           it.el ||= it.crear(sizes);
+          if (it.facts?.length) updateFacts(it.el, it.facts);
           const image = it.el.querySelector('img');
           if (image) image.sizes = image.loading === 'lazy' ? `auto, ${sizes}` : sizes;
           const link = it.el.querySelector('a')!;

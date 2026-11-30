@@ -1,6 +1,14 @@
-import { matchesProvision, provisionQuery, quotationSubject, provisionResults } from '../src/components/proto/provisionSearch';
+import { namedService, matchesProvision, provisionQuery, provisionRequest, quotationSubject, provisionResults } from '../src/components/proto/provisionSearch';
 
 describe('búsqueda de prestaciones', () => {
+  it('reconoce la disciplina completa sin apropiarse de búsquedas por equipo o necesidades específicas', () => {
+    expect(namedService(' SEGURIDAD  electronica ')?.code).toBe('102');
+    expect(namedService('Soporte 24/7')?.code).toBe('105');
+    expect(namedService(quotationSubject('Cotizar eléctricos IT')!)?.code).toBe('108');
+    expect(namedService('redes industriales')).toBeUndefined();
+    expect(namedService('soporte')).toBeUndefined();
+    expect(namedService('')).toBeUndefined();
+  });
   it('encuentra siglas como palabras y evita coincidencias dentro de otras palabras', () => {
     expect(matchesProvision('ups', 'Respaldo de energía · UPS')).toBe(true);
     expect(matchesProvision('UPS', 'Backups locales')).toBe(false);
@@ -25,6 +33,16 @@ describe('búsqueda de prestaciones', () => {
     expect(quotationSubject('presupuesto de')).toBe('');
     expect(quotationSubject('presupuesto')).toBe('');
     expect(quotationSubject('mantenimiento de UPS')).toBeUndefined();
+  });
+  it.each(['cotización de cableado estructurado para una licitación privada', 'Pliego de cableado estructurado', 'Licitación pública para el cableado estructurado'])(
+    'distingue el pliego de su alcance técnico en «%s»',
+    query => expect(provisionRequest(query)).toEqual({ subject: 'cableado estructurado', tender: true }),
+  );
+  it('mantiene los calificadores técnicos y distingue software de licitaciones de un pedido de pliego', () => {
+    expect(provisionRequest('cotización de red privada para una licitación')).toEqual({ subject: 'red privada', tender: true });
+    expect(provisionRequest('presupuesto para una licitación')).toEqual({ subject: '', tender: true });
+    expect(provisionRequest('software de gestión de licitaciones')).toBeUndefined();
+    expect(provisionRequest('cotizar software para licitaciones')?.subject).toBe('software para licitaciones');
   });
   it('combina alcances sólo si cada parte tiene una prestación documentada', () => {
     const groups = ['Cableado estructurado', 'Fibra óptica', 'Programación y control'].map(label => ({

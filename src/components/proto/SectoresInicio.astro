@@ -1,11 +1,14 @@
 ---
 import { ArrowRight, ArrowUpRight } from 'lucide-astro';
+import { contactLink } from '../../lib/contactEntry';
 import { homeArchiveId } from '../../data/navigation';
+import { sectorChoiceGroups } from '../../data/sectorDirectoryRows';
 import { catalogResultsHref } from './catalogFilters';
 import { variantes } from './isoData';
 import type { sectorDirectory } from './sectorDirectory';
 interface Props { lugares: ReturnType<typeof sectorDirectory> }
 const { lugares } = Astro.props;
+const groups = sectorChoiceGroups(lugares, lugar => lugar.slug);
 ---
 <section id="lugares" class="sectores-home" tabindex="-1" aria-labelledby="sectores-home-title">
   <div class="sectores-head">
@@ -14,10 +17,15 @@ const { lugares } = Astro.props;
   </div>
   <div class="sector-browser">
   <nav class="sector-index" aria-label="Elegir sector">
-    {lugares.map(l => <a href={`#sector-inicio-${l.slug}`}><span>{l.name}</span><ArrowRight size={15} aria-hidden="true" /></a>)}
+    {groups.map(group => <div role="group" aria-label={group.label}>
+      <p class="sector-group">{group.label}</p>
+      {group.items.map(l => <a href={`#sector-inicio-${l.slug}`}><span>{l.name}</span><ArrowRight size={15} aria-hidden="true" /></a>)}
+    </div>)}
   </nav>
   <label class="sector-picker">Elegí un sector
-    <select aria-controls="sectores-inicio-paneles">{lugares.map(l => <option value={l.slug}>{l.name}</option>)}</select>
+    <select aria-controls="sectores-inicio-paneles">{groups.map(group => <optgroup label={group.label}>
+      {group.items.map(l => <option value={l.slug}>{l.name}</option>)}
+    </optgroup>)}</select>
   </label>
   <ul id="sectores-inicio-paneles" class="lugares" role="list">{lugares.map(l => {
     const group = `inicio-sector-${l.slug}`;
@@ -27,6 +35,8 @@ const { lugares } = Astro.props;
     const proofHref = reference ? reference.href + '?desde=inicio&sector=' + l.slug : l.task?.href || l.detailHref;
     const client = reference?.client && !reference.title.toLocaleLowerCase('es').includes(reference.client.toLocaleLowerCase('es')) && reference.client;
     const photo = variantes(l.photo);
+    const consultation = new URLSearchParams({ desde: 'inicio-sectores', sector: l.slug });
+    if (l.serviceCode) consultation.set('sistema', l.serviceCode);
     const archiveId = homeArchiveId('sector', l.slug);
     return <li id={`sector-inicio-${l.slug}`} data-sector-panel={l.slug}>
       <a class="lugar" id={`detalle-sector-inicio-${l.slug}`} data-regreso-obra={group} href={l.href} aria-labelledby={titleId}>
@@ -35,6 +45,9 @@ const { lugares } = Astro.props;
         <ArrowUpRight size={16} aria-hidden="true" />
         <p class="lugar-alcance">{l.summary}</p>
       </a>
+      <a class="consulta-sector" data-sector-enquiry data-regreso-obra={group} id={'consulta-sector-' + l.slug}
+        data-obra-destino={'consulta-sector-' + l.slug} aria-label={'Consultar por ' + l.name}
+        href={contactLink(Astro.url.pathname, '/contacto?' + consultation)}>Consultar al equipo <ArrowRight size={15} aria-hidden="true" /></a>
       <a class="obra-sector" id={proofId} data-obra-destino={proofId} data-regreso-obra={group} href={proofHref}>
         <span class="obra-tipo">{reference ? 'Obra de referencia' : 'Integración'}</span>
         <strong>{reference?.title || l.task?.title || l.detailLabel}</strong>
@@ -72,6 +85,7 @@ const { lugares } = Astro.props;
     const choose = (panel: HTMLElement) => {
       show(panel);
       history.replaceState({ ...history.state, homeSectorPanel: panel.id }, '', '#' + panel.id);
+      window.dispatchEvent(new Event('umsa:home-sector-selected'));
     };
     picker.addEventListener('change', () => {
       const panel = panels.find(item => item.dataset.sectorPanel === picker.value);
@@ -106,7 +120,8 @@ const { lugares } = Astro.props;
   .lugares > li { min-width:0; background:var(--bg-2); border:1px solid var(--line); }
   .lugares > li[hidden] { display:none; }
   .lugar,.obra-sector { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px 12px; align-items:center; padding:16px 20px; }
-  .lugar { padding-top:0; }
+  .lugar { padding-block:0; }
+  .consulta-sector { display:inline-flex; align-items:center; gap:8px; width:fit-content; min-height:44px; margin-inline:20px; font-weight:600; text-decoration:underline; text-underline-offset:4px; }
   .lugar img { grid-column:1/-1; display:block; width:calc(100% + 40px); max-width:none; height:auto; margin:0 -20px 10px; aspect-ratio:2.6; object-fit:cover; }
   .lugar h3 { font-size:clamp(1.25rem,2vw,1.85rem); line-height:1.12; letter-spacing:-.025em; }
   .lugar-alcance { grid-column:1/-1; }
@@ -123,6 +138,7 @@ const { lugares } = Astro.props;
   @media(min-width:801px) {
     [data-ready] .sector-browser { display:grid; grid-template-columns:minmax(200px, .85fr) minmax(0,2.4fr); align-items:stretch; }
     [data-ready] .sector-index { display:grid; align-content:start; }
+    .sector-group { padding:10px 16px 4px; color:var(--ink-2); font-size:.875rem; font-weight:600; }
     .sector-index a { display:flex; align-items:center; justify-content:space-between; min-height:46px; gap:8px; padding:8px 16px; box-shadow:inset 0 -1px var(--line); color:var(--ink-2); }
     .sector-index a[aria-current] { color:var(--ink); background:var(--bg-2); box-shadow:inset 3px 0 var(--red); font-weight:650; }
     .sector-index a svg { opacity:0; flex:none; }
@@ -138,6 +154,6 @@ const { lugares } = Astro.props;
     .sector-picker select { appearance:auto; flex:1 1 160px; min-width:0; min-height:44px; padding:8px 12px; background:var(--bg-2); color:var(--ink); border:1px solid var(--line-2); font:inherit; font-weight:600; }
     .lugar,.obra-sector { padding-inline:16px; }
     .lugar img { width:calc(100% + 32px); margin-inline:-16px; aspect-ratio:2.7; }
-    .n { margin-inline:16px; }
+    .n,.consulta-sector { margin-inline:16px; }
   }
 </style>

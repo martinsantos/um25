@@ -23,6 +23,7 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
     kicker: 'Aeropuertos · detección de incendios',
     title: 'Detección de incendios en el balizamiento del aeropuerto',
     introduction: 'La detección de incendios se instaló y montó en el balizamiento principal, los sectores norte y sur y el área de Mantenimiento Central del aeropuerto.',
+    enquiryQuestion: '¿Qué sectores necesitás cubrir y ya tienen alguna central de incendios?',
     scope: [
       { label: 'Detección', description: 'Instalamos y montamos el sistema con centrales, placas de red y detectores Notifier.' },
       { label: 'Cobertura operativa', description: 'La intervención abarcó el balizamiento principal, los sectores norte y sur y Mantenimiento Central.' },
@@ -125,6 +126,7 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
     kicker: 'Salud · red de datos',
     title: 'Cableado estructurado para el Hospital General Las Heras',
     introduction: 'En el Hospital General Las Heras, en Tupungato, el alcance de cableado de datos especifica Cat. 6 LSZH, puestos simples y dobles y racks de piso y murales.',
+    enquiryQuestion: '¿En qué áreas necesitás puestos de red y cuántos estimás por área?',
     scope: [
       { label: 'Puestos de trabajo', description: 'El cableado de datos Cat. 6 LSZH distingue puestos simples y dobles.' },
       { label: 'Distribución', description: 'El alcance combina un rack de piso de 40U con racks murales de 15U.' },
@@ -150,6 +152,7 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
     kicker: 'Comercio mayorista · datos y fibra óptica',
     title: 'Red de datos y fibra óptica para sucursales de Yaguar',
     introduction: 'Para las sucursales de Yaguar en Mendoza y San Juan, integramos la red que conecta los puestos de trabajo y los equipos Wi-Fi.',
+    enquiryQuestion: '¿Qué sucursales vas a equipar y dónde necesitás red cableada o Wi-Fi?',
     scope: [
       { label: 'Puestos cableados y Wi-Fi', description: 'El tendido Cat. 6 separa los puestos estándar de los destinados a puntos de acceso Wi-Fi.' },
       { label: 'Red entre racks', description: 'La fibra monomodo conecta los racks. El trabajo incluyó el distribuidor óptico (ODF) y la fusión de las fibras.' },
@@ -159,7 +162,7 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
       { value: '16', label: 'puestos de datos Cat. 6' },
       { value: '6', label: 'puestos estándar' },
       { value: '10', label: 'puestos para puntos de acceso Wi-Fi' },
-      { value: '12 hilos', label: 'fibra monomodo entre racks' },
+      { value: '12 hilos', label: 'de fibra monomodo entre racks' },
       { value: '12U', label: 'rack mural' },
     ],
     parts: [
@@ -178,6 +181,7 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
     kicker: 'Salud · Hospital Uspallata',
     title: 'Cableado y puestos de datos para el Hospital Uspallata',
     introduction: 'La red del Hospital Uspallata incluye puestos de datos Cat. 6 LSZH, canalización, cableado hacia los puestos de trabajo y un rack mural.',
+    enquiryQuestion: '¿En qué salas faltan tomas de red y qué equipos querés conectar?',
     scope: [
       { label: 'Puestos de trabajo', description: 'El cableado Cat. 6 LSZH llega a los puestos simples de datos por la canalización prevista.' },
       { label: 'Distribución', description: 'La instalación reúne el cableado en un rack mural de 15U.' },

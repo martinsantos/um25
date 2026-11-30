@@ -67,7 +67,7 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
       {obras.map(obra => {
         const shortcut = featuredLabels[obra.key];
         const Icon = shortcut?.icon ?? ArrowDown;
-        return <a href={'#obra-'+obra.key}><Icon size={18} aria-hidden="true" /><span>{shortcut?.label ?? obra.client}{shortcut && <small>{shortcut.scope}</small>}</span></a>;
+        return <a href={'#obra-'+obra.key} aria-controls={'obra-'+obra.key}><Icon size={18} aria-hidden="true" /><span>{shortcut?.label ?? obra.client}{shortcut && <small>{shortcut.scope}</small>}</span></a>;
       })}
     </nav>}
     {themes.length > 1 && <>
@@ -150,6 +150,46 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
 </section>}
 <script>
   import './regresoObraPortada';
+
+  const featured = document.querySelector<HTMLElement>('.showcase');
+  const index = featured?.querySelector<HTMLElement>('.indice-destacadas');
+  if (featured && index) {
+    const choices = [...index.querySelectorAll<HTMLAnchorElement>('a')];
+    const projects = [...featured.querySelectorAll<HTMLElement>('article[data-obra]')];
+    const select = (project: HTMLElement) => {
+      for (const item of projects) item.toggleAttribute('data-elegida', item === project);
+      for (const choice of choices) {
+        if (choice.hash === '#' + project.id) choice.setAttribute('aria-current', 'location');
+        else choice.removeAttribute('aria-current');
+      }
+    };
+    const restore = () => {
+      const target = document.getElementById(location.hash.slice(1));
+      const project = projects.find(item => target && item.contains(target)) ?? projects[0];
+      if (project) select(project);
+    };
+    for (const choice of choices) {
+      choice.addEventListener('click', event => {
+        if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        const project = projects.find(item => '#' + item.id === choice.hash);
+        if (!project) return;
+        event.preventDefault();
+        if (location.hash !== choice.hash) {
+          const state = { ...history.state };
+          delete state.regresoObra;
+          history.pushState(state, '', choice.hash);
+        }
+        select(project);
+        choice.focus({ preventScroll: true });
+        index.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      });
+    }
+    restore();
+    featured.dataset.seleccionLista = '';
+    window.addEventListener('hashchange', restore, { capture: true });
+    window.addEventListener('pageshow', restore, { capture: true });
+    window.addEventListener('popstate', restore);
+  }
 
   for (const section of document.querySelectorAll<HTMLElement>('[data-filtro-obras]')) {
     const groups = [...section.querySelectorAll<HTMLElement>('.disciplina')];
@@ -525,16 +565,36 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
   }
   @container obras (max-width:640px) {
     .showcase .lateral { grid-column:auto; }
-    .showcase .por-intervencion.lateral.ilustrada {
+    .showcase:where(:not([data-seleccion-lista])) .por-intervencion.lateral.ilustrada {
       display:grid; grid-template-columns:clamp(80px,26vw,145px) minmax(0,1fr);
       gap:0 13px; padding:12px; align-items:center;
     }
-    .showcase .por-intervencion.lateral.ilustrada figure { grid-column:1; aspect-ratio:1; }
-    .showcase .por-intervencion.lateral.ilustrada .detalle { display:contents; }
-    .showcase .por-intervencion.lateral.ilustrada .identidad { grid-column:2; min-width:0; }
-    .showcase .por-intervencion.lateral.ilustrada .destinos { grid-column:1/-1; margin-top:10px; padding-top:0; }
+    .showcase:where(:not([data-seleccion-lista])) .por-intervencion.lateral.ilustrada figure { grid-column:1; aspect-ratio:1; }
+    .showcase:where(:not([data-seleccion-lista])) .por-intervencion.lateral.ilustrada .detalle { display:contents; }
+    .showcase:where(:not([data-seleccion-lista])) .por-intervencion.lateral.ilustrada .identidad { grid-column:2; min-width:0; }
+    .showcase:where(:not([data-seleccion-lista])) .por-intervencion.lateral.ilustrada .destinos { grid-column:1/-1; margin-top:10px; padding-top:0; }
 
     .showcase .principal figure { aspect-ratio:3/2; }
+  }
+
+  @media screen {
+    @container obras (max-width:850px) {
+      .showcase[data-seleccion-lista] article:not([data-elegida]) { display:none; }
+      .indice-destacadas a[aria-current="location"] {
+        color:var(--ink); box-shadow:inset 0 -3px var(--red-text); background:var(--bg-2);
+      }
+      .indice-destacadas a:not([aria-current]) { background:var(--bg); }
+      .showcase[data-seleccion-lista] .obras { display:block; }
+      .showcase[data-seleccion-lista] article[data-elegida] { display:block; padding:0; border:0; outline:0; }
+      .showcase[data-seleccion-lista] article[data-elegida] figure {
+        width:100%; aspect-ratio:2.5; min-height:0; height:auto;
+      }
+      .showcase[data-seleccion-lista] article[data-elegida] .detalle {
+        display:block; padding:clamp(14px,3.5vw,26px);
+      }
+      .showcase[data-seleccion-lista] .identidad h3 { font-size:clamp(1.3rem,4.4vw,1.9rem); max-width:35ch; }
+      .showcase[data-seleccion-lista] article[data-elegida] .destinos { margin-top:12px; padding:0; }
+    }
   }
 
   .selector-disciplina,.indice-obras a[hidden] { display:none; }

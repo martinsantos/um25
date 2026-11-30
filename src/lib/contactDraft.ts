@@ -28,16 +28,30 @@ export function installContactDraft(root: HTMLElement, form: HTMLFormElement, mo
   const context = contactDraftContext(location.href, root.dataset.originPath || '', root.dataset.subject || '');
   const controls = [...form.querySelectorAll<Control>('.ctf__fields input[id], .ctf__fields textarea[id], .ctf__fields select[id]')];
 
-  const read = (): Draft | undefined => {
+  function readDrafts(): Draft[] {
     const raw = sessionStorage.getItem(storageKey);
-    if (!raw) return;
-    const draft = JSON.parse(raw) as Draft | null;
-    if (!draft || !(draft.until > Date.now()) || typeof draft.changes !== 'object' || !draft.changes) {
+    if (!raw) return [];
+    let saved: unknown;
+    try {
+      saved = JSON.parse(raw);
+    } catch {
       sessionStorage.removeItem(storageKey);
-      return;
+      return [];
     }
-    return draft.context === context ? draft : undefined;
-  };
+    // Earlier releases stored a single draft under the same key.
+    const records = Array.isArray(saved) ? saved : [saved];
+    const drafts = records.filter((draft): draft is Draft =>
+      draft && typeof draft.context === 'string' && draft.until > Date.now()
+      && draft.changes && typeof draft.changes === 'object'
+    );
+    if (drafts.length !== records.length) writeDrafts(drafts);
+    return drafts;
+  }
+
+  function writeDrafts(drafts: Draft[]) {
+    if (drafts.length) sessionStorage.setItem(storageKey, JSON.stringify(drafts));
+    else sessionStorage.removeItem(storageKey);
+  }
 
   back?.addEventListener('click', event => {
     if (!(event instanceof MouseEvent) || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -49,18 +63,20 @@ export function installContactDraft(root: HTMLElement, form: HTMLFormElement, mo
       if (value !== initialValue(control)) changes[control.id] = value;
     }
     try {
+      const drafts = readDrafts().filter(draft => draft.context !== context);
       if (Object.keys(changes).length) {
-        const draft: Draft = { context, changes, optionalOpen: more.open, until: Date.now() + 30 * 60_000 };
-        sessionStorage.setItem(storageKey, JSON.stringify(draft));
-      } else if (read()) sessionStorage.removeItem(storageKey);
+        drafts.push({ context, changes, optionalOpen: more.open, until: Date.now() + 30 * 60_000 });
+      }
+      writeDrafts(drafts);
     } catch { /* Navigation also works with browser storage disabled. */ }
   });
 
   return () => {
     try {
-      const draft = read();
+      const drafts = readDrafts();
+      const draft = drafts.find(item => item.context === context);
       if (!draft) return;
-      sessionStorage.removeItem(storageKey);
+      writeDrafts(drafts.filter(item => item.context !== context));
       if (form.hidden) return;
       for (const control of controls) {
         const value = draft.changes[control.id];

@@ -89,6 +89,20 @@ describe('returning to a technical sector from an actual project', () => {
     summary: 'Instalación de control de acceso para el pañol y el taller.', status: 'published',
   };
 
+  test('restores the exact service search from its reference work and ignores a mismatched search', () => {
+    const origin = new URLSearchParams({ desde: 'directorio', sistema: '102', equipo: 'Cotización de seguridad electrónica' });
+    const journey = caseJourney(accessCase, origin, [accessCase])!;
+    const back = new URL(journey.href, 'https://example.invalid');
+    expect(back.pathname).toBe('/servicios');
+    expect(back.hash).toBe('#obra-de-la-busqueda');
+    expect(back.searchParams.get('equipo')).toBe(origin.get('equipo'));
+    expect(journey.contact.toString()).toBe(origin.toString());
+    origin.set('equipo', 'Cotizar Redes');
+    const mismatch = caseJourney(accessCase, origin, [accessCase])!;
+    expect(mismatch.href).not.toContain('equipo');
+    expect(mismatch.contact.has('equipo')).toBe(false);
+  });
+
   test('returns to the gallery or the provision section and retains the contact context', () => {
     const origin = new URLSearchParams({
       desde: 'sector', sector: 'seguridad-electronica', sistema: '102', via: 'obras',
