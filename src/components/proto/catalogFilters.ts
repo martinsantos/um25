@@ -117,24 +117,33 @@ const indexedText = new WeakMap<CatalogItem, { source: string; normalized: strin
 function searchableText(item: CatalogItem) {
   const cached = indexedText.get(item);
   if (cached?.source === item.search) return cached.normalized;
-  const normalized = searchText(item.search);
+  const normalized = ' ' + searchText(item.search) + ' ';
   indexedText.set(item, { source: item.search, normalized });
   return normalized;
 }
+
+// Only expand documented equipment nouns. Client names, model numbers and acronyms
+// keep their original meaning, and the alternate form must be a whole word.
+export const equipmentSingular: ReadonlyMap<string, string> = new Map([
+  ['servidores', 'servidor'], ['detectores', 'detector'], ['sensores', 'sensor'],
+  ['camaras', 'camara'], ['sirenas', 'sirena'], ['tableros', 'tablero'],
+  ['antenas', 'antena'], ['lectores', 'lector'], ['paneles', 'panel'],
+  ['racks', 'rack'], ['routers', 'router'], ['switches', 'switch'],
+]);
 
 function compileSearch(query: string): (item: CatalogItem) => boolean {
   const reference = catalogReferenceId(query);
   if (reference !== undefined) return item => item.id === reference;
   const text = searchText(query);
   if (!text) return () => false;
-  const terms = text.split(' ');
+  const terms = text.split(' ').map(term => ({ term, singular: equipmentSingular.get(term) }));
   return item => {
     const haystack = searchableText(item);
-    return terms.every(term => {
+    return terms.every(({ term, singular }) => {
       if (term.startsWith('um-')) return item.id === Number(term.slice(3));
       if (term === 'sa') return /\bsa\b/.test(haystack);
       if (term === 'srl') return /\bsrl\b/.test(haystack);
-      return haystack.includes(term);
+      return haystack.includes(term) || (singular !== undefined && haystack.includes(' ' + singular + ' '));
     });
   };
 }

@@ -8,6 +8,7 @@ import Top from '../../../components/proto/Top.astro';
 import DeviceExploded from '../../../components/proto/DeviceExploded.astro';
 import SoftwareExperience from '../../../components/proto/SoftwareExperience.astro';
 import { detailPhotographs } from '../../../data/photography';
+import ReferenciaFicha from '../../../components/proto/ReferenciaFicha.astro';
 import ServiceEditorialHero from '../../../components/proto/ServiceEditorialHero.astro';
 import SecurityProvision from '../../../components/proto/SecurityProvision.astro';
 import ServiceProvision from '../../../components/proto/ServiceProvision.astro';
@@ -22,7 +23,7 @@ import { groupServiceProvision, securityProvisionGroups, serviceProvisionItems }
 import Ficha from '../../../components/proto/Ficha.astro';
 import { shortCaseImageSizes } from '../../../components/proto/catalogImageSizes';
 import CaseLinks from '../../../components/proto/CaseLinks.astro';
-import { homeWorkReturn } from '../../../components/proto/portadaCases';
+import { featuredWorkReturn } from '../../../components/proto/portadaCases';
 import ObraArchivo from '../../../components/proto/ObraArchivo.astro';
 import Casos from '../../../components/proto/Casos.astro';
 import { additionalCaseId, additionalCaseProjects } from '../../../components/proto/caseSelection';
@@ -76,6 +77,17 @@ const softwareArchive = code === '104' ? [10817, 10778, 10813].flatMap(id => {
   return record ? [record] : [];
 }) : [];
 const judicialPortal = softwareArchive.find(record => record.id === 10817);
+const openingWork = judicialPortal ? {
+  href: '#archivo-' + judicialPortal.id,
+  title: 'Portal judicial con validación de usuarios y documentos con sello de tiempo',
+  client: judicialPortal.cliente,
+  year: judicialPortal.year,
+} : heroReference && {
+  href: heroReference.href + '?' + new URLSearchParams({ desde: 'referencia-ficha', sistema: code }),
+  title: publicCaseTitle(heroReference),
+  client: heroReference.client,
+  year: heroReference.year,
+};
 const otherCases = casos.filter(c => !softwareArchive.some(s => s.id === c.id));
 const { documentedCases, moreCases } = additionalCaseProjects(own, rankedCases, selectedCases);
 const hasMoreCases = !security && (documentedCases.length > 0 || moreCases.length > 0);
@@ -85,7 +97,7 @@ const bySector = serviceCasesBySector(own, rankedCases);
 const clientes = clientsForStories(own);
 const anios = own.map((c) => c.year).filter(Boolean);
 const desde = anios.length ? Math.min(...anios) : 0;
-const cifras: [string, string, string?][] = own.length ? [[String(own.length), 'antecedentes registrados', archiveHref], [String(clientes.length), clientes.length === 1 ? 'cliente identificado' : 'clientes identificados', !security && clientes.length ? '#clientes' : undefined], [String(bySector.length), bySector.length === 1 ? 'sector' : 'sectores', bySector.length ? '#obras-por-sector' : undefined], [String(desde), 'primer registro']] : [];
+const cifras: [string, string, string?][] = own.length ? [[String(own.length), 'antecedentes registrados', archiveHref], [String(clientes.length), clientes.length === 1 ? 'cliente identificado' : 'clientes identificados', clientes.length ? '#clientes' : undefined], [String(bySector.length), bySector.length === 1 ? 'sector' : 'sectores', bySector.length ? '#obras-por-sector' : undefined], [String(desde), 'primer registro']] : [];
 const meta = Object.fromEntries(servicio.metadata.map((m) => [m.label, m.value]));
 const condiciones = ['Implementación', 'Garantía', 'Cobertura'].filter((k) => meta[k]).map((k) => `${k}: ${meta[k]}`).join('. ');
 const choices = serviceDecisionGuide[Number(code)] ?? [];
@@ -113,6 +125,7 @@ const sectionLinks = [
     ? [{ href: '#casos', label: 'Obras realizadas' }] : []),
   { href: '#metodo', label: 'Cómo trabajamos' },
   { href: '#entregables', label: 'Qué entregamos' },
+  ...(clientes.length ? [{ href: '#clientes', label: 'Obras por cliente' }] : []),
   ...(bySector.length ? [{ href: '#obras-por-sector', label: 'Obras por sector' }] : []),
   ...(hasMoreCases ? [{ href: '#mas-proyectos', label: 'Más proyectos' }] : []),
 ];
@@ -200,7 +213,6 @@ const cierre = cierrePorServicio[code];
       .software-obras__head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 24px; margin-bottom:20px; }
       .software-obras h2 { font-size:clamp(1.65rem,3.1vw,3rem);margin:0;letter-spacing:-.04em; }
       .software-obras__head a { display:inline-flex; align-items:center; min-height:44px; }
-      .software-case-link { color:var(--ink); font-weight:600; text-decoration:underline; text-underline-offset:3px; }
       .service-overview-back { justify-self:start; display:inline-flex; align-items:center; gap:8px; min-height:44px; color:var(--ink-2); text-decoration:underline; text-underline-offset:4px; }
       .software-obras > div { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:20px clamp(20px,3vw,56px); }
     </style>
@@ -210,10 +222,6 @@ const cierre = cierrePorServicio[code];
     <main id="contenido" tabindex="-1">
 
     <Hero label={servicio.name} image={photo} metrics={code === '104' ? [] : cifras}
-      reference={heroReference && {
-        href: heroReference.href + '?' + new URLSearchParams({ desde: 'referencia-ficha', sistema: code }),
-        title: publicCaseTitle(heroReference), client: heroReference.client, year: heroReference.year,
-      }}
       film={code === '104' ? `/cine/media/cine-${SOFTWARE_FILM}.mp4` : undefined}
       mobileFilm={code === '104' ? `/cine/media/cine-${SOFTWARE_FILM}-sq.mp4` : undefined}
       poster={code === '104' ? photo : undefined}
@@ -223,11 +231,10 @@ const cierre = cierrePorServicio[code];
         <span aria-hidden="true">←</span> Back to services in English
       </a>}
       <h1 class:list={['service-detail-title', { 'redes-titulo': isNetworks }]} style={code === '103' ? 'font-size:clamp(2rem,3.6vw,3.5rem)' : undefined}>{servicio.name}<span class="dot">.</span></h1>
-      <p class="tag">{isNetworks ? 'Cableado, fibra y redes para empresas.' : code === '104' ? 'Portales, trámites e integraciones.' : copy.headline}</p>
-      {code === '104' ? <p>
-        Para la Suprema Corte de Mendoza integramos la validación de usuarios y la certificación de documentos con sello de tiempo en su portal.
-        {judicialPortal && <> <a class="software-case-link" href={'#archivo-' + judicialPortal.id}>Ver el caso</a></>}
-      </p> : <p>{isNetworks ? 'Desde Mendoza diseñamos e instalamos redes LAN/WAN, Wi-Fi corporativo y switching gestionado. Medimos los enlaces y documentamos la obra según su alcance.' : copy.paragraph}</p>}
+      {code === '104' ? <p class="tag">Portales, trámites e integraciones.</p> :
+        <p>{isNetworks ? 'Instalamos cableado estructurado, fibra óptica, redes LAN/WAN y Wi-Fi corporativo desde Mendoza. Medimos los enlaces y documentamos la instalación.' : pageSeo.description}</p>}
+      {openingWork && <ReferenciaFicha actionLabel="Ver obra" reference={openingWork} />}
+      {code === '104' && !openingWork && <p>{copy.paragraph}</p>}
       <div class="editorial-actions">
         <a class="btn" data-contact-follow id="consulta-principal"
           href={pageContactLink(Astro, code === '104' ? '/contacto' : '/contacto?intent=relevamiento')}>
@@ -243,7 +250,7 @@ const cierre = cierrePorServicio[code];
         <h2 id="software-obras-titulo">Sistemas que desarrollamos<span class="dot">.</span></h2>
         <a class="u" href="#demo-software">Ver la demo de comunidades</a>
       </header>
-      <div>{softwareArchive.map(obra => <ObraArchivo obra={obra} returnHref={homeWorkReturn(Astro.url, stories, obra.id)} />)}</div>
+      <div>{softwareArchive.map(obra => <ObraArchivo obra={obra} returnTo={featuredWorkReturn(Astro.url, stories, obra.id)} />)}</div>
     </section>}
     <section class="sec" id="alcance" tabindex="-1">
       <div class="wrap">
@@ -272,7 +279,7 @@ const cierre = cierrePorServicio[code];
     <Casos casos={otherCases} stories={stories} title={`Lo que hicimos en ${lower}`} selection={selectedCases}
       textOnly={code === '104'} source={{ sistema: code }} />
 
-    {security && <div class="wrap"><a class="u more" href={archiveHref}>{archiveText} →</a></div>}
+    {security && !clientes.length && <div class="wrap"><a class="u more" href={archiveHref}>{archiveText} →</a></div>}
     <section class="sec" id="metodo" tabindex="-1">
       <div class="wrap cols cols-5-7">
         <h2>Cómo lo hacemos<span class="dot">.</span></h2>
@@ -301,7 +308,7 @@ const cierre = cierrePorServicio[code];
       </section>
     )}
 
-    {!security && <ClientDirectory clients={clientes} filter={{service: code}} archiveLabel={`Ver todos los antecedentes de ${servicio.name}`} />}
+    <ClientDirectory clients={clientes} filter={{service: code}} archiveLabel={`Ver todos los antecedentes de ${servicio.name}`} />
 
     {own.length > 0 && (
       <ServiceSectorWorks service={code} name={servicio.name} sectors={bySector}

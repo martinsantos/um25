@@ -6,7 +6,7 @@ import { sectorIntegrationScope } from '../../data/propuesta/sector-integration'
 import { serviceJourney, sectorJourney } from '../../data/propuesta/recorrido';
 import { wineryZones } from '../../data/propuesta/wineryZones';
 import { groupServiceProvision, securityProvisionGroups, serviceProvisionItems } from '../../utils/serviceProvision';
-import { publicCaseFor, publicCaseTitle } from './casePresentation';
+import { caseIntroduction, publicCaseFor, publicCaseTitle } from './casePresentation';
 import type { Story } from './isoData';
 import Parte from './Parte.astro';
 import PruebaProyecto from './PruebaProyecto.astro';
@@ -27,13 +27,16 @@ let label = 'Qué incluye la prestación';
 let scope: string[] = [];
 let parts: ProvisionPart[] = [];
 let steps: readonly string[] = [];
+let evidence = archive?.evidence;
 
 if (work) {
   label = 'Ver alcance de la obra';
   const detail = publicCaseFor(work);
+  evidence = detail?.evidence;
   scope = detail?.scope.length
     ? detail.scope.map(({ description }) => description)
-    : [detail?.introduction || work.summary].filter(text => text && text !== publicCaseTitle(work));
+    : [detail?.introduction || caseIntroduction(work.summary, publicCaseTitle(work), work.client)].filter(Boolean);
+  if (workScope && !scope.length && !evidence?.length) label = 'Ver el alcance de la consulta';
 } else if (archive) {
   label = 'Ver alcance de la obra';
   scope = archive.description ? [archive.description] : [];
@@ -57,7 +60,7 @@ if (work) {
   }
 }
 const hasDetails = workScope || ((work || archive) && scope.length > 0)
-  || archive?.functions?.length || archive?.evidence?.length || scope.length > 1 || parts.length > 0 || steps.length > 0;
+  || archive?.functions?.length || evidence?.length || scope.length > 1 || parts.length > 0 || steps.length > 0;
 ---
 {hasDetails ? <details class="scope-preview">
   <summary>{label}<ChevronDown size={16} aria-hidden="true" /></summary>
@@ -73,7 +76,7 @@ const hasDetails = workScope || ((work || archive) && scope.length > 0)
     {archive?.functions && <ul class="scope-functions" aria-label="Funciones del sistema">
       {archive.functions.map(item => <li>{item}</li>)}
     </ul>}
-    {archive?.evidence && <div class="scope-evidence"><PruebaProyecto items={archive.evidence} compact /></div>}
+    {evidence && evidence.length > 0 && <div class="scope-evidence"><PruebaProyecto items={evidence} compact /></div>}
     {parts.length > 0 && <ul aria-label="Componentes">{parts.map(part =>
       <li><Parte k={part.key} size={52}/><span>{part.label}</span></li>)}</ul>}
     {steps.length > 0 && <ol aria-label="Secuencia de funcionamiento">{steps.map(step => <li>{step}</li>)}</ol>}

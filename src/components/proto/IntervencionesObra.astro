@@ -1,0 +1,37 @@
+---
+import { ArrowUpRight } from 'lucide-astro';
+import ProjectEvidence from './ProjectEvidence.astro';
+import type { Project } from './portadaCases';
+interface Props {
+  links: readonly (Project['links'][number] & { id?: string })[];
+  group: string;
+  light?: boolean;
+}
+const { links, group, light = false } = Astro.props;
+---
+<ul class:list={['intervenciones', { light }]} role="list" aria-label="Intervenciones documentadas">
+  {links.map(link => <li><a id={link.id} data-regreso-obra={group} data-obra-destino={link.id} href={link.href}>
+    <div><strong>{link.label}</strong><small>{link.detail}</small>
+      {link.evidence && <ProjectEvidence evidence={link.evidence} light={light} compact />}
+    </div>
+    <ArrowUpRight size={17} aria-hidden="true" />
+  </a></li>)}
+</ul>
+<style>
+  .intervenciones {
+    list-style:none; margin:0; padding:0; width:100%;
+    --borde:var(--line); --texto:var(--ink-2); --flecha:var(--red-text);
+    border-block-end:1px solid var(--borde);
+  }
+  .light { --borde:#b2b9b3; --texto:#424c49; --flecha:#9b1e22; }
+  li { border-block-start:1px solid var(--borde); }
+  a {
+    display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center;
+    min-height:44px; padding:9px 2px; gap:12px; line-height:1.35; text-decoration:none;
+  }
+  strong { font-size:1rem; font-weight:600; }
+  small { display:block; margin-top:2px; color:var(--texto); font-size:.92rem; line-height:1.4; }
+  svg { color:var(--flecha); }
+  a:hover strong { text-decoration:underline; text-underline-offset:3px; }
+  a:focus-visible, a[data-destino-de-regreso] { outline:2px solid currentColor; outline-offset:2px; }
+</style>

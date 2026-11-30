@@ -15,6 +15,15 @@ test('search finds accented client and scope with unaccented typing', () => {
   expect(matchesCatalog(airport, { q: 'deteccion de incendios' })).toBe(true);
   expect(matchesCatalog(government, { q: 'incendios' })).toBe(false);
 });
+test('equipment plurals find documented units and keep client and sector constraints', () => {
+  const record = { ...airport, search: 'Servidor de backup para Nucete' };
+  expect(matchesCatalog(record, { q: 'servidores nucete' })).toBe(true);
+  expect(matchesCatalog(record, { q: 'servidores', sector: 'bodegas' })).toBe(false);
+  expect(matchesCatalog(record, { q: 'servidores Yaguar' })).toBe(false);
+  expect(matchesCatalog({ ...record, search: 'Microservidor de pruebas' }, { q: 'servidores' })).toBe(false);
+  expect(matchesCatalog({ ...record, search: 'Detector de humo' }, { q: 'detectores humo' })).toBe(true);
+});
+
 test('compiled searches reuse the record text without keeping an outdated scope', () => {
   const entry = { ...airport, search: 'Fibra óptica y Puestos de datos' };
   const match = catalogMatcher({ sector: 'bodegas', q: 'fibra optica' });
@@ -209,7 +218,8 @@ test('the archive points at the public client row on the matching directory', ()
   const anchor = '#cliente-municipalidad-de-guaymallen';
   expect(catalogContext({ cliente, service: '104' }, 36, names).links.directory?.href).toBe('/servicios/104' + anchor);
   expect(catalogContext({ cliente, sector: 'gobiernosectorpublico' }, 36, names).links.directory?.href).toBe('/sectores/gobiernosectorpublico' + anchor);
-  expect(catalogContext({ cliente, service: '102' }, 36, names).links.directory?.href).toBe('/' + anchor);
+  expect(catalogContext({ cliente, service: '102' }, 36, names).links.directory?.href).toBe('/servicios/102' + anchor);
+  expect(catalogContext({ cliente }, 36, names).links.directory?.href).toBe('/' + anchor);
   expect(catalogContext({ cliente: 'Cliente sin publicar' }, 36, names).links.directory).toBeUndefined();
 });
 
@@ -230,4 +240,37 @@ test('keeps active results and the expanded window in the archive navigation lin
     .toBe('/antecedentes?service=101&q=red&mostrar=72#obras-filtradas');
   expect(catalogNavigationHref({ catalogo: 'sectores:bodegas' }, 36))
     .toBe('/antecedentes?catalogo=sectores%3Abodegas#obras-filtradas');
+});
+
+test.each([
+  ['inicio-sector:salud', '/#archivo-sector-inicio-salud'],
+  ['inicio-servicio:102', '/?servicio=102#archivo-servicio-inicio-102'],
+  ['inicio-servicio:101', '/#archivo-servicio-inicio-101'],
+])('keeps the home entry %s when search or filters change', (origin, href) => {
+  const filtered = catalogHref({ catalogo: origin, q: 'UM-3104', year: '2022' }, 'year');
+  const state = catalogState(new URL(filtered, 'https://example.org').searchParams);
+  expect(catalogContext(state).origin?.href).toBe(href);
+  expect(caseContextQuery(state, 36)).toContain('catalogo=' + encodeURIComponent(origin));
+});
+
+test('rejects unlisted home entries and keys from the wrong directory', () => {
+  for (const catalogo of ['inicio-sector:102', 'inicio-servicio:salud', 'inicio-sector:ajeno']) {
+    expect(catalogContext({ catalogo }).origin).toBeUndefined();
+  }
+});
+
+test.each([
+  ['obras-servicio:103:salud', '/servicios/103#archivo-obras-salud'],
+  ['obras-sector:103:salud', '/sectores/salud?sistema=103#archivo-obras-103'],
+  ['obras-servicio:101:sin-clasificar', '/servicios/101#archivo-obras-sin-clasificar'],
+])('keeps the point of entry %s when the visitor changes the archive filters', (catalogo, href) => {
+  const query = caseContextQuery({ service: '103', sector: 'salud', catalogo }, 36);
+  const state = catalogState(new URLSearchParams(query));
+  expect(catalogContext({ ...state, sector: '' }).origin?.href).toBe(href);
+});
+
+test('rejects works origins without a corresponding public service or sector route', () => {
+  for (const catalogo of ['obras-sector:103:sin-clasificar', 'obras-sector:999:salud', 'obras-sector:103:software', 'obras-servicio:103:salud:extra']) {
+    expect(catalogHref({ catalogo })).toBe('/antecedentes');
+  }
 });

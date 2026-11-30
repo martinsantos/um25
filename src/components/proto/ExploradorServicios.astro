@@ -1,6 +1,6 @@
 ---
 import { ArrowRight, ArrowUpRight, Cctv, ChevronDown, ChevronRight, CodeXml, FileText, Flame, Headset, Network, RadioTower, Workflow, Zap } from 'lucide-astro';
-import { NAV_SERVICES } from '../../data/navigation';
+import { homeArchiveId, NAV_SERVICES } from '../../data/navigation';
 import type { Servicio } from '../../lib/um26-directus';
 import { groupServiceProvision, securityProvisionGroups, serviceProvisionItems } from '../../utils/serviceProvision';
 import { provisionDestination } from '../../data/propuesta/workScenes';
@@ -53,6 +53,7 @@ const frentes = NAV_SERVICES.map((servicio) => {
     <div class="mesa">
       {frentes.map(({ code, name, text, href, visual, total, obra, tituloObra, links }, i) => {
         const Icono = visual.icono;
+        const archiveId = homeArchiveId('servicio', code);
         return <>
           <div class="opcion" style={`--fila:${i + 1};--fila-m:${Math.floor(i / 2) + 1};--col-m:${i % 2 + 1}`}>
             <input class="selector" id={`frente-${code}`} type="radio" name="frente-portada" value={code} checked={code === selected.code} aria-controls={`panel-${code}`} />
@@ -74,6 +75,7 @@ const frentes = NAV_SERVICES.map((servicio) => {
                   aria-label={'Consultar por ' + name}>Consultar <ArrowUpRight size={15} aria-hidden="true" /></a>
               </div>
             </div>
+            <ServiceScene code={code} compact />
             <div class="evidencia">
               {obra && <a id={`referencia-servicio-${code}`} class="referencia" data-regreso-obra={`inicio-servicio-${code}`} href={obra.href + `?desde=inicio&sistema=${code}`}>
                 <FileText size={19} stroke-width={1.6} aria-hidden="true" />
@@ -81,12 +83,11 @@ const frentes = NAV_SERVICES.map((servicio) => {
                   <strong>{tituloObra}</strong>{obra.client && !tituloObra?.toLocaleLowerCase('es').includes(obra.client.toLocaleLowerCase('es')) && <span class="cliente">{obra.client}</span>}</span>
                 <ArrowUpRight size={18} aria-hidden="true" />
               </a>}
-              {total > 0 && <a class="archivo" data-regreso-obra={`inicio-servicio-${code}`} href={catalogResultsHref({ service: code })}>{total} {total === 1 ? 'antecedente' : 'antecedentes'} <ArrowRight size={16} aria-hidden="true" /></a>}
+              {total > 0 && <a class="archivo" id={archiveId} data-obra-destino={archiveId} data-regreso-obra={`inicio-servicio-${code}`} href={catalogResultsHref({ service: code, catalogo: 'inicio-servicio:' + code })}>{total} {total === 1 ? 'antecedente' : 'antecedentes'} <ArrowRight size={16} aria-hidden="true" /></a>}
             </div>
             {links.length > 0 && <nav class="prestaciones" aria-label={`Prestaciones de ${name}`}>
               {links.map(link => <a data-regreso-obra={`inicio-servicio-${code}`} href={link.href}>{link.label}<ChevronRight size={14} aria-hidden="true" /></a>)}
             </nav>}
-            <ServiceScene code={code} compact />
           </article>
         </>;
       })}
@@ -228,7 +229,7 @@ const frentes = NAV_SERVICES.map((servicio) => {
   @media(max-width:650px) {
     .panel {
       grid-template-columns:minmax(0,1fr); grid-template-rows:auto;
-      grid-template-areas:"alcance" "evidencia" "prestaciones" "escena";
+      grid-template-areas:"alcance" "escena" "evidencia" "prestaciones";
     }
     .panel > :global(.service-scene) { border-inline-start:0; }
   }
@@ -289,6 +290,9 @@ const frentes = NAV_SERVICES.map((servicio) => {
     [data-selector-compacto] .opcion { display:none; }
     [data-selector-compacto] .panel { grid-row:1; }
     [data-selector-compacto] .codigo { display:none; }
+    [data-selector-compacto] .alcance h3 {
+      position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+    }
   }
   @media(max-width:360px) {
     .alcance,.evidencia,.prestaciones { padding-inline:12px; }

@@ -19,6 +19,7 @@ import Top from '../../../components/proto/Top.astro';
 import { detailPhotographs } from '../../../data/photography';
 import ServiceEditorialHero from '../../../components/proto/ServiceEditorialHero.astro';
 import Ficha from '../../../components/proto/Ficha.astro';
+import ReferenciaFicha from '../../../components/proto/ReferenciaFicha.astro';
 import { shortCaseImageSizes } from '../../../components/proto/catalogImageSizes';
 import CaseLinks from '../../../components/proto/CaseLinks.astro';
 import Casos from '../../../components/proto/Casos.astro';
@@ -67,16 +68,17 @@ const isWinery = slug === 'bodegas';
 const miningReference = slug === 'mineria' ? sectorSystemEvidence(stories, 'industria', '103').story : undefined;
 const hasMoreCases = moreCases.length > 0 || documentedCases.length > 0;
 const worksHref = selectedCases.length || casos.some(c => !c.publicado) ? '#casos' : hasMoreCases ? '#mas-proyectos' : '';
+const clientes = clientsForStories(own);
 const sectionLinks = [
   ...(isWinery ? [{ href: '#integracion', label: 'Zonas de la bodega' }] : []),
   { href: '#alcance-sector', label: 'Qué cubre' },
   ...(displayedServices.length ? [{ href: isWinery ? '#sistemas' : '#integracion', label: 'Sistemas y entrega' }] : []),
   ...(worksHref ? [{ href: worksHref, label: worksHref === '#mas-proyectos' ? 'Más proyectos' : 'Obras realizadas' }] : []),
+  ...(clientes.length ? [{ href: '#clientes', label: 'Obras por cliente' }] : []),
   ...(hasMoreCases && worksHref !== '#mas-proyectos' ? [{ href: '#mas-proyectos', label: 'Más proyectos' }] : []),
   { href: '#metodo-sector', label: 'Cómo trabajamos' },
 ];
 const byCode = new Map(services.map((s) => [s.code, s.name]));
-const clientes = clientsForStories(own);
 const anios = own.map((c) => c.year).filter(Boolean);
 const desde = anios.length ? Math.min(...anios) : 0;
 const instalado = despieceAgregado(own, caseEquipmentFor).slice(0, 12);
@@ -89,14 +91,15 @@ const cifras: [string, string, string?][] = own.length ? [[String(own.length), o
     <Top current="sectores" />
     <main id="contenido" tabindex="-1">
 
-    <ServiceEditorialHero label={name} image={photo} metrics={cifras} imageAlt={detailPhoto?.title} naturalPhoto={Boolean(detailPhoto)}
-      reference={reference && {
-        href: reference.href + '?' + new URLSearchParams({ desde: 'referencia-ficha', sector: slug }),
-        title: publicCaseTitle(reference), client: reference.client, year: reference.year,
-      }}>
+    <ServiceEditorialHero label={name} image={photo} metrics={cifras} imageAlt={detailPhoto?.title} naturalPhoto={Boolean(detailPhoto)}>
+
       <a class="sector-back" href={directoryReturnHref('/sectores', `/sectores/${slug}`)}>← Todos los sectores</a>
       <h1 style="font-size:clamp(2rem,3.6vw,3.6rem)">{relato.headline || name}<span class="dot">.</span></h1>
       <p>{relato.summary || sector.description}</p>
+      {reference && <ReferenciaFicha actionLabel="Ver obra" reference={{
+        href: reference.href + '?' + new URLSearchParams({ desde: 'referencia-ficha', sector: slug }),
+        title: publicCaseTitle(reference), client: reference.client, year: reference.year,
+      }} />}
       <div class="editorial-actions">
         {(isWinery || displayedServices.length > 0) && (
           <a class="btn" href={radioIndex >= 0 ? `#${sectorSystemAnchor(slug, '103')}` : '#integracion'}>

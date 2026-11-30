@@ -1,5 +1,6 @@
 ---
 import CatalogResultsReturn from './CatalogResultsReturn.astro';
+import { provisionSearchOrigin, provisionResultId } from './provisionSearch';
 import WorkContextActions from './WorkContextActions.astro';
 import SystemPicker from './SystemPicker.astro';
 import Parte from './Parte.astro';
@@ -27,9 +28,13 @@ const enquiry = Astro.locals.serviceWorkEnquiry;
 const requested = Astro.url.searchParams.get('prestacion');
 const requestedGroup = systems.find(system => system.title === requested);
 const fromCatalog = Astro.url.searchParams.get('via') === 'catalogo';
+const origin = provisionSearchOrigin(Astro.url.searchParams);
+const search = origin && systems.some(system => system.title === origin.grupoBusqueda) ? origin : undefined;
+const searchReturn = search && '/servicios?' + new URLSearchParams({ equipo: search.equipo }) + '#' +
+  provisionResultId(props.code, provisionDestination(props.code, search.grupoBusqueda).id);
 const fromHome = Astro.url.searchParams.get('via') === 'inicio';
 const originSector = !fromCatalog && !fromHome ? sectorFromServiceLink(Astro.url.searchParams) : undefined;
-const returnLabel = fromHome ? 'Volver a Servicios de Inicio'
+const returnLabel = search ? 'Volver a la búsqueda de prestaciones' : fromHome ? 'Volver a Servicios de Inicio'
   : originSector ? 'Volver a ' + originSector.name : 'Volver al catálogo de Servicios';
 const serviceHref = '/servicios/' + props.code;
 const initialGroup = enquiry?.group || requestedGroup?.title || systems[0]?.title;
@@ -49,8 +54,8 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
         const catalogReturn = (featuredServiceProvisions[props.code] ?? []).some(item => item.group === system.title)
           ? '/servicios#' + directoryProvisionId(serviceHref, id)
           : directoryReturnHref('/servicios', serviceHref);
-        const originHref = fromHome ? homeServiceHref(props.code)
-          : originSector ? sectorSystemHref(originSector.slug, props.code) : fromCatalog ? catalogReturn : undefined;
+        const originHref = searchReturn || (fromHome ? homeServiceHref(props.code)
+          : originSector ? sectorSystemHref(originSector.slug, props.code) : fromCatalog ? catalogReturn : undefined);
         const reference = guide?.reference;
         const story = reference && props.stories.find(item => matchesServiceReference(item, reference));
         const fromWork = enquiry?.code === props.code && enquiry.group === system.title && story?.id === enquiry.id;
@@ -68,7 +73,7 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
           {originHref && <a class="regreso-catalogo" href={originHref}>
             <ArrowLeft size={16} aria-hidden="true" /> {returnLabel}
           </a>}
-          {fromWork && <JourneyAction code={props.code} group={system.title} story={story} fromWork />}
+          {fromWork && <JourneyAction code={props.code} group={system.title} search={search} story={story} fromWork />}
           {hasScene && <div class="system-media">
             <a class="scope-jump" href={'#' + scopeId}>Ver el desglose <ArrowDown size={15} aria-hidden="true" /></a>
             {inlineFlow && <div class="inline-flow"><slot name="flow" /></div>}
@@ -100,7 +105,7 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
             </div>}
           </div>
           {!fromWork && <div class="work-evidence">
-            <JourneyAction code={props.code} group={system.title} story={example && !scene ? undefined : story} />
+            <JourneyAction code={props.code} group={system.title} search={search} story={example && !scene ? undefined : story} />
           </div>}
         </div>
       </details>})}

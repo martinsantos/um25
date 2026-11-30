@@ -6,7 +6,7 @@ import { casoDe } from './relato';
 import { SECTOR_PHOTO, type Story } from './isoData';
 import { publicDespiecePath } from '../../lib/despieceRoutes';
 
-type Link = { label: string; href: string };
+type Link = { label: string; href: string; detail?: string; evidence?: readonly Evidence[] };
 type Evidence = readonly [value: string, label: string];
 export type Project = {
   key: string; sector: string; title: string; client: string; scope: string;
@@ -14,7 +14,7 @@ export type Project = {
 };
 
 // Cada titular se apoya en el alcance documentado por las fichas enlazadas.
-const editorialCopy: Record<string, { title: string; scope: string; evidence?: readonly Evidence[]; links: string[] }> = {
+const editorialCopy: Record<string, { title: string; scope: string; client?: string; evidence?: readonly Evidence[]; evidenceLink?: number; links: string[] }> = {
   yaguar: {
     title: 'Red de datos para los puestos y el Wi-Fi de Yaguar',
     scope: 'En dos sucursales, una en Mendoza y otra en San Juan, conectamos los racks con fibra monomodo de 12 hilos y dejamos puntos de red para los equipos Wi-Fi.',
@@ -22,6 +22,7 @@ const editorialCopy: Record<string, { title: string; scope: string; evidence?: r
     links: ['Ver la red instalada'],
   },
   hospitales: {
+    client: 'FUESMEN',
     title: 'Puestos de trabajo conectados en tres hospitales',
     scope: 'Conectamos los puestos a racks en General Las Heras y Uspallata. En Perrupato integramos el cableado de datos con el armado de tableros eléctricos.',
     evidence: [['56', 'puestos simples en Perrupato'], ['29', 'puestos dobles en Perrupato']],
@@ -39,12 +40,14 @@ const editorialCopy: Record<string, { title: string; scope: string; evidence?: r
     links: ['Ver ingeniería de red'],
   },
   ferrocarril: {
+    client: 'EMEPA',
     title: 'Telecomunicaciones a bordo de locomotoras',
     scope: 'Para EMEPA, montamos e instalamos el equipamiento de comunicaciones directamente en las unidades.',
     evidence: [['9', 'locomotoras equipadas']],
     links: ['Ver montaje a bordo'],
   },
   'fibra-municipal': {
+    client: 'Municipalidad de San Martín',
     title: 'Fibra entre el municipio y el centro de congresos',
     scope: 'Tendimos la red entre la sede municipal y el Centro de Congresos y Exposiciones de San Martín.',
     evidence: [['6,5 km', 'de fibra óptica aérea']],
@@ -53,7 +56,8 @@ const editorialCopy: Record<string, { title: string; scope: string; evidence?: r
   aeropuerto: {
     title: 'Detección de incendios para zonas operativas de El Plumerillo',
     scope: 'En la remodelación instalamos detección en el estacionamiento y los edificios externos. Otra intervención cubrió balizamiento y Mantenimiento Central.',
-    evidence: [['3', 'centrales de detección en la obra de balizamiento']],
+    evidence: [['3', 'centrales Notifier en balizamiento']],
+    evidenceLink: 1,
     links: ['Remodelación del aeropuerto', 'Detección en balizamiento'],
   },
   justicia: {
@@ -77,6 +81,7 @@ const editorialCopy: Record<string, { title: string; scope: string; evidence?: r
     title: 'Red y telefonía para prensa y transmisión en el Malvinas',
     scope: 'Pusimos en servicio los puestos de prensa y transmisión. En el centro de datos reunimos los sistemas del estadio y el CCTV de la Policía de Mendoza.',
     evidence: [['200', 'puestos de prensa'], ['60', 'puestos de transmisión']],
+    evidenceLink: 0,
     links: ['Prensa y transmisión', 'Adecuación de la red'],
   },
   pasip: {
@@ -148,14 +153,19 @@ export function portadaCases(stories: Story[], surface: 'inicio' | 'servicios' |
   if (stadium && stadium.texto.includes('200 puestos') && stadium.texto.includes('60 puestos')) {
     projects.push({ key:'estadio', measure:['200', 'puestos de prensa'], sector:'Eventos deportivos', title:'La red que conecta prensa, transmisión y control',
       client:'Estadio Malvinas Argentinas', fact:'200 puestos de prensa · 60 de transmisión', image:stadiumNetwork?.image, scope:'Cableado estructurado y telefonía interna para periodistas y transmisión. El trabajo incluyó el armado del data center que reunió los sistemas del estadio y el CCTV de la Policía de Mendoza.',
-      links:[{ label:'Prensa y transmisión', href:'/sectores/constructoras#archivo-10740' }, ...(stadiumNetwork ? [{label:'Adecuación de la red',href:stadiumNetwork.href}] : [])] });
+      links:[{ label:'Prensa y transmisión', href:'/sectores/constructoras#archivo-10740', detail:'Cableado, telefonía interna y un centro de datos para los sistemas del estadio y el CCTV de la Policía de Mendoza.' }, ...(stadiumNetwork ? [{label:'Adecuación de la red',href:stadiumNetwork.href,detail:[stadiumNetwork.client.replace(/^Secretaria de Deporte$/, 'Secretaría de Deporte'), stadiumNetwork.year].filter(Boolean).join(' · ')}] : [])] });
   }
   const hospitals = [current(3085), current(3102), current(3103)];
   if (hospitals.every(Boolean)) {
     const names = ['Hospital Perrupato', 'General Las Heras', 'Hospital de Uspallata'];
+    const installations = [
+      '56 puestos simples, 29 dobles y tableros eléctricos.',
+      '45 puestos simples y 25 dobles, con racks de piso y murales.',
+      '33 puestos de datos Cat. 6 LSZH conectados a un rack mural de 15U.',
+    ];
     projects.push({ key:'hospitales', measure:['3','hospitales'], sector:'Salud', title:'Infraestructura de red para tres hospitales',
       client:hospitals[0]!.client, scope:'En Perrupato, la obra combinó red de datos y tableros. En General Las Heras y Uspallata, los puestos de trabajo se conectaron a racks dimensionados para cada edificio.',
-      fact:'Perrupato · 56 puestos simples y 29 dobles', contextImage:SECTOR_PHOTO.salud, image:hospitals[0]!.image, links:hospitals.map((s,i) => ({ label:names[i], href:s!.href })) });
+      fact:'Perrupato · 56 puestos simples y 29 dobles', contextImage:SECTOR_PHOTO.salud, image:hospitals[0]!.image, links:hospitals.map((s,i) => ({ label:names[i], href:s!.href, detail:installations[i] })) });
   }
   if (archived(10817)) projects.push({key:'justicia', sector:'Software · Justicia', title:'Un portal judicial que valida usuarios y documentos',
     client:'Suprema Corte de Justicia de Mendoza', scope:'El desarrollo integró validación de usuarios, certificación de documentos con sello de tiempo y un chatbot conectado a los servicios web internos.',
@@ -163,11 +173,15 @@ export function portadaCases(stories: Story[], surface: 'inicio' | 'servicios' |
   if (archived(10798) && archived(10771) && archived(10813)) projects.push({key:'bodega',sector:'Industria vitivinícola',
     title:'Del data center a la trazabilidad de alimentos',client:'Bodega Domaine Bousquet',
     scope:'Proyectamos e implementamos el data center de la bodega. En las oficinas integramos datos, telefonía, accesos y detección de incendios. Para la producción desarrollamos el sistema de trazabilidad de alimentos.',
-    image:SECTOR_PHOTO.bodegas, links:[{label:'Data center',href:'/sectores/bodegas#archivo-10771'},{label:'Trazabilidad',href:'/servicios/104#archivo-10813'},{label:'Oficinas',href:'/sectores/bodegas#archivo-10798'}]});
+    image:SECTOR_PHOTO.bodegas, links:[
+      { label:'Data center', href:'/sectores/bodegas#archivo-10771', detail:'Proyectamos la infraestructura y la pusimos en marcha.' },
+      { label:'Trazabilidad', href:'/servicios/104#archivo-10813', detail:'Desarrollamos el registro de alimentos para respaldar la certificación orgánica.' },
+      { label:'Oficinas', href:'/sectores/bodegas#archivo-10798', detail:'Red de datos, telefonía, control de acceso y detección de incendios.' },
+    ]});
   const runway=current(3126);
   if (archived(10737) && runway) projects.push({ key:'aeropuerto',measure:['3','centrales de detección'],sector:'Infraestructura aeroportuaria',title:'Detección de incendios en El Plumerillo',
     client:runway.client,scope:'En la etapa IV de El Plumerillo, el alcance incluyó el estacionamiento y las edificaciones externas. Otra ficha documenta la instalación en balizamiento y Mantenimiento Central.',
-    fact:'Balizamiento · 3 centrales de detección', contextImage:SECTOR_PHOTO.aeropuertos, image:runway.image,links:[{label:'Remodelación de El Plumerillo',href:'/sectores/aeropuertos#archivo-10737'},{label:'Balizamiento',href:runway.href}]});
+    fact:'Balizamiento · 3 centrales de detección', contextImage:SECTOR_PHOTO.aeropuertos, image:runway.image,links:[{label:'Remodelación de El Plumerillo',href:'/sectores/aeropuertos#archivo-10737',detail:'Detección de incendios en el estacionamiento y los edificios externos.'},{label:'Balizamiento',href:runway.href,detail:'Cobertura de los sectores norte y sur y de Mantenimiento Central.'}]});
   if (archived(10778)) projects.push({ key:'gobierno',sector:'Servicios digitales',title:'Un portal para los trámites y servicios de Mendoza',
     client:'Gobierno de Mendoza', scope:'El trabajo sobre mendoza.gov.ar reunió sitios de ministerios, buscador, directorio y API de trámites. También incluyó capacitación a usuarios y mantenimiento.',
     image:SECTOR_PHOTO.gobierno, links:[{label:'Ver el proyecto del Gobierno',href:'/servicios/104#archivo-10778'}]});
@@ -203,7 +217,7 @@ export function portadaCases(stories: Story[], surface: 'inicio' | 'servicios' |
   const history: Array<{ id: number; page: string; key: string; sector: string; title: string; measure?: [string, string] }> = [
     { id:10742, page:'/servicios/101', key:'fibra-municipal', sector:'Red metropolitana', title:titulosArchivo[10742], measure:['6,5 km','de fibra óptica aérea'] },
     { id:10768, page:'/sectores/industria', key:'compresoras', sector:'Infraestructura de gas', title:titulosArchivo[10768], measure:['3','plantas compresoras'] },
-    { id:10762, page:'/sectores/industria', key:'ferrocarril', sector:'Transporte ferroviario', title:titulosArchivo[10762], measure:['9','locomotoras con equipamiento embarcado'] },
+    { id:10762, page:'/sectores/industria', key:'ferrocarril', sector:'Transporte ferroviario', title:titulosArchivo[10762], measure:['9','locomotoras con comunicaciones a bordo'] },
     { id:10738, page:'/sectores/aeropuertos', key:'torre-cordoba', sector:'Aviación', title:'Sonido, detección de incendios, datos y telefonía en la torre de control de Córdoba' },
     { id:10770, page:'/servicios/103', key:'wifi-mendoza', sector:'Telecomunicaciones', title:titulosArchivo[10770], measure:['40','puntos de distribución'] },
     { id:10783, page:'/servicios/104', key:'conicet', sector:'Software para investigación', title:'Gestión de turnos para activos científicos del CONICET' },
@@ -224,69 +238,83 @@ export function portadaCases(stories: Story[], surface: 'inicio' | 'servicios' |
   }[surface];
   const selected = order.flatMap(key => projects.filter(project => project.key === key));
   return selected.map(project => {
-    const copy = surface === 'inicio' && project.key === 'bodega'
-      ? { ...editorialCopy.bodega,
-          scope: 'Tres intervenciones para sostener la operación de la bodega y respaldar la certificación orgánica.',
-          links: ['Diseño y puesta en marcha del centro de datos', 'Software de trazabilidad para alimentos', 'Datos, telefonía y seguridad en oficinas'],
-        }
-      : editorialCopy[project.key];
+    const copy = editorialCopy[project.key];
     if (!copy) return project;
     return {
       ...project,
       title: copy.title,
-      client: project.key === 'hospitales' ? 'FUESMEN' : project.client,
+      client: copy.client || project.client,
       editorialScope: copy.scope,
       editorialEvidence: copy.evidence,
       links: project.links.map((link, index) => ({
         ...link,
         label: copy.links[index] || link.label,
+        evidence: copy.evidenceLink === index ? copy.evidence : undefined,
       })),
     };
   });
 }
 
 export const homeReferenceKeys = ['estadio', 'fibra-municipal', 'ferrocarril'] as const;
-type HomeWorkSource = 'portada-inicio' | 'obras-inicio';
+const featuredSources = {
+  'portada-inicio': 'inicio',
+  'obras-inicio': 'inicio',
+  'obras-servicios': 'servicios',
+  'obras-sectores': 'sectores',
+} as const;
+type FeaturedWorkSource = keyof typeof featuredSources;
+export type DirectoryWorkSource = Extract<FeaturedWorkSource, 'obras-servicios' | 'obras-sectores'>;
 
-export function homeWorkLink(href: string, key: string, source: HomeWorkSource, position = 0) {
+
+export function featuredWorkLink(href: string, key: string, source: FeaturedWorkSource, position = 0) {
   const target = new URL(href, 'https://example.invalid');
   target.searchParams.set('desde', source);
   target.searchParams.set('obra', key);
   return {
     href: target.pathname + target.search + target.hash,
-    id: homeWorkAnchor(key, source, position),
+    id: featuredWorkAnchor(key, source, position),
   };
 }
 
-function homeWorkAnchor(key: string, source: HomeWorkSource, position: number) {
+export function featuredProjectLinks(obra: Project, source?: FeaturedWorkSource) {
+  return obra.links.map((link, index) => ({
+    ...link,
+    ...(source ? featuredWorkLink(link.href, obra.key, source, index) : { id: undefined }),
+  }));
+}
+
+function featuredWorkAnchor(key: string, source: FeaturedWorkSource, position: number) {
   return source === 'portada-inicio' ? 'referencia-portada-' + key : 'obra-' + key + '-enlace-' + (position + 1);
 }
 
-export function homeWorkContext(params: URLSearchParams): { desde: HomeWorkSource; obra: string } | undefined {
+export function featuredWorkContext(params: URLSearchParams): { desde: FeaturedWorkSource; obra: string } | undefined {
   const desde = params.get('desde');
   const obra = params.get('obra');
-  if ((desde === 'portada-inicio' || desde === 'obras-inicio') && obra && /^[a-z-]{1,32}$/.test(obra)) {
-    return { desde, obra };
+  if (desde && Object.prototype.hasOwnProperty.call(featuredSources, desde) && obra && /^[a-z-]{1,32}$/.test(obra)) {
+    return { desde: desde as FeaturedWorkSource, obra };
   }
 }
 
-/** Resolve only destinations actually linked from the current public homepage. */
-export function homeWorkReturn(url: URL, stories: Story[], archiveId?: number) {
-  const context = homeWorkContext(url.searchParams);
+/** Resolve only destinations actually linked from the named public page. */
+export function featuredWorkReturn(url: URL, stories: Story[], archiveId?: number) {
+  const context = featuredWorkContext(url.searchParams);
   if (!context) return;
   const target = publicDespiecePath(url.pathname) + (archiveId ? '#archivo-' + archiveId : '');
-  const project = portadaCases(stories, 'inicio').find(obra => obra.key === context.obra);
+  const surface = featuredSources[context.desde];
+  const project = portadaCases(stories, surface).find(obra => obra.key === context.obra);
   if (!project) return;
 
   const position = project.links.findIndex(link => link.href === target);
   if (position < 0) return;
   if (context.desde === 'portada-inicio' && (!project.measure || position !== 0 || !homeReferenceKeys.some(key => key === project.key))) return;
-  return '/#' + homeWorkAnchor(project.key, context.desde, position);
+  const pathname = surface === 'inicio' ? '/' : '/' + surface;
+  const label = { inicio: 'Inicio', servicios: 'Servicios', sectores: 'Sectores' }[surface];
+  return { href: pathname + '#' + featuredWorkAnchor(project.key, context.desde, position), label: 'Volver a obras de ' + label };
 }
 
-/** Keep the verified home entry available while browsing related projects. */
-export function homeProjectJourney(current: Story, input: URLSearchParams, stories: Story[]) {
-  const context = homeWorkContext(input);
+/** Keep the verified entry page available while browsing related projects. */
+export function featuredProjectJourney(current: Story, input: URLSearchParams, stories: Story[]) {
+  const context = featuredWorkContext(input);
   if (!context) return;
   const featuredId = input.get('destacada');
   if (featuredId !== null && !/^\d{1,8}$/.test(featuredId)) return;
@@ -298,15 +326,15 @@ export function homeProjectJourney(current: Story, input: URLSearchParams, stori
   const params = new URLSearchParams(context);
   const original = new URL(featured.href, 'https://example.invalid');
   original.search = params.toString();
-  const home = homeWorkReturn(original, stories);
-  if (!home) return;
+  const entry = featuredWorkReturn(original, stories);
+  if (!entry) return;
 
   const onFeatured = featured.id === current.id;
   const relatedParams = new URLSearchParams(params);
   relatedParams.set('destacada', String(featured.id));
   return {
-    href: onFeatured ? home : original.pathname + original.search + '#obras-relacionadas',
-    label: onFeatured ? 'Volver a obras de Inicio' : 'Volver a la obra destacada',
+    href: onFeatured ? entry.href : original.pathname + original.search + '#obras-relacionadas',
+    label: onFeatured ? entry.label : 'Volver a la obra destacada',
     contact: onFeatured ? params : relatedParams,
   };
 }

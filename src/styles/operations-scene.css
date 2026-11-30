@@ -34,11 +34,12 @@
   min-width: 0;
   isolation: isolate;
 }
-.ops__visual > img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+.ops__visual::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--equipment) center / contain no-repeat;
+  print-color-adjust: exact;
   mix-blend-mode: multiply;
 }
 .ops__narrative {

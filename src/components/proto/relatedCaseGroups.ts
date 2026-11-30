@@ -6,7 +6,7 @@ import { pageCaseCandidates } from './caseSelection';
 import { caseEquipmentFor, publicCaseFor } from './casePresentation';
 import { catalogCaseJourney } from './catalogCaseJourney';
 import { caseJourney } from '../../lib/caseJourney';
-import { homeProjectJourney } from './portadaCases';
+import { featuredProjectJourney } from './portadaCases';
 import { catalogPresentationFor } from '../../data/catalogCasePresentation';
 
 export type RelatedGroup = { name: string; works: Story[] } & (
@@ -176,7 +176,7 @@ export function relatedCaseJourney(current: Story, params: URLSearchParams, stor
     : undefined;
   const entry = new URLSearchParams(params.get('entradaObra') || '');
   const first = earlier[0] || origin;
-  const source = (homeProjectJourney(first, entry, stories) || caseJourney(first, entry, stories))?.contact;
+  const source = (featuredProjectJourney(first, entry, stories) || caseJourney(first, entry, stories))?.contact;
   const previous = earlier.at(-1);
   const originQuery = previous ? relatedCaseQuery(previous, archive, source, earlier.slice(0, -1))
     : archive?.id === origin.id ? archive.query : source ? '?' + source.toString() : '';

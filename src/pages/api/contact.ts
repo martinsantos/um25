@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { createHash } from 'node:crypto';
 import nodemailer from 'nodemailer';
+import { contactMessageLimit, validContactEmail } from '../../lib/contactValidation';
 import { readJsonObject } from '../../utils/readJsonObject';
 
 const rateLimitMap = new Map<string, number[]>();
@@ -10,7 +11,6 @@ let nextRateLimitCleanup = 0;
 const RATE_LIMIT_WINDOW = 15 * 60 * 1000;
 const MAX_REQUESTS_PER_WINDOW = 30;
 const DUPLICATE_WINDOW = 2 * 60 * 1000;
-const MESSAGE_MAX_LENGTH = 2400;
 const ASTRO_ENV: Record<string, string | undefined> = {
   SMTP_HOST: import.meta.env['SMTP_HOST'],
   SMTP_PORT: import.meta.env['SMTP_PORT'],
@@ -68,10 +68,6 @@ function jsonResponse(body: Record<string, unknown>, status = 200) {
       'Cache-Control': 'no-store',
     }
   });
-}
-
-function isValidEmail(email: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
 function trimString(value: unknown, maxLength: number): string {
@@ -262,7 +258,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       }, 400);
     }
 
-    if (!isValidEmail(email)) {
+    if (!validContactEmail(email)) {
       return jsonResponse({
         success: false,
         field: 'email',
@@ -270,7 +266,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       }, 400);
     }
 
-    if (message.length > MESSAGE_MAX_LENGTH) {
+    if (message.length > contactMessageLimit) {
       return jsonResponse({
         success: false,
         field: 'message',

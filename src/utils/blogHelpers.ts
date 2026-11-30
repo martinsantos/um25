@@ -1,3 +1,4 @@
+import { srcsetDe } from './responsivePhotos';
 import { createHash } from 'node:crypto';
 import corrections from '../data/blogPhotoReview.json';
 import descriptions from '../data/blogPhotoAlt.json';
@@ -69,9 +70,24 @@ function reviewedAsset(slug: string, cover: string): string | undefined {
   const fingerprint = createHash('sha256').update(key).digest('hex').slice(0, 24);
   return rule.sources.includes(fingerprint) ? rule.asset : undefined;
 }
+const catalogCovers = new Set([DEFAULT_BLOG_COVER, ...Object.values(antecedenteImages), ...Object.values(pinnedCaseCover)]);
+
 export function blogImageSrcset(src: string): string | undefined {
-  if (!src.startsWith(archiveDir) || !src.endsWith('-v1.webp')) return undefined;
-  return [480, 960, 1536].map(w => (w === 1536 ? src : src.replace(/\.webp$/, '-' + w + '.webp')) + ' ' + w + 'w').join(', ');
+  if (src.startsWith(archiveDir) && src.endsWith('-v1.webp')) {
+    return [480, 960, 1536].map(w => (w === 1536 ? src : src.replace(/\.webp$/, '-' + w + '.webp')) + ' ' + w + 'w').join(', ');
+  }
+  if (catalogCovers.has(src)) return srcsetDe(src);
+  // These archive covers use the same 5:2 crop. Keep signed and custom CMS URLs intact.
+  if (!src.startsWith('https://images.unsplash.com/photo-')) return;
+  const url = new URL(src);
+  const params = url.searchParams;
+  if (params.get('w') !== '1200' || params.get('h') !== '480' || params.get('fit') !== 'crop' ||
+      [...params.keys()].some(key => !['w', 'h', 'fit', 'q'].includes(key))) return;
+  return [320, 480, 800, 1200].map(width => {
+    params.set('w', String(width));
+    params.set('h', String(width * 2 / 5));
+    return url.href + ' ' + width + 'w';
+  }).join(', ');
 }
 
 export function blogPostImageUrl(post: Pick<EntradaBlog, 'imagen_portada' | 'slug' | 'categoria'> & Partial<Pick<EntradaBlog, 'titulo' | 'tags' | 'resumen'>>): string {

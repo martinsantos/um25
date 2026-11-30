@@ -1,9 +1,9 @@
 ---
 import type { Project } from './portadaCases';
-interface Props { evidence: NonNullable<Project['editorialEvidence']>; light?: boolean }
-const { evidence, light = false } = Astro.props;
+interface Props { evidence: NonNullable<Project['editorialEvidence']>; light?: boolean; compact?: boolean }
+const { evidence, light = false, compact = false } = Astro.props;
 ---
-<ul class:list={['evidencia', { light }]} role="list">
+<ul class:list={['evidencia', { light, compact }]} role="list">
   {evidence.map(([value, label]) => <li><strong>{value}</strong> <span>{label}</span></li>)}
 </ul>
 
@@ -29,4 +29,6 @@ const { evidence, light = false } = Astro.props;
   .light { border-color:#bdc4bd; }
   .light strong { font-size:clamp(1.9rem,3vw,3rem); }
   .light span { color:#434e49; }
+  .compact { margin-block:8px 0; padding:0; border:0; gap:8px 16px; }
+  .compact strong { font-size:1.5rem; }
 </style>

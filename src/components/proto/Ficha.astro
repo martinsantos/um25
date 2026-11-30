@@ -1,9 +1,10 @@
 ---
+import type { CasoDestacado } from '../../data/propuesta/casos-destacados';
 import { ArrowUpRight } from 'lucide-astro';
 import { publicCaseTitle } from './casePresentation';
 import { variantes, type Story } from './isoData';
-interface Props { story: Story; href?: string; linkId?: string; eager?: boolean; showSector?: boolean; primera?: boolean; imageSizes?: string; archiveTitle?: string }
-const { story: c, href = c.href, linkId, eager = false, showSector = true, primera = false, imageSizes, archiveTitle } = Astro.props;
+interface Props { story: Story; href?: string; linkId?: string; eager?: boolean; showSector?: boolean; primera?: boolean; imageSizes?: string; archiveTitle?: string; facts?: CasoDestacado['evidence'] }
+const { story: c, href = c.href, linkId, eager = false, showSector = true, primera = false, imageSizes, archiveTitle, facts } = Astro.props;
 const photo = variantes(c.image);
 ---
 <li class="ficha" data-ficha data-id={String(c.id)} data-sector={c.sectorSlug} data-services={c.serviceCodes.join(' ')} data-year={String(c.year)} data-client={c.client.toLowerCase()} data-status={c.status}>
@@ -13,7 +14,7 @@ const photo = variantes(c.image);
     </figure>
     <b>{archiveTitle || publicCaseTitle(c)}</b>
     <span class="t">{c.client}</span>
-    <span class="small">{[archiveTitle ? `UM-${c.id}` : '', showSector ? c.sector : '', c.year || ''].filter(Boolean).join(' · ')}</span>
+    <span class="small">{facts?.length ? <span class="case-scope">{facts.map(fact => <span><strong>{fact.value}</strong> {fact.label}</span>)}</span> : null}{[archiveTitle ? `UM-${c.id}` : '', showSector ? c.sector : '', c.year || ''].filter(Boolean).join(' · ')}</span>
     {archiveTitle && <span class="case-action" aria-hidden="true">Ver ficha <ArrowUpRight size={16} /></span>}
   </a>
 </li>

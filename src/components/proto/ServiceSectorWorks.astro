@@ -1,5 +1,6 @@
 ---
 import { ArrowRight, ArrowUpRight } from 'lucide-astro';
+import { worksArchiveEntry } from '../../data/navigation';
 import { catalogResultsHref } from './catalogFilters';
 import { sectorSystemHref, serviceSectorIntegrationId } from '../../data/propuesta/workScenes';
 import { publicCaseTitle } from './casePresentation';
@@ -12,6 +13,10 @@ interface Props {
   unclassified: number;
 }
 const { service, name, sectors, unclassified } = Astro.props;
+function archiveLink(slug: string) {
+  const { key, anchor } = worksArchiveEntry('servicio', service, slug);
+  return { id: anchor, href: catalogResultsHref({ service, sector: slug, catalogo: key }) };
+}
 const largestCount = Math.max(1, ...sectors.map(sector => sector.count));
 const references = sectors.flatMap(({slug, name: market, reference}) => reference ? [{ slug, market, reference }] : []);
 ---
@@ -29,7 +34,7 @@ const references = sectors.flatMap(({slug, name: market, reference}) => referenc
               href={sectorSystemHref(slug, service, 'obras-por-sector')} aria-label={`Ver integración de ${name} en ${market}`}>
               {market} <ArrowUpRight size={15} aria-hidden="true" />
             </a>
-            <a class="works" href={catalogResultsHref({ service, sector: slug })}
+            <a class="works" {...archiveLink(slug)}
               aria-label={`Ver ${count} ${count === 1 ? 'antecedente' : 'antecedentes'} de ${name} en ${market}`}>
               <span><b>{count}</b>{count === 1 ? ' antecedente' : ' antecedentes'}</span>
               <ArrowRight size={16} aria-hidden="true" />
@@ -37,7 +42,7 @@ const references = sectors.flatMap(({slug, name: market, reference}) => referenc
             <div class="volume-track" aria-hidden="true" style={{ '--sector-share': (count / largestCount * 100) + '%' }}></div>
           </li>)}
         </ul>}
-        {unclassified > 0 && <a class="unclassified" href={catalogResultsHref({ service, sector: 'sin-clasificar' })}>
+        {unclassified > 0 && <a class="unclassified" {...archiveLink('sin-clasificar')}>
           {`Ver ${unclassified} ${unclassified === 1 ? 'antecedente sin sector asignado' : 'antecedentes sin sector asignado'}`}
           <ArrowRight size={16} aria-hidden="true" />
         </a>}

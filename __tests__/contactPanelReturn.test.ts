@@ -7,6 +7,21 @@ import { datasheetSource } from '../src/utils/datasheets';
 jest.mock('../src/components/proto/isoData', () => ({}));
 
 describe('returning from a contextual enquiry', () => {
+  test('carries the submitted equipment search into global contact without assuming a service', () => {
+    const from = new URL('https://example.invalid/propuesta/servicios/?equipo=%20Fibra%20%26%20UPS%20&otro=privado');
+    const href = pageContactLink({ url: from, locals: {} }, '/contacto?intent=presupuesto');
+    const contact = new URL(href, from);
+    expect(Object.fromEntries(contact.searchParams)).toEqual({
+      desde: 'buscador-servicios', equipo: 'Fibra & UPS', origen: '/servicios', intent: 'presupuesto',
+    });
+    expect(contact.hash).toBe('#formulario');
+    from.search = '?equipo=%20';
+    expect(pageContactLink({ url: from, locals: {} })).not.toContain('buscador-servicios');
+    from.pathname = '/sectores';
+    from.search = '?equipo=UPS';
+    expect(pageContactLink({ url: from, locals: {} })).not.toContain('equipo');
+  });
+
   test('returns from global contact to a known public detail', () => {
     expect(contactDetailReturn('/servicios/103', 'es')).toEqual({ href: '/servicios/103', label: 'Volver al servicio' });
     expect(contactDetailReturn('/sectores/bodegas', 'es')).toEqual({ href: '/sectores/bodegas', label: 'Volver al sector' });
@@ -104,6 +119,23 @@ describe('returning to a technical sector from an actual project', () => {
     const contactReturn = new URL(contactPanelReturn('/servicios/102', source)!.href, workReturn);
     expect(contactReturn.searchParams.get('via')).toBe(via);
     expect(contactReturn.hash).toBe(workReturn.hash);
+  });
+
+  test('returns to the chosen panel and retains the initial catalog search after changing panels', () => {
+    const source = new URLSearchParams({
+      desde: 'servicio', sistema: '102', grupo: 'Control de Acceso Biométrico', via: 'catalogo',
+      equipo: 'CCTV', grupoBusqueda: 'Videovigilancia IP',
+    });
+    const work = caseJourney(accessCase, source, [accessCase])!;
+    expect(work.contact.get('equipo')).toBe('CCTV');
+    expect(new URL(work.href, 'https://example.invalid').searchParams.get('grupoBusqueda')).toBe('Videovigilancia IP');
+    source.set('desde', 'prestacion');
+    const target = new URL(contactPanelReturn('/servicios/102', source)!.href, 'https://example.invalid');
+    expect(target.searchParams.get('equipo')).toBe('CCTV');
+    expect(target.searchParams.get('grupoBusqueda')).toBe('Videovigilancia IP');
+    expect(target.searchParams.get('prestacion')).toBe('Control de Acceso Biométrico');
+    source.set('via', 'inicio');
+    expect(contactPanelReturn('/servicios/102', source)?.href).not.toContain('equipo=');
   });
 
   test('retains the sector when visiting a service prestation and its work', () => {

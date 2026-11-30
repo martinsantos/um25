@@ -25,6 +25,7 @@ const source = content.kind === "rack-detail" ? rack : optical;
     </div>
     <figure
       class:list={["connection", `connection--${content.kind}`]}
+      style={`--equipment:url('${source}')`}
       data-functional-scene={content.kind}
       data-state="complete"
       data-phase="2"
@@ -33,19 +34,12 @@ const source = content.kind === "rack-detail" ? rack : optical;
       <div
         class="connection__stage"
         data-functional-stage
+        data-scene-art
         role="img"
         aria-label={content.accessible}
       >
         <div class="connection__assembly" aria-hidden="true">
           <div class="connection__object">
-            <img
-              src={source}
-              width="1536"
-              height="1024"
-              alt=""
-              loading="lazy"
-              decoding="async"
-            />
             <div class="connection__focus"><i></i><i></i><i></i><i></i></div>
           </div><span class="connection__assembly-label"
             >{
@@ -59,16 +53,7 @@ const source = content.kind === "rack-detail" ? rack : optical;
           <div class="connection__detail-heading">
             <span>Una mirada más cerca</span><span>↗</span>
           </div>
-          <div class="connection__crop">
-            <img
-              src={source}
-              width="1536"
-              height="1024"
-              alt=""
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
+          <div class="connection__crop"></div>
           <div class="connection__labels">
             {
               content.steps.map(([title, description], i) => (

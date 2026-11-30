@@ -144,3 +144,17 @@ test('a technical comparison uses reviewed scope from both works and excludes du
   expect(relatedCaseGroups(current, [parking, inferredOnly, { ...access, summary: 'Alcance cambiado' }])
     .some(group => group.kind === 'tecnologia')).toBe(false);
 });
+
+test('retains the directory search through contact while preserving the archive link', () => {
+  const story = work(3104);
+  const filters = new URLSearchParams({
+    desde: 'archivo', q: 'UM-3104', cliente: story.client, sector: story.sectorSlug, busquedaCliente: 'pañol',
+  });
+  const journey = catalogCaseJourney(story, filters, [story])!;
+  expect(journey.directory?.href).toBe('/sectores/aeropuertos?busquedaCliente=pa%C3%B1ol#coincidencia-cliente-aeropuertos-argentina-2000');
+  expect(journey.href).toContain('/antecedentes?sector=aeropuertos');
+  const carried = new URLSearchParams(journey.contact.get('seleccionArchivo')!);
+  expect(catalogCaseJourney(story, carried, [story])?.directory).toEqual(journey.directory);
+  filters.delete('busquedaCliente');
+  expect(catalogCaseJourney(story, filters, [story])?.directory).toBeUndefined();
+});

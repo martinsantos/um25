@@ -68,7 +68,7 @@ const lookup = rows.length > 1 ? JSON.stringify(Object.fromEntries(rows.map(row 
 </section>}
 <script>
   import './regresoObraPortada';
-  import { catalogReferenceId, catalogResultsHref, catalogState, clientKey, normalizeCatalogQuery } from './catalogFilters';
+  import { caseContextQuery, catalogBatch, catalogReferenceId, catalogResultsHref, catalogState, clientKey, normalizeCatalogQuery } from './catalogFilters';
 
   for (const form of document.querySelectorAll<HTMLFormElement>('[data-client-search]')) {
     const directory = form.closest<HTMLElement>('.directory')!;
@@ -95,6 +95,7 @@ const lookup = rows.length > 1 ? JSON.stringify(Object.fromEntries(rows.map(row 
     let searching = false;
     let wasOpen = false;
     let submitted = false;
+    let featured: (typeof rows)[number] | undefined;
 
     type Work = { id: number; title: string; key: string };
     let workIndex: Map<string, Work[]> | undefined;
@@ -116,8 +117,11 @@ const lookup = rows.length > 1 ? JSON.stringify(Object.fromEntries(rows.map(row 
       if (active) workIndex ??= readWorkIndex();
       if (active && !searching) wasOpen = details?.open ?? false;
       let visible = 0;
-      const exact: { href: string; label: string; status: string }[] = [];
-      for (const { row, allWorks, name, nameKey, filters, matchLink } of rows) {
+      type Destination = { href: string; label: string; status: string };
+      let exactClient: Destination | undefined;
+      let singleWork: (typeof rows)[number] | undefined;
+      for (const entry of rows) {
+        const { row, allWorks, name, nameKey, filters, matchLink } = entry;
         const titleTerms = terms.filter(term => !nameKey.includes(term));
         const nameMatch = reference === undefined && titleTerms.length === 0;
         const matches = nameMatch ? [] : (workIndex?.get(nameKey) ?? []).filter(work => reference === undefined
@@ -126,17 +130,18 @@ const lookup = rows.length > 1 ? JSON.stringify(Object.fromEntries(rows.map(row 
         row.hidden = !nameMatch && matches.length === 0;
         matchLink.hidden = matches.length === 0;
         if (active && nameMatch && key === nameKey) {
-          exact.push({ href: allWorks.href, label: 'Ver obras de este cliente', status: name });
+          exactClient = { href: allWorks.href, label: 'Ver obras de este cliente', status: name };
         }
         if (matches.length) {
           const single = matches.length === 1 ? matches[0] : undefined;
-          const label = single ? (reference === undefined ? '' : requested + ' · ') + single.title : 'Ver coincidencias de este cliente';
-          matchLink.href = catalogResultsHref({ ...filters, q: single ? 'UM-' + single.id : requested });
+          const label = single ? 'UM-' + single.id + ' · ' + single.title : 'Ver ' + matches.length + ' obras coincidentes';
+          matchLink.href = single
+            ? '/antecedentes/' + single.id + caseContextQuery({ ...filters, q: 'UM-' + single.id }, catalogBatch)
+              + '&' + new URLSearchParams({ busquedaCliente: query.value.trim() }).toString()
+            : catalogResultsHref({ ...filters, q: requested });
           matchLink.querySelector('span')!.textContent = label;
-          matchLink.setAttribute('aria-label', single ? label : 'Ver coincidencias de ' + name);
-          if (reference !== undefined && single) {
-            exact.push({ href: matchLink.href, label: 'Ver ' + requested + ' en Antecedentes', status: requested + ' · ' + name });
-          }
+          matchLink.setAttribute('aria-label', single ? label : label + ' de ' + name);
+          if (single) singleWork = entry;
         }
         if (!row.hidden) visible++;
       }
@@ -148,10 +153,17 @@ const lookup = rows.length > 1 ? JSON.stringify(Object.fromEntries(rows.map(row 
       searching = active;
       results.hidden = active && !visible;
       clear.hidden = !query.value;
-      const selected = exact.length === 1 ? exact[0] : undefined;
-      archive.href = selected?.href || (active ? catalogResultsHref({ ...scope, q: requested }) : archiveHref);
-      archiveText.textContent = selected?.label || (active ? 'Buscar en Antecedentes' : archiveLabel);
-      status.textContent = selected?.status || (!active ? '' : visible === 0 ? 'Sin coincidencias en este directorio.'
+      const nextFeatured = !exactClient && visible === 1 ? singleWork : undefined;
+      if (featured !== nextFeatured) {
+        if (featured) featured.allWorks.after(featured.matchLink);
+        featured = nextFeatured;
+        if (featured) featured.allWorks.before(featured.matchLink);
+      }
+      results.toggleAttribute('data-single-work', Boolean(featured));
+      archive.hidden = Boolean(featured);
+      archive.href = featured?.matchLink.href || exactClient?.href || (active ? catalogResultsHref({ ...scope, q: requested }) : archiveHref);
+      archiveText.textContent = exactClient?.label || (active ? 'Buscar en Antecedentes' : archiveLabel);
+      status.textContent = (featured ? '1 obra encontrada' : exactClient?.status) || (!active ? '' : visible === 0 ? 'Sin coincidencias en este directorio.'
         : reference !== undefined ? 'Obra ' + requested + ' encontrada'
         : visible === 1 ? '1 cliente con coincidencias' : visible + ' clientes con coincidencias');
     }
@@ -169,6 +181,12 @@ const lookup = rows.length > 1 ? JSON.stringify(Object.fromEntries(rows.map(row 
       location.assign(archive.href);
     });
     function revealClient() {
+      const match = rows.find(row => '#' + row.matchLink.id === location.hash);
+      if (match && !match.row.hidden && !match.matchLink.hidden) {
+        match.matchLink.focus({ preventScroll: true });
+        match.matchLink.scrollIntoView({ block: 'center', behavior: 'instant' });
+        return;
+      }
       const target = rows.find(row => '#' + row.allWorks.id === location.hash);
       if (!target) return;
       if (target.row.hidden) {
@@ -182,7 +200,9 @@ const lookup = rows.length > 1 ? JSON.stringify(Object.fromEntries(rows.map(row 
     }
     form.hidden = false;
     const saved = history.state?.clientDirectoryQuery;
-    if (!query.value && typeof saved === 'string') query.value = saved;
+    const incoming = location.hash.startsWith('#coincidencia-cliente-')
+      ? new URLSearchParams(location.search).get('busquedaCliente') : '';
+    if (!query.value) query.value = typeof saved === 'string' ? saved : (incoming ?? '').slice(0, query.maxLength);
     update();
     revealClient();
     window.addEventListener('pageshow', event => {
@@ -236,6 +256,18 @@ const lookup = rows.length > 1 ? JSON.stringify(Object.fromEntries(rows.map(row 
   .directory-list[data-filtering] .client:has(+ .client-match:not([hidden])) {border-bottom:0}
   .client-match {display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--bg-2);color:var(--ink-2);font-size:.9375rem;line-height:1.35}
   .client-match :global(svg) {flex:none;color:var(--red-text)}
+  .archive[hidden], [data-single-work] .columns, [data-single-work] .identity small { display:none; }
+  [data-single-work] .client-match {
+    min-height:64px;
+    padding:14px 16px;
+    border-inline-start:3px solid var(--red);
+    color:var(--ink);
+    font-size:clamp(1rem,1.6vw,1.25rem);
+    font-weight:600;
+  }
+  [data-single-work] .client { min-height:44px; gap:8px; }
+  [data-single-work] .identity strong, [data-single-work] .count { font-size:.9rem; font-weight:500; }
+  [data-single-work] .unit { position:static; inline-size:auto; block-size:auto; clip-path:none; }
   .client-match:hover {text-decoration:underline;text-underline-offset:3px}
   .client:hover strong,summary:hover span {text-decoration:underline;text-underline-offset:4px}
   summary {cursor:pointer;list-style:none;padding:8px 2px}

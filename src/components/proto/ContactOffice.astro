@@ -7,7 +7,10 @@ const t = (es: string, en: string) => lang === 'en' ? en : es;
 <dl class="oficina">
   <div>
     <dt><Mail size={18} aria-hidden="true" />Email</dt>
-    <dd><a href={emailLink} data-contact-email>{address}</a></dd>
+    <dd>
+      <a href={emailLink} data-contact-email>{address}</a>
+      <small id="correo-con-consulta" data-email-draft-hint hidden>{t('Al abrir tu correo, se incluirá lo que escribiste.', 'Your email draft will include what you’ve entered.')}</small>
+    </dd>
   </div>
   <div>
     <dt><MapPin size={18} aria-hidden="true" />{t('Oficina','Office')}</dt>
@@ -25,6 +28,7 @@ const t = (es: string, en: string) => lang === 'en' ? en : es;
   dd { margin:0; line-height:1.45; }
   dd a { display:inline-flex; align-items:center; min-height:44px; gap:5px; color:inherit; overflow-wrap:anywhere; }
   dd a:hover { text-decoration:underline; text-underline-offset:3px; }
+  dd small[hidden] { display:none; }
   dd small { display:block; color:var(--ink-2); font-size:.94rem; }
   .oficina > div:last-child { padding-block:14px; }
   @media(max-width:400px) {

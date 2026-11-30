@@ -13,6 +13,7 @@ export interface CasoDestacado {
   sourceRefs: string[];
   imageKind: 'illustration' | 'documented-photo';
   outcome?: string;
+  enquiryQuestion?: string;
 }
 
 export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
@@ -45,6 +46,7 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
     kicker: 'Salud · cableado estructurado',
     title: 'Cableado estructurado para la Casa de la Salud de la Mujer',
     introduction: 'El nuevo edificio de la Casa de la Salud de la Mujer contempla cableado Cat. 6 LSZH para datos y telefonía, racks murales y fibra monomodo.',
+    enquiryQuestion: '¿Qué áreas necesitan puestos de datos o telefonía y cuántos puestos estimás por área?',
     scope: [
       { label: 'Puestos de datos y telefonía', description: 'Se especificó cableado Cat. 6 LSZH y puestos diferenciados para cada uso en el edificio nuevo.' },
       { label: 'Distribución y fibra', description: 'El alcance incluye racks murales de 9U y tendido de fibra monomodo.' },
@@ -93,6 +95,7 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
     kicker: 'Construcción · portería IP y CCTV',
     title: 'Portería IP y CCTV para el complejo DTP Marqués',
     introduction: 'En DTP Marqués integramos la portería de los departamentos y la videovigilancia del complejo, con grabación y respaldo eléctrico.',
+    enquiryQuestion: '¿Qué ingresos necesitan portería y desde dónde querés ver las cámaras?',
     scope: [
       { label: 'Portería IP', description: 'Conectamos el frente de portería con las estaciones interiores del complejo.' },
       { label: 'Videovigilancia', description: 'Instalamos cámaras analógicas y grabación en un DVR de 16 canales.' },
@@ -197,6 +200,7 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
     kicker: 'Salud · Hospital Perrupato',
     title: 'Redes de datos y tableros para el Hospital Perrupato',
     introduction: 'El proyecto del Hospital Perrupato reúne redes de datos y tableros eléctricos. El alcance de datos documenta puestos Cat. 6 LSZH simples y dobles.',
+    enquiryQuestion: '¿Qué sectores necesitan nuevos puestos de red y qué tableros los alimentan hoy?',
     scope: [
       { label: 'Red de datos', description: 'El cableado estructurado Cat. 6 LSZH distingue puestos simples y dobles e incluye racks murales.' },
       { label: 'Infraestructura eléctrica', description: 'El alcance relevado incluye tableros eléctricos para el hospital.' },
@@ -276,6 +280,7 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
     kicker: 'Bodega · conectividad',
     title: 'Cableado de datos y punto de acceso para Bodega Sur de los Andes',
     introduction: 'En una suite de Bodega Sur de los Andes, el alcance une cableado de datos con provisión y configuración de un punto de acceso para Luna Maya.',
+    enquiryQuestion: '¿En qué espacio necesitás Wi-Fi y hasta dónde llega hoy el cableado?',
     scope: [
       { label: 'Cableado de datos', description: 'El tendido de red corresponde a una suite de la bodega.' },
       { label: 'Acceso inalámbrico', description: 'El alcance incluye la provisión y configuración de un punto de acceso.' },
