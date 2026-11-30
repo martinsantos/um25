@@ -66,8 +66,9 @@ const icons: Record<string, typeof Network> = {
         const Icon = icons[key] || ArrowUpRight;
         return <li>
           <a class="acceso" href={english ? '#' + directoryCardId(item.href) : item.href}>
-            <Icon size={19} stroke-width={1.65} aria-hidden="true" />
+            <Icon class="acceso-icono" size={19} stroke-width={1.7} aria-hidden="true" />
             <span>{item.name}</span>
+            <ChevronRight class="acceso-flecha" size={15} aria-hidden="true" />
           </a>
         </li>;
       })}
@@ -166,8 +167,8 @@ const icons: Record<string, typeof Network> = {
   .catalogo-intro p { max-width:48ch; margin-top:clamp(8px,1.5vw,18px); color:var(--ink-2); line-height:1.5; }
   .atajos { min-width:0; container-type:inline-size; }
   .accesos {
-    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1px; margin:0;
-    padding:1px; list-style:none; background:var(--line);
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; margin:0;
+    padding:0; list-style:none;
   }
   .accesos li { min-width:0; display:flex; }
   .atajos--sectores li:last-child { grid-column:1 / -1; }
@@ -176,26 +177,29 @@ const icons: Record<string, typeof Network> = {
     .atajos--sectores li:last-child { grid-column:auto; }
   }
   .acceso {
-    display:flex; flex:1; align-items:center; min-width:0; min-height:48px; gap:10px;
-    padding:7px clamp(9px,1.2vw,18px); background:var(--bg-2); color:var(--ink);
+    display:grid; flex:1; grid-template-columns:auto minmax(0,1fr) auto; align-items:center;
+    min-width:0; min-height:54px; gap:8px; padding:8px clamp(9px,1.2vw,16px);
+    background:var(--bg-2); color:var(--ink); border:1px solid var(--line);
     font-size:clamp(.9375rem,1.1vw,1.0625rem); line-height:1.2; font-weight:600;
   }
-  .acceso svg { flex:none; color:var(--ink-2); }
-  .acceso span { overflow-wrap:anywhere; }
+  .acceso-icono { color:var(--ink-2); }
+  .acceso-flecha { color:var(--red-text); }
+  .acceso span { overflow-wrap:break-word; }
   .acceso:hover { background:var(--ink); color:var(--bg); text-decoration:none; }
   .acceso:hover svg { color:var(--red); }
   .acceso:focus-visible { position:relative; z-index:1; outline-offset:-3px; }
-  @container (max-width:390px) {
-    .atajos:not(.atajos--sectores) .accesos { grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr); }
+  @container (max-width:540px) {
+    .acceso { grid-template-columns:auto minmax(0,1fr); }
+    .acceso-flecha { display:none; }
   }
-  @container (max-width:350px) {
-    .atajos:not(.atajos--sectores) .acceso { font-size:.875rem; }
-    .acceso { padding-inline:8px; gap:6px; letter-spacing:-.015em; }
-    .acceso svg { width:15px; height:15px; }
-  }
-  @container (max-width:305px) {
-    .acceso { font-size:.875rem; padding-inline:5px; }
-    .acceso svg { display:none; }
+  @container (max-width:380px) {
+    .atajos:not(.atajos--sectores) .accesos { grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr); }
+    .acceso {
+      grid-template-columns:minmax(0,1fr);
+      align-content:center; gap:5px; padding:7px 8px;
+      min-height:62px; font-size:.875rem;
+    }
+    .acceso-icono { color:var(--red-text); width:16px; height:16px; }
   }
   .indice,.acciones a { display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600; }
   .indice {

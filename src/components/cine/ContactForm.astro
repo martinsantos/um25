@@ -21,7 +21,8 @@ import { contactOrigin, contextualParams } from '../../lib/contactEntry';
 import { carriedCatalogCaseJourney } from '../proto/catalogCaseJourney';
 import { relatedCaseJourney } from '../proto/relatedCaseGroups';
 import { caseJourney, contactDetailReturn, contactPanelReturn } from '../../lib/caseJourney';
-import { budgetSelections } from '../../data/budgetBrief';
+import { budgetFields, budgetSelections } from '../../data/budgetBrief';
+import { getGeoCommercialHub } from '../../data/geoCommercialHubs';
 import { datasheetSource } from '../../utils/datasheets';
 import { englishServiceOverviewHref, homeServiceHref } from '../../data/navigation';
 interface Props { lang?: 'es' | 'en'; withOffice?: boolean }
@@ -38,8 +39,11 @@ if (!from && referrer) {
 }
 const params = contextualParams(incoming, from);
 const budget = budgetSelections(params, lang);
+const commercialHub = lang === 'es' ? getGeoCommercialHub(from.slice(1)) : undefined;
+const isBudgetHub = commercialHub?.slug === 'presupuesto-servicios-it-empresas';
+const cctvDiagnosis = lang === 'es' && from === '/cctvai';
 const context = journeyContext(params, lang);
-const intent = params.get('intent') || (budget.length ? 'presupuesto' : '');
+const intent = params.get('intent') || (isBudgetHub || budget.length ? 'presupuesto' : commercialHub || cctvDiagnosis ? 'relevamiento' : '');
 const dossier = intent === 'documentacion';
 const assessment = intent === 'relevamiento';
 const sourceTitle = from ? incoming.get('tituloOrigen')?.trim().slice(0, 160) : '';
@@ -105,17 +109,27 @@ const documentationReturn = dossier && from === '/documentacion';
 const sampleDossier = documentationReturn && Boolean(panelReturn);
 const assessmentReturn = assessment && (from === '/' || from === '/en' || /^\/servicios\/10[1-8]$/.test(from));
 const detailReturn = contactDetailReturn(from, lang);
+const briefParams = new URLSearchParams();
+if (isBudgetHub) {
+  for (const field of budgetFields) {
+    const value = params.get(field.key);
+    if (value && field.options.some(option => option.value === value)) briefParams.set(field.key, value);
+  }
+}
+const commercialReturn = commercialHub && (briefParams.size
+  ? `${from}?${briefParams}#presupuesto-brief` : `${from}#consulta-principal`);
 const returnHref = panelReturn?.href || returnToWork || (sheetCode ? from + (sheetQuery ? '?' + sheetQuery : '')
   : fromInlineSheet ? from + '?ficha=' + requestedService + '#documentacion-de-obra'
   : documentationReturn ? '/documentacion#dossier'
   : fromHomeService ? homeServiceHref(requestedService)
   : fromEnglishService ? englishServiceOverviewHref(requestedService)
-  : assessmentReturn ? from + '#consulta-principal' : detailReturn?.href);
+  : assessmentReturn ? from + '#consulta-principal' : commercialReturn || detailReturn?.href);
 const returnLabel = panelReturn?.label || (returnToWork ? t('Volver a la obra', 'Return to the project')
   : sheetCode || fromInlineSheet ? t('Volver a la ficha técnica', 'Return to the technical sheet')
   : documentationReturn ? t('Volver a Documentación técnica', 'Return to technical documentation')
   : fromHomeService ? t('Volver a Servicios de Inicio', 'Return to services on the home page')
   : fromEnglishService ? 'Back to this service'
+  : commercialHub ? (briefParams.size ? 'Editar el alcance de la cotización' : 'Volver a la página de origen')
   : from === '/' || from === '/en' ? t('Volver a Inicio', 'Return to the home page')
   : detailReturn?.label || t('Volver al servicio', 'Return to the service'));
 const photo = work && /^\/images\/(?:photography|antecedentes)\//.test(work.image) ? thumbOf(work.image) : '';
@@ -126,6 +140,8 @@ const subject = sampleDossier ? [dossierSubject, project].join(' · ')
   : college ? 'Software para colegios profesionales'
   : sheetCode || fromInlineSheet ? [t('Consulta sobre la ficha técnica', 'Technical sheet enquiry'), context?.subject].filter(Boolean).join(' · ')
   : dossier ? dossierSubject
+  : commercialHub ? commercialHub.h1
+  : cctvDiagnosis ? 'Diagnóstico de UMSA CCTV AI'
   : assessment ? [assessmentTitle, context?.subject].filter(Boolean).join(' · ')
   : context?.subject || (from === '/' ? undefined : sourceTitle || undefined);
 const selectedService = /^10[1-8]$/.test(requestedService) ? serviceJourney[requestedService] : undefined;
@@ -156,7 +172,8 @@ const messageQuestion = archivo
   ? t('¿Para qué necesitás el dossier?', 'What do you need the dossier for?')
   : dossier && !project && !college
   ? t('¿Para qué proyecto o licitación necesitás el dossier?', 'Which project or tender needs the dossier?')
-  : question || (project
+  : cctvDiagnosis ? '¿En qué sitio están las cámaras y qué eventos necesitás detectar?'
+  : question || commercialHub?.contactQuestion || (project
   ? t('¿Qué necesitás implementar y en qué sitio?', 'What do you need to implement, and at which site?')
   : college ? '¿Qué necesitás resolver en tu colegio profesional?'
   : assessment ? t('¿Qué necesitás instalar o mejorar y en qué sede?', 'What do you need to install or improve, and at which site?')
@@ -218,7 +235,7 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
         <label for="message">{messageQuestion || t('¿Qué necesitás resolver?', 'What do you need help with?')}&nbsp;<em aria-hidden="true">*</em></label>
         <small class="ctf__hint" id="message-hint" data-default={defaultMessageHint} hidden={!initialMessageHint}>{initialMessageHint}</small>
         <span class="ctf__message-input">
-          <textarea id="message" name="message" required rows="4" data-message-limit={messageLimit}
+          <textarea id="message" name="message" required rows="3" data-message-limit={messageLimit}
             data-question={messageQuestion} aria-describedby="message-hint error-message">{draftField('notes', messageLimit)}</textarea>
           <span class="ctf__count" aria-hidden="true" hidden><b data-count>0</b>/{messageLimit}</span>
         </span>
@@ -242,7 +259,7 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
         <summary>
           <span>
             <strong>{t('Detalles opcionales', 'Optional details')}</strong>
-            <small data-detail-summary data-default={optionalHint}>{services.filter(service => selectedServices.has(service.toLowerCase())).join(' · ') || optionalHint}</small>
+            <small data-detail-summary data-default={optionalHint}>{optionalHint}</small>
           </span>
           <span class="ctf__more-icon" aria-hidden="true"></span>
         </summary>
@@ -376,8 +393,10 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
     const initiallyOpen = more.open;
     const detailSummary = more.querySelector<HTMLElement>('[data-detail-summary]')!;
     const urgencySelect = form.querySelector<HTMLSelectElement>('select[name="urgency"]')!;
+    const serviceFields = [...form.querySelectorAll<HTMLInputElement>('input[name="services"]')];
     const syncOptionalSummary = () => {
-      const selected = [...form.querySelectorAll<HTMLInputElement>('input[name="services"]:checked')];
+      const changedServices = serviceFields.some(input => input.checked !== input.defaultChecked);
+      const selected = changedServices ? serviceFields.filter(input => input.checked) : [];
       const serviceSummary = selected.length > 1
         ? t(`${selected.length} servicios`, `${selected.length} services`)
         : selected[0]?.value;
@@ -729,8 +748,12 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
   .ctf__done-context { margin:0 0 20px; border-block:1px solid var(--x-line); padding-block:12px; overflow-wrap:anywhere; }
   .ctf__email { display:inline-flex; align-items:center; min-height:44px; text-decoration:underline; }
   @media (max-width: 640px) {
-    .ctf__form, .ctf__fields, .ctf__grid { gap: 16px; }
-    .ctf__grid { grid-template-columns: 1fr; }
+    .ctf__form, .ctf__fields { gap:14px; }
+    .ctf__grid { grid-template-columns:1fr; gap:12px; }
+    .ctf__context-links { margin-bottom:8px; }
+    .ctf .ctf__field textarea { min-height:104px; padding-block:10px; }
+    .ctf__more summary { padding-block:6px; }
+    .ctf__submit { padding-top:0; }
     .ctf__context:has(> img) { grid-template-columns:minmax(0,1fr); }
     .ctf__context img { display:none; }
     .ctf__submit .ctf__btn { width: 100%; justify-content: space-between; }

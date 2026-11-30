@@ -3,6 +3,7 @@ import type { GeoCommercialHub } from '../../data/geoCommercialHubs';
 import { editorialImageDimensions, editorialImages } from '../../data/editorialImageSystem';
 import { siblingCommercialHubItems } from '../../data/strategicLinkGraph';
 import { resolveReplicaH1 } from '../../utils/replicaProdCopy';
+import { pageContactLink } from '../../lib/caseJourney';
 import BudgetBriefFields from '../um/BudgetBriefFields.astro';
 import IntentLinkGraph from '../um/IntentLinkGraph.astro';
 
@@ -12,8 +13,15 @@ interface Props {
 
 const { hub } = Astro.props;
 const hubH1 = resolveReplicaH1(`/${hub.slug}`, hub.h1);
+const isBudget = hub.slug === 'presupuesto-servicios-it-empresas';
+const contactHref = pageContactLink(Astro, isBudget ? '/contacto?intent=presupuesto' : '/contacto?intent=relevamiento');
+const sectionLinks = [
+  { href: '#alcance-tecnico', label: 'Alcance técnico' },
+  { href: '#obras-comparables', label: 'Proyectos comparables' },
+  { href: '#consultas-frecuentes', label: 'Preguntas frecuentes' },
+].filter(link => link.href !== hub.secondaryHref);
 
-const proofItems = hub.proof.map((item, index) => {
+const proofItems = hub.proof.map(item => {
   const supportMatch = item.match(/24\/7/);
   if (supportMatch) {
     return {
@@ -31,7 +39,7 @@ const proofItems = hub.proof.map((item, index) => {
   }
 
   return {
-    value: String(index + 1).padStart(2, '0'),
+    value: '',
     label: item
   };
 });
@@ -80,44 +88,23 @@ const relatedHubGroups = [
         </nav>
         <p class="geo-dossier-kicker">{hub.eyebrow}</p>
         <h1>{hubH1}</h1>
-        <div class="geo-dossier-actions">
-          <a class="um-btn-primary" href="/contacto">{hub.primaryCta}</a>
-          <a class="um-btn-secondary" href={hub.secondaryHref}>{hub.secondaryCta}</a>
-        </div>
         <p class="geo-dossier-lead">{hub.lead}</p>
+        <div class="geo-dossier-actions">
+          <a class="um-btn-primary" id="consulta-principal" href={contactHref}>{hub.primaryCta}</a>
+          <a class="geo-dossier-jump" href={hub.secondaryHref}>{hub.secondaryCta} <span aria-hidden="true">↓</span></a>
+        </div>
         <nav class="geo-contents" aria-label="Contenido de esta página">
-          <a href="#alcance-tecnico">Alcance técnico</a>
-          <a href="#obras-comparables">Proyectos comparables</a>
-          <a href="#consultas-frecuentes">Preguntas frecuentes</a>
+          {sectionLinks.map(link => <a href={link.href}>{link.label}</a>)}
         </nav>
       </div>
 
-      <aside class="geo-dossier-side" aria-label="Resumen comercial">
-        <div class="geo-dossier-brief">
-          <div class="geo-dossier-brief__top">
-            <span>Cobertura</span>
-            <strong>{hub.market}</strong>
-          </div>
-          <dl>
-            <div>
-              <dt>Respuesta</dt>
-              <dd>En el día hábil</dd>
-            </div>
-            <div>
-              <dt>Soporte</dt>
-              <dd>24/7 con abono</dd>
-            </div>
-          </dl>
-        </div>
-
-        <figure class="geo-dossier-media">
-          <img src={heroMedia.src} alt={heroMedia.alt} loading="eager" fetchpriority="high" decoding="async" width={editorialImageDimensions.width} height={editorialImageDimensions.height} />
-          <figcaption>
-            <span>{heroMedia.caption}</span>
-            <strong>{hub.market}</strong>
-          </figcaption>
-        </figure>
-      </aside>
+      <figure class="geo-dossier-media">
+        <img src={heroMedia.src} alt={heroMedia.alt} loading="eager" fetchpriority="high" decoding="async" width={editorialImageDimensions.width} height={editorialImageDimensions.height} />
+        <figcaption>
+          <span>{heroMedia.caption}</span>
+          <strong>{hub.market}</strong>
+        </figcaption>
+      </figure>
     </div>
   </section>
 
@@ -125,7 +112,7 @@ const relatedHubGroups = [
     <div class="um-container geo-proofline__grid">
       {proofItems.map((item) => (
         <div>
-          <span>{item.value}</span>
+          {item.value && <span>{item.value}</span>}
           <strong>{item.label}</strong>
         </div>
       ))}
@@ -152,7 +139,7 @@ const relatedHubGroups = [
     <div class="um-container">
       <div class="geo-section-head">
         <p class="geo-dossier-kicker">Servicios conectados</p>
-        <h2 id="alcance-tecnico">Alcance técnico conectado a la operación</h2>
+        <h2 id="alcance-tecnico" tabindex="-1">Alcance técnico conectado a la operación</h2>
         <p>La decisión se ordena por alcance, criticidad, documentación y soporte.</p>
       </div>
 
@@ -173,7 +160,7 @@ const relatedHubGroups = [
     <div class="um-container geo-evidence-grid">
       <div class="geo-evidence-main">
         <p class="geo-dossier-kicker">Evidencia operativa</p>
-        <h2 id="obras-comparables">Proyectos comparables</h2>
+        <h2 id="obras-comparables" tabindex="-1">Proyectos comparables</h2>
         <p>Obras y servicios ejecutados, con cliente, sector y alcance técnico.</p>
         <a class="um-btn-secondary" href="/antecedentes">Explorar antecedentes</a>
       </div>
@@ -232,7 +219,7 @@ const relatedHubGroups = [
     <div class="um-container geo-faq__grid">
       <div>
         <p class="geo-dossier-kicker">Preguntas frecuentes</p>
-        <h2 id="consultas-frecuentes">Respuestas breves para decidir</h2>
+        <h2 id="consultas-frecuentes" tabindex="-1">Respuestas breves para decidir</h2>
       </div>
       <div>
         {hub.faqs.map((faq) => (
@@ -245,8 +232,8 @@ const relatedHubGroups = [
     </div>
   </section>
 
-  {hub.slug === 'presupuesto-servicios-it-empresas' && (
-    <section class="geo-dossier-section geo-budget-brief" id="presupuesto-brief" aria-labelledby="geo-budget-title">
+  {isBudget && (
+    <section class="geo-dossier-section geo-budget-brief" id="presupuesto-brief" tabindex="-1" aria-labelledby="geo-budget-title">
       <div class="um-container geo-budget-brief__grid">
         <div>
           <p class="geo-dossier-kicker">Presupuesto por variables</p>
@@ -257,7 +244,8 @@ const relatedHubGroups = [
         </div>
         <form class="geo-budget-brief__form" action="/contacto#formulario" method="get">
           <input type="hidden" name="origen" value={Astro.url.pathname} />
-          <BudgetBriefFields idPrefix="geo-budget" locale="es" />
+          <input type="hidden" name="intent" value="presupuesto" />
+          <BudgetBriefFields idPrefix="geo-budget" locale="es" selected={Astro.url.searchParams} />
           <button type="submit" class="um-btn-primary geo-budget-brief__submit">Continuar a contacto</button>
           <p class="geo-budget-brief__note">Los valores se precargan en el formulario de contacto.</p>
         </form>
@@ -272,7 +260,7 @@ const relatedHubGroups = [
         <h2>Su operación, en un alcance técnico concreto.</h2>
       </div>
       <div>
-        <a class="um-btn-primary" href="/contacto">{hub.primaryCta}</a>
+        <a class="um-btn-primary" href={contactHref}>{hub.primaryCta}</a>
         <a class="um-btn-secondary" href="/servicios">Ver servicios</a>
       </div>
     </div>
@@ -282,7 +270,7 @@ const relatedHubGroups = [
 <style>
   .geo-contents { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-top: 1rem; }
   .geo-contents a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: underline; text-underline-offset: .24em; }
-  .geo-dossier-section h2[id] { scroll-margin-top: 6rem; }
+  .geo-dossier-section h2[id], #presupuesto-brief, #consulta-principal { scroll-margin-top: 6rem; }
   .geo-dossier {
     background: var(--skin-page);
     color: var(--skin-text);
@@ -423,85 +411,15 @@ const relatedHubGroups = [
     color: #111 !important;
   }
 
-  .geo-dossier-hero .um-btn-secondary {
-    border-color: rgba(255, 255, 255, 0.35);
-    color: #fff;
-    color: #fff !important;
-  }
-
-  .geo-dossier-hero .um-btn-secondary:hover {
-    background: rgba(255, 255, 255, 0.12);
-    border-color: #fff;
-    color: #fff !important;
-  }
-
-  .geo-dossier-side {
-    display: grid;
-    gap: 14px;
-    align-self: center;
-  }
-
-  .geo-dossier-brief {
-    position: relative;
-    overflow: hidden;
-    padding: clamp(18px, 2vw, 22px) 0;
-    border-top: 0;
-    border-bottom: 0;
-    background: #0a0a0a;
-    color: #fff;
-  }
-
-  .geo-dossier-brief::before {
-    display: none;
-  }
-
-  .geo-dossier-brief__top {
-    display: grid;
-    grid-template-columns: 1fr;
+  .geo-dossier-jump {
+    display: inline-flex;
+    align-items: center;
     gap: 8px;
-    padding-bottom: 16px;
-    border-bottom: 0;
-  }
-
-  .geo-dossier-brief__top span,
-  .geo-dossier-brief dt {
-    color: rgba(255, 255, 255, 0.6);
-    font-size: 1rem;
-    font-weight: 500;
-    line-height: 1.3;
-  }
-
-  .geo-dossier-brief__top strong {
+    min-height: 44px;
     color: #fff;
-    font-family: var(--um-font-display);
-    font-size: clamp(1.35rem, 1.9vw, 1.78rem);
     font-weight: 600;
-    line-height: 1.12;
-  }
-
-  .geo-dossier-brief dl {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.9rem;
-    margin: 16px 0 0;
-    padding-top: 1rem;
-    border-top: 0;
-    background: transparent;
-  }
-
-  .geo-dossier-brief dl div {
-    min-height: 0;
-    padding: 0;
-    background: transparent;
-  }
-
-  .geo-dossier-brief dd {
-    margin: 8px 0 0;
-    color: #fff;
-    font-family: var(--um-font-display);
-    font-size: 1.05rem;
-    font-weight: 600;
-    line-height: 1.22;
+    text-decoration: underline;
+    text-underline-offset: .25em;
   }
 
   .geo-dossier-media {
@@ -512,7 +430,7 @@ const relatedHubGroups = [
     max-width: 100%;
     min-width: 0;
     min-height: 190px;
-    aspect-ratio: 16 / 7.2;
+    aspect-ratio: 16 / 10;
     margin: 0;
     border-top: 0;
     border-bottom: 0;
@@ -629,27 +547,6 @@ const relatedHubGroups = [
     backdrop-filter: none;
   }
 
-  :global(body[data-skin="white"] main .geo-dossier-hero .geo-dossier-brief) {
-    border-color: rgba(255, 255, 255, 0.14) !important;
-    background: rgba(5, 5, 5, 0.58) !important;
-  }
-
-  :global(body[data-skin="white"] main .geo-dossier-hero .geo-dossier-brief :where(strong, dd)) {
-    color: #fff !important;
-  }
-
-  :global(body[data-skin="white"] main .geo-dossier-hero .geo-dossier-brief :where(span, dt)) {
-    color: rgba(255, 255, 255, 0.68) !important;
-  }
-
-  :global(body[data-skin="white"] main .geo-dossier-hero .geo-dossier-brief dl) {
-    background: transparent !important;
-  }
-
-  :global(body[data-skin="white"] main .geo-dossier-hero .geo-dossier-brief__top) {
-    border-bottom-color: transparent !important;
-  }
-
   :global(body[data-skin="white"] main) .geo-dossier-panel > div {
     border-color: transparent;
   }
@@ -675,11 +572,6 @@ const relatedHubGroups = [
     color: #fff !important;
   }
 
-  :global(body[data-skin="white"] main) .geo-dossier-hero .um-btn-secondary {
-    border-color: transparent;
-    color: #fff !important;
-    background: rgba(255, 255, 255, 0.1) !important;
-  }
 
   :global(body[data-skin="white"] main) .geo-dossier-hero .um-btn-primary {
     background: var(--um-red) !important;
@@ -692,11 +584,6 @@ const relatedHubGroups = [
     border-color: #111 !important;
   }
 
-  :global(body[data-skin="white"] main) .geo-dossier-hero .um-btn-secondary:hover {
-    background: rgba(255, 255, 255, 0.16) !important;
-    border-color: #fff;
-    color: #fff !important;
-  }
 
   .geo-proofline {
     border-bottom: 0;
@@ -732,6 +619,7 @@ const relatedHubGroups = [
     font-size: 1rem;
     line-height: 1.35;
   }
+  .geo-proofline strong:only-child { margin-top: 0; color: inherit; }
 
   :global(body[data-skin="white"] main) .geo-proofline {
     border-top: 0;
@@ -1214,32 +1102,14 @@ const relatedHubGroups = [
       line-height: 1.12;
     }
 
-    .geo-dossier-hero__copy {
-      display: flex;
-      flex-direction: column;
-    }
-
     .geo-dossier-actions {
-      order: 2;
       margin-top: 18px;
-      margin-bottom: 4px;
     }
 
     .geo-dossier-lead {
-      order: 3;
-      margin-top: 18px;
+      margin-top: 14px;
       font-size: 1rem;
       line-height: 1.62;
-    }
-
-    .geo-dossier-side {
-      display: grid;
-      gap: 16px;
-      margin-top: 8px;
-    }
-
-    .geo-dossier-brief {
-      display: none;
     }
 
     .geo-dossier-media {

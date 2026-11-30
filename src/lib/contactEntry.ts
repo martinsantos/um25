@@ -11,12 +11,12 @@ export function contactOrigin(value: string | null) {
 
 export function contextualParams(input: URLSearchParams, path: string) {
   const params = new URLSearchParams(input);
-  const service = /^\/servicios\/(10[1-8])(?:\/|$)/.exec(path);
+  const service = path === '/cctvai' ? '102' : /^\/servicios\/(10[1-8])(?:\/|$)/.exec(path)?.[1];
   const project = /^\/antecedentes\/(\d{1,8})(?:\/|$)/.exec(path);
   const sector = /^\/sectores\/([\w-]+)$/.exec(path)?.[1] ||
     (['/software', '/seguridad-electronica'].includes(path) ? path.slice(1) : '');
   if (project && !params.has('antecedente')) params.set('antecedente', project[1]!);
-  if (service && !params.has('sistema')) params.set('sistema', service[1]!);
+  if (service && !params.has('sistema')) params.set('sistema', service);
   if (sector && !params.has('sector')) params.set('sector', sector);
   return params;
 }

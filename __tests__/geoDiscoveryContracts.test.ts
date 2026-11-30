@@ -7,6 +7,7 @@ import {
   geoCommercialHubSlugs,
 } from '../src/data/geoCommercialHubs';
 import { commercialHubLinkItems } from '../src/data/strategicLinkGraph';
+import { NAV_SECTORS } from '../src/data/navigation';
 import {
   buildGeoResource,
   geoHubRoutes,
@@ -62,6 +63,7 @@ describe('GEO discovery and commercial hub contracts', () => {
       expect(hub.lead.length).toBeGreaterThanOrEqual(120);
       expect(hub.services).toHaveLength(4);
       expect(hub.sectors).toHaveLength(4);
+      expect(hub.sectors.every(link => NAV_SECTORS.some(sector => sector.href === link.href))).toBe(true);
       expect(hub.cases.length).toBeGreaterThanOrEqual(3);
       expect(hub.faqs.length).toBeGreaterThanOrEqual(3);
       expect(hub.primaryCta.length).toBeGreaterThanOrEqual(12);

@@ -211,6 +211,12 @@ export function pageContactLink({ url: from, locals }: Pick<APIContext, 'url' | 
 
 /** The global contact entry from a detail page can return to that public page. */
 export function contactDetailReturn(from: string, lang: 'es' | 'en') {
+  if (from === '/cctvai' && lang === 'es') return { href: '/cctvai#consulta-principal', label: 'Volver a CCTV AI' };
+  if (lang === 'en') {
+    if (from === '/en') return { href: '/en/', label: 'Back to the English home page' };
+    if (from === '/en/about') return { href: '/en/about', label: 'Back to About us' };
+    if (from === '/en/services') return { href: '/en/services#catalogo', label: 'Back to services' };
+  }
   const service = NAV_SERVICES.find(item => item.href === from);
   if (service) return { href: service.href, label: lang === 'en' ? 'Back to the service' : 'Volver al servicio' };
   const sector = NAV_SECTORS.find(item => item.href === from);

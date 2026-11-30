@@ -18,7 +18,7 @@ import "../../../../styles/proto-despiece.css";
 import Head from "../../../../components/proto/Head.astro";
 import Top from "../../../../components/proto/Top.astro";
 import { isNamedClient } from "../../../../components/proto/catalogEditorial";
-import { catalogHref, clientKey } from "../../../../components/proto/catalogFilters";
+import { catalogHref, catalogResultsHref, clientKey } from "../../../../components/proto/catalogFilters";
 import { relatedCaseGroups, relatedCaseJourney, relatedCaseQuery } from "../../../../components/proto/relatedCaseGroups";
 import RelatedCases from "../../../../components/proto/RelatedCases.astro";
 import FichaIso from "../../../../components/proto/FichaIso.astro";
@@ -182,9 +182,11 @@ const sections = [
   { show: showScene, id: "flujo", label: accessProject ? "Lectura de credencial" : "Cómo funciona" },
   { show: related.length > 0, id: "obras-relacionadas", label: "Obras relacionadas" },
 ].filter(section => section.show);
-const showClosing = sections.length > 0 || svcs.length > 0;
+const briefRecord = sections.length === 0;
+const recordedService = candidates.length === 1 ? candidates[0].service : undefined;
+const browseHref = catalogResultsHref(recordedService ? { service: recordedService.code } : {});
 const contactLabel = accessProject ? "Consultar por un acceso similar" :
-  showClosing ? "Consultar por una obra similar" : "Consultar por este trabajo";
+  briefRecord ? "Consultar por este trabajo" : "Consultar por una obra similar";
 const ref = `UM-${c.id}`;
 const contactHref = pageContactLink(Astro, `/contacto?antecedente=${c.id}#formulario`);
 const introduction = caseDetail?.introduction || caseIntroduction(c.summary, pageTitle, c.client);
@@ -212,7 +214,22 @@ const seoTitle = caseSeo.title.includes(ref)
     {photo && <link rel="preload" as="image" href={c.image}
       imagesrcset={imageSrcset} imagesizes={imageSrcset ? imageSizes : undefined} fetchpriority="high" />}
     <style>
-      .project-action { margin-top:var(--s2); }
+      .project-actions {
+        display:flex;
+        flex-wrap:wrap;
+        align-items:center;
+        gap:4px 20px;
+        margin-top:var(--s2);
+      }
+      .project-browse {
+        display:inline-flex;
+        align-items:center;
+        min-height:44px;
+        color:var(--ink-2);
+        text-decoration:underline;
+        text-decoration-color:var(--ink-3);
+        text-underline-offset:.25em;
+      }
       .project-sections { border-top: 1px solid var(--line); }
       .project-sections ul {
         display: flex;
@@ -331,11 +348,14 @@ const seoTitle = caseSeo.title.includes(ref)
         align-items: start;
       }
       .proyecto > :is(.project-identity,.project-sections,.tabla) { grid-column: 1; }
+      .proyecto--breve { grid-template-rows:auto; align-items:center; }
+      .proyecto--breve > .tabla { grid-column:1/-1; }
       .project-visual {
         min-width: 0;
         grid-column: 2;
         grid-row: 1 / 4;
       }
+      .proyecto--breve .project-visual { grid-row:1; }
       .proyecto--sinfoto .project-visual { grid-column: auto; grid-row: auto; }
       .obra {
         margin: 0;
@@ -348,6 +368,7 @@ const seoTitle = caseSeo.title.includes(ref)
         object-fit: cover;
         display: block;
       }
+      .proyecto--breve .obra img { aspect-ratio:16 / 10; }
       .obra figcaption {
         padding: 12px 16px;
         font-size: 1rem;
@@ -405,7 +426,7 @@ const seoTitle = caseSeo.title.includes(ref)
           padding-top: 20px;
         }
         .proyecto > :is(.project-identity,.project-sections,.tabla),
-        .project-visual { grid-column: auto; grid-row: auto; }
+        .proyecto .project-visual { grid-column: auto; grid-row: auto; }
         .obra img { aspect-ratio: 16 / 10; }
         .project-identity h1 {
           font-size: clamp(2rem, 7.5vw, 2.6rem);
@@ -432,7 +453,7 @@ const seoTitle = caseSeo.title.includes(ref)
           {relatedJourney?.archive && <a href={relatedJourney.archive.href}>{relatedJourney.archive.label}</a>}
           <b aria-current="page">{ref}</b>
         </nav>
-        <div class:list={["proyecto", { "proyecto--sinfoto": !photo }]}>
+        <div class:list={["proyecto", { "proyecto--sinfoto": !photo, "proyecto--breve": briefRecord }]}>
           <header class="project-identity">
             <h1 data-contact-origin-title={`Proyecto ${ref} · ${pageTitle}`}>{pageTitle.replace(/\.$/, '')}<span class="dot">.</span></h1>
             <div class="quien">
@@ -445,9 +466,14 @@ const seoTitle = caseSeo.title.includes(ref)
                 <p class="resumen">{introduction}</p>
               </section>
             ) : <p class="resumen">{introduction}</p>)}
-            <a class="btn project-action" id={showClosing ? undefined : "contacto"} href={contactHref}>
-              {contactLabel} <span aria-hidden="true">→</span>
-            </a>
+            <div class="project-actions">
+              <a class="btn project-action" id={briefRecord ? "contacto" : undefined} href={contactHref}>
+                {contactLabel} <ArrowRight size={17} aria-hidden="true" />
+              </a>
+              {briefRecord && <a class="project-browse" href={browseHref}>
+                {recordedService ? `Más obras de ${recordedService.name}` : 'Explorar antecedentes'}
+              </a>}
+            </div>
           </header>
           {photo && (
             <div class="project-visual">
@@ -523,7 +549,7 @@ const seoTitle = caseSeo.title.includes(ref)
       }
       <RelatedCases cover={c.image} groups={related} query={relatedQuery} serviceCodes={scope.partes.map(part => part.code)} />
       <div class="wrap">
-        {showClosing && (
+        {!briefRecord && (
           <section id="contacto" class:list={["project-close", { "project-close--single": !svcs.length }]} aria-labelledby="consulta-obra">
             <div>
               <h2 id="consulta-obra">¿Tenés un proyecto similar?</h2>
@@ -546,7 +572,7 @@ const seoTitle = caseSeo.title.includes(ref)
             )}
           </section>
         )}
-        {selection && (
+        {selection && (!briefRecord || selection.total > 1) && (
           <nav class="case-return" aria-label="Navegar los resultados">
             <div class="case-return__head">
               <a href={returnHref} data-catalog-back>{returnLabel}</a>
@@ -559,7 +585,7 @@ const seoTitle = caseSeo.title.includes(ref)
           </nav>
         )}
       </div>
-      {!selection && <div class="wrap"><nav class="case-return case-return__head" aria-label="Volver a los proyectos">
+      {!selection && !briefRecord && <div class="wrap"><nav class="case-return case-return__head" aria-label="Volver a los proyectos">
         <a href={returnHref} data-catalog-back>{returnLabel || '← Todos los antecedentes'}</a>
       </nav></div>}
     </main>

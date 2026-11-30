@@ -6,9 +6,10 @@ interface Props {
   locale?: 'es' | 'en';
   /** Una columna en paneles estrechos (p. ej. contacto) */
   singleColumn?: boolean;
+  selected?: URLSearchParams;
 }
 
-const { idPrefix = 'budget', locale = 'es', singleColumn = false } = Astro.props;
+const { idPrefix = 'budget', locale = 'es', singleColumn = false, selected } = Astro.props;
 const isEn = locale === 'en';
 ---
 
@@ -20,7 +21,7 @@ const isEn = locale === 'en';
         <span>{field[locale]}</span>
         <select id={`${idPrefix}-${field.suffix}`} name={field.key} data-budget-field>
           <option value="">{isEn ? 'Select…' : 'Seleccionar…'}</option>
-          {field.options.map(option => <option value={option.value}>{option[locale]}</option>)}
+          {field.options.map(option => <option value={option.value} selected={option.value === selected?.get(field.key)}>{option[locale]}</option>)}
         </select>
       </label>
     ))}
