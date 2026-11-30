@@ -5,11 +5,16 @@ jest.mock('../src/utils/getBlogData', () => ({
   fetchBlogPostsBySlugs: jest.fn(),
   fetchBlogSitemapEntries: jest.fn(),
 }));
-jest.mock('../src/utils/blogTopicMap', () => ({
-  getBlogTopicEntry: (slug: string) => slug === 'camaras-en-fabrica'
-    ? { title: 'Cámaras en fábrica', category: 'tecnico', services: [{ evidence: ['control de acceso'] }], sectors: [] }
-    : undefined,
-}));
+jest.mock('../src/utils/blogTopicMap', () => {
+  const topics: Record<string, unknown> = {
+    'camaras-en-fabrica': { title: 'Cámaras en fábrica', category: 'tecnico', services: [{ key: '102', evidence: ['control de acceso'] }], sectors: [] },
+    'switches-para-hoteles': { title: 'Switches para hoteles', category: 'proyectos', services: [{ key: '101', evidence: ['switches'] }], sectors: [] },
+  };
+  return {
+    getBlogTopicEntry: (slug: string) => topics[slug],
+    resolveBlogTopics: ({ slug }: { slug: string }) => topics[slug] || { services: [], sectors: [] },
+  };
+});
 
 beforeEach(() => {
   jest.mocked(fetchBlogPostsBySlugs).mockImplementation(async slugs =>
@@ -74,6 +79,12 @@ test('matches editorial topic evidence without loading every article', async () 
   const results = await searchPublishedBlogIndex('control de acceso', 1, 10, 'tecnico');
   expect(results).toEqual({ posts: [{ slug: 'camaras-en-fabrica' }], total: 1, unavailable: false });
   expect(fetchBlogPostsBySlugs).toHaveBeenLastCalledWith(['camaras-en-fabrica']);
+});
+
+test('finds notes by their assigned editorial topic label and keeps the category filter', async () => {
+  const result = await searchPublishedBlogIndex('redes', 1, 10, 'proyectos');
+  expect(result.posts.map(post => post.slug)).toEqual(['switches-para-hoteles']);
+  expect((await searchPublishedBlogIndex('redes', 1, 10, 'tecnico')).total).toBe(0);
 });
 
 test('suggests shorter queries from titles in the selected category when all words fail', async () => {

@@ -50,7 +50,7 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
 {obras.length > 0 && <section id={sectionId} tabindex="-1" data-obras-portada data-filtro-obras={themes.length > 1 || undefined} class:list={['seleccion',{inset,compact,continuation,home,showcase}]} aria-labelledby={headingId}>
   <div class:list={[!inset && 'wrap']}>
     <header><h2 id={headingId}>{title}<span class="dot">.</span></h2>
-      {!fold && <div class="enlaces-seccion">
+      {!fold && !showcase && <div class="enlaces-seccion">
         <a href={jump.href} hreflang={destinationLanguage}>{jump.label}<JumpIcon size={16} aria-hidden="true" /></a>
         {archiveJump && <a href={archiveJump.href}>{archiveJump.label}<ArrowUpRight size={16} aria-hidden="true" /></a>}
       </div>}
@@ -129,6 +129,10 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
         </div>
       </Group>;
     })}
+    {showcase && !fold && <div class="enlaces-seccion enlaces-seccion--continuar">
+      <a href={jump.href} hreflang={destinationLanguage}>{jump.label}<JumpIcon size={16} aria-hidden="true" /></a>
+      {archiveJump && <a href={archiveJump.href}>{archiveJump.label}<ArrowUpRight size={16} aria-hidden="true" /></a>}
+    </div>}
   </div>
 </section>}
 <script>
@@ -205,6 +209,13 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
   }
   header { display:flex; align-items:baseline; justify-content:space-between; gap:2px 24px; flex-wrap:wrap; margin-bottom:clamp(14px,2vw,28px); }
   .enlaces-seccion { display:flex; flex-wrap:wrap; gap:0 20px; }
+  .enlaces-seccion--continuar {
+    margin-top:clamp(16px,2vw,28px);
+    padding-top:6px;
+    border-top:1px solid var(--line);
+    justify-content:space-between;
+  }
+  .enlaces-seccion--continuar > :first-child svg { color:var(--red-text); }
   h2 { font-size:clamp(1.7rem,3.2vw,3.3rem); line-height:1.04; letter-spacing:-.05em; }
   header a,.destinos a { display:inline-flex; align-items:center; gap:6px; min-height:44px; font-size:.92rem; font-weight:600; }
   a:hover { text-decoration:underline; text-underline-offset:4px; }

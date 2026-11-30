@@ -340,14 +340,15 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-re
       <h1 id="bp-title" class="article-title bp-title">{articleTitle}</h1>
       {articleLead && <p class="article-lead bp-lead">{articleLead}</p>}
       <dl class="bp-meta">
-        <div><dt>Autor</dt><dd><a href="/nosotros">ULTIMA MILLA · Equipo técnico</a></dd></div>
+        <div class="bp-byline"><dt>Autor</dt><dd><a href="/nosotros">ULTIMA MILLA · Equipo técnico</a></dd></div>
         {publishedLabel && <div><dt>Publicado</dt><dd><time datetime={publishedIso}>{publishedLabel}</time></dd></div>}
         {modifiedLabel && <div><dt>Actualizado</dt><dd><time datetime={modifiedIso}>{modifiedLabel}</time></dd></div>}
         {post.tiempo_lectura ? <div><dt>Lectura</dt><dd>{post.tiempo_lectura} min</dd></div> : null}
       </dl>
-      {hasApplication && <a class="bp-application" href="#aplicacion-en-obra">
-        {project ? 'Ver la obra relacionada' : 'Ver aplicaciones y servicios'} <span aria-hidden="true">↓</span>
-      </a>}
+      <nav class="bp-jumps" aria-label="Saltar dentro de la nota">
+        <a href="#lectura-nota">Leer la nota <span aria-hidden="true">↓</span></a>
+        {project && <a href="#aplicacion-en-obra">Ver la obra relacionada <span aria-hidden="true">↓</span></a>}
+      </nav>
     </header>
 
     {imgUrl && (
@@ -365,7 +366,7 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-re
     )}
 
         {hasArticleTOC && <IndiceFicha label="En esta nota" links={sectionLinks} />}
-        <div class="prose" set:html={contentHtml} />
+        <div class="prose" id="lectura-nota" tabindex="-1" role="region" aria-label="Texto de la nota" set:html={contentHtml} />
 
         <a class="bp-return" data-blog-return={readingReturn ? undefined : post.slug} href={blogReturnHref}><span aria-hidden="true">←</span> {blogReturnLabel}</a>
 
@@ -556,7 +557,13 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-re
   .prose :global(th), .prose :global(td) { padding: 12px 16px; border-bottom: 1px solid var(--x-line); text-align: left; vertical-align: top; }
   .prose :global(th) { font-size: var(--x-fs-meta); font-weight: 600; color: var(--x-text); border-bottom-color: var(--x-line-strong); }
 
-  .bp-application { display:inline-flex; align-items:center; gap:8px; min-height:44px; margin-top:10px; font-weight:600; color:var(--x-text); text-decoration:underline; text-underline-offset:4px; }
+  .bp-jumps { display:flex; flex-wrap:wrap; gap:0 20px; margin-top:10px; }
+  .bp-jumps a { display:inline-flex; align-items:center; gap:8px; min-height:44px; font-weight:600; color:var(--x-text); text-decoration:underline; text-underline-offset:4px; }
+  .bp-jumps a span { color:var(--x-red); }
+  .bp-jumps a:nth-child(n+2) { color:var(--x-text-2); }
+  #lectura-nota { scroll-margin-top:112px; }
+  #lectura-nota:focus-visible { outline:2px solid var(--x-red); outline-offset:4px; }
+  :global(html[data-ficha-index]) #lectura-nota { scroll-margin-top:0; }
   .bp-return { display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:24px;font-weight:600;color:var(--x-text);text-decoration:underline;text-underline-offset:4px; }
   .bp-return:focus-visible {outline:2px solid currentColor;outline-offset:2px;}
   .bp-author { margin-top:20px; }
@@ -596,16 +603,27 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-re
     :global(html[data-ficha-index]) .prose :global(:is(h2,h3)[id]) { scroll-margin-top:0; }
   }
   @media (max-width: 680px) {
-    .blog-reading { --x-gutter: 20px; --x-fs-meta: 1rem; --x-fs-kicker: 1rem; --x-fs-lead: 1.0625rem; padding-top: 32px; }
-    .bp-crumbs { margin-bottom: 24px; align-items: center; row-gap: 0; }
-    .bp-crumbs a { display: inline-flex; align-items: center; min-height: 44px; }
-    .bp-meta dt { letter-spacing: .04em; }
+    .blog-reading { --x-gutter: 20px; --x-fs-meta: 1rem; --x-fs-kicker: 1rem; --x-fs-lead: 1.0625rem; padding-top: 20px; }
+    .bp-head { padding-bottom:14px; }
+    .bp-crumbs { margin-bottom:12px; align-items:center; row-gap:0; }
+    .bp-crumbs a { display:inline-flex; align-items:center; min-height:44px; }
+    .bp-kicker { margin-bottom:12px; }
+    .bp-lead { margin-top:14px; }
+    .bp-meta { gap:6px 16px; margin-top:16px; padding-top:10px; }
+    .bp-meta .bp-byline { flex-basis:100%; font-weight:600; }
+    .bp-byline dt {
+      position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+      white-space:nowrap;
+    }
+    .bp-meta dt { font-size:.78rem; letter-spacing:.04em; }
+    .bp-meta dd { font-size:.9375rem; }
+    .bp-jumps { margin-top:4px; }
     .prose :global(code) { font-size: .95em; }
     .prose :global(pre) { font-size: 1rem; }
     /* H1 relativo al ancho: con 48 px fijos, palabras largas del título desbordaban a 320–360 px. */
     .bp-title { font-size: clamp(2rem, 8.6vw, 2.5rem) !important; }
     .bp-head .bp-title { overflow-wrap: anywhere !important; }
-    .bp-meta div { padding-right: 16px; margin-right: 16px; border-right: 0; }
+    .bp-meta div { padding:0; margin:0; border:0; }
     .bp-related__grid { grid-template-columns:minmax(0,1fr); }
     .prose { font-size: 1.0625rem; }
     .prose :global(pre) { margin-inline: calc(-1 * var(--x-gutter)); border-left: 0; border-right: 0; }

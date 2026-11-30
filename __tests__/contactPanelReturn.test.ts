@@ -10,6 +10,9 @@ describe('returning from a contextual enquiry', () => {
   test('returns from global contact to a known public detail', () => {
     expect(contactDetailReturn('/servicios/103', 'es')).toEqual({ href: '/servicios/103', label: 'Volver al servicio' });
     expect(contactDetailReturn('/sectores/bodegas', 'es')).toEqual({ href: '/sectores/bodegas', label: 'Volver al sector' });
+    expect(contactDetailReturn('/cctvai', 'es')).toEqual({ href: '/cctvai#consulta-principal', label: 'Volver a CCTV AI' });
+    expect(contactDetailReturn('/en/services', 'en')).toEqual({ href: '/en/services#catalogo', label: 'Back to services' });
+    expect(contactDetailReturn('/en/about', 'en')?.href).toBe('/en/about');
     expect(contactDetailReturn('/seguridad-electronica', 'en')?.href).toBe('/seguridad-electronica');
     expect(contactDetailReturn('/servicios/999', 'es')).toBeUndefined();
     expect(contactDetailReturn('/antecedentes/3104', 'es')).toBeUndefined();

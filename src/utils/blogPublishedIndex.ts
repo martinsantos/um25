@@ -1,5 +1,6 @@
 import { blogNoteReference } from '../lib/blogListingRoute';
-import { getBlogTopicEntry } from './blogTopicMap';
+import { getTopicCluster } from '../data/blogTopicTaxonomy';
+import { getBlogTopicEntry, resolveBlogTopics } from './blogTopicMap';
 import { sanitizeBlogExcerpt } from './blogUtils';
 import { fetchBlogPostsBySlugs, fetchBlogSitemapEntries, type BlogSitemapEntry } from './getBlogData';
 
@@ -47,8 +48,11 @@ export async function searchPublishedBlogIndex(query: string, page: number, limi
     if (` ${titlePhrase} `.includes(` ${phrase} `)) return [{ entry, score: 3 }];
     if (includesTerms(title)) return [{ entry, score: 2 }];
 
-    const topic = getBlogTopicEntry(entry.slug);
-    const evidence = topic ? [...topic.services, ...topic.sectors].flatMap(ref => ref.evidence) : [];
+    const topic = resolveBlogTopics(entry);
+    const evidence = [
+      ...topic.services.flatMap(ref => [getTopicCluster('service', ref.key)?.label || '', ...ref.evidence]),
+      ...topic.sectors.flatMap(ref => [getTopicCluster('sector', ref.key)?.label || '', ...ref.evidence]),
+    ];
     const tags = Array.isArray(entry.tags) ? entry.tags : [];
     const summary = sanitizeBlogExcerpt(entry.resumen, 1000);
     const index = title.concat(words([entry.slug, summary, ...tags, ...evidence].join(' ')));

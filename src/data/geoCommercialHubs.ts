@@ -48,6 +48,7 @@ export interface GeoCommercialHub {
   process: string[];
   faqs: GeoHubFAQ[];
   primaryCta: string;
+  contactQuestion: string;
   secondaryCta: string;
   secondaryHref: string;
 }
@@ -78,10 +79,10 @@ export const geoCommercialHubs: Record<string, GeoCommercialHub> = {
       { id: 104, title: 'Software a medida', href: serviceHref(104), summary: 'Sistemas, APIs, tableros e integraciones para procesos operativos.' }
     ],
     sectors: [
-      { title: 'Bodegas', href: '/bodegas', summary: 'Plantas productivas, trazabilidad, CCTV, red industrial y soporte.' },
-      { title: 'Construcción', href: '/constructoras', summary: 'Pre-cableado, tableros, racks, SDI y entregables de obra.' },
-      { title: 'Salud', href: '/salud', summary: 'Disponibilidad, privacidad operativa, redes y seguridad edilicia.' },
-      { title: 'Gobierno', href: '/gobiernosectorpublico', summary: 'Edificios públicos, software, videovigilancia y continuidad institucional.' }
+      { title: 'Bodegas', href: '/sectores/bodegas', summary: 'Plantas productivas, trazabilidad, CCTV, red industrial y soporte.' },
+      { title: 'Construcción', href: '/sectores/constructoras', summary: 'Pre-cableado, tableros, racks, SDI y entregables de obra.' },
+      { title: 'Salud', href: '/sectores/salud', summary: 'Disponibilidad, privacidad operativa, redes y seguridad edilicia.' },
+      { title: 'Gobierno', href: '/sectores/gobiernosectorpublico', summary: 'Edificios públicos, software, videovigilancia y continuidad institucional.' }
     ],
     cases: [
       { title: 'Digitalización de procesos', client: 'Gobierno de Mendoza', href: '/antecedentes/3064/desarrollo-de-software-y-digitalizacion-de-procesos-para-el-gobierno-de-la-provincia-de-mendoza', sector: 'Gobierno' },
@@ -95,8 +96,9 @@ export const geoCommercialHubs: Record<string, GeoCommercialHub> = {
       { question: '¿Cómo se pide una cotización seria?', answer: 'Conviene enviar sede, cantidad de usuarios o puntos, criticidad, ventanas de trabajo, documentación disponible y resultado esperado.' }
     ],
     primaryCta: 'Solicitar diagnóstico',
+    contactQuestion: '¿Qué sistema necesitás revisar y en qué sede de Mendoza o Cuyo?',
     secondaryCta: 'Ver antecedentes',
-    secondaryHref: '/antecedentes'
+    secondaryHref: '#obras-comparables'
   },
 
   'presupuesto-servicios-it-empresas': {
@@ -122,10 +124,10 @@ export const geoCommercialHubs: Record<string, GeoCommercialHub> = {
       { id: 108, title: 'Servicios eléctricos para IT', href: serviceHref(108), summary: 'UPS, tableros, puesta a tierra, energía dedicada y racks.' }
     ],
     sectors: [
-      { title: 'Industria', href: '/industria', summary: 'Plantas activas, ventanas de trabajo y continuidad productiva.' },
-      { title: 'Salud', href: '/salud', summary: 'Entornos sensibles con disponibilidad y trazabilidad.' },
-      { title: 'Bodegas', href: '/bodegas', summary: 'Redes, seguridad y soporte para operación vitivinícola.' },
-      { title: 'Construcción', href: '/constructoras', summary: 'Infraestructura IT planificada desde obra.' }
+      { title: 'Industria', href: '/sectores/industria', summary: 'Plantas activas, ventanas de trabajo y continuidad productiva.' },
+      { title: 'Salud', href: '/sectores/salud', summary: 'Entornos sensibles con disponibilidad y trazabilidad.' },
+      { title: 'Bodegas', href: '/sectores/bodegas', summary: 'Redes, seguridad y soporte para operación vitivinícola.' },
+      { title: 'Construcción', href: '/sectores/constructoras', summary: 'Infraestructura IT planificada desde obra.' }
     ],
     cases: [
       { title: 'Instalación eléctrica para data center', client: 'Hospital A. Italo Perrupato', href: '/antecedentes/3069/instalacion-electrica-para-data-center', sector: 'Salud' },
@@ -139,8 +141,9 @@ export const geoCommercialHubs: Record<string, GeoCommercialHub> = {
       { question: '¿Se puede empezar con un diagnóstico?', answer: 'Sí. Un diagnóstico permite ordenar riesgos, mejoras rápidas, inversión inicial y fases antes de comprometer una implementación mayor.' }
     ],
     primaryCta: 'Cotizar alcance',
-    secondaryCta: 'Enviar información técnica',
-    secondaryHref: '/contacto'
+    contactQuestion: '¿Qué necesitás cotizar, en cuántas sedes y para cuándo?',
+    secondaryCta: 'Preparar el alcance',
+    secondaryHref: '#presupuesto-brief'
   },
 
   'proyectos-ingenieria-it-mendoza': {
@@ -166,10 +169,10 @@ export const geoCommercialHubs: Record<string, GeoCommercialHub> = {
       { id: 107, title: 'Detección de incendios', href: serviceHref(107), summary: 'Ingeniería, sensores, paneles, pruebas y mantenimiento.' }
     ],
     sectors: [
-      { title: 'Construcción', href: '/constructoras', summary: 'Tecnología incorporada desde la obra.' },
-      { title: 'Minería', href: '/mineria', summary: 'Sitios remotos con enlaces, energía y soporte.' },
-      { title: 'Industria', href: '/industria', summary: 'Ambientes productivos con mínima interrupción.' },
-      { title: 'Aeropuertos', href: '/aeropuertos', summary: 'Operación continua, comunicaciones y seguridad.' }
+      { title: 'Construcción', href: '/sectores/constructoras', summary: 'Tecnología incorporada desde la obra.' },
+      { title: 'Minería', href: '/sectores/mineria', summary: 'Sitios remotos con enlaces, energía y soporte.' },
+      { title: 'Industria', href: '/sectores/industria', summary: 'Ambientes productivos con mínima interrupción.' },
+      { title: 'Aeropuertos', href: '/sectores/aeropuertos', summary: 'Operación continua, comunicaciones y seguridad.' }
     ],
     cases: [
       { title: 'Cámara de CCTV', client: 'Aeropuertos Argentina 2000', href: '/antecedentes/3065/camara-de-cctv-aeropuerto-de-mendoza', sector: 'Aeropuertos' },
@@ -183,8 +186,9 @@ export const geoCommercialHubs: Record<string, GeoCommercialHub> = {
       { question: '¿Entregan cierre técnico?', answer: 'Sí. Cada proyecto cierra con la infraestructura funcionando, probada y documentada para operación y mantenimiento.' }
     ],
     primaryCta: 'Solicitar relevamiento',
+    contactQuestion: '¿Qué necesitás instalar o integrar y en qué etapa está la obra?',
     secondaryCta: 'Ver proyectos',
-    secondaryHref: '/antecedentes'
+    secondaryHref: '#obras-comparables'
   },
 
   'servicios-it-empresas-argentina': {
@@ -210,10 +214,10 @@ export const geoCommercialHubs: Record<string, GeoCommercialHub> = {
       { id: 103, title: 'Telecomunicaciones', href: serviceHref(103), summary: 'Conectividad, voz, video y operación distribuida.' }
     ],
     sectors: [
-      { title: 'Gobierno', href: '/gobiernosectorpublico', summary: 'Escala, auditoría y continuidad institucional.' },
-      { title: 'Minería', href: '/mineria', summary: 'Sitios remotos, enlaces y soporte planificado.' },
-      { title: 'Industria', href: '/industria', summary: 'Plantas activas, robustez y mantenimiento.' },
-      { title: 'Salud', href: '/salud', summary: 'Disponibilidad y seguridad para edificios sensibles.' }
+      { title: 'Gobierno', href: '/sectores/gobiernosectorpublico', summary: 'Escala, auditoría y continuidad institucional.' },
+      { title: 'Minería', href: '/sectores/mineria', summary: 'Sitios remotos, enlaces y soporte planificado.' },
+      { title: 'Industria', href: '/sectores/industria', summary: 'Plantas activas, robustez y mantenimiento.' },
+      { title: 'Salud', href: '/sectores/salud', summary: 'Disponibilidad y seguridad para edificios sensibles.' }
     ],
     cases: [
       { title: 'Digitalización de procesos', client: 'Gobierno de Mendoza', href: '/antecedentes/3064/desarrollo-de-software-y-digitalizacion-de-procesos-para-el-gobierno-de-la-provincia-de-mendoza', sector: 'Gobierno' },
@@ -227,15 +231,16 @@ export const geoCommercialHubs: Record<string, GeoCommercialHub> = {
       { question: '¿Cómo se evita depender de una sola persona?', answer: 'Con trazabilidad, tablero de soporte, transferencia, procedimientos y arquitectura entendible para operación.' }
     ],
     primaryCta: 'Hablar con un especialista',
+    contactQuestion: '¿Qué sedes querés atender y en qué ciudades están?',
     secondaryCta: 'Ver servicios',
-    secondaryHref: '/servicios'
+    secondaryHref: '#alcance-tecnico'
   }
 };
 
 export const geoCommercialHubSlugs = Object.keys(geoCommercialHubs);
 
 export function getGeoCommercialHub(slug: string): GeoCommercialHub | undefined {
-  return geoCommercialHubs[slug];
+  return Object.prototype.hasOwnProperty.call(geoCommercialHubs, slug) ? geoCommercialHubs[slug] : undefined;
 }
 
 export function buildGeoHubStructuredData(hub: GeoCommercialHub) {

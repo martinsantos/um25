@@ -8,6 +8,7 @@
 import LayoutV4 from '../../../layouts/LayoutV4.astro';
 import BlogTopicNav from '../../../components/blog/BlogTopicNav.astro';
 import BlogCard from '../../../components/blog/BlogCard.astro';
+import BlogArchiveSearch from '../../../components/blog/BlogArchiveSearch.astro';
 import BlogPagination from '../../../components/blog/BlogPagination.astro';
 import BlogTopicLinks from '../../../components/blog/BlogTopicLinks.astro';
 import type { EntradaBlog } from '../../../lib/directus';
@@ -171,6 +172,7 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-re
     </header>
 
     <div class="bt-shell">
+      <div class="bt-search"><BlogArchiveSearch /></div>
       <section aria-labelledby="bt-list-title">
         <h2 id="bt-list-title" class="bt-list-title">{page === 1 ? 'Notas más relevantes' : `Notas · página ${page}`}</h2>
         <div class="bt-grid">
@@ -209,6 +211,7 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-re
   .bt-meta { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 24px 0 0; font-size: var(--x-fs-meta); line-height: 1.45; }
   .bt-meta a { display:inline-flex; align-items:center; min-height:44px; color: var(--x-text-2); text-decoration: underline; text-decoration-color: var(--x-line-strong); text-underline-offset: 4px; }
   .bt-meta a:hover { color: var(--x-text); text-decoration-color: var(--x-red); }
+  .bt-search { max-width:36rem; margin-bottom:24px; }
   .bt-list-title {
     margin: 0 0 24px; font-family: var(--um-font-editorial);
     font-size: var(--x-fs-h2); line-height: 1.08; font-weight: 600; letter-spacing: -.02em; color: var(--x-text);

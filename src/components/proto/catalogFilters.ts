@@ -6,6 +6,14 @@ export type CatalogState = Partial<Record<(typeof filterKeys)[number] | 'catalog
 export type CatalogItem = { id: number; sector: string; services: string[]; year: string; client: string; search: string; status: string; reviewed?: boolean; documented?: boolean };
 export const filterKeys = ['sector', 'service', 'year', 'cliente', 'q', 'periodo', 'estado', 'orden'] as const;
 export const catalogCriteria = filterKeys.filter((key) => key !== 'orden');
+export const catalogRefinements = (state: CatalogState) =>
+  catalogCriteria.filter(key => key !== 'q' && Boolean(state[key]));
+
+export function catalogRefinementLabel(state: CatalogState) {
+  const customOrder = Boolean(state.orden && state.orden !== 'recent');
+  const count = catalogRefinements(state).length + Number(customOrder);
+  return count ? `${count} ${count === 1 ? 'activo' : 'activos'}` : '';
+}
 export function catalogHref(state: CatalogState, without?: (typeof catalogCriteria)[number]): string {
   const params = new URLSearchParams();
   for (const key of filterKeys) {

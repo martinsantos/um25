@@ -7,6 +7,7 @@
  * momento. Entre las fichas, los lugares por dentro. No indexable.
  */
 import '../../../styles/proto-despiece.css';
+import '../../../styles/archivo-busqueda.css';
 import Head from '../../../components/proto/Head.astro';
 import Top from '../../../components/proto/Top.astro';
 import ObrasPortada from '../../../components/proto/ObrasPortada.astro';
@@ -19,7 +20,7 @@ import { loadStories, services, posterOf, SCENE_OF, type Story } from '../../../
 import { SECTORS } from '../../../data/cine/scenes';
 import { catalogImageSizes } from '../../../components/proto/catalogImageSizes';
 import { catalogContext } from '../../../components/proto/catalogContext';
-import { caseContextQuery, catalogBatch, catalogWindow, catalogNavigationHref, catalogNextHref, toggleCatalogHref, clientKey, catalogCount, catalogResultAction, catalogPeriods, catalogPeriodLabel, catalogEmptyMessage, catalogRecoveryOptions, catalogCriteria, catalogHref, catalogState, catalogMatcher, orderCatalog, showCatalogHighlights } from '../../../components/proto/catalogFilters';
+import { caseContextQuery, catalogBatch, catalogWindow, catalogNavigationHref, catalogNextHref, toggleCatalogHref, clientKey, catalogCount, catalogResultAction, catalogPeriods, catalogPeriodLabel, catalogEmptyMessage, catalogRecoveryOptions, catalogCriteria, catalogRefinements, catalogRefinementLabel, catalogHref, catalogState, catalogMatcher, orderCatalog, showCatalogHighlights } from '../../../components/proto/catalogFilters';
 
 export const prerender = false;
 const { stories: sourceStories } = await loadStories();
@@ -53,6 +54,9 @@ if (stories.some(c => !c.sectorSlug)) sectors.push({ slug: 'sin-clasificar', nam
 if (stories.some(c => !c.serviceCodes.length)) svcs.push({ code: 'sin-clasificar', name: 'Otros alcances del archivo', ...lente(baseService.filter(c => !c.serviceCodes.length).length, baseService.length, 'service', 'sin-clasificar') });
 const years = [...new Set(stories.map((c) => c.year).filter(Boolean))].sort((a, b) => b - a);
 const activos = catalogCriteria.filter((key) => estado[key]);
+const refinamientos = catalogRefinements(estado);
+const etiquetaFiltros = catalogRefinementLabel(estado);
+const mostrarReset = activos.length > 1 || estado.orden !== 'recent';
 const scoped = activos.length > 0 || estado.orden !== 'recent';
 const labelFor = (key: typeof activos[number]) => {
   const value = estado[key];
@@ -87,17 +91,6 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
   <head>
     <Head title="Antecedentes · ULTIMA MILLA" description={`${total} antecedentes registrados de ULTIMA MILLA, filtrables por sector, servicio y año.`} image="/cine/media/cine-fachada-poster.jpg" />
     <style>
-      .catalog-search { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px 8px; min-width:0; }
-      .catalog-search label { grid-column:1 / -1; }
-      .catalog-search input { min-width:0; min-height:44px; }
-      .catalog-query-field { position:relative; min-width:0; }
-      .catalog-query-field:has(.catalog-clear-query:not([hidden])) input { padding-inline-end:44px; }
-      .catalog-query-field input::-webkit-search-cancel-button { appearance:none; }
-      .catalog-clear-query { position:absolute; inset:0 1px 0 auto; display:grid; place-items:center; width:44px; color:var(--ink-2); font-size:1.3rem; }
-      .catalog-clear-query[hidden] { display:none; }
-      .catalog-clear-query:is(:hover,:focus-visible) { color:var(--ink); }
-      .catalog-clear-query:focus-visible { outline:2px solid currentColor; outline-offset:-3px; }
-      .catalog-search button { padding-inline:14px; }
       .catalog-jump { display:inline-flex; align-items:center; gap:7px; min-height:44px; justify-self:start; color:var(--ink-2); text-decoration:underline; text-underline-offset:.22em; }
       .catalog-jump[hidden] { display:none; }
       #resultados { scroll-margin-top:8px; }
@@ -170,7 +163,6 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
       #filtros-archivo, #catalog-query { scroll-margin-top: calc(var(--top-h) + 16px); }
       @media (max-width:900px) {
         .scope-links .scope-edit:not([hidden]) { display:inline-flex; }
-        .scope-links:has(.scope-edit:not([hidden])) [data-edit-search] { display:none; }
       }
       .empty {
         display:none; max-width:48rem; padding:clamp(16px,3vw,28px);
@@ -200,7 +192,7 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
         .sentence { margin: 0; font-size: 1.0625rem; font-weight: 400; color: var(--ink-2); }
         .filtros { gap: 0; }
         .filtros__toggle { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line-2); color: var(--ink); font-weight: 500; }
-        .muro[data-scoped] .filtros__cuenta { display: inline; margin-inline-start: auto; color: var(--ink-2); text-align: end; font-size: .875rem; }
+        .filtros__cuenta:not([hidden]) { display: inline; margin-inline-start: auto; color: var(--ink-2); text-align: end; font-size: .875rem; }
         .filtros__toggle i { font-style: normal; }
         .filtros__toggle i::before { content: '+'; color: var(--ink-3); }
         .filtros.abierta .filtros__resultados { display: inline-flex; justify-content: center; min-height: 44px; align-items: center; }
@@ -306,11 +298,11 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
         <form class="catalog-form" id="filtros-archivo" tabindex="-1" method="get" action="/antecedentes#obras-filtradas">
           {estado.catalogo && <input type="hidden" name="catalogo" value={estado.catalogo} />}
         {(['sector','service','year','estado'] as const).map(key => <input type="hidden" name={key} value={estado[key]} />)}
-        <div class="catalog-control catalog-search">
+        <div class="archivo-busqueda" role="search" aria-label="Buscar antecedentes">
           <label for="catalog-query">Buscar por UM, cliente u obra</label>
-          <div class="catalog-query-field">
+          <div class="archivo-busqueda__campo">
             <input id="catalog-query" type="search" name="q" data-search enterkeyhint="search" value={estado.q} placeholder="Ej. UM-3104" />
-            <a class="catalog-clear-query" data-clear-search href={catalogHref(estado, 'q') + '#filtros-archivo'}
+            <a class="archivo-busqueda__limpiar" data-clear-search href={catalogHref(estado, 'q') + '#catalog-query'}
               aria-label="Limpiar búsqueda" hidden={!context.search}><span aria-hidden="true">×</span></a>
           </div>
           <button class="btn" type="submit">Buscar</button>
@@ -319,7 +311,7 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
         <a class="catalog-jump" href="#resultados" hidden={!mostrarVisitas} data-catalog-jump>Ir al listado <span aria-hidden="true">↓</span></a>
         <div class="filtros" data-filtros>
         <button class="filtros__toggle" type="button" data-toggle aria-expanded="false" aria-controls="filtros-cuerpo">
-          <span>Filtrar y ordenar</span><span class="filtros__cuenta" data-filter-count aria-hidden="true">{catalogCount(n)}</span><i aria-hidden="true"></i>
+          <span>Filtrar y ordenar</span><span class="filtros__cuenta" data-filter-count hidden={!etiquetaFiltros}>{etiquetaFiltros}</span><i aria-hidden="true"></i>
         </button>
         <div class="filtros__cuerpo" id="filtros-cuerpo">
           <details class="facet" name="archivo-facetas">
@@ -356,18 +348,18 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
             <p data-scope-qualifier hidden={!context.qualifier}>{context.qualifier}</p>
             <p data-scope-count>{catalogCount(n)}</p>
           </div>
-          <ul class="active-filters" data-active-filters aria-label="Filtros activos" hidden={!scoped}>
-            {activos.map((key) => <li><a href={catalogHref(estado, key) + '#obras-filtradas'} data-remove-filter={key}
-              aria-label={key === 'q' ? 'Quitar búsqueda' : `Quitar filtro: ${labelFor(key)}`}>{key === 'q' ? 'Búsqueda' : labelFor(key)} <span aria-hidden="true">×</span></a></li>)}
+          <ul class="active-filters" data-active-filters aria-label="Filtros activos" hidden={!refinamientos.length && !mostrarReset}>
+            {refinamientos.map((key) => <li><a href={catalogHref(estado, key) + '#obras-filtradas'} data-remove-filter={key}
+              aria-label={`Quitar filtro: ${labelFor(key)}`}>{labelFor(key)} <span aria-hidden="true">×</span></a></li>)}
             <li><a class="clear reset-filters" data-reset-filters href={catalogHref({ catalogo: estado.catalogo }) + '#obras-filtradas'}
-              hidden={activos.length < 2 && estado.orden === 'recent'}>Restablecer filtros</a></li>
+              hidden={!mostrarReset}>Restablecer filtros</a></li>
           </ul>
           <nav class="scope-links" aria-label="Opciones para estos resultados">
             <a data-catalog-origin href={context.origin?.href} hidden={!context.origin}>
               <span aria-hidden="true">←</span> <span data-origin-label>{context.origin?.label}</span>
             </a>
             <a href="#catalog-query" data-edit-search hidden={!context.search}>Editar búsqueda <span aria-hidden="true">↑</span></a>
-            <a class="scope-edit" href="#filtros-archivo" data-edit-scope hidden={context.search && activos.every(key => key === 'q') && estado.orden === 'recent'}><span data-edit-caption>{context.search ? 'Editar búsqueda y filtros' : 'Cambiar filtros'}</span> <span aria-hidden="true">↑</span></a>
+            <a class="scope-edit" href="#filtros-archivo" data-edit-scope hidden={context.search && activos.every(key => key === 'q') && estado.orden === 'recent'}>Cambiar filtros <span aria-hidden="true">↑</span></a>
             {Object.entries(context.links).map(([kind, link]) => (
               <a data-scope-link={kind} href={link?.href} hidden={!link || ((kind === 'client' || kind === 'directory') && !n)}>
                 {scopeLabels[kind as keyof typeof scopeLabels]} <span aria-hidden="true">↗</span>
@@ -413,7 +405,7 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
       import { catalogImageSizes } from '../../../components/proto/catalogImageSizes';
       import { catalogContext } from '../../../components/proto/catalogContext';
       import { caseLinkReference } from '../../../lib/despieceRoutes';
-      import { caseContextQuery, catalogNextHref, catalogWindow, catalogWindowHref, catalogNavigationHref, toggleCatalogHref, clientKey, catalogCount, catalogResultAction, catalogPeriodLabel, catalogEmptyMessage, catalogRecoveryOptions, catalogCriteria, catalogHref, catalogState, catalogMatcher, orderCatalog, showCatalogHighlights } from '../../../components/proto/catalogFilters';
+      import { caseContextQuery, catalogNextHref, catalogWindow, catalogWindowHref, catalogNavigationHref, toggleCatalogHref, clientKey, catalogCount, catalogResultAction, catalogPeriodLabel, catalogEmptyMessage, catalogRecoveryOptions, catalogCriteria, catalogRefinements, catalogRefinementLabel, catalogHref, catalogState, catalogMatcher, orderCatalog, showCatalogHighlights } from '../../../components/proto/catalogFilters';
       type Datos = { prefijo: string; fichas: { id: number; slug: string; cliente: string; titulo: string; reviewed?: boolean; documented?: boolean; sector: string; sectorSlug: string; servicios: string; anio: number; foto: string; busqueda: string; estado: string }[] };
       type Item = { id: number; href: string; reviewed?: boolean; documented?: boolean; sector: string; services: string[]; year: string; client: string; search: string; status: string; el?: HTMLElement; crear: (sizes: string) => HTMLElement };
       const root = document.querySelector<HTMLElement>('[data-muro]')!;
@@ -467,7 +459,6 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
       const editSearch = scope.querySelector<HTMLAnchorElement>('[data-edit-search]')!;
       const clearSearch = root.querySelector<HTMLAnchorElement>('[data-clear-search]')!;
       const editFilters = scope.querySelector<HTMLAnchorElement>('[data-edit-scope]')!;
-      const editCaption = editFilters.querySelector<HTMLElement>('[data-edit-caption]')!;
       const namedClients = [...root.querySelectorAll<HTMLOptionElement>('option[data-named-client]')].map(option => option.value);
       const scopeLinks = [...scope.querySelectorAll<HTMLAnchorElement>('[data-scope-link]')];
       const originLink = scope.querySelector<HTMLAnchorElement>('[data-catalog-origin]')!;
@@ -480,10 +471,12 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
         scopeTitle.textContent = context.title;
         editSearch.hidden = !context.search;
         clearSearch.hidden = !context.search;
-        clearSearch.href = catalogHref(state, 'q') + '#filtros-archivo';
-        editFilters.hidden = context.search && catalogCriteria.every(key => key === 'q' || !state[key]) && state.orden === 'recent';
-        editCaption.textContent = context.search ? 'Editar búsqueda y filtros' : 'Cambiar filtros';
-        scopeCount.textContent = filterCount.textContent = catalogCount(n);
+        clearSearch.href = catalogHref(state, 'q') + '#catalog-query';
+        const refinements = catalogRefinementLabel(state);
+        editFilters.hidden = context.search && !refinements;
+        filterCount.textContent = refinements;
+        filterCount.hidden = !refinements;
+        scopeCount.textContent = catalogCount(n);
         const scoped = catalogCriteria.some(key => state[key]) || (Boolean(state.orden) && state.orden !== 'recent');
         scope.hidden = !scoped && !context.origin;
         originLink.hidden = !context.origin;
@@ -648,12 +641,14 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
           el.textContent = state[key] ? names(key, state[key]) : 'Todos';
         });
         const keys = catalogCriteria.filter((key) => state[key]);
-        activeFilters.replaceChildren(...keys.map((key) => {
-          const label = key === 'q' ? 'Búsqueda' : labelFor(key);
+        const refinements = catalogRefinements(state);
+        const showReset = keys.length > 1 || state.orden !== 'recent';
+        activeFilters.replaceChildren(...refinements.map((key) => {
+          const label = labelFor(key);
           const link = document.createElement('a');
           link.href = catalogHref(state, key) + '#obras-filtradas';
           link.dataset.removeFilter = key;
-          link.setAttribute('aria-label', key === 'q' ? 'Quitar búsqueda' : `Quitar filtro: ${label}`);
+          link.setAttribute('aria-label', `Quitar filtro: ${label}`);
           const mark = document.createElement('span');
           mark.setAttribute('aria-hidden', 'true');
           mark.textContent = '×';
@@ -662,8 +657,8 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
           item.append(link);
           return item;
         }), resetItem);
-        activeFilters.hidden = keys.length === 0 && state.orden === 'recent';
-        resetFilters.hidden = keys.length < 2 && state.orden === 'recent';
+        activeFilters.hidden = !refinements.length && !showReset;
+        resetFilters.hidden = !showReset;
         updateScope(n);
         resultsAction.textContent = catalogResultAction(n);
         root.querySelector('[data-count]')!.textContent = String(n);
@@ -765,7 +760,7 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
         search.value = '';
         searchProjects();
         search.focus({ preventScroll: true });
-        void commitFilters(clearSearch.hash);
+        void commitFilters(clearSearch.hash, clearSearch.hash);
       });
       resultsAction.addEventListener('click', event => {
         if (!ordinaryClick(event)) return;

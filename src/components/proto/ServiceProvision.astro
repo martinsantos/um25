@@ -7,7 +7,7 @@ import WorkScene from './WorkScene.astro';
 import { provisionDestination, sectorSystemHref, serviceWorkExamples, workScene } from '../../data/propuesta/workScenes';
 import { featuredServiceProvisions, matchesServiceReference } from './serviceReference';
 import { directoryProvisionId, directoryReturnHref, homeServiceHref, sectorFromServiceLink } from '../../data/navigation';
-import { ArrowLeft } from 'lucide-astro';
+import { ArrowDown, ArrowLeft } from 'lucide-astro';
 import JourneyAction from './JourneyAction.astro';
 import { serviceJourney } from '../../data/propuesta/recorrido';
 import { groupedProvisionParts } from '../../data/propuesta/service-provision-visuals';
@@ -59,37 +59,46 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
         const inlineFlow = system.title === props.sceneGroup && !scene && Astro.slots.has('flow');
         const accessReader = system.title === 'Control de Acceso Biométrico' && Astro.slots.has('accessReader');
         const cameraStages = system.title === 'Videovigilancia IP' && Astro.slots.has('cameraStages');
-        const hasScene = scene || inlineFlow || accessReader;
+        const hasScene = Boolean(scene || inlineFlow || accessReader);
+        const hasParts = cameraStages || system.parts.length > 0;
+        const scopeId = 'alcance-' + id;
         return <details open={system.title === initialGroup}>
         <summary>{label}</summary>
-        <div id={id} data-system-body tabindex="-1" class:list={['system-body', { 'with-parts': cameraStages || system.parts.length > 0, 'with-scene': hasScene }]}>
-          <div class="scope">
-            {originHref && <a class="regreso-catalogo" href={originHref}>
-              <ArrowLeft size={16} aria-hidden="true" /> {returnLabel}
-            </a>}
-            {fromWork && <JourneyAction code={props.code} group={system.title} story={story} fromWork />}
-            {system.members.map(member => <div data-provision-item>
-              {system.members.length > 1 && <h3>{member.group?.heading || member.title}</h3>}
-              {member.summary && <p>{member.summary}</p>}
-              {member.scopeDetail && <p><strong>{member.scopeDetail.label}</strong> · {member.scopeDetail.text}</p>}
-              {member.reference && <p><strong>Trabajo documentado de cableado</strong><br />
-                <a class="reference u" href={member.reference.href}>{member.reference.title} · {member.reference.client}</a>
-              </p>}
-            </div>)}
-            {system.integration && <a class="u" href="/servicios/107#provision">Ver el servicio de incendios →</a>}
-          </div>
+        <div id={id} data-system-body tabindex="-1" class="system-body">
+          {originHref && <a class="regreso-catalogo" href={originHref}>
+            <ArrowLeft size={16} aria-hidden="true" /> {returnLabel}
+          </a>}
+          {fromWork && <JourneyAction code={props.code} group={system.title} story={story} fromWork />}
           {hasScene && <div class="system-media">
+            <a class="scope-jump" href={'#' + scopeId}>Ver el desglose <ArrowDown size={15} aria-hidden="true" /></a>
             {inlineFlow && <div class="inline-flow"><slot name="flow" /></div>}
             {accessReader && <slot name="accessReader" />}
             {scene && <div class="work-scene" id={system.title === props.sceneGroup ? 'flujo' : undefined}><WorkScene content={scene} /></div>}
           </div>}
-          {(cameraStages || system.parts.length > 0) && <div class="system-parts">
-            {cameraStages ? <slot name="cameraStages" /> : <div class="parts" aria-label={`Componentes de ${label}`}>
-              {system.parts.map(part => <figure data-provision-part={part.key}>
-                <Parte k={part.key} size={96} /><figcaption>{part.label}</figcaption>
-              </figure>)}
+          <div class:list={['system-detail', { 'with-parts': hasParts, 'after-scene': hasScene }]}>
+            <section id={scopeId} class="scope" tabindex={hasScene ? -1 : undefined}
+              aria-labelledby={hasScene ? scopeId + '-title' : undefined}>
+              {hasScene && <h3 id={scopeId + '-title'} class="scope-heading">Qué incluye</h3>}
+              {system.members.map(member => <div data-provision-item>
+                {system.members.length > 1 && (hasScene
+                  ? <h4>{member.group?.heading || member.title}</h4>
+                  : <h3>{member.group?.heading || member.title}</h3>)}
+                {member.summary && <p>{member.summary}</p>}
+                {member.scopeDetail && <p><strong>{member.scopeDetail.label}</strong> · {member.scopeDetail.text}</p>}
+                {member.reference && <p><strong>Trabajo documentado de cableado</strong><br />
+                  <a class="reference u" href={member.reference.href}>{member.reference.title} · {member.reference.client}</a>
+                </p>}
+              </div>)}
+              {system.integration && <a class="u" href="/servicios/107#provision">Ver el servicio de incendios →</a>}
+            </section>
+            {hasParts && <div class="system-parts">
+              {cameraStages ? <slot name="cameraStages" /> : <div class="parts" aria-label={`Componentes de ${label}`}>
+                {system.parts.map(part => <figure data-provision-part={part.key}>
+                  <Parte k={part.key} size={96} /><figcaption>{part.label}</figcaption>
+                </figure>)}
+              </div>}
             </div>}
-          </div>}
+          </div>
           {!fromWork && <div class="work-evidence">
             <JourneyAction code={props.code} group={system.title} story={example && !scene ? undefined : story} />
           </div>}
@@ -116,9 +125,18 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
     display:grid; grid-template-columns:minmax(0,1fr);
     gap:clamp(16px,2vw,28px); padding-bottom:var(--s3); align-items:start;
   }
-  .system-media { display:grid; gap:var(--s3); min-width:0; }
-  .scope { min-width:0; display:grid; gap:16px; max-width:68ch; }
-  .scope h3 { font-size:1.05rem; }
+  .system-media { display:grid; gap:10px; min-width:0; }
+  .scope-jump {
+    justify-self:start; display:inline-flex; align-items:center; gap:8px; min-height:44px;
+    font-size:.9375rem; font-weight:600; text-decoration:underline; text-underline-offset:.22em;
+  }
+  .scope-jump :global(svg) { flex:none; color:var(--red-text); }
+  .system-detail { display:grid; align-items:start; gap:20px clamp(20px,3vw,48px); }
+  .system-detail.after-scene { border-top:1px solid var(--line); padding-top:clamp(16px,2vw,28px); }
+  .system-parts { min-width:0; }
+  .scope { min-width:0; display:grid; gap:16px; max-width:68ch; scroll-margin-top:12px; }
+  .scope-heading { font-size:clamp(1.2rem,1.7vw,1.55rem); }
+  .scope [data-provision-item] :is(h3,h4) { font-size:1.05rem; }
   .scope p { color:var(--ink-2); margin:4px 0 0; line-height:1.5; }
   .regreso-catalogo {
     display:inline-flex; justify-self:start; align-items:center; gap:8px;
@@ -134,21 +152,7 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
   .parts :global(.parte) { width:clamp(76px,7vw,102px); height:auto; max-width:100%; }
   figure { display:grid; justify-items:center; align-content:start; margin:0; }
   figcaption { text-align:center; font-size:.95rem; line-height:1.3; }
-  @media(min-width:761px) {
-    .system-body.with-parts {
-      grid-template-columns:repeat(2,minmax(0,1fr));
-      grid-template-areas:"scope parts" "evidence parts";
-      grid-template-rows:auto 1fr;
-      gap:18px clamp(20px,3vw,48px);
-    }
-    .system-body.with-parts .scope { grid-area:scope; }
-    .system-parts { grid-area:parts; }
-    .system-body.with-parts .work-evidence { grid-area:evidence; }
-    .system-body.with-parts.with-scene {
-      grid-template-areas:"scope scope" "scene scene" "parts evidence";
-      grid-template-rows:auto;
-      row-gap:clamp(16px,2vw,28px);
-    }
-    .with-parts.with-scene .system-media { grid-area:scene; }
+  @media(min-width:901px) {
+    .system-detail.with-parts { grid-template-columns:repeat(2,minmax(0,1fr)); }
   }
 </style>
