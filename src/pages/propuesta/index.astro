@@ -35,7 +35,7 @@ const obrasPortada = portadaCases(stories, 'inicio');
 const principales = obrasPortada.slice(0, 3);
 const masObras = obrasPortada.slice(3);
 const enlaceMasObras = masObras.length ? {
-  label: masObras.length === 1 ? 'Ver otra obra' : `Ver ${masObras.length} obras más`,
+  label: 'Explorar obras por disciplina',
   href: '#mas-obras',
 } : undefined;
 const clientes = clientsForStories(stories);
@@ -127,7 +127,7 @@ const anios = yearsOfExperience();
     <AperturaPortada cover={cover} obras={obrasPortada} obrasHref={principales.length ? "#casos" : "/antecedentes"} />
 
     {principales.length ? <ObrasPortada home obras={principales} jump={enlaceMasObras}
-      archiveJump={enlaceMasObras ? { label:'Ver archivo completo', href:'/antecedentes' } : undefined} /> :
+      archiveJump={enlaceMasObras ? { label:'Ver todos los antecedentes', href:'/antecedentes' } : undefined} /> :
       <Casos casos={[]} stories={stories} candidates={stories} title="Obras de ULTIMA MILLA" max={3} portada />}
 
     <section class="sec" id="servicios" tabindex="-1" aria-labelledby="explorador-titulo">
@@ -168,7 +168,7 @@ const anios = yearsOfExperience();
       </div>
     </section>
 
-    {masObras.length > 0 && <ObrasPortada home obras={masObras} continuation title="Más obras destacadas"
+    {masObras.length > 0 && <ObrasPortada home obras={masObras} continuation title="Obras por disciplina"
       jump={{label: `Ver los ${total} antecedentes`, href: '/antecedentes'}} />}
 
     <ClientDirectory title="Para quién lo hicimos" clients={clientes} archiveLabel="Ver todos los antecedentes" />

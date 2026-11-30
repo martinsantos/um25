@@ -37,7 +37,11 @@ const intro=intros[slug] || ['Integración por sistema',`Tecnología para ${name
 <section class="sec sector-systems" id={slug === 'bodegas' ? 'sistemas' : 'integracion'} tabindex="-1">
  <div class="wrap">
   {(slug !== 'bodegas' || requestedSystem) && <CatalogResultsReturn />}
-  <header><p class="eyebrow">{intro[0]}</p><h2>{intro[1].replace(/\.$/,'')}<span class="dot">.</span></h2><p>{stories.length ? "Elegí una tarea para ver cómo funciona el sistema y consultar por tu instalación." : "Elegí qué necesitás resolver en el sitio para ver la integración y preparar el relevamiento."}</p></header>
+  <header>
+    <p class="eyebrow">{intro[0]}</p>
+    <h2>{intro[1].replace(/\.$/,'')}<span class="dot">.</span></h2>
+    <p>{stories.length ? 'Elegí una tarea para ver cómo se integra el sistema.' : 'Elegí qué necesitás resolver en el sitio.'}</p>
+  </header>
   {Astro.locals.sectorWorkEnquiry && <WorkContextActions work={Astro.locals.sectorWorkEnquiry.story} />}
   <SystemPicker change="Cambiar tarea" id="tareas-del-sector" label="Tareas del sector" back="Ver tareas" fromQuery={Boolean(requestedTask && !Astro.locals.sectorWorkEnquiry)}>
     <div class="systems">
@@ -100,9 +104,9 @@ const intro=intros[slug] || ['Integración por sistema',`Tecnología para ${name
 </section>
 <style>
   .sector-systems { padding-top:var(--s4); }
-  header { max-width:880px; margin-bottom:32px; }
+  header { max-width:880px; margin-bottom:clamp(16px,2.5vw,32px); }
   header h2 { max-width:22ch; }
-  header p { margin-top:16px; color:var(--ink-2); }
+  header p { margin-top:clamp(8px,1.4vw,16px); color:var(--ink-2); }
   .eyebrow { font-size:.875rem; letter-spacing:.06em; }
   .systems { border-top:1px solid var(--line); }
   details { border-bottom:1px solid var(--line); }

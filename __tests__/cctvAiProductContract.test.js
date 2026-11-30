@@ -98,7 +98,10 @@ describe('CCTV AI product contract', () => {
 
     expect(page).toContain('--cctvai-dark-muted: rgba(255, 255, 255, 0.8)');
     expect(page).toContain('--cctvai-dark-meta: rgba(255, 255, 255, 0.72)');
-    expect(page).toContain('scroll-margin-top: 150px');
+    expect(page).toContain('<IndiceFicha links={sections}');
+    expect(page).toMatch(/id="dashboard-demo"[^>]*tabindex="-1"/);
+    expect(page.indexOf('data-demo-range')).toBeLessThan(page.indexOf('data-demo-image'));
+    expect(page).toContain("button.setAttribute('aria-pressed', String(selected))");
     expect(page).toContain(".cctvai-scrub input[type='range']:focus-visible");
     expect(page).toContain('outline: 3px solid rgba(220, 38, 38, 0.48)');
     expect(page).toContain('min-height: 36px');

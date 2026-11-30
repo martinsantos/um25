@@ -3,7 +3,7 @@ import { pageArchiveLink, pageContactLink } from '../../lib/caseJourney';
 /**
  * Barra de pestañas inferior para teléfono (app shell). Cuatro destinos fijos,
  * estado activo por ruta, safe-area iOS y sin JS obligatorio. Se oculta cuando
- * el menú móvil está abierto y en escritorio no existe.
+ * el menú móvil está abierto o la pantalla tiene poca altura.
  */
 import { APP_TABS, directoryReturnHref, navigationCurrent } from '../../data/navigation';
 import { shellLocale, shellRoutes } from '../../config/i18nShell';
@@ -59,7 +59,9 @@ const ICONS: Record<(typeof APP_TABS)[number]['icon'], string> = {
         if (document.activeElement !== target || !target.matches(':focus-visible')) return;
         const focused = target.getBoundingClientRect();
         let headerBottom = Math.max(0, header?.getBoundingClientRect().bottom ?? 0);
-        const index = document.querySelector<HTMLElement>('.indice-ficha[data-enhanced]')?.getBoundingClientRect();
+        const indexElement = document.querySelector<HTMLElement>('.indice-ficha[data-enhanced]');
+        const index = indexElement && getComputedStyle(indexElement).position === 'sticky'
+          ? indexElement.getBoundingClientRect() : null;
         if (index && index.top <= headerBottom + 1) headerBottom = Math.max(headerBottom, index.bottom);
         if (focused.top < headerBottom && focused.bottom > 0) {
           window.scrollBy({ top: focused.top - headerBottom - 8, behavior: 'instant' });
@@ -82,7 +84,7 @@ const ICONS: Record<(typeof APP_TABS)[number]['icon'], string> = {
     display: none;
   }
 
-  @media (max-width: 760px) {
+  @media (max-width: 760px) and (min-height: 481px) {
     :global(html) { scroll-padding-bottom: calc(var(--um-tabbar-height, 59px + env(safe-area-inset-bottom, 0px)) + 16px); }
     .um-tabbar {
       position: fixed;

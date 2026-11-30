@@ -137,7 +137,16 @@ const { id, label, back, change, fromQuery = false } = Astro.props;
       size.observe(nav);
     }
 
-    button.addEventListener('click', () => expand(button.getAttribute('aria-expanded') !== 'true'));
+    button.addEventListener('click', () => {
+      const opening = button.getAttribute('aria-expanded') !== 'true';
+      expand(opening);
+      if (!opening || !compact.matches) return;
+      const bottomBar = document.querySelector<HTMLElement>('.um-tabbar');
+      const usableBottom = bottomBar?.offsetHeight ? bottomBar.getBoundingClientRect().top : innerHeight;
+      if (list.getBoundingClientRect().bottom > usableBottom) {
+        nav.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+    });
     nav.addEventListener('keydown', event => {
       if (event.key !== 'Escape' || !compact.matches || button.getAttribute('aria-expanded') !== 'true') return;
       event.preventDefault();
@@ -203,7 +212,7 @@ const { id, label, back, change, fromQuery = false } = Astro.props;
     }
   }
   @media(max-width:900px){
-    .enhanced { display:block; }
+    .enhanced { display:block; overflow-anchor:none; }
     .chooser { width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 16px;text-align:start;padding:12px 16px;background:var(--bg-2);border:1px solid var(--line);border-inline-start:3px solid var(--red);color:var(--ink);cursor:pointer; }
     .choice-label { grid-column:1;color:var(--ink-2);font-size:.875rem; }
     .chooser strong { grid-column:1;font-size:1.125rem;font-weight:600;line-height:1.3; }

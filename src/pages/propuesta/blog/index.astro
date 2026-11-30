@@ -10,11 +10,11 @@ import { loadStories } from '../../../components/proto/isoData';
 import BlogTopicNav from '../../../components/blog/BlogTopicNav.astro';
 import { publishableServiceHubs } from '../../../utils/blogTopicMap';
 import BlogCategoryTabs from '../../../components/blog/BlogCategoryTabs.astro';
+import BlogArchiveSearch from '../../../components/blog/BlogArchiveSearch.astro';
 import { blogListingHref, blogNoteHref, resolveBlogListingRoute } from '../../../lib/blogListingRoute';
 import { blogImageSrcset, blogPostImageAlt, blogPostImageUrl } from '../../../utils/blogHelpers';
 import { fetchBlogListing } from '../../../utils/getBlogData';
 import { searchPublishedBlogIndex } from '../../../utils/blogPublishedIndex';
-import { Search } from 'lucide-astro';
 import { getCategoryLabel, formatBlogDateLong, sanitizeBlogExcerpt } from '../../../utils/blogUtils';
 
 export const prerender = false;
@@ -51,12 +51,8 @@ const pageTitle = [categoria ? getCategoryLabel(categoria) : 'Blog', ...(pagina 
 <html lang="es">
   <head><Head title={pageTitle} description="Notas de campo y guías técnicas de ULTIMA MILLA sobre redes, seguridad electrónica, telecomunicaciones, software y operación IT." canonicalPath={canonicalPath} noindex={Boolean(search || (categoria && !unavailable && total === 0))} /><style>
       .cabecera { grid-template-columns:minmax(0,1fr) minmax(260px,440px); gap:10px clamp(24px,4vw,64px); align-items:end; }
-      .blog-search { min-width:0; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px 8px; }
-      .blog-search label { grid-column:1/-1; color:var(--ink-2); font-size:.9375rem; }
-      .blog-search input { min-width:0; width:100%; color:var(--ink); background:var(--bg-2); border:1px solid var(--ink-3); padding:10px 12px; font-size:1rem; }
-      .blog-search .btn { min-height:44px; padding:8px 12px; gap:6px; }
       .blog-controls { grid-column:1/-1; display:flex; flex-wrap:wrap; align-items:center; gap:4px 24px; }
-      .blog-result { display:flex; align-items:center; flex-wrap:wrap; gap:0 20px; color:var(--ink-2); margin-bottom:8px; overflow-wrap:anywhere; }
+      .blog-result { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0 20px; color:var(--ink-2); margin-bottom:8px; overflow-wrap:anywhere; }
       .blog-result b { color:var(--ink); }
       .blog-result a { display:inline-flex; align-items:center; min-height:44px; text-decoration:underline; text-underline-offset:.22em; }
       .blog-result-error { color:var(--ink-2); margin-bottom:12px; }
@@ -72,7 +68,7 @@ const pageTitle = [categoria ? getCategoryLabel(categoria) : 'Blog', ...(pagina 
       .entrada h2 { font-size:clamp(1.25rem,1.75vw,1.75rem); line-height:1.2; }
       .entrada p { margin:0; max-width:55ch; color:var(--ink-2); line-height:1.5; }
       .entrada .small { display:flex; flex-wrap:wrap; gap:6px 16px; }
-      .entrada__image { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; margin:0; }
+      .entrada__image { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; margin:0; background:var(--bg-2); }
       .edicion { grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); grid-template-rows:min-content 1fr; align-items:start; row-gap:10px; border-top:0; }
       .edicion:has(.principal:only-child) { grid-template-columns:minmax(0,1fr); }
       .edicion .entrada { border-top:1px solid var(--line); }
@@ -129,12 +125,7 @@ const pageTitle = [categoria ? getCategoryLabel(categoria) : 'Blog', ...(pagina 
           <h1>{categoria ? getCategoryLabel(categoria) : 'Blog'}<span class="dot">.</span></h1>
           {!categoria && !search && <p>Notas de campo y guías sobre infraestructura y operación IT.</p>}
         </div>
-        <form class="blog-search" role="search" aria-label="Buscar en el blog" action={'/blog' + resultsAnchor} method="get">
-          {categoria && <input type="hidden" name="categoria" value={categoria} />}
-          <label for="buscar-notas">Buscar por título o tema</label>
-          <input type="search" id="buscar-notas" name="q" value={search} placeholder="Ej. fibra óptica" maxlength="256" enterkeyhint="search" />
-          <button class="btn" type="submit"><Search size={16} aria-hidden="true" /> Buscar</button>
-        </form>
+        <BlogArchiveSearch category={categoria} search={search} />
         <div class="blog-controls">
           <BlogCategoryTabs current={categoria} search={search} query />
           {showTopics && <a class="blog-topic-jump" href="#temas">Explorar por tema <span aria-hidden="true">↓</span></a>}
@@ -145,7 +136,7 @@ const pageTitle = [categoria ? getCategoryLabel(categoria) : 'Blog', ...(pagina 
           <div class="blog-result">
             {search && total > 0 && <p><b>{total} {total === 1 ? 'nota' : 'notas'}</b> para «{search}»</p>}
             {pagina > 1 && total > 0 && <p>Página {pagina} de {paginas}</p>}
-            {search && <a href={blogListingHref(1, categoria)}>Limpiar búsqueda</a>}
+            {search && <a href="#buscar-notas">Editar búsqueda <span aria-hidden="true">↑</span></a>}
           </div>
         )}
         {unavailable && posts.length > 0 && <p class="blog-result-error">Algunas notas no pudieron cargar. <a class="u" href={listingPath}>Reintentar</a></p>}

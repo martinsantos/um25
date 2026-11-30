@@ -2,6 +2,8 @@
 import LayoutV4 from '../../layouts/LayoutV4.astro';
 import { getProductoComercialBySlug } from '../../lib/directus';
 import { buildCctvAiProductTemplate, isUmsaOption, optionLabel } from '../../utils/commercialProductTemplate';
+import { pageContactLink } from '../../lib/caseJourney';
+import IndiceFicha from '../../components/proto/IndiceFicha.astro';
 
 const productRecord = await getProductoComercialBySlug('cctv-ai-integrado');
 const {
@@ -18,6 +20,14 @@ const {
   seo,
   structuredData,
 } = buildCctvAiProductTemplate(productRecord);
+const contactHref = pageContactLink(Astro, '/contacto?intent=relevamiento');
+const sections = [
+  { href: '#valor', label: 'Valor' },
+  { href: '#opciones', label: 'Comparación' },
+  { href: '#piloto', label: 'Piloto' },
+  { href: '#dashboard-demo', label: 'Consola forense' },
+  { href: '#limites', label: 'Límites' },
+];
 ---
 
 <LayoutV4
@@ -31,7 +41,7 @@ const {
   <section class="cctvai-hero" aria-labelledby="cctvai-title">
     <div class="um-container cctvai-hero__grid">
       <div class="cctvai-hero__copy">
-        <nav class="cctvai-breadcrumb" aria-label="Breadcrumb">
+        <nav class="cctvai-breadcrumb" aria-label="Ruta de navegación">
           <a href="/">Inicio</a>
           <span>/</span>
           <a href="/servicios">Servicios</a>
@@ -42,17 +52,9 @@ const {
         <h1 id="cctvai-title">{hero.title}</h1>
         <p class="cctvai-hero__lead">{hero.lead}</p>
         <div class="cctvai-hero__actions">
-          <a class="um-btn-primary" href="/contacto">Solicitar diagnóstico</a>
-          <a class="um-btn-secondary cctvai-btn-dark" href="#dashboard-demo">Ver la consola forense</a>
+          <a class="um-btn-primary" id="consulta-principal" href={contactHref}>Solicitar diagnóstico</a>
+          <a class="cctvai-jump" href="#dashboard-demo">Ver la consola forense <span aria-hidden="true">↓</span></a>
         </div>
-        <dl class="cctvai-proof" aria-label="Alcance recomendado">
-          {proof.map((item) => (
-            <div>
-              <dt>{item.label}</dt>
-              <dd>{item.value}</dd>
-            </div>
-          ))}
-        </dl>
       </div>
 
       <figure class="cctvai-hero__media">
@@ -69,18 +71,18 @@ const {
           <strong>{hero.modeValue}</strong>
         </figcaption>
       </figure>
+      <dl class="cctvai-proof" aria-label="Alcance recomendado">
+        {proof.map((item) => (
+          <div>
+            <dt>{item.label}</dt>
+            <dd>{item.value}</dd>
+          </div>
+        ))}
+      </dl>
     </div>
   </section>
 
-  <nav class="cctvai-nav" aria-label="Secciones CCTV AI">
-    <div class="um-container cctvai-nav__inner">
-      <a href="#valor">Valor</a>
-      <a href="#opciones">Comparación</a>
-      <a href="#piloto">Piloto</a>
-      <a href="#dashboard-demo">Consola forense</a>
-      <a href="#limites">Límites</a>
-    </div>
-  </nav>
+  <IndiceFicha links={sections} class="um-container" label="En CCTV AI" />
 
   <section id="valor" class="cctvai-section cctvai-value">
     <div class="um-container">
@@ -207,38 +209,47 @@ const {
     </div>
   </section>
 
-  <section id="dashboard-demo" class="cctvai-section cctvai-demo" aria-labelledby="dashboard-demo-title">
+  <section id="dashboard-demo" class="cctvai-section cctvai-demo" tabindex="-1" aria-labelledby="dashboard-demo-title">
     <div class="um-container">
       <div class="cctvai-section-head">
         <p class="cctvai-kicker">Consola forense</p>
         <h2 id="dashboard-demo-title">Del video al informe forense.</h2>
         <p>
-          UMSA revisa clips, clasifica eventos, adjunta evidencia visual y entrega recomendaciones
-          claras para la operación. Recorra la línea de tiempo de un turno.
+          Elegí un evento del turno para ver la imagen, el hallazgo y la recomendación operativa.
         </p>
       </div>
 
       <div class="cctvai-demo-shell" data-cctvai-demo>
         <header class="cctvai-demo-shell__bar">
-          <div>
-            <span>UMSA CCTV AI</span>
-            <strong>Planta industrial · 6 cámaras críticas</strong>
-          </div>
-          <dl>
-            <div>
-              <dt>Eventos</dt>
-              <dd>2</dd>
-            </div>
-            <div>
-              <dt>Falsos positivos</dt>
-              <dd>controlables</dd>
-            </div>
-            <div>
-              <dt>Turno</dt>
-              <dd>mañana</dd>
-            </div>
-          </dl>
+          <strong>Planta industrial · 6 cámaras críticas</strong>
         </header>
+
+        <div class="cctvai-scrub">
+          <label for="cctvai-scrubber">Línea de tiempo forense</label>
+          <input
+            id="cctvai-scrubber"
+            data-demo-range
+            type="range"
+            min="0"
+            max={demoEvents.length - 1}
+            step="1"
+            value="0"
+            aria-valuetext={demoEvents[0].time + ' · ' + demoEvents[0].type}
+          />
+          <div class="cctvai-scrub__events" aria-label="Eventos del turno">
+            {demoEvents.map((event, index) => (
+              <button
+                type="button"
+                data-demo-jump={index}
+                aria-pressed={index === 0 ? "true" : "false"}
+                class:list={['cctvai-scrub__event', index === 0 && 'is-active']}
+              >
+                <span>{event.time}</span>
+                <strong>{event.type}</strong>
+              </button>
+            ))}
+          </div>
+        </div>
 
         <div class="cctvai-demo-grid">
           <div class="cctvai-viewer">
@@ -259,31 +270,6 @@ const {
                 <strong data-demo-time>{demoEvents[0].time}</strong>
               </figcaption>
             </figure>
-
-            <div class="cctvai-scrub">
-              <label for="cctvai-scrubber">Línea de tiempo forense</label>
-              <input
-                id="cctvai-scrubber"
-                data-demo-range
-                type="range"
-                min="0"
-                max={demoEvents.length - 1}
-                step="1"
-                value="0"
-              />
-              <div class="cctvai-scrub__events" aria-label="Eventos del turno">
-                {demoEvents.map((event, index) => (
-                  <button
-                    type="button"
-                    data-demo-jump={index}
-                    class:list={['cctvai-scrub__event', index === 0 && 'is-active']}
-                  >
-                    <span>{event.time}</span>
-                    <strong>{event.type}</strong>
-                  </button>
-                ))}
-              </div>
-            </div>
           </div>
 
           <aside class="cctvai-incident" aria-live="polite">
@@ -349,7 +335,7 @@ const {
         <h2>Definir 6 cámaras críticas y medir valor real durante 30 días.</h2>
       </div>
       <div class="cctvai-final__actions">
-        <a class="um-btn-primary" href="/contacto">Solicitar diagnóstico</a>
+        <a class="um-btn-primary" href={contactHref}>Solicitar diagnóstico</a>
         <a class="um-btn-secondary cctvai-btn-dark" href="/servicios/102">Ver seguridad electrónica</a>
       </div>
     </div>
@@ -383,7 +369,10 @@ const {
       const event = demoEvents[safeIndex];
 
       if (!event) return;
-      if (range) range.value = String(safeIndex);
+      if (range) {
+        range.value = String(safeIndex);
+        range.setAttribute('aria-valuetext', event.time + ' · ' + event.type);
+      }
       if (image) image.src = event.image;
       if (box) box.className = `cctvai-demo-box ${event.box}`;
 
@@ -392,7 +381,9 @@ const {
       });
 
       jumpButtons.forEach((button, buttonIndex) => {
-        button.classList.toggle('is-active', buttonIndex === safeIndex);
+        const selected = buttonIndex === safeIndex;
+        button.classList.toggle('is-active', selected);
+        button.setAttribute('aria-pressed', String(selected));
       });
     };
 
@@ -414,7 +405,7 @@ const {
   .cctvai-hero__grid {
     display: grid;
     grid-template-columns: minmax(0, 0.54fr) minmax(360px, 0.46fr);
-    gap: 54px;
+    gap: 24px 54px;
     align-items: center;
   }
 
@@ -480,6 +471,7 @@ const {
   .cctvai-final__actions {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 12px;
     margin-top: 26px;
   }
@@ -499,10 +491,10 @@ const {
 
   .cctvai-proof {
     display: grid;
+    grid-column: 1 / -1;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0;
-    margin: 34px 0 0;
-    max-width: 700px;
+    gap: 12px;
+    margin: 0;
     border-top: 1px solid rgba(255, 255, 255, 0.16);
   }
 
@@ -511,7 +503,6 @@ const {
   }
 
   .cctvai-proof dt,
-  .cctvai-demo-shell dt,
   .cctvai-incident__ledger dt {
     color: rgba(255, 255, 255, 0.58);
     font-size: 1rem;
@@ -521,7 +512,6 @@ const {
   }
 
   .cctvai-proof dd,
-  .cctvai-demo-shell dd,
   .cctvai-incident__ledger dd {
     margin: 7px 0 0;
     color: #fff;
@@ -572,41 +562,6 @@ const {
     line-height: 1.35;
   }
 
-  .cctvai-nav {
-    position: sticky;
-    top: 80px;
-    z-index: 20;
-    border-bottom: 1px solid #dedede;
-    background: rgba(255, 255, 255, 0.96);
-    backdrop-filter: blur(14px);
-  }
-
-  .cctvai-nav__inner {
-    display: flex;
-    gap: 24px;
-    overflow-x: auto;
-    padding: 14px 0;
-    scrollbar-width: none;
-  }
-
-  .cctvai-nav__inner::-webkit-scrollbar {
-    display: none;
-  }
-
-  .cctvai-nav a {
-    flex: 0 0 auto;
-    color: #27272a;
-    font-size: 1rem;
-    font-weight: 700;
-    line-height: 1.3;
-    text-decoration: none;
-  }
-
-  .cctvai-nav a:hover,
-  .cctvai-nav a:focus-visible {
-    color: #dc2626;
-  }
-
   .cctvai-section {
     background: #fff;
     color: #121212;
@@ -617,12 +572,16 @@ const {
     border-top: 1px solid #e5e5e5;
   }
 
-  #valor,
-  #opciones,
-  #piloto,
-  #dashboard-demo,
-  #limites {
-    scroll-margin-top: 150px;
+  .cctvai-jump {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: .25em;
   }
 
   .cctvai-section-head {
@@ -907,19 +866,13 @@ const {
     overflow: hidden;
   }
 
-  .cctvai-demo .cctvai-demo-shell dt,
   .cctvai-demo .cctvai-incident__ledger dt,
-  .cctvai-demo .cctvai-demo-shell__bar span,
   .cctvai-demo .cctvai-incident__eyebrow,
   .cctvai-demo .cctvai-incident__report span {
     color: var(--cctvai-dark-meta);
   }
 
   .cctvai-demo-shell__bar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(400px, 0.72fr);
-    gap: 24px;
-    align-items: center;
     padding: 20px 22px;
     border-bottom: 1px solid var(--cctvai-dark-line);
     background: #0b0b0b;
@@ -927,17 +880,9 @@ const {
 
   .cctvai-demo-shell__bar strong {
     display: block;
-    margin-top: 4px;
     color: var(--cctvai-dark-text);
     font-size: 1.08rem;
     line-height: 1.35;
-  }
-
-  .cctvai-demo-shell__bar dl {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-    margin: 0;
   }
 
   .cctvai-demo-grid {
@@ -1064,6 +1009,7 @@ const {
 
   .cctvai-scrub {
     padding: 18px;
+    border-bottom: 1px solid var(--cctvai-dark-line);
     background: var(--cctvai-dark-panel);
   }
 
@@ -1113,8 +1059,7 @@ const {
   }
 
   .cctvai-scrub__event:focus-visible,
-  .cctvai-scrub input[type='range']:focus-visible,
-  .cctvai-nav a:focus-visible {
+  .cctvai-scrub input[type='range']:focus-visible {
     outline: 3px solid rgba(220, 38, 38, 0.48);
     outline-offset: 3px;
   }
@@ -1122,9 +1067,6 @@ const {
   .cctvai-scrub__event span,
   .cctvai-scrub__event strong {
     display: block;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   .cctvai-scrub__event span {
@@ -1137,6 +1079,7 @@ const {
     margin-top: 4px;
     font-size: 1rem;
     line-height: 1.25;
+    overflow-wrap: anywhere;
   }
 
   .cctvai-incident {
@@ -1231,8 +1174,7 @@ const {
     .cctvai-integrations__grid,
     .cctvai-pilot__grid,
     .cctvai-limits__grid,
-    .cctvai-demo-grid,
-    .cctvai-demo-shell__bar {
+    .cctvai-demo-grid {
       grid-template-columns: 1fr;
     }
 
@@ -1247,24 +1189,8 @@ const {
   }
 
   @media (max-width: 860px) {
-    .cctvai-nav {
-      top: 64px;
-    }
-
-    #valor,
-    #opciones,
-    #piloto,
-    #dashboard-demo,
-    #limites {
-      scroll-margin-top: 136px;
-    }
-
     .cctvai-hero {
       padding: 24px 0 38px;
-    }
-
-    .cctvai-hero__grid {
-      gap: 30px;
     }
 
     .cctvai-hero h1 {
@@ -1277,7 +1203,6 @@ const {
       line-height: 1.6;
     }
 
-    .cctvai-proof,
     .cctvai-value__grid,
     .cctvai-mode-grid,
     .cctvai-integration-list,
@@ -1292,6 +1217,10 @@ const {
     .cctvai-section {
       padding: 50px 0;
     }
+
+    .cctvai-demo { padding-block: 24px 42px; }
+    .cctvai-demo .cctvai-section-head { margin-bottom: 20px; }
+    .cctvai-scrub__event { min-height: 44px; padding: 7px 8px; }
 
     .cctvai-section-head h2,
     .cctvai-final h2 {
@@ -1354,6 +1283,10 @@ const {
     }
   }
 
+  @media (min-width: 375px) and (max-width: 860px) {
+    .cctvai-scrub__events { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
   @media (max-width: 560px) {
     .cctvai-breadcrumb {
       margin-bottom: 20px;
@@ -1364,13 +1297,11 @@ const {
       font-size: 2.08rem;
     }
 
-    .cctvai-hero__actions,
     .cctvai-final__actions {
       display: grid;
       grid-template-columns: 1fr;
     }
 
-    .cctvai-proof div,
     .cctvai-value__grid article,
     .cctvai-mode-grid article,
     .cctvai-limits__list article,
@@ -1384,14 +1315,8 @@ const {
       padding: 18px;
     }
 
-    .cctvai-demo-shell__bar dl,
     .cctvai-incident__ledger {
       grid-template-columns: 1fr;
-    }
-
-    .cctvai-nav__inner {
-      gap: 18px;
-      padding-inline: 0;
     }
   }
 </style>

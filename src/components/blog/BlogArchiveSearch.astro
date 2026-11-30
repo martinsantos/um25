@@ -1,0 +1,17 @@
+---
+import { blogListingHref, type BlogListingCategory } from '../../lib/blogListingRoute';
+import '../../styles/archivo-busqueda.css';
+
+interface Props { category?: BlogListingCategory; search?: string }
+const { category, search } = Astro.props;
+---
+<form class="archivo-busqueda" role="search" aria-label="Buscar en el blog" action="/blog#resultados-blog" method="get">
+  {category && <input type="hidden" name="categoria" value={category} />}
+  <label for="buscar-notas">Buscar por título o tema</label>
+  <div class="archivo-busqueda__campo">
+    <input type="search" id="buscar-notas" name="q" value={search} placeholder="Ej. fibra óptica" maxlength="256" enterkeyhint="search" />
+    {search && <a class="archivo-busqueda__limpiar" href={blogListingHref(1, category) + '#buscar-notas'}
+      aria-label="Limpiar búsqueda"><span aria-hidden="true">×</span></a>}
+  </div>
+  <button class="btn" type="submit">Buscar</button>
+</form>
