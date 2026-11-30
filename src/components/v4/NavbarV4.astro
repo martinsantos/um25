@@ -1344,7 +1344,7 @@ const mobileCatalogs = {
       selectMega();
       if (restoreFocus) {
         event.preventDefault();
-        opened.toggle.focus();
+        opened.toggle.focus({ preventScroll: true });
       }
     });
     document.addEventListener('click', (event) => {
@@ -1445,14 +1445,20 @@ const mobileCatalogs = {
     catalogs.querySelector('[data-menu-index]')?.addEventListener('click', menuIndex);
     menuToggle.addEventListener('click', () => (isOpen() ? closeMenu() : openMenu()));
     const closeOnNavigation = (event: MouseEvent) => {
-      if (!isOpen() || event.defaultPrevented || event.button !== 0 ||
+      if (event.defaultPrevented || event.button !== 0 ||
           event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
       if (!link || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
-      if (event.detail === 0) {
-        const destination = new URL(link.href);
-        if (destination.origin === location.origin &&
-            (destination.pathname !== location.pathname || destination.search !== location.search)) {
+      const destination = new URL(link.href);
+      if (destination.origin === location.origin &&
+          (destination.pathname !== location.pathname || destination.search !== location.search)) {
+        const grid = link.closest('.um-ops-mega__grid, .um-ops-mobile__destinations');
+        if (grid) {
+          const panel = grid.closest<HTMLElement>('.um-ops-mega__panel, #mobileMenu')!;
+          history.replaceState({ ...history.state, umsaCatalogReturn: {
+            href: link.getAttribute('href'), desktop: desktop.matches, scrollTop: panel.scrollTop,
+          } }, '');
+        } else if (isOpen() && event.detail === 0) {
           history.replaceState({ ...history.state, umsaMobileMenuReturn: true }, '');
         }
       }
@@ -1498,15 +1504,47 @@ const mobileCatalogs = {
         menuToggle.focus({ preventScroll: true });
       }
     });
+    // Restore only destinations that still exist in the catalogue at this viewport.
+    function restoreCatalog(saved: { href: string; desktop: boolean; scrollTop: number }) {
+      const selector = desktop.matches ? '.um-ops-mega__grid a' : '.um-ops-mobile__destinations a';
+      const menu = desktop.matches ? header : mobileMenu;
+      const link = [...menu.querySelectorAll<HTMLAnchorElement>(selector)].find(a => a.getAttribute('href') === saved.href);
+      if (!link) return;
+      let panel = mobileMenu;
+      if (desktop.matches) {
+        const mega = megas.find(item => item.panel.contains(link));
+        if (!mega) return;
+        selectMega(mega);
+        panel = mega.panel;
+      } else {
+        const catalog = link.closest('[data-mobile-catalog-panel]')?.id;
+        const button = groupButtons.find(group => group.getAttribute('aria-controls') === catalog);
+        if (!button) return;
+        openMenu();
+        selectCatalog(button);
+      }
+      if (desktop.matches === saved.desktop) panel.scrollTop = saved.scrollTop;
+      link.focus({ preventScroll: true });
+      const bounds = panel.getBoundingClientRect();
+      const top = desktop.matches ? bounds.top : catalogs.getBoundingClientRect().bottom;
+      const item = link.getBoundingClientRect();
+      if (item.top < top) panel.scrollTop += item.top - top;
+      else if (item.bottom > bounds.bottom) panel.scrollTop += item.bottom - bounds.bottom;
+    }
     addEventListener('pageshow', (event) => {
       closeMenu();
-      if (!history.state?.umsaMobileMenuReturn) return;
       const state = { ...history.state };
+      const catalogReturn = state.umsaCatalogReturn;
+      if (!catalogReturn && !state.umsaMobileMenuReturn) return;
+      delete state.umsaCatalogReturn;
       delete state.umsaMobileMenuReturn;
       history.replaceState(state, '');
       const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
-      if (!desktop.matches && (event.persisted || navigation?.type === 'back_forward') &&
-          document.activeElement === document.body) {
+      if (!event.persisted && navigation?.type !== 'back_forward') return;
+      if (catalogReturn) {
+        // History traversal can also dispatch popstate and restore document scroll after pageshow.
+        requestAnimationFrame(() => restoreCatalog(catalogReturn));
+      } else if (!desktop.matches && document.activeElement === document.body) {
         menuToggle.focus({ preventScroll: true });
       }
     });

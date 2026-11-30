@@ -1,11 +1,9 @@
 ---
-import { ArrowUpRight } from 'lucide-astro';
 import SoftwareFilmTone from '../cine/SoftwareFilmTone.astro';
 import { EDITORIAL_HERO_SIZES, srcsetDe, variantes } from './isoData';
 interface Props { label: string; image: string; film?: string; mobileFilm?: string; poster?: string; imageAlt?: string; naturalPhoto?: boolean; metrics?: [string, string, string?][];
-  reference?: { href: string; title: string; client: string; year: number };
 }
-const { label, image, film, mobileFilm, poster, imageAlt = '', naturalPhoto = false, metrics = [], reference } = Astro.props;
+const { label, image, film, mobileFilm, poster, imageAlt = '', naturalPhoto = false, metrics = [] } = Astro.props;
 const photo = variantes(image);
 ---
 {film && <SoftwareFilmTone />}
@@ -16,12 +14,6 @@ const photo = variantes(image);
       <video data-service-film={film} data-mobile-film={mobileFilm} loop poster={poster || image} muted playsinline preload="none" width="1920" height="1080" aria-label="Recorrido animado de una operación por la interfaz, la aplicación y sus servicios"></video>
      : <picture>{photo.avif && <source type="image/avif" srcset={photo.avif} sizes={EDITORIAL_HERO_SIZES} />}<img src={photo.w960} srcset={srcsetDe(image)} sizes={EDITORIAL_HERO_SIZES} alt={imageAlt} width="1672" height="941" fetchpriority="high" decoding="async" /></picture>}
     <slot name="credit" />
-    {reference && <a class="editorial-reference" id="obra-de-referencia" href={reference.href}>
-      <span>Obra de referencia{reference.year > 0 && ` · ${reference.year}`}</span>
-      <strong>{reference.title}</strong>
-      {reference.client && <span>{reference.client}</span>}
-      <ArrowUpRight size={20} aria-hidden="true" />
-    </a>}
   </div>
   {metrics.length > 0 && <dl class="service-editorial__metrics">
     {metrics.map(([value, label, href]) => <div>
@@ -37,18 +29,6 @@ const photo = variantes(image);
   }
   .service-editorial__copy :global(.editorial-actions .btn) { min-height: 48px; }
   .service-editorial__copy :global(.editorial-actions .u) { gap: 6px; }
-  .editorial-reference {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center; gap: 3px 14px; padding: 14px 16px;
-    border-block: 1px solid var(--line); background: var(--bg-2); color: var(--ink);
-    text-decoration: none;
-  }
-  .editorial-reference > :is(span,strong) { grid-column: 1; }
-  .editorial-reference > span { color: var(--ink-2); font-size: .875rem; line-height: 1.35; }
-  .editorial-reference strong { font-size: clamp(1rem, 1.4vw, 1.25rem); line-height: 1.25; }
-  .editorial-reference > :global(svg) { grid-column: 2; grid-row: 1 / span 3; }
-  .editorial-reference:is(:hover,:target) strong { text-decoration: underline; text-underline-offset: 4px; }
-  .editorial-reference:is(:focus-visible,:target) { outline: 2px solid currentColor; outline-offset: -3px; }
   .service-editorial__copy { display: grid; gap: var(--s2); }
   .service-editorial__copy :global(h1) { font-size: clamp(2.8rem, 5.4vw, 5.4rem); }
   .service-editorial__copy :global(p) { color: var(--ink-2); max-width: 45ch; font-size: 1.125rem; }

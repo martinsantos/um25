@@ -1,18 +1,18 @@
 ---
 import { ArrowRight } from 'lucide-astro';
 import { contactLink } from '../../lib/contactEntry';
-import { homeWorkContext } from './portadaCases';
+import { featuredWorkContext } from './portadaCases';
 import { anioObraArchivo, tituloObraArchivo } from './titulosArchivo';
 import { archiveScopeFor } from './alcancesArchivo';
 import PruebaProyecto from './PruebaProyecto.astro';
 import type { Caso } from './relato';
 
-interface Props { obra: Caso; returnHref?: string }
-const { obra, returnHref } = Astro.props;
+interface Props { obra: Caso; returnTo?: { href: string; label: string } }
+const { obra, returnTo } = Astro.props;
 const title = tituloObraArchivo(obra);
 const year = anioObraArchivo(obra);
 const { description, functions, evidence } = archiveScopeFor(obra);
-const origin = returnHref ? homeWorkContext(Astro.url.searchParams) : undefined;
+const origin = returnTo ? featuredWorkContext(Astro.url.searchParams) : undefined;
 const contact = new URLSearchParams({ archivo: String(obra.id), ...origin });
 ---
 <article class="obra-archivo" id={'archivo-' + obra.id} tabindex="-1">
@@ -26,11 +26,11 @@ const contact = new URLSearchParams({ archivo: String(obra.id), ...origin });
   </ul>}
   {evidence && <PruebaProyecto items={evidence} compact />}
   <div class="acciones">
-    <a class="consulta-archivo" href={contactLink(Astro.url.pathname, `/contacto?${contact}`)}
+    <a class="consulta-archivo" data-archive-enquiry href={contactLink(Astro.url.pathname, `/contacto?${contact}`)}
       aria-label={`Consultar por una obra similar a ${title}`}>
       Consultar por una obra similar <ArrowRight size={16} aria-hidden="true" />
     </a>
-    {returnHref && <a class="volver-inicio" href={returnHref}>← Volver a obras de Inicio</a>}
+    {returnTo && <a class="volver-portada" href={returnTo.href}>← {returnTo.label}</a>}
   </div>
 </article>
 <style>
@@ -41,7 +41,14 @@ const contact = new URLSearchParams({ archivo: String(obra.id), ...origin });
     background:var(--bg-2);
     scroll-margin-top:12px;
   }
-  .obra-archivo:target { outline:2px solid var(--red); outline-offset:-2px; }
+  .obra-archivo:target { border-top-color:var(--red-text); }
+  .obra-archivo:target:not(:focus-visible) { outline:none; }
+  .obra-archivo:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+  .obra-archivo:target h3 { font-size:clamp(1.4rem,2.1vw,2rem); }
+  .obra-archivo:target .consulta-archivo {
+    margin-block:3px; padding:8px 14px; background:var(--ink); color:var(--bg);
+  }
+  .obra-archivo:target .consulta-archivo :global(svg) { color:currentColor; }
   .meta,.alcance-archivo { color:var(--ink-2); }
   .meta { font-size:.9rem; line-height:1.35; }
   h3 { margin-top:6px; font-size:clamp(1.22rem,1.7vw,1.55rem); line-height:1.16; text-wrap:pretty; }
@@ -53,7 +60,7 @@ const contact = new URLSearchParams({ archivo: String(obra.id), ...origin });
   .acciones a { display:inline-flex; align-items:center; min-height:44px; }
   .consulta-archivo { gap:8px; font-weight:600; }
   .consulta-archivo :global(svg) { flex:none; color:var(--red); }
-  .volver-inicio { color:var(--ink-2); font-size:.94rem; text-decoration:underline; text-underline-offset:4px; }
-  .volver-inicio:hover { color:var(--ink); }
+  .volver-portada { color:var(--ink-2); font-size:.94rem; text-decoration:underline; text-underline-offset:4px; }
+  .volver-portada:hover { color:var(--ink); }
   .consulta-archivo:hover,.consulta-archivo:focus-visible { text-decoration:underline; text-underline-offset:4px; }
 </style>

@@ -111,8 +111,12 @@ export function directoryProvisionId(href: string, provisionId: string) {
   return directoryCardId(href) + '-' + provisionId;
 }
 
-export function homeServiceHref(code: string) {
-  return (code === '101' ? '/' : '/?servicio=' + code) + '#servicios';
+export function homeArchiveId(kind: 'servicio' | 'sector', key: string) {
+  return `archivo-${kind}-inicio-${key}`;
+}
+
+export function homeServiceHref(code: string, anchor = 'servicios') {
+  return (code === '101' ? '/' : '/?servicio=' + code) + '#' + anchor;
 }
 
 export function englishServiceOverviewHref(code: string) {
@@ -133,19 +137,52 @@ export function directoryReturnHref(directory: string, currentPath: string) {
   return entry ? directory + '#' + directoryCardId(entry.href) : directory;
 }
 
-/** Resolve only cards that exist in one of the three public directories. */
+/** The same filtered works can be opened from either commercial ficha. */
+export function worksArchiveEntry(side: 'servicio' | 'sector', code: string, slug: string) {
+  return {
+    key: 'obras-' + side + ':' + code + ':' + slug,
+    anchor: 'archivo-obras-' + (side === 'servicio' ? slug : code),
+  };
+}
+
+/** Resolve an archive origin against the public navigation entries. */
 export function catalogArchiveOrigin(value?: string | null) {
-  const [kind, ...key] = (value || '').split(':');
-  if (key.length !== 1) return;
-  const service = kind === 'servicios' || kind === 'en-services';
-  if (!service && kind !== 'sectores') return;
+  const [kind, key, slug, ...extra] = (value || '').split(':');
+  if (!key || extra.length) return;
+  if (kind === 'obras-servicio' || kind === 'obras-sector') {
+    const service = NAV_SERVICES.find(item => item.code === key);
+    const sector = NAV_SECTORS.find(item => item.slug === slug && item.href.startsWith('/sectores/'));
+    const fromService = kind === 'obras-servicio';
+    if (!service || !slug || (!sector && !(fromService && slug === 'sin-clasificar'))) return;
+    const entry = worksArchiveEntry(fromService ? 'servicio' : 'sector', key, slug);
+    if (fromService) return {
+      key: entry.key, href: service.href + '#' + entry.anchor,
+      label: 'Volver a ' + service.name + (sector ? ' · Obras en ' + sector.name : ' · Obras sin sector'),
+    };
+    if (sector) return {
+      key: entry.key, href: sector.href + '?sistema=' + key + '#' + entry.anchor,
+      label: 'Volver a ' + sector.name + ' · ' + service.name,
+    };
+    return;
+  }
+  if (slug !== undefined) return;
+  const service = kind === 'servicios' || kind === 'en-services' || kind === 'inicio-servicio';
+  if (!service && kind !== 'sectores' && kind !== 'inicio-sector') return;
   const card = service
-    ? NAV_SERVICES.find(item => item.code === key[0])
-    : NAV_SECTORS.find(item => item.slug === key[0]);
+    ? NAV_SERVICES.find(item => item.code === key)
+    : NAV_SECTORS.find(item => item.slug === key);
   if (!card) return;
+  if (kind === 'inicio-servicio' || kind === 'inicio-sector') {
+    const anchor = homeArchiveId(service ? 'servicio' : 'sector', key);
+    return {
+      key: kind + ':' + key,
+      href: service ? homeServiceHref(key, anchor) : '/#' + anchor,
+      label: 'Volver a ' + card.name + ' en Inicio',
+    };
+  }
   const directory = kind === 'en-services' ? '/en/services' : '/' + kind;
   return {
-    key: kind + ':' + key[0],
+    key: kind + ':' + key,
     href: directory + '#' + directoryCardId(card.href),
     label: kind === 'en-services' ? 'Volver a Servicios en inglés' : service ? 'Volver a Servicios' : 'Volver a Sectores',
   };

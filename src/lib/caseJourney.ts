@@ -13,6 +13,7 @@ import { miningRadioHref, provisionDestination, sectorSystemHref } from '../data
 import { contactLink } from './contactEntry';
 import { publicDespiecePath } from './despieceRoutes';
 import { publicCaseFor } from '../components/proto/casePresentation';
+import { provisionQuery, provisionSearchOrigin } from '../components/proto/provisionSearch';
 import { carriedCatalogCaseJourney } from '../components/proto/catalogCaseJourney';
 
 function isDocumentationSample(story: Story | undefined, origin: string | null) {
@@ -135,7 +136,7 @@ export function caseJourney(story: Story, params: URLSearchParams, stories: Stor
   const destination = provisionDestination(code, group);
   const via = params.get('via');
   const originSector = sectorFromServiceLink(params);
-  const provisionOrigin: Record<string, string> | undefined = via === 'catalogo' || via === 'inicio' ? { via }
+  const provisionOrigin: Record<string, string> | undefined = via === 'catalogo' || via === 'inicio' ? { via, ...provisionSearchOrigin(params) }
     : originSector ? { sectorOrigen: originSector.slug } : undefined;
   const provisionQuery = provisionOrigin ? '?' + new URLSearchParams({ ...provisionOrigin, prestacion: group }) : '';
   return {
@@ -183,6 +184,15 @@ export function pageArchiveLink({ locals }: Pick<APIContext, 'locals'>) {
 /** Render the same work, task or explicitly chosen winery zone in all contact links. */
 export function pageContactLink({ url: from, locals }: Pick<APIContext, 'url' | 'locals'>, destination = '/contacto') {
   const pathname = publicDespiecePath(from.pathname);
+  const search = pathname === '/servicios' && provisionQuery(from.searchParams);
+  if (search) {
+    const target = new URL(destination, from);
+    if (target.pathname === '/contacto' && !target.searchParams.has('desde')) {
+      target.searchParams.set('desde', 'buscador-servicios');
+      target.searchParams.set('equipo', search);
+      return contactLink(pathname, target.pathname + target.search);
+    }
+  }
   const project = /^\/antecedentes\/(\d+)(?:\/|$)/.exec(pathname);
   const journey = project && locals.caseJourney;
   const zone = pathname === '/sectores/bodegas' && wineryZones.find(item => item.key === from.searchParams.get('zona'));
@@ -260,7 +270,14 @@ export function contactPanelReturn(from: string, params: URLSearchParams, work?:
     }
     const via = params.get('via');
     const originSector = sectorFromServiceLink(params);
-    if (via === 'catalogo' || via === 'inicio') query.set('via', via);
+    if (via === 'catalogo' || via === 'inicio') {
+      query.set('via', via);
+      const search = provisionSearchOrigin(params);
+      if (search) {
+        query.set('equipo', search.equipo);
+        query.set('grupoBusqueda', search.grupoBusqueda);
+      }
+    }
     else if (originSector) query.set('sectorOrigen', originSector.slug);
     const returnToGroup = source === 'prestacion' || Boolean(relatedWork);
     const anchor = knownGroup && returnToGroup ? provisionDestination(code, group).id : 'provision';

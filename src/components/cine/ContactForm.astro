@@ -3,6 +3,7 @@
 // modal global (name, email, company, message + campos de origen y anti-spam): tema,
 // servicios, sede y urgencia se suman al mensaje y el tema viaja como originIntent,
 // que el mail usa como asunto.
+import { contactMessageLimit } from '../../lib/contactValidation';
 import { journeyContext, serviceJourney } from '../../data/propuesta/recorrido';
 import { wineryZoneForCase } from '../../data/propuesta/wineryZones';
 import { CircleCheck } from 'lucide-astro';
@@ -11,11 +12,12 @@ import { casoDeConsulta } from '../proto/relato';
 import { anioObraArchivo, tituloObraArchivo } from '../proto/titulosArchivo';
 import { archiveScopeFor } from '../proto/alcancesArchivo';
 import ContactScope from '../proto/ContactScope.astro';
+import { provisionQuery, provisionSearchOrigin } from '../proto/provisionSearch';
 import ContactOffice from '../proto/ContactOffice.astro';
 import { isNamedClient } from '../proto/catalogEditorial';
 import { pageCaseCandidates } from '../proto/caseSelection';
-import { publicCaseTitle, samePublicClient } from '../proto/casePresentation';
-import { homeProjectJourney, homeWorkContext, homeWorkReturn } from '../proto/portadaCases';
+import { publicCaseFor, publicCaseTitle, samePublicClient } from '../proto/casePresentation';
+import { featuredProjectJourney, featuredWorkContext, featuredWorkReturn } from '../proto/portadaCases';
 import { loadStories, thumbOf } from '../proto/isoData';
 import { contactOrigin, contextualParams } from '../../lib/contactEntry';
 import { carriedCatalogCaseJourney } from '../proto/catalogCaseJourney';
@@ -27,7 +29,7 @@ import { datasheetSource } from '../../utils/datasheets';
 import { englishServiceOverviewHref, homeServiceHref } from '../../data/navigation';
 interface Props { lang?: 'es' | 'en'; withOffice?: boolean }
 const { lang = 'es', withOffice = false } = Astro.props;
-const messageLimit = 1200;
+
 const incoming = Astro.url.searchParams;
 const referrer = Astro.request.headers.get('referer');
 let from = contactOrigin(incoming.get('origen'));
@@ -39,11 +41,14 @@ if (!from && referrer) {
 }
 const params = contextualParams(incoming, from);
 const budget = budgetSelections(params, lang);
+const catalogSearch = lang === 'es' && from === '/servicios' && params.get('desde') === 'buscador-servicios'
+  ? provisionQuery(params) : '';
 const commercialHub = lang === 'es' ? getGeoCommercialHub(from.slice(1)) : undefined;
 const isBudgetHub = commercialHub?.slug === 'presupuesto-servicios-it-empresas';
 const cctvDiagnosis = lang === 'es' && from === '/cctvai';
 const context = journeyContext(params, lang);
 const intent = params.get('intent') || (isBudgetHub || budget.length ? 'presupuesto' : commercialHub || cctvDiagnosis ? 'relevamiento' : '');
+if (catalogSearch) budget.push({ label: 'Tu búsqueda en Servicios', value: catalogSearch });
 const dossier = intent === 'documentacion';
 const assessment = intent === 'relevamiento';
 const sourceTitle = from ? incoming.get('tituloOrigen')?.trim().slice(0, 160) : '';
@@ -60,8 +65,8 @@ const t = (es: string, en: string) => lang === 'en' ? en : es;
 const assessmentTitle = t('Relevamiento técnico', 'Technical assessment');
 const reference = params.get('antecedente') || '';
 const hasReference = /^\d{1,8}$/.test(reference);
-const homeContext = homeWorkContext(incoming);
-const stories = hasReference || (homeContext && params.has('archivo')) ? (await loadStories()).stories : [];
+const featuredContext = featuredWorkContext(incoming);
+const stories = hasReference || (featuredContext && params.has('archivo')) ? (await loadStories()).stories : [];
 const work = hasReference ? stories.find(item => item.id === Number(reference)) : undefined;
 const archivo = work ? undefined : casoDeConsulta(from, params.get('archivo')) || undefined;
 const archiveParams = archivo && contextualParams(new URLSearchParams(), from);
@@ -81,16 +86,24 @@ const sourceWork = referenceHref && new URL(referenceHref, Astro.url);
 const linkedWork = work && sourceWork?.pathname === from ? work : undefined;
 const relatedJourney = lang === 'es' && linkedWork ? relatedCaseJourney(linkedWork, params, stories) : undefined;
 const workJourney = linkedWork
-  ? homeProjectJourney(linkedWork, incoming, stories) || relatedJourney || caseJourney(linkedWork, params, stories)
+  ? featuredProjectJourney(linkedWork, incoming, stories) || relatedJourney || caseJourney(linkedWork, params, stories)
   : undefined;
+// A visitor can explore another group after searching. Only attach the term
+// to an enquiry for the original result, including its verified reference work.
+const selectedResult = params.get('desde') === 'prestacion' && from === '/servicios/' + params.get('sistema')
+  ? params : workJourney?.contact.get('desde') === 'servicio' ? workJourney.contact : undefined;
+const resultOrigin = selectedResult && provisionSearchOrigin(selectedResult);
+if (lang === 'es' && resultOrigin && resultOrigin.grupoBusqueda === selectedResult?.get('grupo')) {
+  budget.push({ label: 'Tu búsqueda en Servicios', value: resultOrigin.equipo });
+}
 const carriedSelection = lang === 'es' && work ? carriedCatalogCaseJourney(work, incoming, stories) : undefined;
 const resultsJourney = linkedWork ? carriedSelection : undefined;
-const returnToResults = carriedSelection || relatedJourney?.archive;
-const archiveFromHome = archivo && sourceWork && homeContext && sourceWork.pathname === from;
-if (archiveFromHome) sourceWork.search = new URLSearchParams(homeContext).toString();
+const returnToResults = carriedSelection?.directory || carriedSelection || relatedJourney?.archive;
+const archiveFromFeature = archivo && sourceWork && featuredContext && sourceWork.pathname === from;
+if (archiveFromFeature) sourceWork.search = new URLSearchParams(featuredContext).toString();
 const returnToWork = resultsJourney ? referenceHref + resultsJourney.query
   : workJourney ? referenceHref + '?' + workJourney.contact.toString()
-  : archiveFromHome && homeWorkReturn(sourceWork, stories, archivo.id)
+  : archiveFromFeature && featuredWorkReturn(sourceWork, stories, archivo.id)
     ? sourceWork.pathname + sourceWork.search + sourceWork.hash
     : referenceHref;
 const referenceLabel = t('Obra de referencia', 'Reference project');
@@ -118,13 +131,16 @@ if (isBudgetHub) {
 }
 const commercialReturn = commercialHub && (briefParams.size
   ? `${from}?${briefParams}#presupuesto-brief` : `${from}#consulta-principal`);
-const returnHref = panelReturn?.href || returnToWork || (sheetCode ? from + (sheetQuery ? '?' + sheetQuery : '')
+const returnHref = panelReturn?.href || returnToWork || (catalogSearch
+  ? '/servicios?' + new URLSearchParams({ equipo: catalogSearch }) + '#buscar-prestacion'
+  : sheetCode ? from + (sheetQuery ? '?' + sheetQuery : '')
   : fromInlineSheet ? from + '?ficha=' + requestedService + '#documentacion-de-obra'
   : documentationReturn ? '/documentacion#dossier'
   : fromHomeService ? homeServiceHref(requestedService)
   : fromEnglishService ? englishServiceOverviewHref(requestedService)
   : assessmentReturn ? from + '#consulta-principal' : commercialReturn || detailReturn?.href);
 const returnLabel = panelReturn?.label || (returnToWork ? t('Volver a la obra', 'Return to the project')
+  : catalogSearch ? 'Volver a mi búsqueda'
   : sheetCode || fromInlineSheet ? t('Volver a la ficha técnica', 'Return to the technical sheet')
   : documentationReturn ? t('Volver a Documentación técnica', 'Return to technical documentation')
   : fromHomeService ? t('Volver a Servicios de Inicio', 'Return to services on the home page')
@@ -143,7 +159,7 @@ const subject = sampleDossier ? [dossierSubject, project].join(' · ')
   : commercialHub ? commercialHub.h1
   : cctvDiagnosis ? 'Diagnóstico de UMSA CCTV AI'
   : assessment ? [assessmentTitle, context?.subject].filter(Boolean).join(' · ')
-  : context?.subject || (from === '/' ? undefined : sourceTitle || undefined);
+  : context?.subject || (from === '/' || catalogSearch ? undefined : sourceTitle || undefined);
 const selectedService = /^10[1-8]$/.test(requestedService) ? serviceJourney[requestedService] : undefined;
 const guidedServices = selectedService ? [selectedService] : Object.values(serviceJourney);
 const group = work && guidedServices.flatMap(service => Object.values(service.groups))
@@ -160,7 +176,8 @@ const showScope = Boolean(subject && lang === 'es' && !dossier && !college);
 const workScope = showScope && work && context && budget.length === 1 ? budget[0] : undefined;
 const workQuestion = group && project === 'UM-3104'
   ? t('¿Qué accesos necesitás controlar y en qué sitio?', 'Which entrances do you need to control and where?')
-  : (lang === 'es' ? group?.question : undefined) || serviceQuestion;
+  : (lang === 'es' ? group?.question : undefined) || serviceQuestion
+    || (work && !context && lang === 'es' ? publicCaseFor(work)?.enquiryQuestion : undefined);
 const zoneQuestion = lang === 'es' && work ? wineryZoneForCase(work.id, params.get('zona'))?.question : undefined;
 const taskQuestion = workJourney?.contact.get('desde') === 'sector' ? context?.question : undefined;
 const question = zoneQuestion || taskQuestion || workQuestion || context?.question;
@@ -172,6 +189,7 @@ const messageQuestion = archivo
   ? t('¿Para qué necesitás el dossier?', 'What do you need the dossier for?')
   : dossier && !project && !college
   ? t('¿Para qué proyecto o licitación necesitás el dossier?', 'Which project or tender needs the dossier?')
+  : catalogSearch ? '¿Dónde se haría el trabajo y qué resultado buscás?'
   : cctvDiagnosis ? '¿En qué sitio están las cámaras y qué eventos necesitás detectar?'
   : question || commercialHub?.contactQuestion || (project
   ? t('¿Qué necesitás implementar y en qué sitio?', 'What do you need to implement, and at which site?')
@@ -179,7 +197,9 @@ const messageQuestion = archivo
   : assessment ? t('¿Qué necesitás instalar o mejorar y en qué sede?', 'What do you need to install or improve, and at which site?')
   : undefined);
 const emailRecipient = ['contacto', 'ultimamilla.com.ar'].join('@');
-const emailContext = [subject, ...budget.map(item => item.label + ': ' + item.value), archiveHref || from || work?.href].filter(Boolean).join('\n');
+const emailSource = archiveHref || from || work?.href;
+const emailContext = [subject, ...budget.map(item => item.label + ': ' + item.value),
+  emailSource && !['/', '/en'].includes(emailSource) ? emailSource : ''].filter(Boolean).join('\n');
 const emailLink = 'mailto:' + emailRecipient + '?subject=' + encodeURIComponent(subject || t('Consulta desde la web', 'Website enquiry')) + '&body=' + encodeURIComponent([emailContext, messageQuestion].filter(Boolean).join('\n\n') + '\n\n');
 const topics = [
   { id: 'diagnostico', label: t('Diagnóstico o incidente', 'Diagnosis or incident'), hint: t('Qué sistema falla, en qué sede y desde cuándo.', 'Which system is affected, where and since when.') },
@@ -225,7 +245,7 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
         </div>
         {photo && <img src={photo} width="160" height="112" alt="" decoding="async" />}
       </header>}
-      {budget.length > 0 && !workScope && <dl class="ctf__brief" aria-label={t('Contexto del presupuesto', 'Project brief')}>
+      {budget.length > 0 && !workScope && <dl class="ctf__brief" aria-label={catalogSearch ? 'Contexto de la consulta' : t('Contexto del presupuesto', 'Project brief')}>
         {budget.map(item => <div data-brief-row data-college-evaluation={college && evaluation && item.value === evaluation ? true : undefined}><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
       </dl>}
       {showScope && <ContactScope params={params} work={work} archive={archiveScope} workScope={workScope} />}
@@ -235,9 +255,9 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
         <label for="message">{messageQuestion || t('¿Qué necesitás resolver?', 'What do you need help with?')}&nbsp;<em aria-hidden="true">*</em></label>
         <small class="ctf__hint" id="message-hint" data-default={defaultMessageHint} hidden={!initialMessageHint}>{initialMessageHint}</small>
         <span class="ctf__message-input">
-          <textarea id="message" name="message" required rows="3" data-message-limit={messageLimit}
-            data-question={messageQuestion} aria-describedby="message-hint error-message">{draftField('notes', messageLimit)}</textarea>
-          <span class="ctf__count" aria-hidden="true" hidden><b data-count>0</b>/{messageLimit}</span>
+          <textarea id="message" name="message" required rows="3"
+            data-question={messageQuestion} aria-describedby="message-hint error-message">{draftField('notes', contactMessageLimit)}</textarea>
+          <span class="ctf__count" aria-hidden="true" hidden><b data-count>0</b>/<span data-capacity>{contactMessageLimit}</span></span>
         </span>
         <small class="ctf__error" data-error-for="message" id="error-message" aria-live="polite"></small>
       </div>
@@ -344,6 +364,8 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
 {withOffice && <ContactOffice lang={lang} emailLink={emailLink} address={emailRecipient} />}
 
 <script>
+  import { contactMessageLimit, validContactEmail } from '../../lib/contactValidation';
+  import { installContactDraft } from '../../lib/contactDraft';
   import { collegeAttribution } from '../../lib/collegeAttribution';
   document.querySelectorAll<HTMLElement>('[data-ctf]').forEach((root) => {
     const t = (es: string, en: string) => root.dataset.lang === 'en' ? en : es;
@@ -357,7 +379,7 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
     const copyStatus = errorBox.querySelector<HTMLElement>('[data-ctf-copy-status]')!;
     const copyText = errorBox.querySelector<HTMLTextAreaElement>('[data-ctf-copy-text]')!;
     const message = form.querySelector<HTMLTextAreaElement>('textarea[name="message"]')!;
-    const messageLimit = Number(message.dataset.messageLimit);
+    const capacity = root.querySelector<HTMLElement>('[data-capacity]')!;
     const count = root.querySelector<HTMLElement>('[data-count]')!;
     const fields = form.querySelector<HTMLFieldSetElement>('.ctf__fields')!;
     const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
@@ -372,12 +394,6 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
     };
     stamp();
 
-    const updateCount = () => {
-      count.textContent = String(message.value.length);
-      count.parentElement!.hidden = message.value.length < messageLimit - 200;
-    };
-    updateCount();
-    message.addEventListener('input', updateCount);
     const topicSelect = form.querySelector<HTMLSelectElement>('select[name="topic"]')!;
     const messageHint = form.querySelector<HTMLElement>('#message-hint')!;
     const selectedTopic = () => topicSelect.selectedOptions[0]?.value ? topicSelect.selectedOptions[0] : null;
@@ -412,57 +428,10 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
     more.addEventListener('change', syncOptionalSummary);
     more.addEventListener('toggle', syncOptionalSummary);
     syncOptionalSummary();
-    const requiredFields = ['name', 'email', 'message'] as const;
-    type RequiredField = typeof requiredFields[number];
-    const emailFormatError = t(
-      'Revisá el formato del email. Por ejemplo, nombre@empresa.com.',
-      'Check the email format. For example, name@company.com.',
-    );
-    const validate = (name: RequiredField) => {
-      const value = field(name)!.value.trim();
-      if (name === 'name') return value.length < 2 ? t('Ingresá tu nombre.', 'Enter your name.') : '';
-      if (name === 'email') {
-        if (!value) return t('Ingresá el email donde querés recibir la respuesta.', 'Enter the email address where you want to receive our reply.');
-        return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
-          ? emailFormatError : '';
-      }
-      if (message.value.length > messageLimit) return t(
-        'El texto completo sigue acá. Acortalo a ' + messageLimit + ' caracteres para enviarlo.',
-        'Your full text is still here. Shorten it to ' + messageLimit + ' characters before sending.',
-      );
-      if (message.dataset.question) return !value ? t('Escribí tu respuesta.', 'Enter your answer.') : '';
-      if (!value) return t('Contanos qué necesitás resolver.', 'Tell us what you need help with.');
-      return value.length < 12
-        ? t('Agregá un detalle sobre el sistema, la sede o el plazo.', 'Add a detail about the system, site or deadline.') : '';
-    };
-    const setFieldError = (name: RequiredField, text: string) => {
-      const error = form.querySelector<HTMLElement>(`[data-error-for="${name}"]`)!;
-      const input = field(name)!;
-      if (error.textContent !== text) error.textContent = text;
-      if (text) input.setAttribute('aria-invalid', 'true');
-      else input.removeAttribute('aria-invalid');
-    };
-    for (const name of requiredFields) {
-      const input = field(name)!;
-      input.addEventListener('input', () => {
-        if (input.hasAttribute('aria-invalid') || (name === 'message' && message.value.length > messageLimit)) {
-          setFieldError(name, validate(name));
-        }
-      });
-    }
-    const focusField = (input: HTMLElement) => {
-      input.focus({ preventScroll: true });
-      input.closest('.ctf__field')?.scrollIntoView({ block: 'center', behavior: 'instant' });
-    };
-    const mailto = (body: string) => {
-      const address = ['contacto', 'ultimamilla.com.ar'].join('@');
-      return `${['mai', 'lto:'].join('')}${address}?subject=${encodeURIComponent(t('Consulta desde la web ULTIMA MILLA', 'Enquiry from the ULTIMA MILLA website'))}&body=${encodeURIComponent(body)}`;
-    };
-
-    const campaign = root.dataset.college ? collegeAttribution(new URLSearchParams(location.search)) : {};
-    const readEnquiry = () => {
+    const selectedServiceNames = () => serviceFields.filter(input => input.checked).map(input => input.value);
+    const messagePrefix = () => {
       const topicInput = selectedTopic();
-      const services = [...form.querySelectorAll<HTMLInputElement>('input[name="services"]:checked')].map((c) => c.value);
+      const services = selectedServiceNames();
       const site = field('site')!.value.trim();
       const urgency = urgencySelect.value;
       const header = [
@@ -475,15 +444,87 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
         site ? `${t('Ciudad o sede', 'City or site')}: ${site}` : '',
         urgency && urgency !== t('Sin urgencia', 'No urgency') ? `${t('Urgencia', 'Urgency')}: ${urgency}` : '',
       ].filter(Boolean);
+      const context = header.length ? header.join('\n') + '\n\n' : '';
+      return context + (message.dataset.question ? message.dataset.question + '\n' : '');
+    };
+    const availableCharacters = () => Math.max(0, contactMessageLimit - messagePrefix().length);
+    const updateCount = () => {
+      const available = availableCharacters();
+      const used = message.value.trim().length;
+      capacity.textContent = String(available);
+      count.textContent = String(used);
+      count.parentElement!.hidden = used < available - 200;
+    };
+    updateCount();
+    const requiredFields = ['name', 'email', 'message'] as const;
+    type RequiredField = typeof requiredFields[number];
+    const emailFormatError = t(
+      'Revisá el formato del email. Por ejemplo, nombre@empresa.com.',
+      'Check the email format. For example, name@company.com.',
+    );
+    const validate = (name: RequiredField) => {
+      const value = field(name)!.value.trim();
+      if (name === 'name') return !value ? t('Ingresá tu nombre.', 'Enter your name.') : '';
+      if (name === 'email') {
+        if (!value) return t('Ingresá el email donde querés recibir la respuesta.', 'Enter the email address where you want to receive our reply.');
+        return !validContactEmail(value)
+          ? emailFormatError : '';
+      }
+      const messageLimit = availableCharacters();
+      if (value.length > messageLimit) return t(
+        'El texto completo sigue acá. Acortalo a ' + messageLimit + ' caracteres para enviarlo.',
+        'Your full text is still here. Shorten it to ' + messageLimit + ' characters before sending.',
+      );
+      if (message.dataset.question) return !value ? t('Escribí tu respuesta.', 'Enter your answer.') : '';
+      return !value ? t('Contanos qué necesitás resolver.', 'Tell us what you need help with.') : '';
+    };
+    const setFieldError = (name: RequiredField, text: string) => {
+      const error = form.querySelector<HTMLElement>(`[data-error-for="${name}"]`)!;
+      const input = field(name)!;
+      if (error.textContent !== text) error.textContent = text;
+      if (text) input.setAttribute('aria-invalid', 'true');
+      else input.removeAttribute('aria-invalid');
+    };
+    for (const name of requiredFields) {
+      const input = field(name)!;
+      input.addEventListener('input', () => {
+        if (name !== 'message' && input.hasAttribute('aria-invalid')) {
+          setFieldError(name, validate(name));
+        }
+      });
+    }
+    const refreshMessage = () => {
+      updateCount();
+      if (message.hasAttribute('aria-invalid') || message.value.trim().length > availableCharacters()) {
+        setFieldError('message', validate('message'));
+      }
+    };
+    form.addEventListener('input', refreshMessage);
+    form.addEventListener('change', refreshMessage);
+    field('email')!.addEventListener('blur', () => {
+      if (field('email')!.value.trim()) setFieldError('email', validate('email'));
+    });
+    const focusField = (input: HTMLElement) => {
+      input.focus({ preventScroll: true });
+      input.closest('.ctf__field')?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    };
+    const mailto = (body: string) => {
+      const address = ['contacto', 'ultimamilla.com.ar'].join('@');
+      return `${['mai', 'lto:'].join('')}${address}?subject=${encodeURIComponent(root.dataset.subject || t('Consulta desde la web ULTIMA MILLA', 'Enquiry from the ULTIMA MILLA website'))}&body=${encodeURIComponent(body)}`;
+    };
+
+    const campaign = root.dataset.college ? collegeAttribution(new URLSearchParams(location.search)) : {};
+    const readEnquiry = () => {
+      const topicInput = selectedTopic();
+      const services = selectedServiceNames();
       const originUrl = new URL(root.dataset.originPath!, location.origin);
       if (root.dataset.archivo) originUrl.hash = 'archivo-' + root.dataset.archivo;
       for (const [key, value] of Object.entries(campaign)) originUrl.searchParams.set(key, value);
       const evaluation = form.querySelector('[data-college-evaluation] dd')?.textContent || '';
-      const answer = [message.dataset.question, message.value.trim()].filter(Boolean).join('\n');
       return {
         name: field('name')!.value.trim(), email: field('email')!.value.trim(), evaluation,
         company: field('company')!.value.trim(),
-        message: [...header, '', answer].join('\n').trim(),
+        message: (messagePrefix() + message.value.trim()).trim(),
         website: field('website')!.value,
         contact_phone: field('contact_phone')!.value,
         startedAt: field('startedAt')!.value,
@@ -497,12 +538,38 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
       };
     };
 
-    const updateEmailFallback = () => {
-      if (errorBox.hidden) return;
+    const emailBody = () => {
       const data = readEnquiry();
       const signature = [data.name, data.email, data.company].filter(Boolean).join(' · ');
       const originTitle = data.originTitle !== root.dataset.subject && data.originTitle !== data.originPath ? data.originTitle : '';
-      copyText.value = [data.message, data.evaluation, originTitle, data.originHref, signature].filter(Boolean).join('\n\n');
+      const originHref = ['/', '/en', '/contacto', '/en/contact'].includes(data.originPath || '') ? '' : data.originHref;
+      return [data.message, data.evaluation, originTitle, originHref, signature].filter(Boolean).join('\n\n');
+    };
+    const office = root.nextElementSibling;
+    const officeEmail = office?.querySelector<HTMLAnchorElement>('[data-contact-email]');
+    const officeHint = office?.querySelector<HTMLElement>('[data-email-draft-hint]');
+    const hasEmailDetails = () => !form.hidden && Boolean(
+      message.value.trim() || field('name')!.value.trim() || field('email')!.value.trim() ||
+      field('company')!.value.trim() || field('site')!.value.trim() || urgencySelect.selectedIndex > 0 ||
+      topicSelect.value || serviceFields.some(input => input.checked !== input.defaultChecked)
+    );
+    if (officeEmail) {
+      const emptyLink = officeEmail.href;
+      officeEmail.addEventListener('click', () => {
+        if (!hasEmailDetails()) return;
+        officeEmail.href = mailto(emailBody());
+        // Keep the address link free of form values outside this activation.
+        window.setTimeout(() => { officeEmail.href = emptyLink; }, 0);
+      });
+    }
+    const updateEmailFallback = () => {
+      if (officeHint && officeEmail) {
+        officeHint.hidden = !hasEmailDetails();
+        if (officeHint.hidden) officeEmail.removeAttribute('aria-describedby');
+        else officeEmail.setAttribute('aria-describedby', officeHint.id);
+      }
+      if (errorBox.hidden) return;
+      copyText.value = emailBody();
       errorEmail.href = mailto(copyText.value);
       copyStatus.textContent = '';
     };
@@ -520,9 +587,11 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
     });
     form.addEventListener('input', updateEmailFallback);
     form.addEventListener('change', updateEmailFallback);
+    const resumeDraft = installContactDraft(root, form, more);
     window.addEventListener('pageshow', () => {
       // Native history can restore form controls after the initial script and pageshow.
       requestAnimationFrame(() => {
+        resumeDraft();
         updateCount();
         syncHint();
         syncOptionalSummary();
@@ -534,6 +603,7 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
       event.preventDefault();
       if (submit.getAttribute('aria-disabled') === 'true') return;
       errorBox.hidden = true;
+      errorEmail.removeAttribute('href');
       copyText.hidden = true;
       copyText.value = '';
       copyStatus.textContent = '';
@@ -577,6 +647,7 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
           done.hidden = false;
           receiptHeading.focus();
           form.reset(); stamp(); updateCount(); syncHint(); syncOptionalSummary(); more.open = initiallyOpen;
+          updateEmailFallback();
         } else if (rejectedField) {
           const detail = result.code === 'message_too_long' && rejectedField === 'message'
             ? t('La consulta y su contexto superan el límite. Acortá tu respuesta para enviarla.',
@@ -612,6 +683,7 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
     root.querySelector('[data-ctf-again]')?.addEventListener('click', () => {
       done.hidden = true;
       form.hidden = false;
+      updateEmailFallback();
       form.querySelector<HTMLElement>('[required]')?.focus();
     });
   });

@@ -54,7 +54,8 @@
     const activeSelection = selectedPanel?.matches('details[open]:not([hidden]), [data-zone-panel]:not([hidden])') ? selectedPanel : null;
     const queryPanel = document.querySelector('[data-system-from-query] .systems > details[open]:not([hidden])');
     const panel = activeSelection || queryPanel || (requestedZone === zone?.dataset.zonePanel ? zone : null);
-    const action = panel?.querySelector<HTMLAnchorElement>('a[data-contact-question]');
+    const archive = fragment?.closest('.obra-archivo')?.querySelector<HTMLAnchorElement>('a[data-archive-enquiry]');
+    const action = archive || panel?.querySelector<HTMLAnchorElement>('a[data-contact-question]');
     for (const { link, base, fromWork } of destinations) {
       // El servidor ya verificó la obra de origen. El panel tiene su propia
       // acción para consultar por la tarea o prestación que se está viendo.

@@ -3,7 +3,7 @@ import { miningRadioHref, sectorSystemAnchor } from '../../data/propuesta/workSc
 import { NAV_SECTORS } from '../../data/navigation';
 import { catalogResultsHref, matchesCatalogSector } from './catalogFilters';
 import { pageCaseCandidates, sectorReference } from './caseSelection';
-import { publicCaseTitle } from './casePresentation';
+import { directoryReference } from './casePresentation';
 import { SECTOR_PHOTO, type Story } from './isoData';
 
 const featuredSystems: Record<string, string> = {
@@ -33,7 +33,7 @@ export function sectorDirectory(stories: Story[]) {
       task: sector.slug === 'mineria' && task ? { title: task, href: miningRadioHref(true) } : undefined,
       slug: sector.slug,
       name: sector.name,
-      reference: reference && { title: publicCaseTitle(reference), client: reference.client, href: reference.href },
+      reference: reference && directoryReference(reference),
       summary: sector.text,
       photo: SECTOR_PHOTO[sector.slug] || SECTOR_PHOTO.constructoras,
       href: sector.href,

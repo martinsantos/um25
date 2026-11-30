@@ -59,10 +59,12 @@ const structuredData = publicStructuredData(canonicalPath || publicPath, title, 
 <link rel="preload" href="/fonts/um-sans/v2.0.0/UMSans2-Variable.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/fonts/um-sans/v2.0.0/um-sans-2.css" />
 <style is:inline>
-  .defer-scene-art [data-scene-art]:not([data-art-ready]) {
-    --equipment: none;
-    --extension: none;
-    --camera-view: none;
+  @media screen {
+    .defer-scene-art [data-scene-art]:not([data-art-ready]) {
+      --equipment: none;
+      --extension: none;
+      --camera-view: none;
+    }
   }
 </style>
 <script is:inline>

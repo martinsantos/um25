@@ -1,4 +1,5 @@
 import type { Story } from './isoData';
+import { catalogContext } from './catalogContext';
 import { archiveRecord } from './casePresentation';
 import { caseContextQuery, catalogBatch, catalogMatcher, catalogState, catalogWindow, catalogWindowHref, orderCatalog } from './catalogFilters';
 
@@ -16,10 +17,21 @@ export function catalogCaseJourney(story: Story, params: URLSearchParams, storie
   if (index === -1) return;
 
   const visible = Math.max(windowSize, Math.ceil((index + 1) / catalogBatch) * catalogBatch);
-  const query = caseContextQuery(filters, visible);
+  const search = params.get('busquedaCliente');
+  const directoryAnchor = search && search.length <= 140 && filters.q === 'UM-' + story.id
+    ? catalogContext(filters, visible, [story.client]).links.directory?.href : undefined;
+  let query = caseContextQuery(filters, visible);
+  let directory: { href: string; label: string } | undefined;
+  if (directoryAnchor && search) {
+    const [path, anchor] = directoryAnchor.split('#');
+    const directoryQuery = new URLSearchParams({ busquedaCliente: search }).toString();
+    directory = { href: path + '?' + directoryQuery + '#coincidencia-' + anchor, label: 'Volver a la búsqueda por cliente u obra' };
+    query += '&' + directoryQuery;
+  }
   return {
     href: catalogWindowHref(filters, visible) + '#resultado-um-' + story.id,
     label: 'Volver a resultados',
+    directory,
     query,
     position: index + 1,
     total: results.length,

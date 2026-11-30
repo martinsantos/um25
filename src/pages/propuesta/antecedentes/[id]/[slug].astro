@@ -2,7 +2,7 @@
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-astro";
 import { catalogCaseJourney } from '../../../../components/proto/catalogCaseJourney';
 import { caseJourney, pageContactLink, sectorWorkLink } from '../../../../lib/caseJourney';
-import { homeProjectJourney } from '../../../../components/proto/portadaCases';
+import { featuredProjectJourney } from '../../../../components/proto/portadaCases';
 import { serviceJourney } from "../../../../data/propuesta/recorrido";
 import { provisionDestination } from "../../../../data/propuesta/workScenes";
 import { getServicios } from "../../../../lib/um26-directus";
@@ -130,15 +130,16 @@ const estadoVisible = enCurso ? "En curso" : c.documentedScope && c.estado === "
 const client = clientKey(c.client);
 const clientArchive = isNamedClient(c.client) && stories.some(s => s.id !== c.id && clientKey(s.client) === client)
   ? catalogHref({ cliente: c.client }) + '#obras-filtradas' : undefined;
-const homeJourney = homeProjectJourney(c, Astro.url.searchParams, stories);
+const featuredJourney = featuredProjectJourney(c, Astro.url.searchParams, stories);
 const relatedJourney = relatedCaseJourney(c, Astro.url.searchParams, stories);
-const sourceJourney = !homeJourney && !selection && !relatedJourney
+const sourceJourney = !featuredJourney && !selection && !relatedJourney
   ? caseJourney(c, Astro.url.searchParams, stories) : undefined;
-const journey = homeJourney || selection || relatedJourney || sourceJourney;
+const journey = featuredJourney || selection || relatedJourney || sourceJourney;
 Astro.locals.caseJourney = journey;
 Astro.locals.archiveReturnHref = selection?.href || relatedJourney?.archive?.href;
-const returnHref = journey?.href || '/antecedentes';
-const returnLabel = journey ? '← ' + journey.label : undefined;
+const returnDestination = selection?.directory || journey;
+const returnHref = returnDestination?.href || '/antecedentes';
+const returnLabel = returnDestination ? '← ' + returnDestination.label : undefined;
 const neighborQuery = selection?.query || '';
 const prev = selection?.prev;
 const next = selection?.next;
@@ -146,12 +147,12 @@ const related = relatedCaseGroups(c, stories);
 const relatedQuery = relatedJourney?.nextQuery || relatedCaseQuery(
   c,
   selection ? { id: c.id, ...selection } : undefined,
-  homeJourney?.contact || sourceJourney?.contact,
+  featuredJourney?.contact || sourceJourney?.contact,
 );
 const photo = Boolean(c.image);
 const imageSet = variantes(c.image);
 const imageSrcset = srcsetDe(c.image);
-const imageSizes = "(max-width: 500px) calc(100vw - 40px), (max-width: 900px) 92vw, (max-width: 1520px) 46vw, 690px";
+const imageSizes = "(max-width: 500px) calc(100vw - 40px), (max-width: 900px) 92vw, (max-width: 1521px) 44vw, (max-width: 1800px) calc(700px - 2vw), 664px";
 const photoAlt =
   photographForCase(c.id)?.context ||
   (caseImageDescriptions as Record<string, string>)[String(c.id)] ||
@@ -174,15 +175,19 @@ const accessProject = c.id === 3104;
 const showEquipment = scope.partes.length > 0 && !interventionScene && !equipmentScene && !hospitalScene;
 const compactInventory = showEquipment && c.id !== 3082 && scope.partes.length === 1;
 const inventoryLabel = c.id === 3082 ? "Fibra óptica" : compactInventory ? "Componente registrado" : "Componentes del proyecto";
-const showScene = Boolean(accessProject || residentialScene || hospitalScene || equipmentScene ||
-  interventionScene || connectionScene || operationsScene || technicalScene || catalogScene);
+const sceneDescription = equipmentScene ?? interventionScene ?? connectionScene ?? operationsScene;
+const sceneLabel = accessProject ? "Lectura de credencial"
+  : residentialScene ? "Portería y videovigilancia"
+  : hospitalScene ? "Del puesto de datos al rack"
+  : sceneDescription?.kicker.replace(/ · UM-\d+$/, '') ?? technicalScene?.title ?? catalogScene?.subject;
+const leadingMeasure = caseDetail?.evidence[0];
 const sections = [
-  { show: Boolean(caseDetail), id: "alcance-del-proyecto", label: "Qué se hizo" },
+  { show: Boolean(caseDetail && !leadingMeasure), id: "alcance-del-proyecto", label: "Qué se hizo" },
   { show: showEquipment, id: "alcance", label: c.id === 3082 ? inventoryLabel : compactInventory ? "Componente" : "Componentes" },
-  { show: showScene, id: "flujo", label: accessProject ? "Lectura de credencial" : "Cómo funciona" },
+  { show: Boolean(sceneLabel), id: "flujo", label: sceneLabel },
   { show: related.length > 0, id: "obras-relacionadas", label: "Obras relacionadas" },
 ].filter(section => section.show);
-const briefRecord = sections.length === 0;
+const briefRecord = !caseDetail && sections.length === 0;
 const recordedService = candidates.length === 1 ? candidates[0].service : undefined;
 const browseHref = catalogResultsHref(recordedService ? { service: recordedService.code } : {});
 const contactLabel = accessProject ? "Consultar por un acceso similar" :
@@ -214,6 +219,22 @@ const seoTitle = caseSeo.title.includes(ref)
     {photo && <link rel="preload" as="image" href={c.image}
       imagesrcset={imageSrcset} imagesizes={imageSrcset ? imageSizes : undefined} fetchpriority="high" />}
     <style>
+      .obra-medida {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 8px 12px;
+        min-height: 52px;
+        margin-top: var(--s2);
+        padding-block: 8px;
+        border-block: 1px solid var(--line);
+        text-decoration: none;
+      }
+      .obra-medida strong { font-size: clamp(1.6rem, 3vw, 2.25rem); line-height: 1; font-variant-numeric: tabular-nums; }
+      .obra-medida span { line-height: 1.3; }
+      .obra-medida small { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-2); font-size: .875rem; }
+      .obra-medida :global(svg) { flex: none; }
+      .obra-medida:is(:hover,:focus-visible) small { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
       .project-actions {
         display:flex;
         flex-wrap:wrap;
@@ -466,6 +487,11 @@ const seoTitle = caseSeo.title.includes(ref)
                 <p class="resumen">{introduction}</p>
               </section>
             ) : <p class="resumen">{introduction}</p>)}
+            {leadingMeasure && <a class="obra-medida" href="#alcance-del-proyecto">
+              <strong>{leadingMeasure.value}</strong>
+              <span>{leadingMeasure.label}</span>
+              <small>Ver alcance <ArrowDown size={15} aria-hidden="true" /></small>
+            </a>}
             <div class="project-actions">
               <a class="btn project-action" id={briefRecord ? "contacto" : undefined} href={contactHref}>
                 {contactLabel} <ArrowRight size={17} aria-hidden="true" />

@@ -1,7 +1,8 @@
 ---
-import { ArrowDown, ArrowUpRight, ChevronDown } from 'lucide-astro';
-import { homeWorkLink, type Project } from './portadaCases';
+import { ArrowDown, ArrowUpRight, ChevronDown, Hospital, Plane, Wine } from 'lucide-astro';
+import { featuredProjectLinks, type DirectoryWorkSource, type Project } from './portadaCases';
 import { srcsetDe } from './isoData';
+import IntervencionesObra from './IntervencionesObra.astro';
 import ProjectEvidence from './ProjectEvidence.astro';
 interface Props {
   obras: Project[];
@@ -12,13 +13,19 @@ interface Props {
   continuation?: boolean;
   home?: boolean;
   deferFeaturedImage?: boolean;
+  directory?: DirectoryWorkSource;
   destinationLanguage?: 'es-AR';
   jump?: { label: string; href: string };
   archiveJump?: { label: string; href: string };
 }
-const { obras, title = 'Obras destacadas', inset = false, compact = false, fold = false, continuation = false, home = false, deferFeaturedImage = false, destinationLanguage,
+const { obras, title = 'Obras destacadas', inset = false, compact = false, fold = false, continuation = false, home = false, deferFeaturedImage = false, directory, destinationLanguage,
   jump = { label:'Todos los antecedentes', href:'/antecedentes' }, archiveJump } = Astro.props;
 const showcase = home && !continuation;
+const featuredLabels: Partial<Record<string, { label: string; scope: string; icon: typeof Wine }>> = {
+  bodega: { label: 'Bodega', scope: 'Datos y trazabilidad', icon: Wine },
+  aeropuerto: { label: 'Aeropuerto', scope: 'Detección de incendios', icon: Plane },
+  hospitales: { label: 'Hospitales', scope: 'Puestos de red', icon: Hospital },
+};
 const sectionId = continuation ? 'mas-obras' : 'casos';
 const headingId = continuation ? 'mas-obras-titulo' : 'obras-titulo';
 const JumpIcon = jump.href.startsWith('#') ? ArrowDown : ArrowUpRight;
@@ -50,11 +57,19 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
 {obras.length > 0 && <section id={sectionId} tabindex="-1" data-obras-portada data-filtro-obras={themes.length > 1 || undefined} class:list={['seleccion',{inset,compact,continuation,home,showcase}]} aria-labelledby={headingId}>
   <div class:list={[!inset && 'wrap']}>
     <header><h2 id={headingId}>{title}<span class="dot">.</span></h2>
+      {showcase && archiveJump && <a class="archivo-destacado" href={archiveJump.href}>{archiveJump.label}<ArrowUpRight size={16} aria-hidden="true" /></a>}
       {!fold && !showcase && <div class="enlaces-seccion">
         <a href={jump.href} hreflang={destinationLanguage}>{jump.label}<JumpIcon size={16} aria-hidden="true" /></a>
         {archiveJump && <a href={archiveJump.href}>{archiveJump.label}<ArrowUpRight size={16} aria-hidden="true" /></a>}
       </div>}
     </header>
+    {showcase && obras.length > 1 && <nav class="indice-destacadas" aria-label="Ir a una obra destacada">
+      {obras.map(obra => {
+        const shortcut = featuredLabels[obra.key];
+        const Icon = shortcut?.icon ?? ArrowDown;
+        return <a href={'#obra-'+obra.key}><Icon size={18} aria-hidden="true" /><span>{shortcut?.label ?? obra.client}{shortcut && <small>{shortcut.scope}</small>}</span></a>;
+      })}
+    </nav>}
     {themes.length > 1 && <>
       <div class="selector-disciplina">
         <label for="disciplina-inicio">Disciplina</label>
@@ -83,16 +98,14 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
             const caseScope = obra.editorialScope;
             const evidence = obra.editorialEvidence;
             const position = i + offset;
-            const destinations = obra.links.map((link, index) => ({
-              label: link.label,
-              ...(home ? homeWorkLink(link.href, obra.key, 'obras-inicio', index) : { href: link.href, id: undefined }),
-            }));
+            const byIntervention = (showcase || directory) && obra.links.length > 1 && obra.links.every(link => link.detail);
+            const destinations = featuredProjectLinks(obra, home ? 'obras-inicio' : directory);
             const kind = continuation ? (image ? 'galeria' : 'archivo') :
               position === 0 ? 'principal' : position < 3 ? 'lateral' : position < 6 ? 'media' : 'breve';
             const sizes = showcase && kind === 'principal'
               ? '(max-width:850px) 94vw, (max-width:1500px) 49vw, 740px'
               : showcase && kind === 'lateral'
-              ? '(max-width:640px) 94vw, (max-width:1219px) 45vw, 280px'
+              ? (byIntervention ? '(max-width:640px) 26vw, (max-width:1219px) 45vw, 280px' : '(max-width:640px) 94vw, (max-width:1219px) 45vw, 280px')
               : kind === 'galeria'
               ? id ? '(max-width:700px) 94vw, (max-width:1500px) 46vw, 680px'
                 : '(max-width:700px) 94vw, (max-width:940px) 45vw, (max-width:1500px) 31vw, 448px'
@@ -102,8 +115,7 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
               ? '(max-width:640px) 94vw, (max-width:850px) 37vw, 15vw'
               : kind === 'principal' ? '(max-width:700px) 94vw, 53vw'
               : kind === 'breve' ? '(max-width:700px) 24vw, 130px' : '(max-width:700px) 50vw, 32vw';
-            return <article id={'obra-'+obra.key} data-obra={obra.key} class:list={[kind,{ilustrada:Boolean(image), directa:obra.links.length === 1, narrada:Boolean(caseScope)}]}>
-              {home && destinations.map(({id}) => <span id={id} class="ancla-destino" aria-hidden="true"></span>)}
+            return <article tabindex={showcase ? -1 : undefined} id={'obra-'+obra.key} data-obra={obra.key} class:list={[kind,{'por-intervencion':byIntervention,ilustrada:Boolean(image), directa:obra.links.length === 1, narrada:Boolean(caseScope)}]}>
               {image && <figure><img src={image} srcset={srcsetDe(image)}
                 sizes={sizes}
                 width="960" height="540" loading={kind === 'principal' && !deferFeaturedImage ? 'eager' : 'lazy'} decoding="async" alt="" /></figure>}
@@ -114,14 +126,16 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
                   <ProjectTitle>{obra.title}</ProjectTitle>
                 </div>
                 {!caseScope && obra.fact && <p class="dato">{obra.fact}</p>}
-                {(caseScope || kind === 'principal') && <p class="alcance">{caseScope || obra.scope}</p>}
-                {evidence && <ProjectEvidence evidence={evidence} light={kind === 'principal'} /> }
-                <div class:list={['destinos', { 'destinos--lista': home && destinations.length > 1 }]}>
-                  {destinations.map(({id, href, label}) =>
-                    <a data-obra-destino={id} data-regreso-obra={sectionId + "-" + obra.key} href={href}
-                      hreflang={destinationLanguage} aria-label={label+' · '+obra.title}>
-                      <span>{label}</span><ArrowUpRight size={16} aria-hidden="true" />
-                    </a>)}
+                {!byIntervention && (caseScope || kind === 'principal') && <p class="alcance">{caseScope || obra.scope}</p>}
+                {!byIntervention && evidence && <ProjectEvidence evidence={evidence} light={kind === 'principal'} /> }
+                <div class:list={['destinos', { 'destinos--lista': home && destinations.length > 1 && !byIntervention }]}>
+                  {byIntervention
+                    ? <IntervencionesObra links={destinations} group={sectionId + '-' + obra.key} light={kind === 'principal'} />
+                    : destinations.map(({id, href, label}) =>
+                      <a id={id} data-obra-destino={id} data-regreso-obra={sectionId + "-" + obra.key} href={href}
+                        hreflang={destinationLanguage} aria-label={label+' · '+obra.title}>
+                        <span>{label}</span><ArrowUpRight size={16} aria-hidden="true" />
+                      </a>)}
                 </div>
               </div>
             </article>;
@@ -131,7 +145,6 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
     })}
     {showcase && !fold && <div class="enlaces-seccion enlaces-seccion--continuar">
       <a href={jump.href} hreflang={destinationLanguage}>{jump.label}<JumpIcon size={16} aria-hidden="true" /></a>
-      {archiveJump && <a href={archiveJump.href}>{archiveJump.label}<ArrowUpRight size={16} aria-hidden="true" /></a>}
     </div>}
   </div>
 </section>}
@@ -215,9 +228,10 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
     border-top:1px solid var(--line);
     justify-content:space-between;
   }
+  .enlaces-seccion--continuar a :global(svg) { flex:none; }
   .enlaces-seccion--continuar > :first-child svg { color:var(--red-text); }
   h2 { font-size:clamp(1.7rem,3.2vw,3.3rem); line-height:1.04; letter-spacing:-.05em; }
-  header a,.destinos a { display:inline-flex; align-items:center; gap:6px; min-height:44px; font-size:.92rem; font-weight:600; }
+  header a,.destinos a,.enlaces-seccion--continuar a { display:inline-flex; align-items:center; gap:6px; min-height:44px; font-size:.92rem; font-weight:600; }
   a:hover { text-decoration:underline; text-underline-offset:4px; }
   a:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
   .obras { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:clamp(16px,2vw,30px); }
@@ -234,7 +248,6 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
     .resto-obras .lateral { grid-column:span 6; }
   }
   article { position:relative; min-width:0; scroll-margin-top:calc(var(--top-h) + 12px); }
-  .ancla-destino { position:absolute; inset-block-start:0; inset-inline-start:0; width:1px; height:1px; pointer-events:none; }
   .directa { position:relative; isolation:isolate; }
   .directa .destinos a::after { content:''; position:absolute; inset:0; z-index:1; }
   .directa .detalle p { position:relative; z-index:2; width:fit-content; }
@@ -242,7 +255,7 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
   @media (hover:hover) {
     .directa:has(a:hover) :is(h3,h4) { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.13em; }
   }
-  article:target, article:has(.ancla-destino:target) { outline:2px solid var(--red); outline-offset:4px; }
+  article:target, article:has([data-obra-destino]:target) { outline:2px solid var(--red); outline-offset:4px; }
   figure { min-width:0; margin:0; overflow:hidden; }
   img { display:block; width:100%; height:100%; object-fit:cover; }
   .cliente,.dato { font-size:.92rem; line-height:1.4; font-weight:570; }
@@ -356,6 +369,11 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
   }
 
   .compact { padding-block:24px; }
+  @media (max-width:640px) {
+    .compact:has(.obras--lead) { padding-top:12px; }
+    .compact:has(.obras--lead) header { margin-bottom:8px; }
+    .compact:has(.obras--lead) header h2 { color:var(--ink-2); font-size:1rem; letter-spacing:0; line-height:1.4; }
+  }
   .compact h2 { font-size:clamp(1.65rem,2.3vw,2.4rem); }
   @container obras (max-width:850px) {
     .principal {grid-column:span 7;}
@@ -371,6 +389,11 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
     .obras--disciplina .galeria { grid-column:auto; }
     .galeria figure { aspect-ratio:2.1; }
     .principal figure {aspect-ratio:2;}
+    .obras--lead .principal.ilustrada { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; padding:14px; }
+    .obras--lead .principal.ilustrada .detalle { display:contents; }
+    .obras--lead .principal.ilustrada .identidad { grid-row:1; }
+    .obras--lead .principal.ilustrada figure { grid-row:2; margin-inline:-14px; }
+    .obras--lead .principal.ilustrada .alcance { margin-top:0; }
     .lateral,.narrada.lateral,.media,.breve {display:grid;grid-template-columns:30% minmax(0,1fr);gap:12px;align-items:start;border-top:1px solid var(--line);padding-top:14px;}
     .lateral figure,.media figure,.breve figure {height:auto;min-height:0;aspect-ratio:1;margin:0;}
     .narrada:is(.lateral,.media,.breve) .detalle { display:contents; }
@@ -382,6 +405,44 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
     .narrada.ilustrada.lateral .identidad { grid-column:1 / -1; }
     .narrada:is(.lateral,.media,.breve) .destinos { margin-top:-6px; }
     .medida b {font-size:2.4rem;}
+  }
+  .indice-destacadas { display:none; }
+  .archivo-destacado { text-decoration:underline; text-underline-offset:4px; }
+  @container obras (max-width:850px) {
+    .indice-destacadas {
+      display:flex;
+      flex-wrap:wrap;
+      gap:1px;
+      margin-bottom:16px;
+      border-block:1px solid var(--line);
+    }
+    .indice-destacadas a {
+      display:flex;
+      flex:1 1 5.5rem;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+      min-height:44px;
+      padding:6px 4px;
+      background:var(--bg-2);
+      font-size:.875rem;
+      font-weight:600;
+    }
+    .indice-destacadas small { display:block; color:var(--ink-2); font-size:.875rem; font-weight:400; line-height:1.25; }
+    .indice-destacadas :global(svg) { flex:none; color:var(--red-text); }
+    .indice-destacadas a:focus-visible { outline-offset:-3px; }
+    .showcase header { margin-bottom:8px; }
+  }
+  @container obras (max-width:380px) {
+    .indice-destacadas a {
+      flex:1 1 0;
+      flex-direction:column;
+      justify-content:flex-start;
+      text-align:center;
+      min-width:0;
+      gap:3px;
+      overflow-wrap:anywhere;
+    }
   }
   .showcase .principal { grid-column:1 / -1; grid-row:auto; }
   .showcase .principal figure { aspect-ratio:2.3; }
@@ -430,6 +491,7 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
     text-decoration:underline;
     text-underline-offset:3px;
   }
+  .por-intervencion .destinos { margin-top:10px; }
   .showcase .principal.directa .destinos { margin-top:12px; }
   .showcase .principal.directa .destinos a {
     justify-content:space-between;
@@ -463,6 +525,15 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
   }
   @container obras (max-width:640px) {
     .showcase .lateral { grid-column:auto; }
+    .showcase .por-intervencion.lateral.ilustrada {
+      display:grid; grid-template-columns:clamp(80px,26vw,145px) minmax(0,1fr);
+      gap:0 13px; padding:12px; align-items:center;
+    }
+    .showcase .por-intervencion.lateral.ilustrada figure { grid-column:1; aspect-ratio:1; }
+    .showcase .por-intervencion.lateral.ilustrada .detalle { display:contents; }
+    .showcase .por-intervencion.lateral.ilustrada .identidad { grid-column:2; min-width:0; }
+    .showcase .por-intervencion.lateral.ilustrada .destinos { grid-column:1/-1; margin-top:10px; padding-top:0; }
+
     .showcase .principal figure { aspect-ratio:3/2; }
   }
 
