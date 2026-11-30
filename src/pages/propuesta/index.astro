@@ -50,6 +50,8 @@ const anios = yearsOfExperience();
     <link rel="preload" as="image" type="image/webp" href={cover.small} media={cover.smallMedia} />
     <link rel="preload" as="image" type="image/webp" href={cover.large} media="(width > 440px)" imagesrcset={cover.srcset} imagesizes="100vw" />
     <style>
+      /* The works section already has padding above its heading. */
+      :global(html:has(#casos.showcase:target)) { scroll-padding-top:max(var(--top-h),var(--um-ops-header-h,0px)); }
       #servicios { padding-block-start:clamp(24px,4vw,var(--s6)); }
       #servicios:focus-visible { outline:none; }
       #servicios:focus-visible :global(#explorador-titulo) { text-decoration:underline; text-decoration-color:var(--red-text); text-underline-offset:6px; }

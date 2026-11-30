@@ -18,7 +18,7 @@ export const GET: APIRoute = async ({ request }) => {
     const identity = archiveIdentity(c);
     const sitio = illustrationSiteFor(c) || '';
     if (sitio) sitios[sitio] = isoSrc(sitio);
-    return { id: c.id, slug: c.slug, cliente: c.client, titulo: identity.title, facts: identity.facts, reviewed: identity.reviewed, documented: identity.documented, sector: c.sector, sectorSlug: c.sectorSlug, servicios: c.serviceCodes.join(' '), anio: c.year || 0, foto: c.image ? thumbOf(c.image).replace(PREFIJO, '') : '', sitio, estado: c.status, busqueda: identity.search };
+    return { id: c.id, slug: c.slug, cliente: c.client, titulo: identity.title, facts: identity.facts?.slice(0, 2), moreFacts: identity.facts && identity.facts.length > 2 ? identity.facts.slice(2) : undefined, reviewed: identity.reviewed, documented: identity.documented, sector: c.sector, sectorSlug: c.sectorSlug, servicios: c.serviceCodes.join(' '), anio: c.year || 0, foto: c.image ? thumbOf(c.image).replace(PREFIJO, '') : '', sitio, estado: c.status, busqueda: identity.search };
   });
   const body = JSON.stringify({ prefijo: PREFIJO, sitios, fichas });
   const etag = '"' + createHash('sha256').update(body).digest('hex') + '"';

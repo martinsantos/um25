@@ -36,6 +36,7 @@
   let selectedPanel = typeof savedSystem === 'string'
     ? document.getElementById(savedSystem)?.closest('[data-system-picker] .systems > details') || null
     : null;
+  const homeSectors = document.getElementById('lugares');
   function syncContact() {
     const fragment = document.getElementById(location.hash.slice(1));
     const query = new URLSearchParams(location.search);
@@ -55,7 +56,11 @@
     const queryPanel = document.querySelector('[data-system-from-query] .systems > details[open]:not([hidden])');
     const panel = activeSelection || queryPanel || (requestedZone === zone?.dataset.zonePanel ? zone : null);
     const archive = fragment?.closest('.obra-archivo')?.querySelector<HTMLAnchorElement>('a[data-archive-enquiry]');
-    const action = archive || panel?.querySelector<HTMLAnchorElement>('a[data-contact-question]');
+    const sectorPanel = fragment?.closest('[data-sector-panel]');
+    const bounds = sectorPanel && homeSectors?.getBoundingClientRect();
+    const sectorEnquiry = bounds && bounds.bottom > 0 && bounds.top < innerHeight
+      ? sectorPanel?.querySelector<HTMLAnchorElement>('a[data-sector-enquiry]') : undefined;
+    const action = archive || sectorEnquiry || panel?.querySelector<HTMLAnchorElement>('a[data-contact-question]');
     for (const { link, base, fromWork } of destinations) {
       // El servidor ya verificó la obra de origen. El panel tiene su propia
       // acción para consultar por la tarea o prestación que se está viendo.
@@ -80,11 +85,13 @@
   }
   if (destinations.length) {
     syncContact();
+    if (homeSectors && 'IntersectionObserver' in window) new IntersectionObserver(syncContact).observe(homeSectors);
     window.addEventListener('hashchange', syncContact);
     window.addEventListener('pageshow', syncContact);
     window.addEventListener('umsa:zone-selected', syncContact);
     window.addEventListener('umsa:system-selected', syncContact);
     window.addEventListener('umsa:home-service-selected', syncContact);
+    window.addEventListener('umsa:home-sector-selected', syncContact);
     window.addEventListener('pagehide', () => {
       const state = { ...history.state };
       const id = selectedPanel?.matches('details[open]:not([hidden])')

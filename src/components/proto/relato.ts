@@ -97,6 +97,7 @@ const tituloDe = (r: Registro) => {
 };
 /** Nombres de cliente tal como se presentan (el registro trae etiquetas de evento o caja irregular). */
 const CLIENTE_PRESENTADO: Record<string, string> = {
+  EMEPA: 'EMEPA',
   'COPA AMERICA 2012. Estadio Malvinas Argentinas': 'Estadio Malvinas Argentinas',
   'Cancillería de la República Argentina. Cumbre Mercosur 2017': 'Cancillería de la República Argentina',
   'Suprema Corte de Justicia. Poder Judicial Mendoza': 'Suprema Corte de Justicia de Mendoza',

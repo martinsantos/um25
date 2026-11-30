@@ -10,8 +10,8 @@ import { publicStructuredData } from '../../utils/publicStructuredData';
 import { trimAtWordBoundary } from '../../utils/seoMetaPolicy';
 import { publicDespiecePath } from '../../lib/despieceRoutes';
 import { srcsetDe, variantes } from './isoData';
-interface Props { title: string; description?: string; image?: string; lang?: string; precargar?: boolean; imageSizes?: string; canonicalPath?: string; noindex?: boolean }
-const { title, description: rawDescription = '', image = '/images/editorial/umsa-home-operations.webp', lang = 'es', precargar = false, imageSizes = '100vw', canonicalPath, noindex = false } = Astro.props;
+interface Props { title: string; description?: string; shareTitle?: string; image?: string; imageAlt?: string; lang?: string; precargar?: boolean; imageSizes?: string; canonicalPath?: string; noindex?: boolean }
+const { title, shareTitle = title, imageAlt, description: rawDescription = '', image = '/images/editorial/umsa-home-operations.webp', lang = 'es', precargar = false, imageSizes = '100vw', canonicalPath, noindex = false } = Astro.props;
 const description = trimAtWordBoundary(rawDescription, 160);
 const avif = /^\/cine\/media\/cine-.+-poster\.jpg$/.test(image) ? image.replace(/\.jpg$/, '.avif') : '';
 const avifSet = variantes(image).avif;
@@ -44,9 +44,10 @@ const structuredData = publicStructuredData(canonicalPath || publicPath, title, 
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="ULTIMA MILLA" />
 <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'es_AR'} />
-<meta property="og:title" content={title} />
+<meta property="og:title" content={shareTitle} />
 {description && <meta property="og:description" content={description} />}
-<meta property="og:image" content={abs(image)} />
+{image && <meta property="og:image" content={abs(image)} />}
+{image && imageAlt && <meta property="og:image:alt" content={imageAlt} />}
 <meta property="og:url" content={canonical} />
 <meta name="twitter:card" content="summary_large_image" />
 {precargar && <link rel="preload" as="image"

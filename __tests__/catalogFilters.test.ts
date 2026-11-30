@@ -1,5 +1,5 @@
 import { archiveIdentity } from '../src/components/proto/casePresentation';
-import { caseContextQuery, catalogClientRecovery, catalogHref, catalogMatcher, catalogNavigationHref, catalogRecoveryOptions, catalogState, matchesCatalog, orderCatalog } from '../src/components/proto/catalogFilters';
+import { catalogCardFacts, caseContextQuery, catalogClientRecovery, catalogHref, catalogMatcher, catalogNavigationHref, catalogRecoveryOptions, catalogState, matchesCatalog, orderCatalog } from '../src/components/proto/catalogFilters';
 import { catalogContext } from '../src/components/proto/catalogContext';
 import { clientsForStories } from '../src/components/proto/clientDirectory';
 
@@ -59,6 +59,15 @@ test('sector and service highlights put documented work before generic records',
   expect(orderCatalog(source, 'recent', true)).toEqual([featured, documented, generic]);
   expect(orderCatalog(source, 'recent')).toEqual(source);
   expect(orderCatalog(source, 'year-desc', true)).toEqual(source);
+});
+
+test('a title that names the equipment comes first unless the visitor chooses an order', () => {
+  const incidental = { ...airport, reviewed: true, title: 'Sala técnica', year: '2024' };
+  const direct = { ...government, title: 'Instalación de UPS', year: '2021' };
+  const source = [incidental, direct];
+  expect(orderCatalog(source, 'recent', true, 'UPS')).toEqual([direct, incidental]);
+  expect(orderCatalog(source, 'year-desc', true, 'UPS')).toEqual(source);
+  expect(matchesCatalog({ ...airport, search: 'Mantenimiento de backups' }, { q: 'UPS' })).toBe(false);
 });
 
 test('production client links survive editorial accents and legal-suffix punctuation', () => {
@@ -273,4 +282,35 @@ test('rejects works origins without a corresponding public service or sector rou
   for (const catalogo of ['obras-sector:103:sin-clasificar', 'obras-sector:999:salud', 'obras-sector:103:software', 'obras-servicio:103:salud:extra']) {
     expect(catalogHref({ catalogo })).toBe('/antecedentes');
   }
+});
+
+describe('corregir el nombre de un cliente sin perder el alcance', () => {
+  const item = { ...airport, client: 'Headcomm S.A.', search: 'Headcomm S.A. · fibra óptica', href: '/antecedentes/3099' };
+  const state = { service: '101', orden: 'year-desc', catalogo: 'servicios:101' };
+  test.each(['Haedcomm', 'Hedcomm', 'Heaadcomm', 'Headcomx'])('sugiere la grafía registrada para %s', q => {
+    const option = catalogRecoveryOptions([item], { ...state, q: 'fibra ' + q })[0];
+    expect(option).toEqual({ href: '/antecedentes?service=101&q=fibra+Headcomm&orden=year-desc&catalogo=servicios%3A101#obras-filtradas', label: 'Buscar «fibra Headcomm» · 1 obra' });
+  });
+  test('descarta opciones ambiguas, no identificadas o que no tienen resultados dentro de los filtros', () => {
+    const other = { ...item, client: 'Healcomm', search: 'Healcomm fibra' };
+    expect(catalogRecoveryOptions([item, other], { q: 'Heaxcomm' })).toEqual([]);
+    expect(catalogRecoveryOptions([{ ...item, client: 'Cliente Confidencial', search: 'Cliente Confidencial' }], { q: 'Confidenical' })).toEqual([]);
+    expect(catalogRecoveryOptions([item], { q: 'HaedcommUPS42' })).toEqual([]);
+    expect(catalogRecoveryOptions([item], { q: 'Haedcomm sirenas' })).toEqual([]);
+    expect(catalogRecoveryOptions([item], { q: 'Haedcomm', sector: 'bodegas' }).some(o => o.label.startsWith('Buscar «'))).toBe(false);
+  });
+});
+
+test('ranks only documented figures, with the editorial order as the fallback', () => {
+  const facts = [
+    { value: '16', label: 'puestos de datos Cat. 6' },
+    { value: '6', label: 'puestos estándar' },
+    { value: '12 hilos', label: 'de fibra monomodo entre racks' },
+    { value: '12U', label: 'rack mural' },
+  ];
+  expect(catalogCardFacts(facts, 'fibra Headcomm')).toEqual([facts[2], facts[0]]);
+  expect(catalogCardFacts(facts, '12U')).toEqual([facts[3], facts[0]]);
+  expect(catalogCardFacts(facts, 'UM-3099')).toEqual(facts.slice(0, 2));
+  expect(catalogCardFacts(facts, 'entre los')).toEqual(facts.slice(0, 2));
+  expect(catalogCardFacts(undefined, 'UPS')).toBeUndefined();
 });

@@ -1,4 +1,5 @@
 import { caseLinkReference } from '../../lib/despieceRoutes';
+import { isNamedClient } from './catalogEditorial';
 import { catalogArchiveOrigin } from '../../data/navigation';
 
 /** Shared filtering for the rendered catalog and its existing public URLs. */
@@ -131,6 +132,23 @@ export const equipmentSingular: ReadonlyMap<string, string> = new Map([
   ['racks', 'rack'], ['routers', 'router'], ['switches', 'switch'],
 ]);
 
+type CaseFact = { value: string; label: string };
+
+/** Keep the editorial order on ties and only promote documented figures. */
+export function catalogCardFacts(facts: CaseFact[] | undefined, query = '') {
+  if (!facts?.length || !query.trim()) return facts?.slice(0, 2);
+  const terms = new Set(searchText(query).split(' ').filter(term =>
+    /\d/.test(term) || ['ip', 'ap', 'fo'].includes(term) ||
+    (term.length > 2 && !['las', 'los', 'del', 'con', 'por', 'para', 'una', 'entre'].includes(term))
+  ));
+  return facts.map(fact => {
+    const words = new Set(searchText(fact.value + ' ' + fact.label).split(' '));
+    let score = 0;
+    for (const term of terms) if (words.has(term) || words.has(equipmentSingular.get(term) ?? term)) score++;
+    return { fact, score };
+  }).sort((a, b) => b.score - a.score).slice(0, 2).map(entry => entry.fact);
+}
+
 function compileSearch(query: string): (item: CatalogItem) => boolean {
   const reference = catalogReferenceId(query);
   if (reference !== undefined) return item => item.id === reference;
@@ -143,6 +161,7 @@ function compileSearch(query: string): (item: CatalogItem) => boolean {
       if (term.startsWith('um-')) return item.id === Number(term.slice(3));
       if (term === 'sa') return /\bsa\b/.test(haystack);
       if (term === 'srl') return /\bsrl\b/.test(haystack);
+      if (term === 'ups') return haystack.includes(' ups');
       return haystack.includes(term) || (singular !== undefined && haystack.includes(' ' + singular + ' '));
     });
   };
@@ -224,6 +243,47 @@ function closestFilterRelaxations(items: readonly CatalogItem[], state: CatalogS
   });
 }
 
+// Compare one insertion, deletion, replacement or adjacent transposition.
+function oneLetterApart(left: string, right: string) {
+  if (Math.abs(left.length - right.length) > 1 || left === right) return false;
+  let i = 0;
+  while (i < left.length && left[i] === right[i]) i++;
+  if (left.length < right.length) return left.slice(i) === right.slice(i + 1);
+  if (left.length > right.length) return left.slice(i + 1) === right.slice(i);
+  return left.slice(i + 1) === right.slice(i + 1) ||
+    (left[i] === right[i + 1] && left[i + 1] === right[i] && left.slice(i + 2) === right.slice(i + 2));
+}
+
+function clientSpellingOption(items: readonly CatalogItem[], state: CatalogState) {
+  const query = state.q || '';
+  if (query.length > 140) return;
+  const words = [...query.matchAll(/[\p{L}\p{N}]+/gu)].filter(([word]) => /^\p{L}{5,}$/u.test(word));
+  if (!words.length) return;
+  const inScope = catalogMatcher({ ...state, q: '' });
+  const scoped = items.filter(item => inScope(item));
+  const names = new Set(scoped.map(item => item.client));
+  const vocabulary = new Map<string, string>();
+  for (const name of names) {
+    if (!isNamedClient(name)) continue;
+    for (const word of name.match(/\p{L}{4,}/gu) || []) vocabulary.set(normalizeSearch(word), word);
+  }
+  let option;
+  for (const { 0: original, index } of words) {
+    const token = normalizeSearch(original);
+    if (vocabulary.has(token)) continue;
+    for (const [key, word] of vocabulary) {
+      if (!oneLetterApart(token, key)) continue;
+      const q = query.slice(0, index) + word + query.slice(index + original.length);
+      const match = catalogMatcher({ q });
+      const count = scoped.filter(item => match(item)).length;
+      if (!count) continue;
+      if (option) return; // Several viable spellings: leave the choice to the search field.
+      option = { href: catalogResultsHref({ ...state, q }), label: `Buscar «${q}» · ${count} ${count === 1 ? 'obra' : 'obras'}` };
+    }
+  }
+  return option;
+}
+
 /** Offer distinct ways to widen an empty selection while retaining the other filters. */
 export function catalogRecoveryOptions(
   items: readonly (CatalogItem & { href: string })[],
@@ -235,6 +295,11 @@ export function catalogRecoveryOptions(
   if (reference) {
     const project = items.find(item => item.id === Number(reference[1]));
     if (project) options.push({ href: project.href, label: `Abrir la ficha UM-${project.id}` });
+  }
+
+  if (!reference && state.q) {
+    const spelling = clientSpellingOption(items, state);
+    if (spelling) options.push(spelling);
   }
 
   const active = (Object.keys(recoveryFacets) as RecoveryFacet[]).filter(key => state[key]);
@@ -272,7 +337,7 @@ export function catalogRecoveryOptions(
     if (client) options.push({ ...client, href: client.href + '#obras-filtradas' });
   }
   if (options.length < 3 && state.q && !nearest.some(({ removed }) => !removed.includes('q'))) {
-    const retained = { q: state.q, orden: state.orden };
+    const retained = { q: state.q, orden: state.orden, catalogo: state.catalogo };
     const match = catalogMatcher(retained);
     const count = items.filter(item => match(item)).length;
     if (count) options.push({
@@ -283,15 +348,26 @@ export function catalogRecoveryOptions(
   return options;
 }
 
-export function orderCatalog<T extends Pick<CatalogItem, 'year' | 'client' | 'reviewed' | 'documented'>>(items: T[], mode: string, scoped = false): T[] {
+export function orderCatalog<T extends Pick<CatalogItem, 'year' | 'client' | 'reviewed' | 'documented'> & { title?: string }>(items: T[], mode: string, scoped = false, query = ''): T[] {
   const sorted = [...items];
   switch (mode) {
     case 'client': return sorted.sort((a, b) => a.client.localeCompare(b.client, 'es'));
     case 'year-asc': return sorted.sort((a, b) => Number(a.year) - Number(b.year));
     case 'year-desc': return sorted.sort((a, b) => Number(b.year) - Number(a.year));
-    default: return scoped ? sorted.sort((a, b) =>
-      Number(Boolean(b.reviewed)) - Number(Boolean(a.reviewed)) ||
-      Number(Boolean(b.documented)) - Number(Boolean(a.documented))
-    ) : sorted;
   }
+  if (scoped) sorted.sort((a, b) =>
+    Number(Boolean(b.reviewed)) - Number(Boolean(a.reviewed)) ||
+    Number(Boolean(b.documented)) - Number(Boolean(a.documented))
+  );
+  const text = searchText(query);
+  if (!text || catalogReferenceId(query) !== undefined) return sorted;
+  const terms = text.split(' ').map(term => ({ term, singular: equipmentSingular.get(term) }));
+  const mentioned: T[] = [];
+  const remaining: T[] = [];
+  for (const item of sorted) {
+    const words = new Set(searchText(item.title || '').split(' '));
+    const inTitle = terms.every(({ term, singular }) => words.has(term) || (singular && words.has(singular)));
+    (inTitle ? mentioned : remaining).push(item);
+  }
+  return [...mentioned, ...remaining];
 }

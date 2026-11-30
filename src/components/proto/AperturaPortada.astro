@@ -29,7 +29,10 @@ const referentes = homeReferenceKeys.flatMap(key => {
       <p class="origen">{BUSINESS_ADDRESS.addressRegion}, Argentina <span aria-hidden="true">/</span> Desde {FOUNDING_DATE.slice(0, 4)}</p>
       <h1 id="portada-titulo">Infraestructura IT, de la obra a la operación<span class="dot">.</span></h1>
       <p class="intro">Integramos redes, seguridad, comunicaciones, software y energía para empresas y organismos públicos.</p>
-      <a class="btn" id="consulta-principal" href={contactLink(Astro.url.pathname, '/contacto?intent=relevamiento')}>Pedir un relevamiento</a>
+      <div class="consultas">
+        <a class="btn" id="consulta-principal" href={contactLink(Astro.url.pathname, '/contacto?intent=relevamiento')}>Pedir un relevamiento</a>
+        <a class="cotizar" id="cotizar-proyecto" aria-label="Cotizar un proyecto" href={contactLink(Astro.url.pathname, '/contacto?intent=presupuesto&desde=inicio-cotizacion')}>Cotizar <ArrowRight size={15} aria-hidden="true" /></a>
+      </div>
       <nav class="rutas-portada" aria-label="Explorar ULTIMA MILLA">
         <a href={obrasHref}>Obras {obrasHref.startsWith("#") ? <ArrowDown size={15} aria-hidden="true" /> : <ArrowRight size={15} aria-hidden="true" />}</a>
         <a href="#servicios">Servicios <ArrowDown size={15} aria-hidden="true" /></a>
@@ -62,6 +65,9 @@ const referentes = homeReferenceKeys.flatMap(key => {
   .origen span { color: #c9cacc; }
   h1 { max-width: 16ch; text-wrap: balance; font-size: clamp(2.7rem, 4.8vw, 5.1rem); line-height: 1.02; letter-spacing: -.055em; }
   .intro { max-width: 39ch; font-size: clamp(1.05rem, 1.35vw, 1.25rem); line-height: 1.45; color: #edf0ef; }
+  .consultas { display:flex; flex-wrap:wrap; align-items:center; gap:0 clamp(12px,2vw,24px); }
+  .cotizar { display:inline-flex; align-items:center; gap:5px; min-height:44px; font-weight:600; text-decoration:underline; text-underline-offset:4px; }
+  .cotizar:hover { text-decoration-thickness:2px; }
   .rutas-portada { display:flex; flex-wrap:wrap; column-gap:clamp(12px,2vw,32px); border-top:1px solid #ffffff50; }
   .rutas-portada a { display:inline-flex; align-items:center; gap:4px; min-height:44px; font-size:1rem; font-weight:600; white-space:nowrap; }
   .rutas-portada a:hover { text-decoration:underline; text-underline-offset:4px; }
@@ -100,6 +106,8 @@ const referentes = homeReferenceKeys.flatMap(key => {
   }
   @media (max-width: 359px) {
     header { gap:9px; }
+    .consultas { column-gap:10px; font-size:.9375rem; }
+    .consultas .btn { padding-inline:12px; }
     .rutas-portada a { column-gap:3px; }
     .rutas-portada svg { width:12px; }
   }
