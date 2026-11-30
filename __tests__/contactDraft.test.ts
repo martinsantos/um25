@@ -1,4 +1,4 @@
-import { installContactDraft } from '../src/lib/contactDraft';
+import { contactDraftContext, installContactDraft } from '../src/lib/contactDraft';
 
 function openForm(path: string) {
   window.history.replaceState(null, '', path);
@@ -56,4 +56,58 @@ test('an expired enquiry is discarded on return', () => {
   same.resume();
   expect(same.message.value).toBe('');
   expect(sessionStorage.length).toBe(0);
+});
+
+test('switching between two enquiries preserves and consumes each draft independently', () => {
+  for (const [code, text] of [['101', 'Red en dos sedes'], ['108', 'Autonomía para dos racks']]) {
+    const enquiry = openForm('/contacto?sistema=' + code);
+    enquiry.message.value = text;
+    enquiry.leave();
+  }
+
+  const first = openForm('/contacto?sistema=101');
+  first.resume();
+  expect(first.message.value).toBe('Red en dos sedes');
+  first.message.value = '';
+  first.leave();
+
+  const second = openForm('/contacto?sistema=108');
+  second.resume();
+  expect(second.message.value).toBe('Autonomía para dos racks');
+  expect(sessionStorage.length).toBe(0);
+});
+
+test('a draft saved by the previous version survives starting another enquiry', () => {
+  const context = contactDraftContext('http://localhost/contacto?sistema=101', '', 'Consulta');
+  sessionStorage.setItem('umsa-contact-draft-v1', JSON.stringify({
+    context, until: Date.now() + 60_000, optionalOpen: false, changes: { message: 'Red de datos' },
+  }));
+  const next = openForm('/contacto?sistema=103');
+  next.message.value = 'Telefonía entre sedes';
+  next.leave();
+  const same = openForm('/contacto?sistema=101');
+  same.resume();
+  expect(same.message.value).toBe('Red de datos');
+});
+
+test('saving a second enquiry does not extend the life of the first', () => {
+  const start = Date.now();
+  const clock = jest.spyOn(Date, 'now').mockReturnValue(start);
+  const first = openForm('/contacto?sistema=101');
+  first.message.value = 'Red de datos';
+  first.leave();
+  clock.mockReturnValue(start + 20 * 60_000);
+  const next = openForm('/contacto?sistema=103');
+  next.message.value = 'Telefonía';
+  next.leave();
+
+  clock.mockReturnValue(start + 31 * 60_000);
+  const expired = openForm('/contacto?sistema=101');
+  expired.resume();
+  expect(expired.message.value).toBe('');
+  const active = openForm('/contacto?sistema=103');
+  active.resume();
+  expect(active.message.value).toBe('Telefonía');
+  expect(sessionStorage.length).toBe(0);
+  clock.mockRestore();
 });

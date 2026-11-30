@@ -31,6 +31,7 @@ export function sectorDirectory(stories: Story[]) {
       : systemLink;
     return {
       task: sector.slug === 'mineria' && task ? { title: task, href: miningRadioHref(true) } : undefined,
+      serviceCode: service,
       slug: sector.slug,
       name: sector.name,
       reference: reference && directoryReference(reference),

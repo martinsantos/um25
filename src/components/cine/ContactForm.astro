@@ -12,7 +12,7 @@ import { casoDeConsulta } from '../proto/relato';
 import { anioObraArchivo, tituloObraArchivo } from '../proto/titulosArchivo';
 import { archiveScopeFor } from '../proto/alcancesArchivo';
 import ContactScope from '../proto/ContactScope.astro';
-import { provisionQuery, provisionSearchOrigin } from '../proto/provisionSearch';
+import { namedService, provisionQuery, provisionSearchOrigin, provisionRequest } from '../proto/provisionSearch';
 import ContactOffice from '../proto/ContactOffice.astro';
 import { isNamedClient } from '../proto/catalogEditorial';
 import { pageCaseCandidates } from '../proto/caseSelection';
@@ -26,7 +26,7 @@ import { caseJourney, contactDetailReturn, contactPanelReturn } from '../../lib/
 import { budgetFields, budgetSelections } from '../../data/budgetBrief';
 import { getGeoCommercialHub } from '../../data/geoCommercialHubs';
 import { datasheetSource } from '../../utils/datasheets';
-import { englishServiceOverviewHref, homeServiceHref } from '../../data/navigation';
+import { englishServiceOverviewHref, homeServiceHref, NAV_SECTORS } from '../../data/navigation';
 interface Props { lang?: 'es' | 'en'; withOffice?: boolean }
 const { lang = 'es', withOffice = false } = Astro.props;
 
@@ -43,14 +43,17 @@ const params = contextualParams(incoming, from);
 const budget = budgetSelections(params, lang);
 const catalogSearch = lang === 'es' && from === '/servicios' && params.get('desde') === 'buscador-servicios'
   ? provisionQuery(params) : '';
+const catalogRequest = provisionRequest(catalogSearch);
+const serviceFromSearch = namedService(catalogRequest?.subject ?? catalogSearch);
 const commercialHub = lang === 'es' ? getGeoCommercialHub(from.slice(1)) : undefined;
 const isBudgetHub = commercialHub?.slug === 'presupuesto-servicios-it-empresas';
 const cctvDiagnosis = lang === 'es' && from === '/cctvai';
 const context = journeyContext(params, lang);
 const intent = params.get('intent') || (isBudgetHub || budget.length ? 'presupuesto' : commercialHub || cctvDiagnosis ? 'relevamiento' : '');
-if (catalogSearch) budget.push({ label: 'Tu búsqueda en Servicios', value: catalogSearch });
+if (catalogSearch) budget.push({ label: catalogRequest ? 'Tu pedido de cotización' : 'Tu búsqueda en Servicios', value: catalogSearch });
 const dossier = intent === 'documentacion';
 const assessment = intent === 'relevamiento';
+const homeQuote = lang === 'es' && from === '/' && intent === 'presupuesto' && params.get('desde') === 'inicio-cotizacion';
 const sourceTitle = from ? incoming.get('tituloOrigen')?.trim().slice(0, 160) : '';
 const sourceAction = from ? incoming.get('accion')?.trim().slice(0, 100) : '';
 const college = from === '/software/gestion-de-comunidades-profesionales';
@@ -93,9 +96,12 @@ const workJourney = linkedWork
 const selectedResult = params.get('desde') === 'prestacion' && from === '/servicios/' + params.get('sistema')
   ? params : workJourney?.contact.get('desde') === 'servicio' ? workJourney.contact : undefined;
 const resultOrigin = selectedResult && provisionSearchOrigin(selectedResult);
-if (lang === 'es' && resultOrigin && resultOrigin.grupoBusqueda === selectedResult?.get('grupo')) {
-  budget.push({ label: 'Tu búsqueda en Servicios', value: resultOrigin.equipo });
+const matchingSearch = lang === 'es' && resultOrigin?.grupoBusqueda === selectedResult?.get('grupo') ? resultOrigin : undefined;
+if (matchingSearch) {
+  budget.push({ label: 'Tu búsqueda en Servicios', value: matchingSearch.equipo });
 }
+const directorySearch = workJourney?.contact.get('desde') === 'directorio' ? provisionQuery(workJourney.contact) : '';
+if (directorySearch) budget.push({ label: 'Tu búsqueda en Servicios', value: directorySearch });
 const carriedSelection = lang === 'es' && work ? carriedCatalogCaseJourney(work, incoming, stories) : undefined;
 const resultsJourney = linkedWork ? carriedSelection : undefined;
 const returnToResults = carriedSelection?.directory || carriedSelection || relatedJourney?.archive;
@@ -113,6 +119,8 @@ const sheetOrigin = sheetCode ? datasheetSource(params, sheetCode) : undefined;
 const sheetQuery = sheetOrigin?.query.toString() || '';
 if (sheetOrigin?.zoneLabel) budget.push({ label: t('Zona de la bodega', 'Winery area'), value: sheetOrigin.zoneLabel });
 const requestedService = params.get('sistema') || '';
+const homeSector = from === '/' && params.get('desde') === 'inicio-sectores'
+  ? NAV_SECTORS.find(sector => sector.slug === params.get('sector')) : undefined;
 const fromHomeService = from === '/' && params.get('desde') === 'inicio-servicios' && /^10[1-8]$/.test(requestedService);
 const fromEnglishService = lang === 'en' && from === '/en/services' && /^10[1-8]$/.test(requestedService);
 const fromInlineSheet = dossier && params.get('desde') === 'fichas-portada'
@@ -136,13 +144,16 @@ const returnHref = panelReturn?.href || returnToWork || (catalogSearch
   : sheetCode ? from + (sheetQuery ? '?' + sheetQuery : '')
   : fromInlineSheet ? from + '?ficha=' + requestedService + '#documentacion-de-obra'
   : documentationReturn ? '/documentacion#dossier'
+  : homeSector ? '/#consulta-sector-' + homeSector.slug
   : fromHomeService ? homeServiceHref(requestedService)
   : fromEnglishService ? englishServiceOverviewHref(requestedService)
+  : homeQuote ? '/#cotizar-proyecto'
   : assessmentReturn ? from + '#consulta-principal' : commercialReturn || detailReturn?.href);
 const returnLabel = panelReturn?.label || (returnToWork ? t('Volver a la obra', 'Return to the project')
   : catalogSearch ? 'Volver a mi búsqueda'
   : sheetCode || fromInlineSheet ? t('Volver a la ficha técnica', 'Return to the technical sheet')
   : documentationReturn ? t('Volver a Documentación técnica', 'Return to technical documentation')
+  : homeSector ? 'Volver a ' + homeSector.name + ' en Inicio'
   : fromHomeService ? t('Volver a Servicios de Inicio', 'Return to services on the home page')
   : fromEnglishService ? 'Back to this service'
   : commercialHub ? (briefParams.size ? 'Editar el alcance de la cotización' : 'Volver a la página de origen')
@@ -156,6 +167,7 @@ const subject = sampleDossier ? [dossierSubject, project].join(' · ')
   : college ? 'Software para colegios profesionales'
   : sheetCode || fromInlineSheet ? [t('Consulta sobre la ficha técnica', 'Technical sheet enquiry'), context?.subject].filter(Boolean).join(' · ')
   : dossier ? dossierSubject
+  : homeQuote ? 'Solicitud de cotización'
   : commercialHub ? commercialHub.h1
   : cctvDiagnosis ? 'Diagnóstico de UMSA CCTV AI'
   : assessment ? [assessmentTitle, context?.subject].filter(Boolean).join(' · ')
@@ -176,11 +188,13 @@ const showScope = Boolean(subject && lang === 'es' && !dossier && !college);
 const workScope = showScope && work && context && budget.length === 1 ? budget[0] : undefined;
 const workQuestion = group && project === 'UM-3104'
   ? t('¿Qué accesos necesitás controlar y en qué sitio?', 'Which entrances do you need to control and where?')
-  : (lang === 'es' ? group?.question : undefined) || serviceQuestion
-    || (work && !context && lang === 'es' ? publicCaseFor(work)?.enquiryQuestion : undefined);
+  : (work && !context && lang === 'es' ? publicCaseFor(work)?.enquiryQuestion : undefined)
+    || (lang === 'es' ? group?.question : undefined) || serviceQuestion;
 const zoneQuestion = lang === 'es' && work ? wineryZoneForCase(work.id, params.get('zona'))?.question : undefined;
 const taskQuestion = workJourney?.contact.get('desde') === 'sector' ? context?.question : undefined;
 const question = zoneQuestion || taskQuestion || workQuestion || context?.question;
+const tender = catalogRequest?.tender || (matchingSearch && provisionRequest(matchingSearch.equipo)?.tender)
+  || (isBudgetHub && params.get('budgetScope') === 'licitacion');
 const messageQuestion = archivo
   ? archiveQuestion || t('¿Qué necesitás resolver y dónde se haría el trabajo?', 'What do you need to address, and where would the work take place?')
   : sheetCode || fromInlineSheet
@@ -189,6 +203,10 @@ const messageQuestion = archivo
   ? t('¿Para qué necesitás el dossier?', 'What do you need the dossier for?')
   : dossier && !project && !college
   ? t('¿Para qué proyecto o licitación necesitás el dossier?', 'Which project or tender needs the dossier?')
+  : tender ? '¿Qué ítem del pliego querés cotizar y para cuándo necesitás la propuesta?'
+  : homeQuote ? '¿Qué necesitás cotizar y cuándo querés recibir la propuesta?'
+  : catalogRequest ? '¿Dónde se haría el trabajo y para cuándo necesitás el presupuesto?'
+  : serviceFromSearch ? serviceJourney[serviceFromSearch.code]?.question
   : catalogSearch ? '¿Dónde se haría el trabajo y qué resultado buscás?'
   : cctvDiagnosis ? '¿En qué sitio están las cámaras y qué eventos necesitás detectar?'
   : question || commercialHub?.contactQuestion || (project
@@ -210,7 +228,7 @@ const topics = [
 ];
 const services = ['Redes', 'Seguridad electrónica', 'Telecomunicaciones', 'Software a medida', 'Soporte 24/7', 'Consultoría IT', 'Detección de incendios', 'Eléctricos IT']
   .map((name, index) => shellServiceCopy(lang, String(101 + index), name, '').name);
-const code = params.get('sistema') || '';
+const code = params.get('sistema') || serviceFromSearch?.code || '';
 const selectedServices = new Set(params.getAll('servicio').map(value => value.toLowerCase()));
 for (const serviceCode of new Set([code, ...(work?.serviceCodes || archivo?.servicios || [])])) {
   if (/^10[1-8]$/.test(serviceCode)) selectedServices.add(services[Number(serviceCode) - 101]!.toLowerCase());
@@ -224,7 +242,7 @@ const defaultMessageHint = sampleDossier
 const initialMessageHint = topics.find(topic => topic.id === initialTopic)?.hint || defaultMessageHint;
 const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'), t('Hoy: hay una falla en curso', 'Today: an incident is in progress'), t('Tengo fecha de pliego', 'I have a tender deadline')];
 ---
-<div class="ctf" id={withOffice ? 'formulario' : undefined} data-ctf data-lang={lang} data-archivo={archivo ? archivo.id : undefined} data-subject={subject} data-college={college ? (draft ? 'quiz' : 'form') : undefined} data-origin-path={originPath} data-origin-title={(referenceHref ? subject : sourceTitle) || subject || originPath} data-origin-label={sourceAction} data-origin-intent={assessment ? assessmentTitle : intent?.slice(0, 80)}>
+<div class="ctf" id={withOffice ? 'formulario' : undefined} data-ctf data-lang={lang} data-archivo={archivo ? archivo.id : undefined} data-subject={subject} data-college={college ? (draft ? 'quiz' : 'form') : undefined} data-origin-path={originPath} data-origin-title={(referenceHref || homeSector ? subject : sourceTitle) || subject || originPath} data-origin-label={sourceAction} data-origin-intent={assessment ? assessmentTitle : intent?.slice(0, 80)}>
   <noscript>
     <style is:inline>[data-ctf] .ctf__form { display:none; }</style>
     {subject && <h2 class="ctf__subject">{subject}</h2>}
@@ -340,7 +358,7 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
       <textarea data-ctf-copy-text hidden readonly rows="4" aria-label={t('Texto de la consulta', 'Enquiry text')}></textarea>
     </div>
     <div class="ctf__submit">
-      <button type="submit" class="ctf__btn" data-retry={t('Reintentar envío', 'Try sending again')}>
+      <button type="submit" disabled class="ctf__btn" data-retry={t('Reintentar envío', 'Try sending again')}>
         <span data-ctf-submit-label>{t('Enviar consulta', 'Send enquiry')}</span><span class="ctf__arrow" aria-hidden="true">→</span>
       </button>
       <p data-ctf-status role="status">{t('Te respondemos por email en el día hábil.', 'We reply by email during business hours.')}</p>
@@ -679,6 +697,9 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
       if (rejectedField) focusField(field(rejectedField)!);
       else if (!errorBox.hidden) errorBox.focus();
     });
+
+    // Enviar recién cuando el formulario pueda adjuntar el contexto de origen.
+    submit.disabled = false;
 
     root.querySelector('[data-ctf-again]')?.addEventListener('click', () => {
       done.hidden = true;

@@ -1,7 +1,7 @@
 // Fuente única de los frentes de servicio y sectores para navegación comercial
 // (mega-menú desktop, barra de pestañas mobile y home). Los textos replican la
 // home de producción; los conteos de casos salen del catálogo verificado.
-import { SECTOR_ROWS } from './sectorDirectoryRows';
+import { isSectorSpecialty, SECTOR_ROWS } from './sectorDirectoryRows';
 
 export interface NavService {
   code: string;
@@ -81,7 +81,7 @@ export const NAV_SECTORS: NavSector[] = SECTOR_ROWS.map((s) => ({
   slug: s.slug,
   name: s.name,
   text: s.text,
-  href: ['software', 'seguridad-electronica'].includes(s.slug) ? `/${s.slug}` : `/sectores/${s.slug}`,
+  href: isSectorSpecialty(s.slug) ? `/${s.slug}` : `/sectores/${s.slug}`,
 }));
 
 function navigationPath(path: string) {
@@ -147,6 +147,15 @@ export function worksArchiveEntry(side: 'servicio' | 'sector', code: string, slu
 
 /** Resolve an archive origin against the public navigation entries. */
 export function catalogArchiveOrigin(value?: string | null) {
+  if (value?.startsWith('buscador-servicios:')) {
+    const query = value.slice('buscador-servicios:'.length).trim();
+    if (!query || query.length > 80) return;
+    return {
+      key: 'buscador-servicios:' + query,
+      href: '/servicios?' + new URLSearchParams({ equipo: query }) + '#buscar-prestacion',
+      label: 'Volver a mi búsqueda en Servicios',
+    };
+  }
   const [kind, key, slug, ...extra] = (value || '').split(':');
   if (!key || extra.length) return;
   if (kind === 'obras-servicio' || kind === 'obras-sector') {

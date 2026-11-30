@@ -213,8 +213,10 @@ const seoTitle = caseSeo.title.includes(ref)
   <head>
     <Head
       title={seoTitle}
+      shareTitle={pageTitle}
       description={caseSeo.description}
       image={c.image}
+      imageAlt={photoAlt}
     />
     {photo && <link rel="preload" as="image" href={c.image}
       imagesrcset={imageSrcset} imagesizes={imageSrcset ? imageSizes : undefined} fetchpriority="high" />}

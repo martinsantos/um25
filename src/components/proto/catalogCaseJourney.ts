@@ -12,7 +12,7 @@ export function catalogCaseJourney(story: Story, params: URLSearchParams, storie
 
   const match = catalogMatcher(filters);
   const results = orderCatalog(stories.map(archiveRecord).filter(record => match(record)),
-    filters.orden, Boolean(filters.sector || filters.service));
+    filters.orden, Boolean(filters.sector || filters.service), filters.q);
   const index = results.findIndex(record => record.story.id === story.id);
   if (index === -1) return;
 

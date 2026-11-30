@@ -15,7 +15,7 @@ const photo = variantes(c.image);
     <b>{archiveTitle || publicCaseTitle(c)}</b>
     <span class="t">{c.client}</span>
     <span class="small">{facts?.length ? <span class="case-scope">{facts.map(fact => <span><strong>{fact.value}</strong> {fact.label}</span>)}</span> : null}{[archiveTitle ? `UM-${c.id}` : '', showSector ? c.sector : '', c.year || ''].filter(Boolean).join(' · ')}</span>
-    {archiveTitle && <span class="case-action" aria-hidden="true">Ver ficha <ArrowUpRight size={16} /></span>}
+    {archiveTitle && <span class="case-action" aria-hidden="true"><span>Ver ficha</span> <ArrowUpRight size={16} /></span>}
   </a>
 </li>
 

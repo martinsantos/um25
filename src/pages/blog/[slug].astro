@@ -354,7 +354,7 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-re
     {imgUrl && (
       <figure class="bp-cover bp-shell">
         <img
-          src={imgUrl} srcset={blogImageSrcset(imgUrl)} sizes="(max-width: 900px) 100vw, 960px"
+          data-blog-cover src={imgUrl} srcset={blogImageSrcset(imgUrl)} sizes="(max-width: 900px) 100vw, 960px"
           alt={imgAlt}
           width={coverSize.width}
           height={coverSize.height}
@@ -404,6 +404,7 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-re
   </div>
 
   <script>
+    import '../../scripts/blogCoverVisibility';
     import { resolveBlogReadingReturn } from '../../lib/blogListingRoute';
     const backLinks = document.querySelectorAll<HTMLAnchorElement>('[data-blog-return]');
     const note = backLinks[0]?.dataset.blogReturn;
@@ -487,6 +488,7 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-re
 
   /* Portada */
   .bp-cover { width: 100%; margin-block: 0 28px; }
+  .bp-cover:has(> img[hidden]) { display:none; }
   .bp-cover img { display: block; width: 100%; height: auto; max-height: 360px; aspect-ratio: 16 / 9; object-fit: cover; background: var(--x-panel); }
   .bp-cover figcaption { margin-top: 12px; font-size: var(--x-fs-meta); line-height: 1.45; color: var(--x-muted); }
 

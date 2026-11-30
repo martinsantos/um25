@@ -1,6 +1,6 @@
 export const shortCaseImageSizes = '(max-width: 600px) clamp(76px, 25vw, 130px), clamp(130px, 17vw, 240px)';
 
-const landscapeCaseSize = '(max-width: 760px) and (max-height: 480px) and (orientation: landscape) min(34vw, 210px), ';
+const landscapeCaseSize = '(max-width: 960px) and (max-height: 480px) and (orientation: landscape) min(34vw, 210px), ';
 
 /** Match the archive card layouts used before and after client-side filtering. */
 export function catalogImageSizes(highlights: boolean, first: boolean, resultCount: number) {

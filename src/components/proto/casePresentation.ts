@@ -36,6 +36,7 @@ const archiveHeadings = new Map([
   ['Reemplazo de 3 · Detectores Fotoeléctricos Notifier Modelo FSP-851R', 'Reemplazo de tres detectores fotoeléctricos Notifier FSP-851R'],
   ['Balun CCTV · Cantidad: 5', 'Cinco balunes para CCTV'],
   ['Tendido de FO', 'Tendido de fibra óptica'],
+  ['Baterias y UPS para central de detección de incendio', 'Baterías y UPS para central de detección de incendio'],
   ['Telefonía IP WIFI', 'Telefonía IP por Wi-Fi'],
   ['Alquiler Telefonos IP', 'Alquiler de teléfonos IP'],
   ['Obrador Carcel Federal', 'Obrador de la cárcel federal'],
@@ -215,7 +216,7 @@ export function archiveIdentity(story: {
     terms.push(...detail.evidence.map(({ value, label }) => value + ' ' + label));
     terms.push(...detail.parts.map(({ label }) => label));
   }
-  const facts = detail?.evidence.slice(0, 2);
+  const facts = detail?.evidence;
   return { title, facts, reviewed: Boolean(detail), documented: Boolean(story.documentedScope || titleFromScope(story)), search: terms.join(' ') };
 }
 

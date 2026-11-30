@@ -1,5 +1,6 @@
 ---
 import { directoryCardId } from '../../data/navigation';
+import { sectorChoiceGroups } from '../../data/sectorDirectoryRows';
 import { catalogResultsHref, catalogState } from './catalogFilters';
 import ObraPrincipal from './ObraPrincipal.astro';
 import {
@@ -30,6 +31,7 @@ interface Props {
   }[];
 }
 const { title, intro, items, feature, hasWorks = false, sector = false, lang = 'es' } = Astro.props;
+const choices = sector ? sectorChoiceGroups(items, item => item.href.split('/').at(-1)!) : [{ label: '', items }];
 const english = lang === 'en';
 const featuredDirectory = Boolean(feature && !english);
 const directoryTitle = sector ? 'Elegir sector' : 'Elegir servicio';
@@ -58,31 +60,36 @@ const icons: Record<string, typeof Network> = {
   <div class="catalogo-intro">
     <h1>{title}<span class="dot">.</span></h1>
     <p>{intro}</p>
+  </div>
+
+  <div class:list={["atajos", {"atajos--sectores": sector}]}>
+    <slot name="buscador" />
     <div class="indice-acciones">
+      {featuredDirectory && <h2 class="titulo-fichas">{directory.browse}</h2>}
       {featuredDirectory && <button class="indice salto-fichas" type="button" hidden aria-controls="fichas" aria-expanded="false">
         {directoryTitle} <ChevronDown size={17} aria-hidden="true" />
       </button>}
       <a class="indice" href="#catalogo">{directory.comparison} <ArrowDown size={17} aria-hidden="true" /></a>
     </div>
+    <nav id={featuredDirectory || Astro.slots.has('buscador') ? "fichas" : undefined} tabindex={featuredDirectory || Astro.slots.has('buscador') ? -1 : undefined} aria-label={directory.browse}>
+      {choices.map(group => <>
+        {group.label && <p class="tipo-fichas">{group.label}</p>}
+        <ul class="accesos" role="list" aria-label={group.label || undefined}>
+          {group.items.map(item => {
+            const key = item.href.split('/').at(-1)!;
+            const Icon = icons[key] || ArrowUpRight;
+            return <li>
+              <a class="acceso" href={english ? '#' + directoryCardId(item.href) : item.href}>
+                <Icon class="acceso-icono" size={19} stroke-width={1.7} aria-hidden="true" />
+                <span>{item.name}</span>
+                <ChevronRight class="acceso-flecha" size={15} aria-hidden="true" />
+              </a>
+            </li>;
+          })}
+        </ul>
+      </>)}
+    </nav>
   </div>
-
-  <nav class:list={["atajos", {"atajos--sectores": sector}]} id={featuredDirectory || Astro.slots.has('buscador') ? "fichas" : undefined} tabindex={featuredDirectory || Astro.slots.has('buscador') ? -1 : undefined} aria-label={directory.browse}>
-    {featuredDirectory && <h2 class="titulo-fichas">{directory.browse}</h2>}
-    <slot name="buscador" />
-    <ul class="accesos" role="list">
-      {items.map(item => {
-        const key = item.href.split('/').at(-1)!;
-        const Icon = icons[key] || ArrowUpRight;
-        return <li>
-          <a class="acceso" href={english ? '#' + directoryCardId(item.href) : item.href}>
-            <Icon class="acceso-icono" size={19} stroke-width={1.7} aria-hidden="true" />
-            <span>{item.name}</span>
-            <ChevronRight class="acceso-flecha" size={15} aria-hidden="true" />
-          </a>
-        </li>;
-      })}
-    </ul>
-  </nav>
   {feature && featuredDirectory && <div class="obra-apertura"><ObraPrincipal obra={feature} moreWorks={hasWorks} source={sector ? 'obras-sectores' : 'obras-servicios'} besideDirectory /></div>}
 </header>
 
@@ -93,7 +100,9 @@ const icons: Record<string, typeof Network> = {
   <form class="salto-catalogo" data-catalog-jump-control hidden>
     <select aria-label={jumpLabel}>
       <option value="">{jumpLabel}</option>
-      {items.map(item => <option value={directoryCardId(item.href)}>{item.name}</option>)}
+      {choices.map(group => group.label
+        ? <optgroup label={group.label}>{group.items.map(item => <option value={directoryCardId(item.href)}>{item.name}</option>)}</optgroup>
+        : group.items.map(item => <option value={directoryCardId(item.href)}>{item.name}</option>))}
     </select>
     <button type="submit" disabled>{english ? 'Go' : 'Ir'} <ArrowDown size={15} aria-hidden="true" /></button>
   </form>
@@ -159,13 +168,11 @@ const icons: Record<string, typeof Network> = {
       const open = toggle.getAttribute('aria-expanded') !== 'true';
       setOpen(open);
       if (open && event.detail === 0) {
-        directory.querySelector<HTMLElement>('input, a[href]')?.focus();
+        directory.querySelector<HTMLAnchorElement>('a[href]')?.focus();
       }
     });
     directory.addEventListener('keydown', event => {
       if (event.key !== 'Escape' || event.defaultPrevented || !toggle.offsetHeight) return;
-      // En el buscador, el primer Escape conserva la acción nativa de limpiar el texto.
-      if (event.target instanceof HTMLInputElement && event.target.value) return;
       event.preventDefault();
       setOpen(false);
       toggle.focus();
@@ -224,10 +231,9 @@ const icons: Record<string, typeof Network> = {
     padding:0; list-style:none;
   }
   .accesos li { min-width:0; display:flex; }
-  .atajos--sectores li:last-child { grid-column:1 / -1; }
+  .tipo-fichas { margin:12px 0 5px; color:var(--ink-2); font-size:.875rem; font-weight:600; }
   @container (min-width:490px) {
     .atajos--sectores .accesos { grid-template-columns:repeat(3,minmax(0,1fr)); }
-    .atajos--sectores li:last-child { grid-column:auto; }
   }
   .acceso {
     display:grid; flex:1; grid-template-columns:auto minmax(0,1fr) auto; align-items:center;
@@ -370,14 +376,14 @@ const icons: Record<string, typeof Network> = {
 
   .indice-acciones { display:flex; align-items:center; flex-wrap:wrap; gap:0 20px; }
   .con-obra { grid-template-columns:minmax(0,2.6fr) minmax(220px,1fr); gap:20px clamp(16px,2vw,32px); align-items:start; }
-  .con-obra .catalogo-intro { grid-column:1/-1; display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:24px; align-items:end; }
-  .con-obra .catalogo-intro p { max-width:72ch; grid-column:1; margin-top:10px; }
-  .con-obra .indice-acciones { grid-column:2; grid-row:1 / span 2; }
+  .con-obra .catalogo-intro { grid-column:1/-1; }
+  .con-obra .catalogo-intro p { max-width:72ch; margin-top:10px; }
+  .con-obra .indice-acciones { justify-content:space-between; gap:0 8px; }
   .con-obra .indice { margin-top:0; }
   .con-obra .obra-apertura { margin:0; min-width:0; }
-  .con-obra .atajos { scroll-margin-top:calc(var(--top-h) + 12px); }
-  .con-obra .atajos:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
-  .titulo-fichas { margin:0 0 8px; font-size:1.1rem; line-height:1.25; letter-spacing:-.02em; }
+  #fichas { scroll-margin-top:calc(var(--top-h) + 12px); }
+  #fichas:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
+  .titulo-fichas { margin:0; font-size:1.1rem; line-height:1.25; letter-spacing:-.02em; }
   .con-obra .salto-fichas { display:none; }
   @media(min-width:961px) {
     .con-obra .atajos { grid-column:2; grid-row:2; }
@@ -390,15 +396,14 @@ const icons: Record<string, typeof Network> = {
   }
   @media(max-width:960px) {
     .con-obra { grid-template-columns:minmax(0,1fr); }
-    .con-obra .catalogo-intro { display:block; }
-    .con-obra .indice-acciones { margin-top:6px; }
     .con-obra .salto-fichas:not([hidden]) {
       display:inline-flex; justify-content:space-between; padding:0 12px;
       color:var(--ink); background:var(--bg-2); border:1px solid var(--line);
       font:inherit; font-size:.9375rem; font-weight:600; cursor:pointer;
     }
     .con-obra .salto-fichas[aria-expanded="true"] svg { transform:rotate(180deg); }
-    .con-obra .atajos[data-collapsed] { display:none; }
+    #fichas[data-collapsed] { display:none; }
+    .con-obra .accesos { margin-top:6px; }
     .con-obra .atajos .titulo-fichas { display:none; }
   }
 </style>

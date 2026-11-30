@@ -13,7 +13,7 @@ import { miningRadioHref, provisionDestination, sectorSystemHref } from '../data
 import { contactLink } from './contactEntry';
 import { publicDespiecePath } from './despieceRoutes';
 import { publicCaseFor } from '../components/proto/casePresentation';
-import { provisionQuery, provisionSearchOrigin } from '../components/proto/provisionSearch';
+import { namedService, quotationSubject, provisionQuery, provisionSearchOrigin } from '../components/proto/provisionSearch';
 import { carriedCatalogCaseJourney } from '../components/proto/catalogCaseJourney';
 
 function isDocumentationSample(story: Story | undefined, origin: string | null) {
@@ -101,6 +101,14 @@ export function caseJourney(story: Story, params: URLSearchParams, stories: Stor
     const reference = slug ? sectorReference(slug, pageCaseCandidates([story], slug, technicalService))
       : serviceOverview(stories, code).reference;
     if (reference?.id !== id) return;
+    const equipo = provisionQuery(params);
+    if (origin === 'directorio' && !slug && equipo && namedService(quotationSubject(equipo) ?? equipo)?.code === code) {
+      return {
+        href: '/servicios?' + new URLSearchParams({ equipo }) + '#obra-de-la-busqueda',
+        label: 'Volver a mi búsqueda en Servicios',
+        contact: new URLSearchParams({ desde: origin, sistema: code, equipo }),
+      };
+    }
     const directory = slug ? 'sectores' : 'servicios';
     const href = origin === 'inicio'
       ? slug ? `/#obra-sector-${slug}` : `/?servicio=${code}#referencia-servicio-${code}`
@@ -138,9 +146,9 @@ export function caseJourney(story: Story, params: URLSearchParams, stories: Stor
   const originSector = sectorFromServiceLink(params);
   const provisionOrigin: Record<string, string> | undefined = via === 'catalogo' || via === 'inicio' ? { via, ...provisionSearchOrigin(params) }
     : originSector ? { sectorOrigen: originSector.slug } : undefined;
-  const provisionQuery = provisionOrigin ? '?' + new URLSearchParams({ ...provisionOrigin, prestacion: group }) : '';
+  const returnQuery = provisionOrigin ? '?' + new URLSearchParams({ ...provisionOrigin, prestacion: group }) : '';
   return {
-    href: `/servicios/${code}${provisionQuery}#${destination.id}`,
+    href: `/servicios/${code}${returnQuery}#${destination.id}`,
     label: service.name + ' · ' + destination.label,
     contact: new URLSearchParams({ desde: 'servicio', sistema: code, grupo: group, ...provisionOrigin }),
   };

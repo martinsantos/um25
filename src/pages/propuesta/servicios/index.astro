@@ -11,20 +11,25 @@ import { getServicios } from '../../../lib/um26-directus';
 import { groupServiceProvision, securityProvisionGroups, serviceProvisionItems } from '../../../utils/serviceProvision';
 import { provisionDestination } from '../../../data/propuesta/workScenes';
 import { directoryReference } from '../../../components/proto/casePresentation';
-import { catalogResultsHref } from '../../../components/proto/catalogFilters';
+import { catalogReferenceId, catalogResultsHref } from '../../../components/proto/catalogFilters';
 import { loadStories, services, SERVICE_PHOTO } from '../../../components/proto/isoData';
 
-import { provisionQuery, provisionResults, type SearchableProvision, provisionResultId } from '../../../components/proto/provisionSearch';
+import { namedService, quotationSubject, provisionQuery, provisionResults, type SearchableProvision, provisionResultId } from '../../../components/proto/provisionSearch';
 import BuscadorPrestaciones from '../../../components/proto/BuscadorPrestaciones.astro';
+import ObraDeBusqueda from '../../../components/proto/ObraDeBusqueda.astro';
 import ObrasPortada from '../../../components/proto/ObrasPortada.astro';
 import { portadaCases } from '../../../components/proto/portadaCases';
 
 export const prerender = false;
 const query = provisionQuery(Astro.url.searchParams);
+const caseId = catalogReferenceId(query);
+if (caseId !== undefined) return Astro.redirect(catalogResultsHref({ q: 'UM-' + caseId }), 302);
+const service = query ? namedService(quotationSubject(query) ?? query) : undefined;
 const [{ stories }, definitions] = await Promise.all([
-  query ? { stories: [] } : loadStories(),
+  !query || service ? loadStories() : { stories: [] },
   getServicios(),
 ]);
+const example = service && serviceOverview(stories, service.code).reference;
 const purposes: Record<string, string> = {
   '101': 'Conectar puestos de trabajo, racks y edificios.',
   '102': 'Supervisar zonas críticas y registrar quién ingresa.',
@@ -38,7 +43,7 @@ const purposes: Record<string, string> = {
 const [feature, ...obras] = query ? [] : portadaCases(stories, 'servicios');
 const searchGroups: SearchableProvision[] = [];
 const items = services.map(service => {
-  const { reference, count } = serviceOverview(stories, service.code);
+  const { reference, count } = query ? { reference: undefined, count: 0 } : serviceOverview(stories, service.code);
   const definition = definitions.find(item => item.code === Number(service.code));
   const provision = serviceProvisionItems(definition?.products ?? [], Number(service.code));
   const groups = service.code === '102' ? securityProvisionGroups(provision) : groupServiceProvision(provision);
@@ -96,14 +101,15 @@ const { results, subject, combined } = provisionResults(query, searchGroups);
     <Top current="servicios" />
     <main id="contenido" tabindex="-1" class="wrap">
       {query ? (
-        <section class="busqueda-prestaciones" id="buscar-prestacion" tabindex="-1" aria-labelledby="titulo-busqueda">
-          <h1 id="titulo-busqueda">Buscar en Servicios<span class="dot">.</span></h1>
-          <BuscadorPrestaciones {query} {results} quotationSubject={subject} {combined} />
+        <section class:list={["busqueda-prestaciones", { "con-ejemplo": example }]} id="buscar-prestacion" tabindex="-1" aria-labelledby="titulo-busqueda">
+          <h1 id="titulo-busqueda">{combined ? 'Cotización conjunta' : 'Buscar en Servicios'}<span class="dot">.</span></h1>
+          <BuscadorPrestaciones {query} {results} quotationSubject={subject} {combined} {service} />
+          {example && service && <ObraDeBusqueda story={example} code={service.code} {query} />}
         </section>
       ) : (
         <CatalogoEditorial
           title="Ocho frentes de servicio"
-          intro="Un mismo equipo releva, instala, documenta y sostiene cada sistema, de la obra a la operación diaria."
+          intro="Un mismo equipo para el relevamiento, la instalación y el soporte. Cada obra queda documentada."
           items={items} feature={feature} hasWorks={obras.length > 0}
         >
           <BuscadorPrestaciones slot="buscador" {query} {results} />
@@ -119,6 +125,11 @@ const { results, subject, combined } = provisionResults(query, searchGroups);
   .busqueda-prestaciones {
     max-width: 48rem;
     padding-block: clamp(24px, 4vw, 56px);
+  }
+  .con-ejemplo { max-width:none; }
+  @media(min-width:961px) {
+    .con-ejemplo { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); column-gap:clamp(32px,5vw,80px); align-items:start; }
+    .con-ejemplo h1 { grid-column:1/-1; }
   }
   .busqueda-prestaciones:focus-visible { outline: none; }
   .busqueda-prestaciones:focus-visible h1 {
