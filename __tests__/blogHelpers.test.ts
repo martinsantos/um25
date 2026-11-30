@@ -7,6 +7,32 @@ describe('blog image helpers', () => {
     expect(blogImageUrl('https://www.ultimamilla.com.ar/images/editorial/umsa-home-operations.webp')).toBe('/images/editorial/umsa-home-operations.webp');
   });
 
+  test('offers only packaged variants for a known project cover', () => {
+    const src = imageMap['3624'];
+    const set = blogImageSrcset(src)!.split(', ');
+    expect(set.map(item => item.split(' ')[1])).toEqual(['480w', '960w', '1600w']);
+    for (const item of set) {
+      const file = item.split(' ')[0];
+      expect(require('fs').existsSync(require('path').join(process.cwd(), 'public', file))).toBe(true);
+    }
+    expect(blogImageSrcset('/uploads/nueva-portada.jpg')).toBeUndefined();
+  });
+
+  test('keeps the editorial crop and quality across responsive archive thumbnails', () => {
+    const src = 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=1200&h=480&fit=crop&q=80';
+    for (const item of blogImageSrcset(src)!.split(', ')) {
+      const [url, descriptor] = item.split(' ');
+      const { pathname, searchParams } = new URL(url!);
+      expect(pathname).toBe(new URL(src).pathname);
+      expect(searchParams.get('w') + 'w').toBe(descriptor);
+      expect(Number(searchParams.get('w')) / Number(searchParams.get('h'))).toBe(2.5);
+      expect(searchParams.get('fit')).toBe('crop');
+      expect(searchParams.get('q')).toBe('80');
+    }
+    expect(blogImageSrcset(src + '&s=signature')).toBeUndefined();
+    expect(blogImageSrcset(src.replace('480', '600'))).toBeUndefined();
+  });
+
   test('preserves each assigned article cover instead of substituting a service diagram', () => {
     const cover = 'https://images.unsplash.com/photo-1483058712412-4245e9b90334?w=1200&h=480&fit=crop&q=80';
     expect(blogPostImageUrl({ imagen_portada: cover, slug: 'meilisearch-frente-a-postgresql', categoria: 'tecnico' } as any)).toBe(cover);

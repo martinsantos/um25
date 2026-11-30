@@ -1,0 +1,57 @@
+---
+import { ArrowRight, Search } from 'lucide-astro';
+import { pageContactLink } from '../../lib/caseJourney';
+import type { ProvisionResult } from './provisionSearch';
+interface Props { query: string; results: ProvisionResult[]; quotationSubject?: string; combined?: boolean }
+const { query, results, quotationSubject, combined = false } = Astro.props;
+const contactLabel = quotationSubject !== undefined ? 'Pedir una cotización'
+  : results.length ? `Consultar por «${query}»` : 'Consultar al equipo';
+---
+<div class="buscador">
+  <form role="search" action="/servicios#buscar-prestacion" method="get" aria-label="Buscar una prestación" id={query ? undefined : 'buscar-prestacion'} tabindex={query ? undefined : -1}>
+    <label for="equipo">Buscar por equipo o prestación</label>
+    <div class="campo-equipo">
+      <input type="search" id="equipo" name="equipo" value={query} maxlength="80" placeholder="UPS, cámaras, fibra óptica…" />
+      <button type="submit" aria-label="Buscar"><Search size={20} aria-hidden="true" /></button>
+    </div>
+  </form>
+  {query && <>
+    {quotationSubject === '' ? <p class="conteo">¿Qué necesitás cotizar? Podés buscar un equipo o enviarnos el detalle de tu proyecto.</p> :
+    combined ? <p class="conteo">Tu pedido abarca varias prestaciones. Podés consultarlas juntas.</p> :
+    <p class="conteo">{results.length ? (results.length === 1 ? 'Una coincidencia' : results.length + ' coincidencias') : 'Sin coincidencias'} para «{query}».</p>}
+    {results.length > 0 && <ul role="list" class="resultados">{results.map(result =>
+      <li><a id={result.id} href={result.href}>
+        <span><small>{result.service}{result.group && ' · ' + result.group}</small>{result.label}</span><ArrowRight size={16} aria-hidden="true" />
+      </a></li>
+    )}</ul>}
+    <div class="acciones-busqueda">
+      <a class="consultar" data-search-enquiry href={pageContactLink(Astro)}>
+        <span>{contactLabel}</span><ArrowRight size={16} aria-hidden="true" />
+      </a>
+      <a class="limpiar" href="/servicios#fichas">Ver los ocho servicios</a>
+    </div>
+  </>}
+</div>
+
+<style>
+  .buscador { margin-block:8px 14px; min-width:0; }
+  .buscador label,.conteo { display:block; color:var(--ink-2); font-size:.9rem; line-height:1.4; }
+  .campo-equipo { display:flex; margin-top:5px; border:1px solid var(--line); background:var(--bg-2); }
+  .campo-equipo:focus-within { outline:2px solid var(--ink); outline-offset:1px; }
+  .campo-equipo input,.campo-equipo button { color:var(--ink); background:transparent; border:0; font:inherit; }
+  .campo-equipo input { min-width:0; flex:1; padding-inline:10px; font-size:1rem; }
+  .campo-equipo button { width:46px; min-height:44px; display:grid; place-items:center; border-inline-start:1px solid var(--line); cursor:pointer; }
+  .campo-equipo button:hover { background:var(--ink); color:var(--bg); }
+  .conteo { margin:10px 0 4px; overflow-wrap:anywhere; }
+  .resultados { list-style:none; margin:0; padding:0; }
+  .resultados a { display:flex; gap:8px; align-items:center; justify-content:space-between; min-height:44px; border-bottom:1px solid var(--line); padding-block:7px; line-height:1.25; font-weight:600; }
+  .resultados small { display:block; color:var(--ink-2); font-weight:400; margin-bottom:2px; }
+  .resultados svg { color:var(--red-text); flex:none; }
+  .acciones-busqueda { display:flex; flex-wrap:wrap; align-items:center; gap:0 18px; }
+  .consultar { display:inline-flex; align-items:center; gap:6px; min-height:44px; font-weight:600; }
+  .consultar span { overflow-wrap:anywhere; }
+  .consultar svg { flex:none; color:var(--red-text); }
+  .consultar:hover { text-decoration:underline; text-underline-offset:3px; }
+  .limpiar { display:inline-flex; align-items:center; min-height:44px; text-decoration:underline; text-underline-offset:3px; }
+  .resultados a:target,.buscador a:focus-visible,.campo-equipo button:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+</style>

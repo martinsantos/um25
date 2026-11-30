@@ -191,6 +191,16 @@ export function caseIntroduction(summary: string, title: string, client: string)
   return body;
 }
 
+/** Keep catalogue proof tied to the same published identity and dimensions as the case. */
+export function directoryReference(story: Story) {
+  return {
+    title: publicCaseTitle(story),
+    client: story.client,
+    href: story.href,
+    measure: publicCaseFor(story)?.evidence[0],
+  };
+}
+
 /** Public archive titles remain searchable under their original CMS wording. */
 export function archiveIdentity(story: {
   id: number; client: string; title: string; sector: string; services: string[]; summary: string; documentedScope?: boolean;
@@ -205,7 +215,8 @@ export function archiveIdentity(story: {
     terms.push(...detail.evidence.map(({ value, label }) => value + ' ' + label));
     terms.push(...detail.parts.map(({ label }) => label));
   }
-  return { title, reviewed: Boolean(detail), documented: Boolean(story.documentedScope || titleFromScope(story)), search: terms.join(' ') };
+  const facts = detail?.evidence.slice(0, 2);
+  return { title, facts, reviewed: Boolean(detail), documented: Boolean(story.documentedScope || titleFromScope(story)), search: terms.join(' ') };
 }
 
 export function archiveRecord(story: Story) {

@@ -1,0 +1,28 @@
+---
+import { ArrowDown, ArrowUpRight } from 'lucide-astro';
+export type WorkReference = { href: string; title: string; client: string; year: number };
+interface Props { reference: WorkReference; actionLabel?: string }
+const { reference, actionLabel = 'Obra de referencia' } = Astro.props;
+const Direction = reference.href.startsWith('#') ? ArrowDown : ArrowUpRight;
+---
+<a class="editorial-reference" id="obra-de-referencia" href={reference.href}>
+  <span>{actionLabel}{reference.year > 0 && ` · ${reference.year}`}</span>
+  <strong>{reference.title}</strong>
+  {reference.client && <span>{reference.client}</span>}
+  <Direction size={20} aria-hidden="true" />
+</a>
+<style>
+  .editorial-reference {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center; gap: 3px 14px; padding: 14px 16px;
+    border-block: 1px solid var(--line); background: var(--bg-2); color: var(--ink);
+    text-decoration: none;
+  }
+  .editorial-reference > :is(span,strong) { grid-column: 1; }
+  .editorial-reference > span { color: var(--ink-2); font-size: .875rem; line-height: 1.35; }
+  .editorial-reference strong { font-size: clamp(1rem, 1.4vw, 1.25rem); line-height: 1.25; }
+  .editorial-reference > :global(svg) { grid-column: 2; grid-row: 1 / span 3; }
+  .editorial-reference:is(:hover,:target) strong { text-decoration: underline; text-underline-offset: 4px; }
+  .editorial-reference:is(:focus-visible,:target) { outline: 2px solid currentColor; outline-offset: -3px; }
+  .editorial-reference:hover { background:var(--bg); }
+</style>

@@ -39,12 +39,18 @@
 }
 .connection__object {
   position: relative;
+  aspect-ratio: 3 / 2;
 }
-.connection__object > img {
-  width: 100%;
-  height: auto;
-  display: block;
+.connection__object::before,
+.connection__crop::before {
+  content: "";
+  position: absolute;
+  background: var(--equipment) center / contain no-repeat;
+  print-color-adjust: exact;
   mix-blend-mode: multiply;
+}
+.connection__object::before {
+  inset: 0;
 }
 .connection__assembly-label {
   display: block;
@@ -114,16 +120,12 @@
   background: #e9edec;
   flex-shrink: 0;
 }
-.connection__crop > img {
-  position: absolute;
+.connection__crop::before {
   width: 300%;
-  max-width: none;
-  height: auto;
-  object-fit: contain;
+  aspect-ratio: 3 / 2;
   left: 50%;
   top: 50%;
   transform: translate(calc(-1 * var(--zoom-x)), calc(-1 * var(--zoom-y)));
-  mix-blend-mode: multiply;
 }
 .connection__labels {
   margin-top: 20px;
@@ -159,7 +161,7 @@
     left 0.75s ease,
     top 0.75s ease;
 }
-.connection[data-state="running"] .connection__crop > img {
+.connection[data-state="running"] .connection__crop::before {
   transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .connection--rack-detail[data-phase="0"] {

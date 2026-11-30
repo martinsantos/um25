@@ -10,15 +10,21 @@ import { directoryProvisionId } from '../../../data/navigation';
 import { getServicios } from '../../../lib/um26-directus';
 import { groupServiceProvision, securityProvisionGroups, serviceProvisionItems } from '../../../utils/serviceProvision';
 import { provisionDestination } from '../../../data/propuesta/workScenes';
-import { publicCaseTitle } from '../../../components/proto/casePresentation';
+import { directoryReference } from '../../../components/proto/casePresentation';
 import { catalogResultsHref } from '../../../components/proto/catalogFilters';
 import { loadStories, services, SERVICE_PHOTO } from '../../../components/proto/isoData';
 
+import { provisionQuery, provisionResults, type SearchableProvision, provisionResultId } from '../../../components/proto/provisionSearch';
+import BuscadorPrestaciones from '../../../components/proto/BuscadorPrestaciones.astro';
 import ObrasPortada from '../../../components/proto/ObrasPortada.astro';
 import { portadaCases } from '../../../components/proto/portadaCases';
 
 export const prerender = false;
-const [{ stories }, definitions] = await Promise.all([loadStories(), getServicios()]);
+const query = provisionQuery(Astro.url.searchParams);
+const [{ stories }, definitions] = await Promise.all([
+  query ? { stories: [] } : loadStories(),
+  getServicios(),
+]);
 const purposes: Record<string, string> = {
   '101': 'Conectar puestos de trabajo, racks y edificios.',
   '102': 'Supervisar zonas críticas y registrar quién ingresa.',
@@ -29,14 +35,35 @@ const purposes: Record<string, string> = {
   '107': 'Detectar un incendio y dar aviso en las zonas afectadas.',
   '108': 'Alimentar y proteger equipos IT ante fallas eléctricas.',
 };
-const [feature, ...obras] = portadaCases(stories, 'servicios');
+const [feature, ...obras] = query ? [] : portadaCases(stories, 'servicios');
+const searchGroups: SearchableProvision[] = [];
 const items = services.map(service => {
   const { reference, count } = serviceOverview(stories, service.code);
   const definition = definitions.find(item => item.code === Number(service.code));
   const provision = serviceProvisionItems(definition?.products ?? [], Number(service.code));
   const groups = service.code === '102' ? securityProvisionGroups(provision) : groupServiceProvision(provision);
+  const featured = featuredServiceProvisions[service.code] ?? [];
+  if (query) {
+    for (const group of groups) {
+      const { id, label } = provisionDestination(service.code, group.title);
+      const shortcut = featured.find(item => item.group === group.title);
+      const parts = group.parts.map(part => part.label);
+      const vocabulary = [
+        service.name, group.title, label,
+        shortcut?.label, ...(shortcut?.searchTerms ?? []), ...parts,
+        ...group.members.flatMap(member => [member.title, member.summary]),
+      ];
+      const params = new URLSearchParams({ via: 'catalogo', prestacion: group.title, equipo: query });
+      const names = [label, shortcut?.label, ...parts, ...group.members.map(member => member.title)];
+      searchGroups.push({
+        id: provisionResultId(service.code, id), service: service.name,
+        label, names, vocabulary: vocabulary.join(' '),
+        href: service.href + '?' + params + '#' + id,
+      });
+    }
+  }
   const available = new Set(groups.map(group => group.title));
-  const shortcuts = (featuredServiceProvisions[service.code] ?? []).filter(item => available.has(item.group)).map(item => {
+  const shortcuts = featured.filter(item => available.has(item.group)).map(item => {
     const destination = provisionDestination(service.code, item.group);
     const query = new URLSearchParams({ via: 'catalogo', prestacion: item.group });
     return {
@@ -55,26 +82,53 @@ const items = services.map(service => {
     detailLabel: 'Qué proveemos',
     archiveHref: catalogResultsHref({ service: service.code }),
     count,
-    reference: reference && { title: publicCaseTitle(reference), client: reference.client, href: reference.href },
+    reference: reference && directoryReference(reference),
   };
 });
+const { results, subject, combined } = provisionResults(query, searchGroups);
 ---
 <!doctype html>
 <html lang="es">
   <head>
-    <Head title="Ocho frentes de servicio · ULTIMA MILLA" description="Redes, seguridad electrónica, telecomunicaciones, software a medida, soporte 24/7, consultoría, detección de incendios y eléctricos IT. Un mismo equipo releva, instala, documenta y sostiene cada sistema." image="/images/editorial/umsa-service-redes.webp" />
+    <Head noindex={Boolean(query)} title={query ? `Prestaciones para «${query}» · ULTIMA MILLA` : "Ocho frentes de servicio · ULTIMA MILLA"} description="Redes, seguridad electrónica, telecomunicaciones, software a medida, soporte 24/7, consultoría, detección de incendios y eléctricos IT. Un mismo equipo releva, instala, documenta y sostiene cada sistema." image="/images/editorial/umsa-service-redes.webp" />
   </head>
   <body>
     <Top current="servicios" />
     <main id="contenido" tabindex="-1" class="wrap">
-      <CatalogoEditorial
-        title="Ocho frentes de servicio"
-        intro="Un mismo equipo releva, instala, documenta y sostiene cada sistema, de la obra a la operación diaria."
-        items={items} feature={feature} hasWorks={obras.length > 0}
-      >
-        <ObrasPortada deferFeaturedImage inset obras={obras} title="Ingeniería e integración en obra" />
-      </CatalogoEditorial>
+      {query ? (
+        <section class="busqueda-prestaciones" id="buscar-prestacion" tabindex="-1" aria-labelledby="titulo-busqueda">
+          <h1 id="titulo-busqueda">Buscar en Servicios<span class="dot">.</span></h1>
+          <BuscadorPrestaciones {query} {results} quotationSubject={subject} {combined} />
+        </section>
+      ) : (
+        <CatalogoEditorial
+          title="Ocho frentes de servicio"
+          intro="Un mismo equipo releva, instala, documenta y sostiene cada sistema, de la obra a la operación diaria."
+          items={items} feature={feature} hasWorks={obras.length > 0}
+        >
+          <BuscadorPrestaciones slot="buscador" {query} {results} />
+          <ObrasPortada directory="obras-servicios" deferFeaturedImage inset obras={obras} title="Ingeniería e integración en obra" />
+        </CatalogoEditorial>
+      )}
     </main>
-    <Cierre />
+    <Cierre withContact={!query} />
   </body>
 </html>
+
+<style>
+  .busqueda-prestaciones {
+    max-width: 48rem;
+    padding-block: clamp(24px, 4vw, 56px);
+  }
+  .busqueda-prestaciones:focus-visible { outline: none; }
+  .busqueda-prestaciones:focus-visible h1 {
+    text-decoration: underline .06em var(--red-text);
+    text-underline-offset: .13em;
+  }
+  .busqueda-prestaciones h1 {
+    font-size: clamp(2.2rem, 4.8vw, 4rem);
+    line-height: 1.05;
+    letter-spacing: -.045em;
+    margin-bottom: 1rem;
+  }
+</style>

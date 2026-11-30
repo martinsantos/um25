@@ -11,7 +11,7 @@ export function catalogContext(state: CatalogState, visible = catalogBatch, name
   const client = key ? names.find(name => clientKey(name) === key) : undefined;
   const query = caseContextQuery(state, visible);
   const sectorSystems = sectorEntry?.href.startsWith('/sectores/');
-  const directoryPath = sectorEntry && sectorSystems ? sectorEntry.href : serviceEntry && serviceEntry.code !== '102' ? serviceEntry.href : '/';
+  const directoryPath = (sectorSystems ? sectorEntry?.href : serviceEntry?.href) ?? '/';
   const sectorAnchor = sectorSystems ? (sector === 'bodegas' && serviceEntry ? '#sistemas' : '#integracion') : '#provision';
   const sectorQuery = sectorSystems && serviceEntry ? query + '&sistema=' + serviceEntry.code : query;
   const queryText = state.q?.trim().replace(/\s+/g, ' ') || '';

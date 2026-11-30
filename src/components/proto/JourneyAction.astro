@@ -1,12 +1,13 @@
 ---
+import type { provisionSearchOrigin } from './provisionSearch';
 import { contactLink } from '../../lib/contactEntry';
 import { ArrowRight, ArrowUpRight } from 'lucide-astro';
 import { publicCaseTitle } from './casePresentation';
 import { thumbOf, type Story } from './isoData';
 import { journeyContext } from '../../data/propuesta/recorrido';
 import { sectorFromServiceLink } from '../../data/navigation';
-interface Props { code:string; group?:string; sector?:string; story?:Story; fromWork?:boolean; fromServiceWorks?:boolean }
-const { code, group, sector, story, fromWork = false, fromServiceWorks = false } = Astro.props;
+interface Props { search?: ReturnType<typeof provisionSearchOrigin>; code:string; group?:string; sector?:string; story?:Story; fromWork?:boolean; fromServiceWorks?:boolean }
+const { code, group, sector, story, search, fromWork = false, fromServiceWorks = false } = Astro.props;
 const returnGroup = `sistema-${code}-${group || sector || ''}`;
 const params = new URLSearchParams({sistema:code});
 if (group) {
@@ -16,6 +17,10 @@ if (group) {
   const originSector = sectorFromServiceLink(Astro.url.searchParams);
   if (via === 'catalogo' || via === 'inicio') params.set('via', via);
   else if (originSector) params.set('sectorOrigen', originSector.slug);
+  if (search) {
+    params.set('equipo', search.equipo);
+    params.set('grupoBusqueda', search.grupoBusqueda);
+  }
 }
 if (sector) {
   params.set('sector', sector);

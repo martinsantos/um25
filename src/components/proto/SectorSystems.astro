@@ -1,4 +1,6 @@
 ---
+import { worksArchiveEntry } from '../../data/navigation';
+import { catalogResultsHref } from './catalogFilters';
 import CatalogResultsReturn from './CatalogResultsReturn.astro';
 import WorkContextActions from './WorkContextActions.astro';
 import SystemPicker from './SystemPicker.astro';
@@ -53,6 +55,7 @@ const intro=intros[slug] || ['Integración por sistema',`Tecnología para ${name
     const serviceQuery = new URLSearchParams({ sectorOrigen: slug });
     if (relatedGroup) serviceQuery.set('prestacion', relatedGroup);
     const serviceLink = `/servicios/${item.code}?${serviceQuery}#${serviceDestination?.id || 'provision'}`;
+    const archive = worksArchiveEntry('sector', item.code, slug);
     const task = sectorSystemTask(slug,item.code);
     const miningRadio = slug === 'mineria' && item.code === '103';
     const wineryFire = slug === 'bodegas' && item.code === '107';
@@ -91,7 +94,7 @@ const intro=intros[slug] || ['Integración por sistema',`Tecnología para ${name
           <JourneyAction code={item.code} sector={slug} story={story} fromServiceWorks={item === sourceService} />
           <nav class="system-links" aria-label={`Más sobre ${item.name}`}>
             <a href={serviceLink}>{serviceDestination?.label || 'Desglose del servicio'} →</a>
-            {item.count > 0 && <a href={`/antecedentes?sector=${slug}&service=${item.code}#obras-filtradas`}>{item.count} {item.count === 1 ? 'antecedente' : 'antecedentes'} en {name.toLowerCase()} →</a>}
+            {item.count > 0 && <a id={archive.anchor} href={catalogResultsHref({ sector: slug, service: item.code, catalogo: archive.key })}>{item.count} {item.count === 1 ? 'antecedente' : 'antecedentes'} en {name.toLowerCase()} →</a>}
           </nav>
         </div>
         {SERVICE_SPECS[item.code] && <DeliveryDocuments spec={SERVICE_SPECS[item.code]} sector={slug} compact expanded={item === requestedItem} />}

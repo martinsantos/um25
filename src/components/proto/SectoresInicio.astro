@@ -1,0 +1,143 @@
+---
+import { ArrowRight, ArrowUpRight } from 'lucide-astro';
+import { homeArchiveId } from '../../data/navigation';
+import { catalogResultsHref } from './catalogFilters';
+import { variantes } from './isoData';
+import type { sectorDirectory } from './sectorDirectory';
+interface Props { lugares: ReturnType<typeof sectorDirectory> }
+const { lugares } = Astro.props;
+---
+<section id="lugares" class="sectores-home" tabindex="-1" aria-labelledby="sectores-home-title">
+  <div class="sectores-head">
+    <h2 id="sectores-home-title">Sectores<span class="dot">.</span></h2>
+    <a href="/sectores#catalogo">Ver todos los sectores <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="sector-browser">
+  <nav class="sector-index" aria-label="Elegir sector">
+    {lugares.map(l => <a href={`#sector-inicio-${l.slug}`}><span>{l.name}</span><ArrowRight size={15} aria-hidden="true" /></a>)}
+  </nav>
+  <label class="sector-picker">Elegí un sector
+    <select aria-controls="sectores-inicio-paneles">{lugares.map(l => <option value={l.slug}>{l.name}</option>)}</select>
+  </label>
+  <ul id="sectores-inicio-paneles" class="lugares" role="list">{lugares.map(l => {
+    const group = `inicio-sector-${l.slug}`;
+    const titleId = `nombre-sector-inicio-${l.slug}`;
+    const proofId = `obra-sector-${l.slug}`;
+    const reference = l.reference;
+    const proofHref = reference ? reference.href + '?desde=inicio&sector=' + l.slug : l.task?.href || l.detailHref;
+    const client = reference?.client && !reference.title.toLocaleLowerCase('es').includes(reference.client.toLocaleLowerCase('es')) && reference.client;
+    const photo = variantes(l.photo);
+    const archiveId = homeArchiveId('sector', l.slug);
+    return <li id={`sector-inicio-${l.slug}`} data-sector-panel={l.slug}>
+      <a class="lugar" id={`detalle-sector-inicio-${l.slug}`} data-regreso-obra={group} href={l.href} aria-labelledby={titleId}>
+        <img src={photo.w480} srcset={photo.ancho ? `${photo.w480} 480w, ${photo.w960} 960w` : undefined} sizes="(max-width:800px) 92vw, 40vw" alt="" width="480" height="270" loading="lazy" decoding="async" />
+        <h3 id={titleId}>{l.name}</h3>
+        <ArrowUpRight size={16} aria-hidden="true" />
+        <p class="lugar-alcance">{l.summary}</p>
+      </a>
+      <a class="obra-sector" id={proofId} data-obra-destino={proofId} data-regreso-obra={group} href={proofHref}>
+        <span class="obra-tipo">{reference ? 'Obra de referencia' : 'Integración'}</span>
+        <strong>{reference?.title || l.task?.title || l.detailLabel}</strong>
+        <ArrowUpRight size={16} aria-hidden="true" />
+        {client && <span class="obra-cliente">{client}</span>}
+      </a>
+      {l.count > 0 && <a class="n" id={archiveId} data-obra-destino={archiveId} data-regreso-obra={group}
+        href={catalogResultsHref({ sector:l.slug, catalogo:'inicio-sector:' + l.slug })} aria-label={`Ver ${l.count} ${l.count === 1 ? 'obra' : 'obras'} de ${l.name}`}>
+        {l.count} {l.count === 1 ? 'obra' : 'obras'} <ArrowRight size={15} aria-hidden="true" />
+      </a>}
+    </li>;
+  })}</ul>
+  </div>
+</section>
+<script>
+  const root = document.querySelector<HTMLElement>('#lugares');
+  const picker = root?.querySelector('select');
+  if (root && picker) {
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-sector-panel]'));
+    const choices = Array.from(root.querySelectorAll<HTMLAnchorElement>('.sector-index a'));
+    const show = (panel: HTMLElement) => {
+      for (const item of panels) item.hidden = item !== panel;
+      for (const link of choices) {
+        if (link.hash === '#' + panel.id) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      }
+      picker.value = panel.dataset.sectorPanel!;
+    };
+    const sync = () => {
+      const target = document.getElementById(location.hash.slice(1));
+      const linked = target?.closest<HTMLElement>('[data-sector-panel]');
+      const selected = panels.find(item => item.id === history.state?.homeSectorPanel);
+      if (panels.length) show(linked || selected || panels[0]);
+    };
+    const choose = (panel: HTMLElement) => {
+      show(panel);
+      history.replaceState({ ...history.state, homeSectorPanel: panel.id }, '', '#' + panel.id);
+    };
+    picker.addEventListener('change', () => {
+      const panel = panels.find(item => item.dataset.sectorPanel === picker.value);
+      if (panel) choose(panel);
+    });
+    for (const link of choices) {
+      link.addEventListener('click', event => {
+        if (event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+        const panel = document.getElementById(link.hash.slice(1));
+        if (!panel) return;
+        event.preventDefault();
+        choose(panel);
+        if (event.detail === 0) panel.querySelector<HTMLAnchorElement>('.lugar')?.focus({ preventScroll: true });
+      });
+    }
+    sync();
+    root.dataset.ready = '';
+    window.addEventListener('hashchange', sync, { capture: true });
+    window.addEventListener('pageshow', sync, { capture: true });
+    window.addEventListener('popstate', sync);
+  }
+</script>
+<style>
+  .sectores-home { margin-top:var(--s5); padding-top:var(--s3); border-top:1px solid var(--line); }
+  .sectores-home:focus-visible { outline:none; }
+  .sectores-home:focus-visible h2 { text-decoration:underline; text-underline-offset:6px; }
+  .sectores-head { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:0 24px; margin-bottom:16px; }
+  .sectores-head h2 { font-size:clamp(1.6rem,2.6vw,2.5rem); }
+  .sectores-head a,.n { display:inline-flex; align-items:center; gap:8px; min-height:44px; font-weight:600; }
+  .sector-index,.sector-picker { display:none; }
+  .lugares { margin:0; padding:0; list-style:none; display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr)); }
+  .lugares > li { min-width:0; background:var(--bg-2); border:1px solid var(--line); }
+  .lugares > li[hidden] { display:none; }
+  .lugar,.obra-sector { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:5px 12px; align-items:center; padding:16px 20px; }
+  .lugar { padding-top:0; }
+  .lugar img { grid-column:1/-1; display:block; width:calc(100% + 40px); max-width:none; height:auto; margin:0 -20px 10px; aspect-ratio:2.6; object-fit:cover; }
+  .lugar h3 { font-size:clamp(1.25rem,2vw,1.85rem); line-height:1.12; letter-spacing:-.025em; }
+  .lugar-alcance { grid-column:1/-1; }
+  .lugar-alcance,.obra-cliente,.obra-tipo { color:var(--ink-2); line-height:1.4; }
+  .obra-sector { border-top:1px solid var(--line); }
+  .obra-sector strong { grid-column:1; font-size:1.08rem; line-height:1.3; text-wrap:pretty; }
+  .obra-tipo,.obra-cliente { grid-column:1; font-size:.9rem; }
+  .obra-sector svg { grid-column:2; grid-row:2; }
+  .n { margin-inline:20px; font-size:.95rem; }
+  .lugares svg { color:var(--red-text); }
+  .sectores-home a:is(:hover,:focus-visible) :is(h3,strong),.sectores-head a:hover,.n:hover { text-decoration:underline; text-underline-offset:4px; }
+  .sectores-home :is(a,select):focus-visible { outline:2px solid var(--ink); outline-offset:-2px; }
+  [data-ready] .lugares { grid-template-columns:minmax(0,1fr); }
+  @media(min-width:801px) {
+    [data-ready] .sector-browser { display:grid; grid-template-columns:minmax(200px, .85fr) minmax(0,2.4fr); align-items:stretch; }
+    [data-ready] .sector-index { display:grid; align-content:start; }
+    .sector-index a { display:flex; align-items:center; justify-content:space-between; min-height:46px; gap:8px; padding:8px 16px; box-shadow:inset 0 -1px var(--line); color:var(--ink-2); }
+    .sector-index a[aria-current] { color:var(--ink); background:var(--bg-2); box-shadow:inset 3px 0 var(--red); font-weight:650; }
+    .sector-index a svg { opacity:0; flex:none; }
+    .sector-index a:is([aria-current],:hover,:focus-visible) svg { opacity:1; color:var(--red-text); }
+    [data-ready] .lugares > li { position:relative; display:grid; align-content:center; gap:8px; padding:16px 0 16px 43%; }
+    [data-ready] .lugares > li[hidden] { display:none; }
+    [data-ready] .lugar img { position:absolute; inset:0 auto 0 0; grid-area:auto; width:43%; height:100%; margin:0; }
+    [data-ready] .lugar:focus-visible img { outline:2px solid var(--ink); outline-offset:-2px; }
+    .n { justify-self:start; }
+  }
+  @media(max-width:800px) {
+    [data-ready] .sector-picker { display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; margin-bottom:10px; color:var(--ink-2); }
+    .sector-picker select { appearance:auto; flex:1 1 160px; min-width:0; min-height:44px; padding:8px 12px; background:var(--bg-2); color:var(--ink); border:1px solid var(--line-2); font:inherit; font-weight:600; }
+    .lugar,.obra-sector { padding-inline:16px; }
+    .lugar img { width:calc(100% + 32px); margin-inline:-16px; aspect-ratio:2.7; }
+    .n { margin-inline:16px; }
+  }
+</style>

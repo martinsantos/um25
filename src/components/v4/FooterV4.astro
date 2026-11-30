@@ -3,6 +3,7 @@ import UMLogo from '../brand/UMLogo.astro';
 import EmailLink from '../common/EmailLink.astro';
 import { commercialHubLinkItems } from '../../data/strategicLinkGraph';
 import { shellLocale } from '../../config/i18nShell';
+import { pageContactLink } from '../../lib/caseJourney';
 import { publicDespiecePath } from '../../lib/despieceRoutes';
 const { lang, t: shellT, alternate: alternateLangHref, alternateLang } = shellLocale(publicDespiecePath(Astro.url.pathname));
 
@@ -47,7 +48,7 @@ const companyLinks = lang === 'en'
           ? <p>{lang === 'en' ? 'IT services since 2003. Mendoza, Argentina.' : 'Servicios IT desde 2003. Mendoza, Argentina.'}</p>
           : <div class="um-foot__contact">
               <p>Houssay 1159, Guaymallén, Mendoza</p>
-              <EmailLink class="um-footer-email" hrefFallback={lang === 'en' ? '/en/contact' : '/contacto'} />
+              <EmailLink class="um-footer-email" hrefFallback={pageContactLink(Astro, lang === 'en' ? '/en/contact' : '/contacto')} />
               <p>{shellT.footerShell.locationHours}</p>
             </div>}
       </div>

@@ -30,6 +30,7 @@ const labels =
 ---
     <figure
       class:list={["fs", "ops", `ops--${kind}`, { "ops--compact": compact }]}
+      style={`--equipment:url('${art}')`}
       data-functional-scene={kind}
       data-state="complete"
       data-phase="2"
@@ -38,18 +39,11 @@ const labels =
       <div
         class="ops__stage"
         data-functional-stage
+        data-scene-art
         role="img"
         aria-label={content.accessible}
       >
         <div class="ops__visual" aria-hidden="true">
-          <img
-            src={art}
-            width="1536"
-            height="1024"
-            loading="lazy"
-            decoding="async"
-            alt=""
-          />
           {
             screen && (
               <div class="ops__screen">

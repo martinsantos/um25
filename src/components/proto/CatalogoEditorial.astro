@@ -3,7 +3,7 @@ import { directoryCardId } from '../../data/navigation';
 import { catalogResultsHref, catalogState } from './catalogFilters';
 import ObraPrincipal from './ObraPrincipal.astro';
 import {
-  ArrowDown, ArrowRight, ArrowUpRight, Cctv, ChevronRight, CodeXml, Factory, FileText, Flame,
+  ArrowDown, ArrowRight, ArrowUpRight, Cctv, ChevronDown, ChevronRight, CodeXml, Factory, Flame,
   FolderOpen, HardHat, Headset, HeartPulse, Landmark, Mountain, Network, Plane, RadioTower, Wine, Workflow, Zap,
 } from 'lucide-astro';
 import type { Project } from './portadaCases';
@@ -26,11 +26,13 @@ interface Props {
     detailHref: string;
     detailLabel: string;
     shortcuts?: { href: string; label: string; id?: string }[];
-    reference?: { title: string; href: string; client?: string };
+    reference?: { title: string; href: string; client?: string; measure?: { value: string; label: string } };
   }[];
 }
 const { title, intro, items, feature, hasWorks = false, sector = false, lang = 'es' } = Astro.props;
 const english = lang === 'en';
+const featuredDirectory = Boolean(feature && !english);
+const directoryTitle = sector ? 'Elegir sector' : 'Elegir servicio';
 const langOfDetails = english ? 'es-AR' : undefined;
 const archiveSource = english ? 'en-services' : sector ? 'sectores' : 'servicios';
 const archiveLink = (archiveHref: string, href: string) => {
@@ -52,14 +54,21 @@ const icons: Record<string, typeof Network> = {
   industria: Factory, mineria: Mountain, salud: HeartPulse, 'seguridad-electronica': Cctv, software: CodeXml,
 };
 ---
-<header class="cabecera-catalogo">
+<header class:list={["cabecera-catalogo", { "con-obra": featuredDirectory }]}>
   <div class="catalogo-intro">
     <h1>{title}<span class="dot">.</span></h1>
     <p>{intro}</p>
-    <a class="indice" href="#catalogo">{directory.comparison} <ArrowDown size={17} aria-hidden="true" /></a>
+    <div class="indice-acciones">
+      {featuredDirectory && <button class="indice salto-fichas" type="button" hidden aria-controls="fichas" aria-expanded="false">
+        {directoryTitle} <ChevronDown size={17} aria-hidden="true" />
+      </button>}
+      <a class="indice" href="#catalogo">{directory.comparison} <ArrowDown size={17} aria-hidden="true" /></a>
+    </div>
   </div>
 
-  <nav class:list={["atajos", {"atajos--sectores": sector}]} aria-label={directory.browse}>
+  <nav class:list={["atajos", {"atajos--sectores": sector}]} id={featuredDirectory || Astro.slots.has('buscador') ? "fichas" : undefined} tabindex={featuredDirectory || Astro.slots.has('buscador') ? -1 : undefined} aria-label={directory.browse}>
+    {featuredDirectory && <h2 class="titulo-fichas">{directory.browse}</h2>}
+    <slot name="buscador" />
     <ul class="accesos" role="list">
       {items.map(item => {
         const key = item.href.split('/').at(-1)!;
@@ -74,9 +83,10 @@ const icons: Record<string, typeof Network> = {
       })}
     </ul>
   </nav>
+  {feature && featuredDirectory && <div class="obra-apertura"><ObraPrincipal obra={feature} moreWorks={hasWorks} source={sector ? 'obras-sectores' : 'obras-servicios'} besideDirectory /></div>}
 </header>
 
-{feature && <div class="obra-apertura"><ObraPrincipal obra={feature} moreWorks={hasWorks} /></div>}
+{feature && !featuredDirectory && <div class="obra-apertura"><ObraPrincipal obra={feature} moreWorks={hasWorks} /></div>}
 
 <section id="catalogo" class="comparacion" tabindex="-1" aria-labelledby="catalogo-titulo">
   <h2 id="catalogo-titulo">{directory.heading}<span class="dot">.</span></h2>
@@ -104,6 +114,14 @@ const icons: Record<string, typeof Network> = {
             ))}
           </ul>
         )}
+        {reference && <a id={'obra-' + directoryCardId(href)} href={reference.href + '?' + new URLSearchParams({ desde: 'directorio', [sector ? 'sector' : 'sistema']: href.split('/').filter(Boolean).at(-1)! })} class="obra-ejemplo">
+          <span class="obra-ejemplo__identidad">
+            <span>{reference.client || 'Obra de referencia'}</span>
+            <strong>{reference.title}</strong>
+            {reference.measure && <span class="obra-medida" data-obra-medida><b>{reference.measure.value}</b> {reference.measure.label}</span>}
+          </span>
+          <ArrowUpRight size={17} aria-hidden="true" />
+        </a>}
         <div class="acciones">
           <a href={detailHref} aria-label={detailLabel + ' · ' + name}>
             {detailLabel}<ArrowRight size={16} aria-hidden="true" />
@@ -116,19 +134,54 @@ const icons: Record<string, typeof Network> = {
             </a>
           )}
         </div>
-        {reference && <a id={'obra-' + directoryCardId(href)} href={reference.href + '?' + new URLSearchParams({ desde: 'directorio', [sector ? 'sector' : 'sistema']: href.split('/').filter(Boolean).at(-1)! })} class="obra-ejemplo">
-          <FileText size={17} stroke-width={1.65} aria-hidden="true" />
-          <span class="obra-ejemplo__identidad">
-            <span>{reference.client || 'Obra de referencia'}</span>
-            <strong>{reference.title}<span aria-hidden="true">&nbsp;↗</span></strong>
-          </span>
-        </a>}
       </li>
     ))}
   </ol>
 </section>
 <slot />
 <script>
+  const toggle = document.querySelector<HTMLButtonElement>('.salto-fichas');
+  const directory = document.querySelector<HTMLElement>('.con-obra #fichas');
+  if (toggle && directory) {
+    const anchor = () => document.getElementById(location.hash.slice(1));
+    const show = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      directory.toggleAttribute('data-collapsed', !open);
+    };
+    const sync = () => show(directory.contains(anchor()) || history.state?.directoryOpen === true);
+    const setOpen = (open: boolean) => {
+      const url = new URL(location.href);
+      if (!open && directory.contains(anchor())) url.hash = '';
+      history.replaceState({ ...history.state, directoryOpen: open }, '', url);
+      show(open);
+    };
+    toggle.addEventListener('click', event => {
+      const open = toggle.getAttribute('aria-expanded') !== 'true';
+      setOpen(open);
+      if (open && event.detail === 0) {
+        directory.querySelector<HTMLElement>('input, a[href]')?.focus();
+      }
+    });
+    directory.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || event.defaultPrevented || !toggle.offsetHeight) return;
+      // En el buscador, el primer Escape conserva la acción nativa de limpiar el texto.
+      if (event.target instanceof HTMLInputElement && event.target.value) return;
+      event.preventDefault();
+      setOpen(false);
+      toggle.focus();
+    });
+    window.addEventListener('hashchange', () => {
+      const target = anchor();
+      if (target && directory.contains(target)) {
+        show(true);
+        target.scrollIntoView({ block: 'start' });
+      }
+    });
+    window.addEventListener('pageshow', sync);
+    sync();
+    toggle.hidden = false;
+  }
+
   const jump = document.querySelector<HTMLFormElement>('[data-catalog-jump-control]');
   if (jump) {
     const field = jump.querySelector('select')!;
@@ -247,14 +300,16 @@ const icons: Record<string, typeof Network> = {
   .prestaciones a:target { outline:2px solid var(--red-text); outline-offset:3px; }
   .prestaciones svg { flex:none; color:var(--red-text); }
   .obra-ejemplo {
-    scroll-margin-top:calc(var(--top-h) + 10px); display:grid; grid-template-columns:auto minmax(0,1fr);
-    align-items:start; gap:8px; min-height:44px; padding:8px 10px; margin-block:10px 4px;
+    scroll-margin-top:calc(var(--top-h) + 10px); display:grid; grid-template-columns:minmax(0,1fr) auto;
+    align-items:start; gap:8px; min-height:44px; padding:10px 12px; margin-block:8px 4px;
     background:var(--bg-2); color:var(--ink);
   }
   .obra-ejemplo svg { margin-top:2px; color:var(--ink-2); }
   .obra-ejemplo__identidad { display:grid; gap:3px; overflow-wrap:anywhere; }
   .obra-ejemplo__identidad > span { font-size:.875rem; color:var(--ink-2); }
-  .obra-ejemplo strong { font-size:1rem; font-weight:500; line-height:1.35; }
+  .obra-medida { margin-top:3px; }
+  .obra-medida b { color:var(--ink); font-variant-numeric:tabular-nums; }
+  .obra-ejemplo strong { font-size:1rem; font-weight:600; line-height:1.35; }
   .obra-ejemplo:hover svg { color:var(--red-text); }
   .idioma-ficha { display:block; margin-top:4px; color:var(--ink-2); font-size:.875rem; line-height:1.35; }
   .resumen {line-height:1.45;color:var(--ink-2);margin:7px 0;}
@@ -283,14 +338,16 @@ const icons: Record<string, typeof Network> = {
       }
       .catalogo-ficha { grid-row:1; }
       .prestaciones { grid-row:2; }
-      .acciones { grid-row:3; }
-      .obra-ejemplo { grid-row:4; }
+      .acciones { grid-row:4; }
+      .obra-ejemplo { grid-row:3; }
+      .catalogo--sectores .obra-ejemplo { grid-row:2; }
       .catalogo--sectores .acciones {
         display:grid;
-        grid-row:2 / span 2;
+        grid-row:3 / span 2;
         grid-template-rows:subgrid;
         justify-items:start;
       }
+      .catalogo--sectores > li:not(:has(.obra-ejemplo)) .acciones { grid-row:2 / span 2; }
       .catalogo--sectores .acciones > a:first-child { grid-row:1; }
       .catalogo--sectores .archivo { grid-row:2; }
     }
@@ -309,5 +366,39 @@ const icons: Record<string, typeof Network> = {
     .catalogo .idioma-ficha { grid-column:2; }
     .acciones { grid-column:1 / -1; margin-top:6px; }
 
+  }
+
+  .indice-acciones { display:flex; align-items:center; flex-wrap:wrap; gap:0 20px; }
+  .con-obra { grid-template-columns:minmax(0,2.6fr) minmax(220px,1fr); gap:20px clamp(16px,2vw,32px); align-items:start; }
+  .con-obra .catalogo-intro { grid-column:1/-1; display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:24px; align-items:end; }
+  .con-obra .catalogo-intro p { max-width:72ch; grid-column:1; margin-top:10px; }
+  .con-obra .indice-acciones { grid-column:2; grid-row:1 / span 2; }
+  .con-obra .indice { margin-top:0; }
+  .con-obra .obra-apertura { margin:0; min-width:0; }
+  .con-obra .atajos { scroll-margin-top:calc(var(--top-h) + 12px); }
+  .con-obra .atajos:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
+  .titulo-fichas { margin:0 0 8px; font-size:1.1rem; line-height:1.25; letter-spacing:-.02em; }
+  .con-obra .salto-fichas { display:none; }
+  @media(min-width:961px) {
+    .con-obra .atajos { grid-column:2; grid-row:2; }
+    .con-obra .obra-apertura { grid-column:1; grid-row:2; }
+    .con-obra .atajos .accesos { grid-template-columns:minmax(0,1fr); gap:0; border-top:1px solid var(--line); }
+    .con-obra .acceso { min-height:48px; grid-template-columns:auto minmax(0,1fr) auto; gap:10px; padding:7px 10px; border:0; border-bottom:1px solid var(--line); }
+    .con-obra .acceso-flecha { display:block; }
+    .con-obra .acceso-icono { width:18px; height:18px; color:var(--ink-2); }
+    .con-obra .acceso:hover .acceso-icono { color:var(--red); }
+  }
+  @media(max-width:960px) {
+    .con-obra { grid-template-columns:minmax(0,1fr); }
+    .con-obra .catalogo-intro { display:block; }
+    .con-obra .indice-acciones { margin-top:6px; }
+    .con-obra .salto-fichas:not([hidden]) {
+      display:inline-flex; justify-content:space-between; padding:0 12px;
+      color:var(--ink); background:var(--bg-2); border:1px solid var(--line);
+      font:inherit; font-size:.9375rem; font-weight:600; cursor:pointer;
+    }
+    .con-obra .salto-fichas[aria-expanded="true"] svg { transform:rotate(180deg); }
+    .con-obra .atajos[data-collapsed] { display:none; }
+    .con-obra .atajos .titulo-fichas { display:none; }
   }
 </style>
