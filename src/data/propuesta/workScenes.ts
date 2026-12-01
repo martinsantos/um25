@@ -8,7 +8,7 @@ type StoryIdentity = Parameters<typeof connectionSceneForCase>[0];
 type EquipmentExample = Pick<CatalogContent, 'asset' | 'kind'> & Partial<Pick<CatalogContent, 'title' | 'steps'>> & { id: number; anchor: string; signalRoute?: 'radio-link' | 'fire-loop'; equipmentDemo?: 'power-panel' | 'parking-camera' | 'suite-wifi' | 'wall-data' | 'camera-installation' | 'wifi-phone' | 'pa-speaker' | 'plant-data' };
 type ProcessExample = {
   id: number; anchor: string; format: 'software' | 'consulting';
-  illustration?: 'exchange'; project: string; title: string; steps: readonly (readonly [string, string])[];
+  illustration?: 'exchange' | 'trace-history'; project: string; title: string; steps: readonly (readonly [string, string])[];
 };
 type ConnectionExample = { id: number; anchor: string; format: 'connection' };
 type Example = EquipmentExample | ProcessExample | ConnectionExample;
@@ -16,7 +16,8 @@ type Example = EquipmentExample | ProcessExample | ConnectionExample;
 const rack: ConnectionExample = {id: 3072, anchor: 'rack-y-patch-panel', format: 'connection'};
 const fiber: ConnectionExample = {id: 3080, anchor: 'terminacion-de-fibra', format: 'connection'};
 const tracking: ProcessExample = {
-  id: 3064, anchor: 'trazabilidad-ambiental', format: 'software', project: 'Secretaría de Ambiente de Mendoza',
+  id: 3064, anchor: 'trazabilidad-ambiental', format: 'software', illustration: 'trace-history',
+  project: 'Secretaría de Ambiente de Mendoza',
   title: 'Cómo se sigue el historial de un registro',
   steps: [
     ['Alta', 'El registro identifica aquello que se necesita seguir.'],

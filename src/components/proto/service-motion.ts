@@ -15,10 +15,15 @@ export function initFlowMotion(root: Document) {
   const attempted = new Set<HTMLElement>();
   let active: { diagram: HTMLElement; image: HTMLImageElement } | undefined;
 
-  const eligible = (diagram: HTMLElement) =>
-    visible.has(diagram) && !root.hidden && !reduced.matches &&
-    diagram.getClientRects().length > 0 && !diagram.closest("[inert]") &&
-    !diagram.closest('[data-flow-preview]')?.querySelector('.detalle-control:checked');
+  function eligible(diagram: HTMLElement) {
+    if (!visible.has(diagram) || root.hidden || reduced.matches ||
+        diagram.closest("[inert]") ||
+        diagram.closest('[data-flow-preview]')?.querySelector('.detalle-control:checked')) return false;
+
+    // Motion preferences and menu events can run before the next observer update.
+    const frame = diagram.querySelector('[data-flow-art]');
+    return frame !== null && observer.isOnScreen(frame);
+  }
 
   function stop() {
     if (!active) return;
@@ -47,11 +52,14 @@ export function initFlowMotion(root: Document) {
     image.decoding = 'async';
     image.addEventListener('load', () => {
       if (active !== run) return;
-      if (eligible(diagram)) diagram.setAttribute('data-flow-running', '');
-      else update();
+      if (eligible(diagram)) {
+        diagram.removeAttribute('data-flow-error');
+        diagram.setAttribute('data-flow-running', '');
+      } else update();
     }, { once: true });
     image.addEventListener('error', () => {
       if (active !== run) return;
+      diagram.setAttribute('data-flow-error', '');
       stop();
       update();
     }, { once: true });

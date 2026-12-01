@@ -1,4 +1,4 @@
-"""Share identical XFS blocks in two reviewed inactive UMSA installations."""
+"""Share identical XFS blocks in the approved inactive UMSA installation."""
 import fcntl
 import hashlib
 import json
@@ -10,17 +10,18 @@ import stat
 import struct
 import subprocess
 import sys
+import time
 
 ROOT = Path('/srv/umsa-web-releases')
 STATE = Path('/srv/umsa-migration/web-publication-state.json')
-UNIT = 'umsa-share-visual-20261201.service'
-ACTIVE = '7567a13fd85172a477961281f4a162cf7ec91228-46522177067-1'
+UNIT = 'umsa-share-portadas-20261201.service'
+ACTIVE = 'ce96392b47802e8643db1eb7c57f7b6f5560d724-46622637276-2'
 RETURNS = (
+    '7567a13fd85172a477961281f4a162cf7ec91228-46522177067-1',
     '5271cf82bbd86630ccb304f4e721e867ec6913e1-46495194922-1',
-    'a934fef9104e1051045cb8ad6b9aa77379bde181-46441393127-1',
 )
 TARGETS = (
-    ('870f155f56cdef7424db8a3e27f7fb095e5f5e18-46266386003-1', 'dist/client'),
+    ('a934fef9104e1051045cb8ad6b9aa77379bde181-46441393127-1', 'dist/client'),
 )
 HDR = struct.Struct('=QQIIII')
 EXT = struct.Struct('=QQQQQIIII')
@@ -186,12 +187,12 @@ def verify(stream):
     print('Verified physical bytes recovered:', sum(row['recovered'] for row in rows))
 
 
-PACKAGE_RELEASE = 'e3ee14d73fdd71cdbcb287b8f5f1afc4f054ca38-46279710636-1'
+PACKAGE_RELEASE = 'a934fef9104e1051045cb8ad6b9aa77379bde181-46441393127-1'
 PACKAGE_ROOT = Path('/srv/umsa-migration/incoming')
-PACKAGE_BYTES = 2120663055
-PACKAGE_COPIED_SHA256 = 'ce2497ad1fe98d78eb822399be9f923864f1c8e7f55583a6f731931f93501869'
-PACKAGE_INODE = 396615587
-PACKAGE_MTIME = 1795967230253128832
+PACKAGE_BYTES = 2120660357
+PACKAGE_COPIED_SHA256 = '523b23875f5d46f1fba119e03a951fd69121f88fbfd95cd668773b93dbed5d69'
+PACKAGE_INODE = 396862497
+PACKAGE_MTIME = 1796050004228511643
 
 
 def pending_consumers(package):
@@ -239,7 +240,12 @@ def retire(required):
         require(meta(package.lstat()) == meta(check), 'Transport changed before retirement')
         package.unlink()
         available = free()
-        require(available >= required and guard() == state, 'Post-retirement validation failed')
+        deadline = time.monotonic() + 30
+        while available < required and time.monotonic() < deadline:
+            time.sleep(1)
+            available = free()
+        require(guard() == state, 'Publisher state changed after retirement')
+        require(available >= required, f'Available {available} bytes, required {required}')
         print(json.dumps({'retired': True, 'package': package.name, 'sha256': PACKAGE_COPIED_SHA256,
                           'available_before': before, 'available': available}))
 

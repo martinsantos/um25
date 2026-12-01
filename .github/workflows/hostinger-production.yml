@@ -212,7 +212,7 @@ jobs:
             available=$(ssh "${opts[@]}" root@179.198.115.115 "df -B1 --output=avail /srv | tail -n 1" | tr -d '[:space:]')
             [[ "$available" =~ ^[0-9]+$ ]]
           fi
-          if [[ "$PREVIOUS_MASTER" == '7567a13fd85172a477961281f4a162cf7ec91228' ]]; then
+          if [[ "$PREVIOUS_MASTER" == 'ce96392b47802e8643db1eb7c57f7b6f5560d724' ]]; then
             installed=$(du -sc -B1 dist node_modules package.json package-lock.json | awk 'END {print $1}')
             backup_floor=$((10 * 1024**3 + size + installed))
             if (( backup_floor > required )); then required=$backup_floor; fi
