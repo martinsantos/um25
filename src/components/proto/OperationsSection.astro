@@ -2,7 +2,7 @@
 import EquipmentDemo from "./EquipmentDemo.astro";
 import OperationsScene from "./OperationsScene.astro";
 import type { OperationsContent } from "../../data/operationsScenes";
-interface Props { content: OperationsContent; demo?: "disk" | "survey" }
+interface Props { content: OperationsContent; demo?: "survey" }
 const { content, demo } = Astro.props;
 ---
 <section

@@ -5,11 +5,12 @@ interface Props {
   still: string;
   motion: string;
   alt: string;
+  startWithPhoto?: boolean;
   sizes: string;
 }
-const { photo, small, still, motion, alt, sizes } = Astro.props;
+const { photo, small, still, motion, alt, sizes, startWithPhoto } = Astro.props;
 ---
-<div class="animated-photo" data-flow-gif={motion}>
+<div class="animated-photo" data-flow-gif={motion} data-photo-intro={startWithPhoto || undefined}>
   <div class="photo-stage" data-flow-art>
     <img class="plate" src={photo} srcset={`${small} 540w, ${photo} 1080w`}
       {sizes} width="1080" height="720" loading="lazy" decoding="async" {alt} />
@@ -41,6 +42,9 @@ const { photo, small, still, motion, alt, sizes } = Astro.props;
   .photo-stage :global(.flow-gif) { visibility: hidden; }
   [data-flow-running] .photo-stage :global(.flow-gif) { visibility: visible; }
   [data-flow-running] .still { visibility: hidden; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-photo-intro][data-flow-ready]:not([data-flow-error]) .still { visibility: hidden; }
+  }
   @media (prefers-reduced-motion: reduce) {
     [data-flow-running] .photo-stage :global(.flow-gif) { visibility: hidden; }
     [data-flow-running] .still { visibility: visible; }

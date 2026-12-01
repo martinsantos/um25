@@ -1,6 +1,7 @@
 ---
 import AnimatedPhoto from "./AnimatedPhoto.astro";
 import SequenceSteps from "./SequenceSteps.astro";
+import type { OperationsDemo } from "../../data/operationsScenes";
 import type { CatalogCaseDemo } from "../../data/catalogCasePresentation";
 import ups from "../../assets/equipment-demos/ups.webp?url";
 import upsSmall from "../../assets/equipment-demos/ups-540.webp?url";
@@ -117,10 +118,10 @@ import wiringSmall from "../../assets/equipment-demos/tendido-telefonico-540.web
 import wiringStill from "../../assets/equipment-demos/tendido-telefonico-traza.webp?url";
 import wiringMotion from "../../assets/equipment-demos/tendido-telefonico.gif?url";
 
-const casePhotoAssets = import.meta.glob<string>("../../assets/{connectivity-demos,power-demos,alert-demos}/*.{webp,gif}", {
+const casePhotoAssets = import.meta.glob<string>("../../assets/{connectivity-demos,power-demos,alert-demos,support-demos,software-demos}/*.{webp,gif}", {
   eager: true, query: "?url", import: "default",
 });
-function casePhotoMedia(key: CatalogCaseDemo, folder = "connectivity-demos") {
+function casePhotoMedia(key: CatalogCaseDemo | OperationsDemo, folder = "connectivity-demos") {
   const path = `../../assets/${folder}/${key}`;
   return {
     photo: casePhotoAssets[path + ".webp"],
@@ -135,7 +136,7 @@ interface Props {
     | "camera-installation" | "hospital-power" | "hospital-racks"
     | "wifi-phone" | "billing-exchange" | "mining-link" | "fire-zone"
     | "pa-speaker" | "fiber-termination" | "plant-data" | "recording-review" | "backup-restore"
-    | "central-call" | "gate-call" | "phone-wiring" | CatalogCaseDemo;
+    | "central-call" | "gate-call" | "phone-wiring" | CatalogCaseDemo | OperationsDemo;
   caseSteps?: readonly (readonly [string, string])[];
 }
 const { demo, caseSteps } = Astro.props;
@@ -167,6 +168,7 @@ const scenes = {
   },
   survey: {
     photo: survey, small: surveySmall, still: surveyStill, motion: surveyMotion,
+    startWithPhoto: true,
     alt: "Pasillo de planta con un punto de acceso en el techo. Se comparan lecturas de cobertura en tres puntos del recorrido.",
     label: "Ejemplo de relevamiento de cobertura Wi-Fi",
     steps: [
@@ -182,16 +184,19 @@ const scenes = {
   },
   "airfield-fire": {
     photo: airfield, small: airfieldSmall, still: airfieldStill, motion: airfieldMotion,
+    startWithPhoto: true,
     alt: "Un detector de techo comunica un evento a la central de incendios. La red del sistema permite comunicar el aviso a otros sectores.",
     label: "Detección en el balizamiento aeroportuario",
   },
   "power-panel": {
     photo: powerPanel, small: powerPanelSmall, still: powerPanelStill, motion: powerPanelMotion,
+    startWithPhoto: true,
     alt: "Tablero abierto con una entrada principal y protecciones separadas para circuitos de informática.",
     label: "Distribución eléctrica para informática",
   },
   "parking-camera": {
     photo: parkingCamera, small: parkingCameraSmall, still: parkingCameraStill, motion: parkingCameraMotion,
+    startWithPhoto: true,
     alt: "Una cámara montada en una viga cubre el mostrador de cobro. Las esquinas del encuadre indican el área de atención.",
     label: "Encuadre de la cámara del puesto de cobro",
   },
@@ -202,21 +207,25 @@ const scenes = {
   },
   "wall-data": {
     photo: uspallata, small: uspallataSmall, still: uspallataStill, motion: uspallataMotion,
-    alt: "Una canalización de pared protege el cable de red hasta la toma de un puesto de trabajo del tipo previsto en la obra.",
+    startWithPhoto: true,
+    alt: "Una canalización de pared lleva el cable de red hasta la toma de un puesto de trabajo.",
     label: "Canalización y puesto de datos",
   },
   "camera-installation": {
     photo: quilmes, small: quilmesSmall, still: quilmesStill, motion: quilmesMotion,
+    startWithPhoto: true,
     alt: "Una cámara industrial está fijada a una caja de montaje. Su conexión de datos sigue el tendido por la canalización.",
     label: "Montaje y conexión de una cámara",
   },
   "hospital-power": {
     photo: perrupato, small: perrupatoSmall, still: perrupatoStill, motion: perrupatoMotion,
+    startWithPhoto: true,
     alt: "El rack mural de datos y el tablero eléctrico se ven por separado. Cada uno tiene su canalización.",
     label: "Red de datos y distribución eléctrica",
   },
   "hospital-racks": {
     photo: lasheras, small: lasherasSmall, still: lasherasStill, motion: lasherasMotion,
+    startWithPhoto: true,
     alt: "Se comparan un rack mural y un rack de piso, con guías que muestran la diferencia de tamaño.",
     label: "Comparación de racks de 15U y 40U",
   },
@@ -227,6 +236,7 @@ const scenes = {
   },
   "billing-exchange": {
     photo: billing, small: billingSmall, still: billingStill, motion: billingMotion,
+    startWithPhoto: true,
     alt: "La aplicación reúne los datos del comprobante, los envía al servicio web y recibe una respuesta.",
     label: "Intercambio de datos con el servicio de factura electrónica",
   },
@@ -237,13 +247,15 @@ const scenes = {
   },
   "fire-zone": {
     photo: fireZone, small: fireZoneSmall, still: fireZoneStill, motion: fireZoneMotion,
+    startWithPhoto: true,
     alt: "El detector transmite un aviso. La central y un esquema del edificio señalan la misma zona.",
     label: "Ubicación de un evento de detección",
   },
   "pa-speaker": {
     photo: paging, small: pagingSmall, still: pagingStill, motion: pagingMotion,
+    startWithPhoto: true,
     alt: "El indicador del amplificador responde al aviso y el parlante de techo lo difunde en el área de cobertura.",
-    label: "Voceo en la terminal",
+    label: "Amplificación y difusión de audio",
   },
   "fiber-termination": {
     photo: fiber, small: fiberSmall, still: fiberStill, motion: fiberMotion,
@@ -335,6 +347,180 @@ const scenes = {
     alt: "El control remoto activa el aviso. La escena marca la orden y cómo el parlante la convierte en un aviso sonoro.",
     label: "Accionamiento de un aviso sonoro",
   },
+  "workflow-record": {
+    ...casePhotoMedia("workflow-record", "software-demos"),
+    startWithPhoto: true,
+    alt: "Un ejemplo de aplicación registra los datos, comprueba la operación y muestra el resultado guardado.",
+    label: "Ejemplo de registro dentro de una aplicación",
+  },
+  "public-website": {
+    ...casePhotoMedia("public-website", "software-demos"),
+    startWithPhoto: true,
+    alt: "El ejemplo muestra el acceso a un portal, la apertura de su navegación y el contenido de una sección.",
+    label: "Ejemplo de recorrido en un sitio web",
+  },
+  "web-hosting": {
+    ...casePhotoMedia("web-hosting", "software-demos"),
+    startWithPhoto: true,
+    alt: "El navegador envía una solicitud al alojamiento. El contenido vuelve al navegador y se muestra la página.",
+    label: "Ejemplo de solicitud y respuesta de un sitio",
+  },
+  "irrigation-records": {
+    ...casePhotoMedia("irrigation-records", "software-demos"),
+    startWithPhoto: true,
+    alt: "La pantalla de una tableta muestra la gestión de datos sobre la distribución de riego.",
+    label: "Ejemplo de gestión de información de riego",
+  },
+  "irrigation-notice": {
+    ...casePhotoMedia("irrigation-notice", "software-demos"),
+    startWithPhoto: true,
+    alt: "La información del registro de riego se vincula con un aviso por el canal SMS.",
+    label: "Ejemplo de integración de riego y SMS",
+  },
+  "sales-discount": {
+    ...casePhotoMedia("sales-discount", "software-demos"),
+    startWithPhoto: true,
+    alt: "Un importe de ejemplo cambia de diez mil a nueve mil al aplicar una regla del diez por ciento.",
+    label: "Ejemplo de descuentos configurables",
+  },
+  "citizen-services": {
+    ...casePhotoMedia("citizen-services", "software-demos"),
+    startWithPhoto: true,
+    alt: "La pantalla de un puesto de atención pasa de la lista de servicios a la selección de un trámite y la consulta de sus requisitos.",
+    label: "Ejemplo de consulta de un trámite en una plataforma pública",
+  },
+  "environmental-trace": {
+    ...casePhotoMedia("environmental-trace", "software-demos"),
+    startWithPhoto: true,
+    alt: "La vista identifica un registro ambiental y ordena los cambios en su historial de ejemplo.",
+    label: "Ejemplo de trazabilidad de un registro",
+  },
+  "support-diagnostics": {
+    ...casePhotoMedia("support-diagnostics", "support-demos"),
+    alt: "En un puesto de soporte se registra un aviso, se revisa el servicio y se documenta el siguiente paso.",
+    label: "Ejemplo de diagnóstico y seguimiento de soporte",
+  },
+  "support-workstation": {
+    ...casePhotoMedia("support-workstation", "support-demos"),
+    alt: "Un portátil muestra el paso de una consulta a la comprobación de la tarea y al registro del hallazgo.",
+    label: "Ejemplo de soporte en un puesto de trabajo",
+  },
+  "support-event": {
+    ...casePhotoMedia("support-event", "support-demos"),
+    startWithPhoto: true,
+    alt: "Un puesto técnico en una sala pasa de la preparación al apoyo operativo del evento.",
+    label: "Ejemplo de asistencia técnica en eventos",
+  },
+  "rack-relocation": {
+    ...casePhotoMedia("rack-relocation"),
+    startWithPhoto: true,
+    alt: "Un rack mural abierto. La escena marca la identificación del cable, la fijación del gabinete y el panel que recibe las conexiones.",
+    label: "Ejemplo de montaje y reconexión de un rack",
+  },
+  "optical-signal": {
+    ...casePhotoMedia("optical-signal"),
+    startWithPhoto: true,
+    alt: "En un banco de demostración, dos equipos de red están unidos por una fibra. Un indicador recorre el cable desde el extremo emisor hasta el receptor.",
+    label: "Ejemplo de transmisión por fibra óptica",
+  },
+  "ftth-last-drop": {
+    ...casePhotoMedia("ftth-last-drop"),
+    startWithPhoto: true,
+    alt: "El cable parte de una caja de distribución, recorre la pared y llega a una terminación óptica.",
+    label: "Ejemplo de una acometida FTTH",
+  },
+  "relocated-data-outlet": {
+    ...casePhotoMedia("relocated-data-outlet"),
+    startWithPhoto: true,
+    alt: "Una toma de datos se señala como punto anterior. La escena marca el recorrido y la nueva ubicación de la toma.",
+    label: "Ejemplo de reubicación de un puesto de datos",
+  },
+  "fiber-deployment": {
+    ...casePhotoMedia("fiber-deployment"),
+    alt: "El cable sale del carrete, describe una curva amplia y llega a la boca de un ducto.",
+    label: "Ejemplo de tendido de fibra óptica",
+  },
+  "capacitor-maintenance": {
+    ...casePhotoMedia("capacitor-maintenance", "power-demos"),
+    startWithPhoto: true,
+    alt: "La escena distingue los grupos de capacitores, el controlador y el registro del mantenimiento de un tablero.",
+    label: "Ejemplo de revisión de un tablero de compensación",
+  },
+  "dvr-disk-replacement": {
+    ...casePhotoMedia("dvr-disk-replacement", "alert-demos"),
+    startWithPhoto: true,
+    alt: "Un DVR abierto sobre un banco muestra el disco interno y una comprobación de grabación después del recambio.",
+    label: "Ejemplo de recambio de disco y comprobación de un DVR",
+  },
+  "sip-trunk-call": {
+    ...casePhotoMedia("sip-trunk-call"),
+    startWithPhoto: true,
+    alt: "La escena marca la señalización hacia la central, el interno que recibe la llamada y el inicio de la conversación al atender.",
+    label: "Ejemplo de una llamada recibida por una trama SIP",
+  },
+  "cctv-cable-path": {
+    ...casePhotoMedia("cctv-cable-path", "alert-demos"),
+    startWithPhoto: true,
+    alt: "Una guía sigue la conexión desde la cámara, pasa por la caja de montaje y continúa por la canalización.",
+    label: "Ejemplo de recorrido de cableado de CCTV",
+  },
+  "cctv-camera-change": {
+    ...casePhotoMedia("cctv-camera-change", "alert-demos"),
+    alt: "La escena destaca el soporte, la cámara de reemplazo y la zona hacia la que queda orientado el lente.",
+    label: "Ejemplo de recambio y orientación de una cámara",
+  },
+  "cctv-live-check": {
+    ...casePhotoMedia("cctv-live-check", "alert-demos"),
+    startWithPhoto: true,
+    alt: "En el banco de prueba se selecciona una entrada de video y aparece su vista en el monitor.",
+    label: "Ejemplo de comprobación de imagen de CCTV",
+  },
+  "cctv-recorder-change": {
+    ...casePhotoMedia("cctv-recorder-change", "alert-demos"),
+    startWithPhoto: true,
+    alt: "Se señalan las entradas de video y el grabador de reemplazo. El monitor muestra una vista de prueba.",
+    label: "Ejemplo de conexión y comprobación de un grabador DVR",
+  },
+  "amplifier-bench": {
+    ...casePhotoMedia("amplifier-bench", "alert-demos"),
+    startWithPhoto: true,
+    alt: "En un amplificador sobre un banco se señalan la entrada de audio, la etapa de amplificación y la salida.",
+    label: "Ejemplo de diagnóstico de un amplificador en banco",
+  },
+  "camera-monitoring": {
+    ...casePhotoMedia("camera-monitoring", "alert-demos"),
+    alt: "Tres vistas de un puesto de monitoreo. La vista central se amplía para su revisión y luego vuelve al conjunto.",
+    label: "Supervisión desde un puesto de video",
+  },
+  "fire-valve-supervision": {
+    ...casePhotoMedia("fire-valve-supervision", "alert-demos"),
+    startWithPhoto: true,
+    alt: "El ejemplo señala la posición de una válvula, el sensor que supervisa su estado y el aviso que recibe la central.",
+    label: "Ejemplo de supervisión de una válvula vinculada a detección de incendios",
+  },
+  "fire-maintenance": {
+    ...casePhotoMedia("fire-maintenance", "alert-demos"),
+    startWithPhoto: true,
+    alt: "Una central de detección muestra un aviso de prueba. La escena señala su lectura en el panel y la anotación de la observación.",
+    label: "Ejemplo de mantenimiento de un sistema de detección de incendios",
+  },
+  "fire-panel-repair": {
+    ...casePhotoMedia("fire-panel-repair", "alert-demos"),
+    startWithPhoto: true,
+    alt: "En una central abierta sobre un banco se señalan los mandos, el módulo electrónico y la comprobación posterior.",
+    label: "Ejemplo de revisión de una central de detección",
+  },
+  "smoke-detector-mount": {
+    ...casePhotoMedia("smoke-detector-mount", "alert-demos"),
+    startWithPhoto: true,
+    alt: "El detalle distingue la base que fija el detector al cielorraso y el cuerpo acoplado con sus ranuras de ventilación libres.",
+    label: "Montaje de un detector de humo en cielorraso",
+  },
+  "alarm-conduit": {
+    ...casePhotoMedia("alarm-conduit", "alert-demos"),
+    alt: "Un conducto recorre la pared, gira y baja hasta la entrada de un gabinete de detección.",
+    label: "Recorrido de la canalización hasta la central",
+  },
   "nurse-station": {
     ...casePhotoMedia("nurse-station", "alert-demos"),
     alt: "El pulsador de una habitación envía un llamado. El puesto de enfermería recibe el aviso e indica de qué habitación proviene.",
@@ -347,7 +533,7 @@ const steps = caseSteps ?? ("steps" in selected ? selected.steps : []);
 ---
 <div class="equipment-demo">
 <figure data-equipment-demo={demo} aria-label={label}>
-  <AnimatedPhoto {photo} {small} {still} {motion} {alt} sizes="(max-width: 760px) 94vw, (max-width: 1000px) 82vw, 62vw" />
+  <AnimatedPhoto startWithPhoto={"startWithPhoto" in selected} {photo} {small} {still} {motion} {alt} sizes="(max-width: 760px) 94vw, (max-width: 1000px) 82vw, 62vw" />
   <figcaption>
     <SequenceSteps {steps} tone="dark" />
   </figcaption>

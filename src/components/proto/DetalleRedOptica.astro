@@ -28,7 +28,7 @@ const scene = scenes[detail];
 ---
 <div class="detalle-ancho">
 <figure class="detalle" data-photo-detail={detail}>
-  <AnimatedPhoto photo={scene.photo} small={scene.small} still={scene.last} motion={scene.motion} alt={scene.alt}
+  <AnimatedPhoto startWithPhoto={detail === "odf"} photo={scene.photo} small={scene.small} still={scene.last} motion={scene.motion} alt={scene.alt}
     sizes="(max-width: 700px) 100vw, (max-width: 1200px) 64vw, 800px" />
   <figcaption>
     <p class="tipo">{scene.caption}</p>

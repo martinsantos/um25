@@ -3,7 +3,7 @@ import type { CatalogContent } from "../../data/catalogCasePresentation";
 
 interface Props { content: CatalogContent; src: string }
 const { content, src } = Astro.props;
-type Focus = { point: readonly [number, number]; name: string; note: string };
+type Focus = { point: readonly [number, number]; name: string; note: string; closeup?: boolean };
 
 // Coordinates refer to the photographs in catalog-scenes and operations-scenes.
 const points: Partial<Record<CatalogContent["asset"], Focus>> = {
@@ -14,6 +14,7 @@ const points: Partial<Record<CatalogContent["asset"], Focus>> = {
   "cctv-termination": { point: [27,64], name: "Conector de video", note: "La terminación permite unir el cable con la entrada o salida de video." },
   desktop: { point: [47,58], name: "Puesto de trabajo", note: "La unidad, la pantalla y los periféricos componen el puesto." },
   detector: { point: [55,38], name: "Ranuras de entrada", note: "Por esas aberturas circula el aire hacia la cámara del detector." },
+  "manual-call-point": { point: [36,48], name: "Accionamiento manual", note: "Al accionarlo, el pulsador envía un aviso al sistema de detección de incendios." },
   distribution: { point: [57,44], name: "Gabinete y protecciones", note: "El tablero agrupa los dispositivos de maniobra y protección del circuito." },
   "drive-v2": { point: [56,56], name: "Unidad de almacenamiento", note: "La carcasa protege los componentes internos de la unidad." },
   "field-tools": { point: [27,72], name: "Instrumento de prueba", note: "El equipo permite comprobar el tendido desde un punto de conexión." },
@@ -21,16 +22,20 @@ const points: Partial<Record<CatalogContent["asset"], Focus>> = {
   "halogen-tripod": { point: [44,25], name: "Cabezales orientables", note: "El trípode sostiene los reflectores en la posición de trabajo." },
   lighting: { point: [55,48], name: "Superficie emisora", note: "La luminaria dirige la luz hacia su área de trabajo." },
   "network-termination": { point: [54,59], name: "Módulo RJ45", note: "El módulo reúne la terminación fija y la conexión del equipo mediante un latiguillo." },
+  "optical-lc": { point: [49,43], name: "Pestaña del conector", note: "El formato compacto LC usa una pestaña para asegurar su encastre." },
+  "optical-sc": { point: [45,46], name: "Cuerpo de inserción", note: "El conector SC tiene una carcasa rectangular que guía su inserción." },
+  "fiber-drop": { point: [38,82], closeup: true, name: "Cable de perfil plano", note: "La obra registra la provisión de cable drop de dos fibras monomodo." },
   optical: { point: [53,58], name: "Frente de conexiones", note: "El panel mantiene las terminaciones accesibles y ordena las salidas de fibra." },
   pbx: { point: [40,60], name: "Puertos de línea", note: "El frontal agrupa las conexiones que llegan a la central telefónica." },
   "phone-analog": { point: [65,51], name: "Teclado", note: "El teléfono reúne el teclado de marcación y el auricular." },
   "phone-ip": { point: [62,39], name: "Pantalla y mandos", note: "El frente reúne la información de llamada y los controles del equipo." },
   "phone-power-supply": { point: [35,61], name: "Adaptador", note: "La fuente entrega la alimentación eléctrica del teléfono." },
   rack: { point: [56,45], name: "Panel de conexiones", note: "El rack concentra el cableado en un frente accesible." },
-  "raised-floor": { point: [53,60], name: "Placa y pedestal", note: "La placa se apoya sobre pedestales y deja espacio accesible por debajo." },
+  "raised-floor": { point: [65,69], closeup: true, name: "Apoyo de la placa", note: "El pedestal sostiene las placas y deja espacio para el tendido bajo el piso." },
   recorder: { point: [64,62], name: "Grabador", note: "La unidad concentra el registro de video para su consulta." },
   server: { point: [56,42], name: "Gabinete", note: "El gabinete reúne los componentes del servidor en un conjunto accesible." },
   ups: { point: [39,29], name: "Indicador frontal", note: "El panel permite consultar el estado de la alimentación y del respaldo." },
+  "weatherproof-enclosure": { point: [67,76], closeup: true, name: "Junta de la tapa", note: "La junta recorre el perímetro de la tapa y sella el encuentro con la caja al cerrarla." },
   wifi: { point: [53,68], name: "Punto de acceso", note: "El equipo vincula dispositivos inalámbricos con la red cableada." },
 };
 const focus = points[content.asset];
@@ -47,9 +52,12 @@ const style = focus ? `--point-x:${focus.point[0]}%;--point-y:${focus.point[1]}%
       <img src={src} width="1536" height="1024" loading="lazy" decoding="async" alt={content.subject} />
       {inspect && <span class="target" aria-hidden="true"></span>}
     </div>
-    {focus && <figcaption>
-      {focus.name !== content.subject && <strong>{focus.name}</strong>}
-      <p>{focus.note}</p>
+    {focus && <figcaption class:list={[focus.closeup && "with-closeup"]}>
+      {focus.closeup && <div class="closeup" aria-hidden="true"><img src={src} width="720" height="480" loading="lazy" decoding="async" alt="" /></div>}
+      <div>
+        {focus.name !== content.subject && <strong>{focus.name}</strong>}
+        <p>{focus.note}</p>
+      </div>
     </figcaption>}
   </figure>
 </div>
@@ -61,8 +69,16 @@ const style = focus ? `--point-x:${focus.point[0]}%;--point-y:${focus.point[1]}%
   .equipment-photo { container-type: inline-size; }
   figure { margin: 0; background: #171b1d; color: #f4f5f5; }
   .stage { position: relative; display: grid; place-items: center; aspect-ratio: 3 / 2; overflow: hidden; background: #e8ecea; }
-  img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; transform-origin: var(--point-x, 50%) var(--point-y, 50%); }
+  .stage img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; transform-origin: var(--point-x, 50%) var(--point-y, 50%); }
   figcaption { padding: clamp(16px, 3cqi, 34px); }
+  .closeup { position: relative; overflow: hidden; aspect-ratio: 2 / 1; background: #e8ecea; }
+  .closeup img { position: absolute; left: 50%; top: 50%; width: 360%; max-width: none; height: auto; transform: translate(calc(0% - var(--point-x)), calc(0% - var(--point-y))); }
+  .with-closeup { display: grid; gap: var(--s2); }
+  @container (max-width: 719px) {
+    .with-closeup { grid-template-columns: minmax(68px, .6fr) minmax(0, 1.4fr); align-items: center; }
+    .closeup { aspect-ratio: 4 / 3; }
+    .closeup img { width: 680%; }
+  }
   figcaption strong { display: block; font-size: clamp(1.1rem, 2.6cqi, 1.5rem); line-height: 1.18; }
   figcaption p { margin: 0; color: #ccd1d2; line-height: 1.5; max-width: 32ch; }
   figcaption strong + p { margin-top: .65rem; }
@@ -77,10 +93,10 @@ const style = focus ? `--point-x:${focus.point[0]}%;--point-y:${focus.point[1]}%
     figure:has(figcaption) { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); align-items: center; }
   }
   @media (prefers-reduced-motion: reduce) {
-    img { transition: none; transform: none; }
+    .stage img { transition: none; transform: none; }
   }
   @media (prefers-reduced-motion: no-preference) {
-    img { transition: transform .6s ease; }
-    [data-state="running"]:is([data-phase="1"], [data-phase="2"]) img { transform: scale(1.35); }
+    .stage img { transition: transform .6s ease; }
+    [data-state="running"]:is([data-phase="1"], [data-phase="2"]) .stage img { transform: scale(1.35); }
   }
 </style>
