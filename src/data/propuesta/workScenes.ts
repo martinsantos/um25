@@ -5,8 +5,7 @@ import { catalogPresentationFor, catalogSceneForCase, type CatalogContent } from
 import { sectorSystemTask } from './sector-integration';
 
 type StoryIdentity = Parameters<typeof connectionSceneForCase>[0];
-type Points = readonly [readonly [number, number], readonly [number, number], readonly [number, number]];
-type EquipmentExample = Pick<CatalogContent, 'asset' | 'kind' | 'title' | 'steps'> & { id: number; anchor: string; signalRoute?: 'radio-link' | 'fire-loop'; counterView?: boolean; points?: Points };
+type EquipmentExample = Pick<CatalogContent, 'asset' | 'kind'> & Partial<Pick<CatalogContent, 'title' | 'steps'>> & { id: number; anchor: string; signalRoute?: 'radio-link' | 'fire-loop'; equipmentDemo?: 'power-panel' | 'parking-camera' | 'suite-wifi' | 'wall-data' | 'camera-installation' | 'wifi-phone' | 'pa-speaker' | 'plant-data' };
 type ProcessExample = {
   id: number; anchor: string; format: 'software' | 'consulting';
   illustration?: 'exchange'; project: string; title: string; steps: readonly (readonly [string, string])[];
@@ -35,7 +34,7 @@ const engineering: ProcessExample = {
   ],
 };
 const hospitalPhone: EquipmentExample = {
-  id: 3094, anchor: 'telefonia-del-schestakow', asset: 'phone-ip', kind: 'call',
+  id: 3094, anchor: 'telefonia-del-schestakow', asset: 'phone-ip', kind: 'call', equipmentDemo: 'wifi-phone',
   title: 'Telefonía IP por Wi-Fi en el Hospital Schestakow',
   steps: [
     ['Interno', 'La llamada se inicia desde un interno.'],
@@ -54,7 +53,7 @@ const radioLink: EquipmentExample = {
 };
 
 const wineryWifi: EquipmentExample = {
-  id: 3116, anchor: 'wifi-en-la-suite', asset: 'wifi', kind: 'coverage',
+  id: 3116, anchor: 'wifi-en-la-suite', asset: 'wifi', kind: 'coverage', equipmentDemo: 'suite-wifi',
   title: 'Del cable de datos al Wi-Fi de la suite',
   steps: [
     ['Cableado', 'El tendido lleva la red hasta la suite de Bodega Sur de los Andes.'],
@@ -62,13 +61,31 @@ const wineryWifi: EquipmentExample = {
     ['Conexión', 'Los dispositivos de la suite se conectan por Wi-Fi.'],
   ],
 };
+const uspallataData: EquipmentExample = {
+  id: 3103, anchor: 'puestos-de-datos-de-uspallata', asset: 'network-termination', kind: 'inspection', equipmentDemo: 'wall-data',
+  title: 'De la canalización al puesto de datos',
+  steps: [
+    ['Canalización', 'El recorrido protegido lleva el cable hasta el puesto de trabajo.'],
+    ['Toma de red', 'El alcance documenta 33 puestos simples de datos Cat. 6 LSZH.'],
+    ['Distribución', 'Las conexiones se concentran en un rack mural de 15U.'],
+  ],
+};
 const parkingCameras: EquipmentExample = {
-  id: 3140, anchor: 'cctv-en-los-mostradores', asset: 'camera', kind: 'capture', counterView: true,
+  id: 3140, anchor: 'cctv-en-los-mostradores', asset: 'camera', kind: 'capture', equipmentDemo: 'parking-camera',
   title: 'Qué ve una cámara en el puesto de cobro',
   steps: [
     ['Puesto', 'La obra cubrió los mostradores de cobro del estacionamiento del aeropuerto de Mendoza.'],
     ['Encuadre', 'La orientación de la cámara define qué parte del mostrador entra en imagen.'],
     ['Video', 'El sistema CCTV permite supervisar la atención en el puesto.'],
+  ],
+};
+const quilmesCameras: EquipmentExample = {
+  id: 3640, anchor: 'instalacion-de-camaras', asset: 'camera', kind: 'capture', equipmentDemo: 'camera-installation',
+  title: 'Cómo se monta y conecta una cámara en planta',
+  steps: [
+    ['Montaje', 'Se instalaron cinco cámaras provistas por Quilmes.'],
+    ['Conexión', 'El trabajo incluyó el cableado interior UTP Cat. 6 y los accesorios.'],
+    ['Tendido', 'La ficha documenta 150 m de cable por cada uno de los dos sectores.'],
   ],
 };
 const smokeDetector: EquipmentExample = {
@@ -92,7 +109,7 @@ const invoicing: ProcessExample = {
 
 const distribution: Example = {
   id: 3119, anchor: 'tableros-de-informatica', asset: 'distribution', kind: 'distribution',
-  points: [[45,25], [53,42], [61,78]],
+  equipmentDemo: 'power-panel',
   title: 'Ocho tableros para los circuitos de informática',
   steps: [
     ['Entrada', 'La alimentación de los equipos del Edificio II de San Martín llega al gabinete principal.'],
@@ -100,8 +117,11 @@ const distribution: Example = {
     ['Salidas', 'Los circuitos distribuyen energía hacia los equipos de informática.'],
   ],
 };
+const backup: EquipmentExample = {
+  id: 3238, anchor: 'recuperacion-desde-una-copia', asset: 'server', kind: 'backup',
+};
 const paging: Example = {
-  id: 3087, anchor: 'voceo-en-terminal', asset: 'amplifier', kind: 'audio',
+  id: 3087, anchor: 'voceo-en-terminal', asset: 'amplifier', kind: 'audio', equipmentDemo: 'pa-speaker',
   title: 'Cómo llega un aviso a los parlantes',
   steps: [
     ['Entrada de audio', 'El amplificador recibe la señal del aviso.'],
@@ -111,12 +131,12 @@ const paging: Example = {
 };
 const productionNetwork: Example = {
   id: 3384, anchor: 'puestos-de-planta', asset: 'network-termination', kind: 'inspection',
-  points: [[31,64], [54,56], [78,46]],
+  equipmentDemo: 'plant-data',
   title: 'Cuatro puestos de datos en las selectoras',
   steps: [
-    ['Ficha RJ45', 'Conecta el equipo de la selectora al punto de red.'],
-    ['Módulo de red', 'Es la unión entre el cable del equipo y el tendido de planta.'],
-    ['Frente del puesto', 'La placa sostiene el módulo y deja la conexión accesible.'],
+    ['Canalización', 'El tendido protegido llega hasta el puesto de datos.'],
+    ['Toma RJ45', 'El conector vincula la selectora con el cableado fijo.'],
+    ['Puestos de planta', 'La obra documenta cuatro puestos de datos para las selectoras.'],
   ],
 };
 
@@ -124,6 +144,7 @@ export const serviceWorkExamples: Record<string, Record<string, Example>> = {
   '101': { 'Cableado y certificación': productionNetwork, 'Racks, switches y salas técnicas': rack },
   '103': { 'Sistema de Voceo y PA': paging, 'Telefonía IP': hospitalPhone },
   '104': { 'Aplicaciones a medida': tracking, 'Integración y automatización': invoicing },
+  '105': { 'Backup y Recuperación': backup },
   '106': { 'Planificación y arquitectura': engineering },
   '107': { 'Detectores según el ambiente': smokeDetector },
   '108': { 'Distribución y puesta a tierra': distribution },
@@ -150,7 +171,12 @@ export function workScene(example: Example | undefined, story: StoryIdentity | u
   }
   const scene = catalogSceneForCase(story);
   if (scene?.asset !== example.asset) return;
-  return { ...scene, format: 'equipment' as const, kind: example.kind, counterView: example.counterView, signalRoute: example.signalRoute, title: example.title, steps: example.steps, points: example.points };
+  return { ...scene, format: 'equipment' as const, kind: example.kind, equipmentDemo: example.equipmentDemo, signalRoute: example.signalRoute, title: example.title ?? scene.title, steps: example.steps ?? scene.steps };
+}
+
+export function reviewedWorkSceneForCase(story: StoryIdentity) {
+  const example = [radioLink, smokeDetector, parkingCameras, distribution, wineryWifi, uspallataData, quilmesCameras, hospitalPhone, invoicing, paging, productionNetwork].find(({ id }) => id === story.id);
+  return workScene(example, story);
 }
 
 export function provisionDestination(code: string, title: string) {

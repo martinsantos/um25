@@ -1,0 +1,363 @@
+---
+import AnimatedPhoto from "./AnimatedPhoto.astro";
+import SequenceSteps from "./SequenceSteps.astro";
+import type { CatalogCaseDemo } from "../../data/catalogCasePresentation";
+import ups from "../../assets/equipment-demos/ups.webp?url";
+import upsSmall from "../../assets/equipment-demos/ups-540.webp?url";
+import upsStill from "../../assets/equipment-demos/ups-traza.webp?url";
+import upsMotion from "../../assets/equipment-demos/ups.gif?url";
+import support from "../../assets/equipment-demos/soporte.webp?url";
+import supportSmall from "../../assets/equipment-demos/soporte-540.webp?url";
+import supportStill from "../../assets/equipment-demos/soporte-traza.webp?url";
+import supportMotion from "../../assets/equipment-demos/soporte.gif?url";
+
+import alignment from "../../assets/equipment-demos/alineacion.webp?url";
+import alignmentSmall from "../../assets/equipment-demos/alineacion-540.webp?url";
+import alignmentStill from "../../assets/equipment-demos/alineacion-traza.webp?url";
+import alignmentMotion from "../../assets/equipment-demos/alineacion.gif?url";
+import survey from "../../assets/equipment-demos/relevamiento.webp?url";
+import surveySmall from "../../assets/equipment-demos/relevamiento-540.webp?url";
+import surveyStill from "../../assets/equipment-demos/relevamiento-traza.webp?url";
+import surveyMotion from "../../assets/equipment-demos/relevamiento.gif?url";
+
+import cabling from "../../assets/equipment-demos/salud.webp?url";
+import cablingSmall from "../../assets/equipment-demos/salud-540.webp?url";
+import cablingStill from "../../assets/equipment-demos/salud-traza.webp?url";
+import cablingMotion from "../../assets/equipment-demos/salud.gif?url";
+import airfield from "../../assets/equipment-demos/balizamiento.webp?url";
+import airfieldSmall from "../../assets/equipment-demos/balizamiento-540.webp?url";
+import airfieldStill from "../../assets/equipment-demos/balizamiento-traza.webp?url";
+import airfieldMotion from "../../assets/equipment-demos/balizamiento.gif?url";
+
+import powerPanel from "../../assets/equipment-demos/tableros.webp?url";
+import powerPanelSmall from "../../assets/equipment-demos/tableros-540.webp?url";
+import powerPanelStill from "../../assets/equipment-demos/tableros-traza.webp?url";
+import powerPanelMotion from "../../assets/equipment-demos/tableros.gif?url";
+import parkingCamera from "../../assets/equipment-demos/estacionamiento.webp?url";
+import parkingCameraSmall from "../../assets/equipment-demos/estacionamiento-540.webp?url";
+import parkingCameraStill from "../../assets/equipment-demos/estacionamiento-traza.webp?url";
+import parkingCameraMotion from "../../assets/equipment-demos/estacionamiento.gif?url";
+
+import suiteWifi from "../../assets/equipment-demos/suite.webp?url";
+import suiteWifiSmall from "../../assets/equipment-demos/suite-540.webp?url";
+import suiteWifiStill from "../../assets/equipment-demos/suite-traza.webp?url";
+import suiteWifiMotion from "../../assets/equipment-demos/suite.gif?url";
+import uspallata from "../../assets/equipment-demos/uspallata.webp?url";
+import uspallataSmall from "../../assets/equipment-demos/uspallata-540.webp?url";
+import uspallataStill from "../../assets/equipment-demos/uspallata-traza.webp?url";
+import uspallataMotion from "../../assets/equipment-demos/uspallata.gif?url";
+
+import quilmes from "../../assets/equipment-demos/quilmes.webp?url";
+import quilmesSmall from "../../assets/equipment-demos/quilmes-540.webp?url";
+import quilmesStill from "../../assets/equipment-demos/quilmes-traza.webp?url";
+import quilmesMotion from "../../assets/equipment-demos/quilmes.gif?url";
+import perrupato from "../../assets/equipment-demos/perrupato.webp?url";
+import perrupatoSmall from "../../assets/equipment-demos/perrupato-540.webp?url";
+import perrupatoStill from "../../assets/equipment-demos/perrupato-traza.webp?url";
+import perrupatoMotion from "../../assets/equipment-demos/perrupato.gif?url";
+import lasheras from "../../assets/equipment-demos/lasheras.webp?url";
+import lasherasSmall from "../../assets/equipment-demos/lasheras-540.webp?url";
+import lasherasStill from "../../assets/equipment-demos/lasheras-traza.webp?url";
+import lasherasMotion from "../../assets/equipment-demos/lasheras.gif?url";
+
+import voice from "../../assets/equipment-demos/telefonia.webp?url";
+import voiceSmall from "../../assets/equipment-demos/telefonia-540.webp?url";
+import voiceStill from "../../assets/equipment-demos/telefonia-traza.webp?url";
+import voiceMotion from "../../assets/equipment-demos/telefonia.gif?url";
+import billing from "../../assets/equipment-demos/facturacion.webp?url";
+import billingSmall from "../../assets/equipment-demos/facturacion-540.webp?url";
+import billingStill from "../../assets/equipment-demos/facturacion-traza.webp?url";
+import billingMotion from "../../assets/equipment-demos/facturacion.gif?url";
+
+import mining from "../../assets/equipment-demos/mineria.webp?url";
+import miningSmall from "../../assets/equipment-demos/mineria-540.webp?url";
+import miningStill from "../../assets/equipment-demos/mineria-traza.webp?url";
+import miningMotion from "../../assets/equipment-demos/mineria.gif?url";
+import fireZone from "../../assets/equipment-demos/deteccion.webp?url";
+import fireZoneSmall from "../../assets/equipment-demos/deteccion-540.webp?url";
+import fireZoneStill from "../../assets/equipment-demos/deteccion-traza.webp?url";
+import fireZoneMotion from "../../assets/equipment-demos/deteccion.gif?url";
+
+import paging from "../../assets/equipment-demos/voceo.webp?url";
+import pagingSmall from "../../assets/equipment-demos/voceo-540.webp?url";
+import pagingStill from "../../assets/equipment-demos/voceo-traza.webp?url";
+import pagingMotion from "../../assets/equipment-demos/voceo.gif?url";
+import fiber from "../../assets/equipment-demos/fibra.webp?url";
+import fiberSmall from "../../assets/equipment-demos/fibra-540.webp?url";
+import fiberStill from "../../assets/equipment-demos/fibra-traza.webp?url";
+import fiberMotion from "../../assets/equipment-demos/fibra.gif?url";
+
+import sorter from "../../assets/equipment-demos/selectora.webp?url";
+import sorterSmall from "../../assets/equipment-demos/selectora-540.webp?url";
+import sorterStill from "../../assets/equipment-demos/selectora-traza.webp?url";
+import sorterMotion from "../../assets/equipment-demos/selectora.gif?url";
+
+import recording from "../../assets/equipment-demos/grabacion.webp?url";
+import recordingSmall from "../../assets/equipment-demos/grabacion-540.webp?url";
+import recordingStill from "../../assets/equipment-demos/grabacion-traza.webp?url";
+import recordingMotion from "../../assets/equipment-demos/grabacion.gif?url";
+
+import backup from "../../assets/equipment-demos/backup.webp?url";
+import backupSmall from "../../assets/equipment-demos/backup-540.webp?url";
+import backupStill from "../../assets/equipment-demos/backup-traza.webp?url";
+import backupMotion from "../../assets/equipment-demos/backup.gif?url";
+
+import central from "../../assets/equipment-demos/central.webp?url";
+import centralSmall from "../../assets/equipment-demos/central-540.webp?url";
+import centralStill from "../../assets/equipment-demos/central-traza.webp?url";
+import centralMotion from "../../assets/equipment-demos/central.gif?url";
+
+import gate from "../../assets/equipment-demos/porteria.webp?url";
+import gateSmall from "../../assets/equipment-demos/porteria-540.webp?url";
+import gateStill from "../../assets/equipment-demos/porteria-traza.webp?url";
+import gateMotion from "../../assets/equipment-demos/porteria.gif?url";
+
+import wiring from "../../assets/equipment-demos/tendido-telefonico.webp?url";
+import wiringSmall from "../../assets/equipment-demos/tendido-telefonico-540.webp?url";
+import wiringStill from "../../assets/equipment-demos/tendido-telefonico-traza.webp?url";
+import wiringMotion from "../../assets/equipment-demos/tendido-telefonico.gif?url";
+
+const casePhotoAssets = import.meta.glob<string>("../../assets/{connectivity-demos,power-demos,alert-demos}/*.{webp,gif}", {
+  eager: true, query: "?url", import: "default",
+});
+function casePhotoMedia(key: CatalogCaseDemo, folder = "connectivity-demos") {
+  const path = `../../assets/${folder}/${key}`;
+  return {
+    photo: casePhotoAssets[path + ".webp"],
+    small: casePhotoAssets[path + "-540.webp"],
+    still: casePhotoAssets[path + "-traza.webp"],
+    motion: casePhotoAssets[path + ".gif"],
+  };
+}
+
+interface Props {
+  demo: "ups" | "disk" | "alignment" | "survey" | "health-cabling" | "airfield-fire" | "power-panel" | "parking-camera" | "suite-wifi" | "wall-data"
+    | "camera-installation" | "hospital-power" | "hospital-racks"
+    | "wifi-phone" | "billing-exchange" | "mining-link" | "fire-zone"
+    | "pa-speaker" | "fiber-termination" | "plant-data" | "recording-review" | "backup-restore"
+    | "central-call" | "gate-call" | "phone-wiring" | CatalogCaseDemo;
+  caseSteps?: readonly (readonly [string, string])[];
+}
+const { demo, caseSteps } = Astro.props;
+const scenes = {
+  ups: {
+    photo: ups, small: upsSmall, still: upsStill, motion: upsMotion,
+    alt: "Rack con una UPS y servidores. Al interrumpirse el suministro, la UPS pasa a batería y los servidores siguen encendidos.",
+    label: "Continuidad eléctrica",
+    steps: [
+      ["Suministro", "La red eléctrica alimenta los equipos."],
+      ["Respaldo", "Ante un corte, la UPS sostiene la salida con sus baterías."],
+      ["Continuidad", "Los servidores siguen alimentados durante la autonomía prevista."],
+    ],
+  },
+  disk: {
+    photo: support, small: supportSmall, still: supportStill, motion: supportMotion,
+    alt: "Un técnico sostiene un disco con su bandeja frente a un servidor. Un indicador ámbar señala la bahía que requiere diagnóstico.",
+    label: "Ejemplo de diagnóstico de almacenamiento",
+    steps: [
+      ["Alerta", "El monitoreo registra la incidencia de almacenamiento."],
+      ["Diagnóstico", "Se verifica qué unidad reportó la falla y el estado del arreglo."],
+      ["Seguimiento", "Se valida la recuperación y se documenta la intervención."],
+    ],
+  },
+  alignment: {
+    photo: alignment, small: alignmentSmall, still: alignmentStill, motion: alignmentMotion,
+    alt: "Radio direccional fijada a un mástil. Un técnico ajusta el soporte mientras la lectura de señal se estabiliza.",
+    label: "Alineación de un radioenlace",
+  },
+  survey: {
+    photo: survey, small: surveySmall, still: surveyStill, motion: surveyMotion,
+    alt: "Pasillo de planta con un punto de acceso en el techo. Se comparan lecturas de cobertura en tres puntos del recorrido.",
+    label: "Ejemplo de relevamiento de cobertura Wi-Fi",
+    steps: [
+      ["Medir", "Se toman lecturas en los lugares donde se usa la red."],
+      ["Localizar", "Se ubica en el plano el punto que requiere una revisión."],
+      ["Decidir", "Se define si hace falta reubicar un equipo o ampliar la cobertura."],
+    ],
+  },
+  "health-cabling": {
+    photo: cabling, small: cablingSmall, still: cablingStill, motion: cablingMotion,
+    alt: "Dos tomas de red llegan al panel superior del rack mural. El distribuidor de fibra ocupa un módulo separado.",
+    label: "Puestos de datos y telefonía",
+  },
+  "airfield-fire": {
+    photo: airfield, small: airfieldSmall, still: airfieldStill, motion: airfieldMotion,
+    alt: "Un detector de techo comunica un evento a la central de incendios. La red del sistema permite comunicar el aviso a otros sectores.",
+    label: "Detección en el balizamiento aeroportuario",
+  },
+  "power-panel": {
+    photo: powerPanel, small: powerPanelSmall, still: powerPanelStill, motion: powerPanelMotion,
+    alt: "Tablero abierto con una entrada principal y protecciones separadas para circuitos de informática.",
+    label: "Distribución eléctrica para informática",
+  },
+  "parking-camera": {
+    photo: parkingCamera, small: parkingCameraSmall, still: parkingCameraStill, motion: parkingCameraMotion,
+    alt: "Una cámara montada en una viga cubre el mostrador de cobro. Las esquinas del encuadre indican el área de atención.",
+    label: "Encuadre de la cámara del puesto de cobro",
+  },
+  "suite-wifi": {
+    photo: suiteWifi, small: suiteWifiSmall, still: suiteWifiStill, motion: suiteWifiMotion,
+    alt: "Un punto de acceso se conecta al cableado de la suite y permite que una computadora se conecte por Wi-Fi.",
+    label: "Wi-Fi en la suite",
+  },
+  "wall-data": {
+    photo: uspallata, small: uspallataSmall, still: uspallataStill, motion: uspallataMotion,
+    alt: "Una canalización de pared protege el cable de red hasta la toma de un puesto de trabajo del tipo previsto en la obra.",
+    label: "Canalización y puesto de datos",
+  },
+  "camera-installation": {
+    photo: quilmes, small: quilmesSmall, still: quilmesStill, motion: quilmesMotion,
+    alt: "Una cámara industrial está fijada a una caja de montaje. Su conexión de datos sigue el tendido por la canalización.",
+    label: "Montaje y conexión de una cámara",
+  },
+  "hospital-power": {
+    photo: perrupato, small: perrupatoSmall, still: perrupatoStill, motion: perrupatoMotion,
+    alt: "El rack mural de datos y el tablero eléctrico se ven por separado. Cada uno tiene su canalización.",
+    label: "Red de datos y distribución eléctrica",
+  },
+  "hospital-racks": {
+    photo: lasheras, small: lasherasSmall, still: lasherasStill, motion: lasherasMotion,
+    alt: "Se comparan un rack mural y un rack de piso, con guías que muestran la diferencia de tamaño.",
+    label: "Comparación de racks de 15U y 40U",
+  },
+  "wifi-phone": {
+    photo: voice, small: voiceSmall, still: voiceStill, motion: voiceMotion,
+    alt: "Un teléfono IP inalámbrico inicia una llamada por Wi-Fi y el interno llamado recibe la comunicación.",
+    label: "Llamada interna por Wi-Fi",
+  },
+  "billing-exchange": {
+    photo: billing, small: billingSmall, still: billingStill, motion: billingMotion,
+    alt: "La aplicación reúne los datos del comprobante, los envía al servicio web y recibe una respuesta.",
+    label: "Intercambio de datos con el servicio de factura electrónica",
+  },
+  "mining-link": {
+    photo: mining, small: miningSmall, still: miningStill, motion: miningMotion,
+    alt: "Dos antenas sobre edificios separados por un valle. El trazado muestra el despeje y el intercambio en ambos sentidos.",
+    label: "Línea de vista entre base y campamento",
+  },
+  "fire-zone": {
+    photo: fireZone, small: fireZoneSmall, still: fireZoneStill, motion: fireZoneMotion,
+    alt: "El detector transmite un aviso. La central y un esquema del edificio señalan la misma zona.",
+    label: "Ubicación de un evento de detección",
+  },
+  "pa-speaker": {
+    photo: paging, small: pagingSmall, still: pagingStill, motion: pagingMotion,
+    alt: "El indicador del amplificador responde al aviso y el parlante de techo lo difunde en el área de cobertura.",
+    label: "Voceo en la terminal",
+  },
+  "fiber-termination": {
+    photo: fiber, small: fiberSmall, still: fiberStill, motion: fiberMotion,
+    alt: "Primer plano de un conector óptico dúplex. Dos guías separan los sentidos de transmisión y recepción.",
+    label: "Ejemplo de una terminación óptica dúplex",
+  },
+  "plant-data": {
+    photo: sorter, small: sorterSmall, still: sorterStill, motion: sorterMotion,
+    alt: "Una toma industrial conecta el tendido protegido de red con el puesto de la selectora a través de un conector RJ45.",
+    label: "Conexión de datos en una selectora",
+  },
+  "recording-review": {
+    photo: recording, small: recordingSmall, still: recordingStill, motion: recordingMotion,
+    alt: "Vista de ejemplo de una grabación de acceso. El indicador avanza por el registro hasta localizar un instante.",
+    label: "Consulta de un registro de video",
+  },
+  "backup-restore": {
+    photo: backup, small: backupSmall, still: backupStill, motion: backupMotion,
+    alt: "Un monitor junto a un servidor muestra cómo se elige una copia, se recupera un archivo y se abre en un destino de prueba.",
+    label: "Ejemplo de recuperación desde una copia de seguridad",
+  },
+  "central-call": {
+    photo: central, small: centralSmall, still: centralStill, motion: centralMotion,
+    alt: "Una llamada entra por la línea externa, la central la dirige al teléfono del interno y la conversación comienza cuando se atiende.",
+    label: "Ejemplo del recorrido de una llamada por la central",
+  },
+  "gate-call": {
+    photo: gate, small: gateSmall, still: gateStill, motion: gateMotion,
+    alt: "El pulsador del portero inicia la llamada. El puesto de atención recibe el aviso y responde para hablar con la persona en el ingreso.",
+    label: "Ejemplo de atención por portería IP",
+  },
+  "phone-wiring": {
+    photo: wiring, small: wiringSmall, still: wiringStill, motion: wiringMotion,
+    alt: "Una guía sigue el cordón visible desde la toma telefónica de la pared hasta el teléfono del puesto.",
+    label: "Recorrido de la toma al teléfono",
+  },
+  "wifi-event-kit": {
+    ...casePhotoMedia("wifi-event-kit"),
+    alt: "El cable llega al punto de acceso junto a la mesa técnica y el equipo habilita la conexión de los dispositivos en el salón.",
+    label: "Distribución de la red de un evento",
+  },
+  "wifi-event-hall": {
+    ...casePhotoMedia("wifi-event-hall"),
+    alt: "El punto de acceso junto a la instalación técnica intercambia señal con el área del salón que cubre.",
+    label: "Conectividad inalámbrica en un salón",
+  },
+  "wifi-worksite": {
+    ...casePhotoMedia("wifi-worksite"),
+    alt: "Un punto de acceso montado afuera comunica el espacio de trabajo junto al obrador.",
+    label: "Cobertura Wi‑Fi en un obrador",
+  },
+  "wifi-office": {
+    ...casePhotoMedia("wifi-office"),
+    alt: "Un rack mural llega por cable al punto de acceso y éste conecta por Wi‑Fi a los equipos de la oficina.",
+    label: "Red cableada e inalámbrica en una oficina",
+  },
+  "switch-ports": {
+    ...casePhotoMedia("switch-ports"),
+    alt: "Dos conexiones Ethernet se señalan en la cara de un switch. Los datos entran por una y salen por la que corresponde a su destino.",
+    label: "Conmutación entre puertos Ethernet",
+  },
+  "data-center-power": {
+    ...casePhotoMedia("data-center-power", "power-demos"),
+    alt: "Gabinetes eléctricos junto a una sala técnica. La escena señala la llegada de alimentación, la distribución por tableros y la salida hacia la sala.",
+    label: "Distribución eléctrica de un centro de datos",
+  },
+  "fire-panel-backup": {
+    ...casePhotoMedia("fire-panel-backup", "power-demos"),
+    alt: "La entrada desde la red se interrumpe. El indicador de la UPS cambia a batería y la central de detección sigue alimentada.",
+    label: "Ejemplo del respaldo eléctrico de la central de detección",
+  },
+  "plant-light": {
+    ...casePhotoMedia("plant-light", "power-demos"),
+    alt: "Una luminaria se enciende sobre un sector de planta. La luz alcanza la superficie de trabajo debajo del equipo.",
+    label: "Distribución de luz en un área de planta",
+  },
+  "attendance-plant": {
+    ...casePhotoMedia("attendance-plant", "alert-demos"),
+    alt: "Terminal de asistencia. La escena muestra la identificación, la marcación y la hora registrada.",
+    label: "Registro de asistencia en planta",
+  },
+  "attendance-fingerprint": {
+    ...casePhotoMedia("attendance-fingerprint", "alert-demos"),
+    alt: "Un dedo toca el lector biométrico. El terminal confirma la lectura y el sistema registra una marca de asistencia.",
+    label: "Registro de asistencia con lector biométrico",
+  },
+  "remote-siren": {
+    ...casePhotoMedia("remote-siren", "alert-demos"),
+    alt: "El control remoto activa el aviso. La escena marca la orden y cómo el parlante la convierte en un aviso sonoro.",
+    label: "Accionamiento de un aviso sonoro",
+  },
+  "nurse-station": {
+    ...casePhotoMedia("nurse-station", "alert-demos"),
+    alt: "El pulsador de una habitación envía un llamado. El puesto de enfermería recibe el aviso e indica de qué habitación proviene.",
+    label: "Ejemplo de un llamado a enfermería",
+  },
+} as const;
+const selected = scenes[demo];
+const { label, photo, small, still, motion, alt } = selected;
+const steps = caseSteps ?? ("steps" in selected ? selected.steps : []);
+---
+<div class="equipment-demo">
+<figure data-equipment-demo={demo} aria-label={label}>
+  <AnimatedPhoto {photo} {small} {still} {motion} {alt} sizes="(max-width: 760px) 94vw, (max-width: 1000px) 82vw, 62vw" />
+  <figcaption>
+    <SequenceSteps {steps} tone="dark" />
+  </figcaption>
+</figure>
+</div>
+
+<style>
+  .equipment-demo { container-type: inline-size; }
+  figure { margin: 0; background: #171b1d; }
+  @container (min-width: 820px) {
+    figure { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: center; }
+  }
+</style>

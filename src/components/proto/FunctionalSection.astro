@@ -1,6 +1,6 @@
 ---
+import EquipmentDemo from "./EquipmentDemo.astro";
 import CctvSequence from './CctvSequence.astro';
-import FunctionalScene from "./FunctionalScene.astro";
 interface Props {
   code: string;
 }
@@ -33,7 +33,7 @@ const security = code === "102";
         }
       </p>
     </div>
-    {security ? <CctvSequence /> : <FunctionalScene kind="energy" />}
+    {security ? <CctvSequence /> : <EquipmentDemo demo="ups" />}
   </div>
 </section>
 <style>

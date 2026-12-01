@@ -3,9 +3,8 @@ import TechnicalScene from "./TechnicalScene.astro";
 import type { TechnicalContent } from "../../data/technicalScenes";
 interface Props {
   content: TechnicalContent;
-  project?: boolean;
 }
-const { content, project = false } = Astro.props;
+const { content } = Astro.props;
 ---
 
 <section
@@ -24,7 +23,7 @@ const { content, project = false } = Astro.props;
       </div>
       <p>{content.description}</p>
     </div>
-    <TechnicalScene content={content} project={project} />
+    <TechnicalScene {content} />
   </div>
 </section>
 <style>

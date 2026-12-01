@@ -182,24 +182,6 @@
   --zoom-x: 63%;
   --zoom-y: 45%;
 }
-.connection--optical-detail[data-phase="0"] {
-  --focus-x: 50%;
-  --focus-y: 65%;
-  --zoom-x: 61%;
-  --zoom-y: 78%;
-}
-.connection--optical-detail[data-phase="1"] {
-  --focus-x: 40%;
-  --focus-y: 51%;
-  --zoom-x: 52%;
-  --zoom-y: 59%;
-}
-.connection--optical-detail[data-phase="2"] {
-  --focus-x: 25%;
-  --focus-y: 43%;
-  --zoom-x: 37%;
-  --zoom-y: 54%;
-}
 @media (max-width: 760px) {
   .connection-heading {
     grid-template-columns: 1fr;

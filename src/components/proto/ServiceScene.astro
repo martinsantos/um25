@@ -1,7 +1,7 @@
 ---
+import EquipmentDemo from "./EquipmentDemo.astro";
 import CctvSequence from './CctvSequence.astro';
 import TechnicalScene from './TechnicalScene.astro';
-import FunctionalScene from './FunctionalScene.astro';
 import OperationsScene from './OperationsScene.astro';
 import { technicalSceneForService } from '../../data/technicalScenes';
 import { operationsSceneForService } from '../../data/operationsScenes';
@@ -11,7 +11,7 @@ const technical=technicalSceneForService(code, sector);
 const operations=operationsSceneForService(code);
 ---
 <div class="service-scene" data-service-scene={code}>
-{technical ? <TechnicalScene content={technical}/> : operations ? <OperationsScene content={operations} {compact}/> : code==='102' ? <CctvSequence/> : code==='108' ? <FunctionalScene kind="energy"/> : null}
+{technical ? <TechnicalScene content={technical}/> : operations ? <OperationsScene content={operations} {compact}/> : code==='102' ? <CctvSequence/> : code==='108' ? <EquipmentDemo demo="ups"/> : null}
 </div>
 <style>
 .service-scene{min-width:0;container-type:inline-size}
