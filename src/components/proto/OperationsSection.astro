@@ -1,8 +1,9 @@
 ---
+import EquipmentDemo from "./EquipmentDemo.astro";
 import OperationsScene from "./OperationsScene.astro";
 import type { OperationsContent } from "../../data/operationsScenes";
-interface Props { content: OperationsContent }
-const { content } = Astro.props;
+interface Props { content: OperationsContent; demo?: "disk" | "survey" }
+const { content, demo } = Astro.props;
 ---
 <section
   class="sec operations-section"
@@ -17,6 +18,6 @@ const { content } = Astro.props;
         </h2>
       </div><p>{content.description}</p>
     </div>
-    <OperationsScene content={content} />
+    {demo ? <EquipmentDemo {demo} /> : <OperationsScene content={content} />}
   </div>
 </section>

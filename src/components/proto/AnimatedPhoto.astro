@@ -1,0 +1,48 @@
+---
+interface Props {
+  photo: string;
+  small: string;
+  still: string;
+  motion: string;
+  alt: string;
+  sizes: string;
+}
+const { photo, small, still, motion, alt, sizes } = Astro.props;
+---
+<div class="animated-photo" data-flow-gif={motion}>
+  <div class="photo-stage" data-flow-art>
+    <img class="plate" src={photo} srcset={`${small} 540w, ${photo} 1080w`}
+      {sizes} width="1080" height="720" loading="lazy" decoding="async" {alt} />
+    <img class="still" src={still} width="810" height="540" loading="lazy" decoding="async" alt="" />
+  </div>
+</div>
+
+<script>
+  import { initFlowMotion } from "./service-motion";
+  initFlowMotion(document);
+</script>
+
+<style>
+  .photo-stage {
+    position: relative;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    background: #292c2e;
+  }
+  img, .photo-stage :global(.flow-gif) {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+  }
+  .photo-stage :global(.flow-gif) { visibility: hidden; }
+  [data-flow-running] .photo-stage :global(.flow-gif) { visibility: visible; }
+  [data-flow-running] .still { visibility: hidden; }
+  @media (prefers-reduced-motion: reduce) {
+    [data-flow-running] .photo-stage :global(.flow-gif) { visibility: hidden; }
+    [data-flow-running] .still { visibility: visible; }
+  }
+</style>

@@ -1,8 +1,13 @@
 ---
-import nucete from '../../assets/signal-routes/nucete.webp?url';
-import nuceteSmall from '../../assets/signal-routes/nucete-640.webp?url';
-import esmeralda from '../../assets/signal-routes/la-esmeralda.webp?url';
-import esmeraldaSmall from '../../assets/signal-routes/la-esmeralda-640.webp?url';
+import AnimatedPhoto from './AnimatedPhoto.astro';
+import nucetePhoto from '../../assets/signal-routes/nucete-radio.webp?url';
+import nuceteSmall from '../../assets/signal-routes/nucete-radio-540.webp?url';
+import nuceteStill from '../../assets/signal-routes/nucete-radio-traza.webp?url';
+import nuceteMotion from '../../assets/signal-routes/nucete-radio.gif?url';
+import detectorPhoto from '../../assets/signal-routes/esmeralda-detector.webp?url';
+import detectorSmall from '../../assets/signal-routes/esmeralda-detector-540.webp?url';
+import detectorStill from '../../assets/signal-routes/esmeralda-detector-traza.webp?url';
+import detectorMotion from '../../assets/signal-routes/esmeralda-detector.gif?url';
 import type { CatalogContent } from '../../data/catalogCasePresentation';
 import SequenceSteps from './SequenceSteps.astro';
 
@@ -10,57 +15,63 @@ interface Props {
   content: Pick<CatalogContent, 'title' | 'steps' | 'kicker'>;
   route: 'radio-link' | 'fire-loop';
 }
-const {content, route} = Astro.props;
-const wireless = route === 'radio-link';
-const plate = wireless ? nucete : esmeralda;
-const smallPlate = wireless ? nuceteSmall : esmeraldaSmall;
-const description = wireless
-  ? 'Ilustración de dos antenas direccionales montadas en los extremos de un radioenlace.'
-  : 'Ilustración de un detector de humo montado en el techo y una central de incendios en la pared.';
+const { content, route } = Astro.props;
+const scenes = {
+  'radio-link': {
+    photo: nucetePhoto, small: nuceteSmall, still: nuceteStill, motion: nuceteMotion,
+    alt: 'Vista de un radioenlace con una antena direccional en cada extremo y despeje entre las cubiertas.',
+    endpoints: ['Nucete', 'Chalet'],
+    connection: 'Línea de vista',
+  },
+  'fire-loop': {
+    photo: detectorPhoto, small: detectorSmall, still: detectorStill, motion: detectorMotion,
+    alt: 'Detector de humo instalado en el techo y unido por una canalización a la central de incendios.',
+    endpoints: ['Detector de humo', 'Central de incendios'],
+    connection: 'Señal por cable',
+  },
+};
+const { endpoints, connection, ...photo } = scenes[route];
 ---
 <section aria-label={content.title}>
-  <header><p>{content.kicker}</p><h3>{content.title}</h3></header>
-  <figure data-functional-scene={route} data-state="complete" data-phase="2">
-    <div class="stage" data-functional-stage>
-      <img class="plate" src={plate} srcset={`${smallPlate} 640w, ${plate} 1600w`}
-        sizes="(max-width: 760px) 94vw, (max-width: 1000px) 80vw, 55vw"
-        width="1600" height="800" alt={description} loading="lazy" decoding="async" />
+  <header>
+    <p>{content.kicker}</p>
+    <h3>{content.title}</h3>
+  </header>
+  <figure data-signal-route={route}>
+    <AnimatedPhoto {...photo} sizes="(max-width: 760px) 94vw, (max-width: 1000px) 80vw, 55vw" />
+    <figcaption>
       <div class="route-labels">
-        <strong>{wireless ? 'Nucete' : 'Detector'}</strong>
-        <div class="link" aria-hidden="true">
-        {wireless ? <svg viewBox="0 0 120 44" fill="none">
-          <path class="guide" d="M2 22h116" stroke-dasharray="2 5" />
-          <g class="outbound"><path d="M40 12q8 10 0 20m8-24q12 14 0 28" /></g>
-          <g class="inbound"><path d="M80 12q-8 10 0 20m-8-24q-12 14 0 28" /></g>
-        </svg> : <svg viewBox="0 0 120 44" fill="none">
-          <path class="guide" d="M2 27h40l8-10h68" />
-          <path class="pulse" pathLength="100" d="M2 27h40l8-10h68" />
-        </svg>}
-        </div>
-        <strong>{wireless ? 'Chalet' : 'Central de incendios'}</strong>
+        <strong>{endpoints[0]}</strong>
+        <span>{connection}</span>
+        <strong>{endpoints[1]}</strong>
       </div>
-    </div>
-    <figcaption><SequenceSteps steps={content.steps} label="Etapas del recorrido" /></figcaption>
+      <SequenceSteps steps={content.steps} label="Etapas del recorrido" tone="dark" />
+    </figcaption>
   </figure>
 </section>
+
 <style>
-  header {margin-bottom:16px;}
-  header p {margin:0 0 6px;color:var(--ink-2);}
-  h3 {font-size:clamp(1.35rem,3.8cqi,1.85rem);line-height:1.14;text-wrap:balance;}
-  figure {margin:0;background:#e9edeb;color:#182022;}
-  figcaption {border-top:1px solid #b9c4bf;}
-  .plate {display:block;width:100%;height:auto;}
-  .route-labels {display:grid;grid-template-columns:1fr minmax(44px,18%) 1fr;align-items:center;gap:6px;padding:6px 10px;text-align:center;}
-  .route-labels strong {font-size:clamp(.92rem,2.5cqi,1.12rem);line-height:1.25;}
-  .link svg {display:block;width:100%;height:32px;color:#495154;stroke:currentColor;stroke-width:2;stroke-linecap:round;}
-  .outbound,.inbound,.pulse {stroke:#aa232b;}
-  .pulse {stroke-dasharray:10 100;stroke-dashoffset:-90;}
-  @media(prefers-reduced-motion:no-preference) {
-    [data-state="running"][data-phase="0"] .outbound {animation:transmit 1.2s ease-out both;}
-    [data-state="running"][data-phase="1"] .inbound {animation:receive 1.65s ease-out both;}
-    [data-state="running"][data-phase="1"] .pulse {animation:signal 1.7s linear both;}
-    @keyframes transmit {from {transform:translateX(-22px);opacity:.2;}to {transform:translateX(18px);opacity:1;}}
-    @keyframes receive {from {transform:translateX(22px);opacity:.2;}to {transform:translateX(-18px);opacity:1;}}
-    @keyframes signal {from {stroke-dashoffset:8;}to {stroke-dashoffset:-90;}}
+  section { container-type: inline-size; }
+  header { margin-bottom: 16px; }
+  header p { margin: 0 0 6px; color: var(--ink-2); }
+  h3 { font-size: clamp(1.35rem, 3.8cqi, 1.85rem); line-height: 1.14; text-wrap: balance; }
+  figure { margin: 0; background: #171b1d; color: #f5f5f3; }
+  .route-labels {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(6px, 2cqi, 16px);
+    padding: 12px clamp(12px, 3cqi, 26px);
+    text-align: center;
+    line-height: 1.25;
+  }
+  .route-labels strong { font-size: clamp(.85rem, 2.5cqi, 1rem); }
+  .route-labels span { color: #c2cacc; font-size: .81rem; }
+  @container (min-width: 850px) {
+    figure { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: center; }
+  }
+  @container (max-width: 340px) {
+    .route-labels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .route-labels span { grid-column: 1 / -1; grid-row: 1; }
   }
 </style>

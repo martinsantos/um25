@@ -1602,7 +1602,7 @@
         "label": "Disco duro NAS de 12 TB"
       }
     ],
-    "kind": "storage",
+    "kind": "product",
     "asset": "drive-v2",
     "verifiedIdentities": [
       "procon s r l disco duro nas 12tb seguridad electronica sdi disco duro nas 12tb procon srl para procon srl"
@@ -1644,8 +1644,8 @@
         "label": "Almacenamiento"
       }
     ],
-    "kind": "storage",
-    "asset": "drive-v2"
+    "kind": null,
+    "asset": null
   },
   "3594": {
     "identity": "universidad juan agustin maza baterias 12v 7a aeropuertos telecomunicaciones baterias 12v 7a universidad juan agustin maza",
@@ -1656,7 +1656,7 @@
         "label": "Batería de respaldo"
       }
     ],
-    "kind": "energy",
+    "kind": "product",
     "asset": "battery",
     "verifiedIdentities": [
       "universidad juan agustin maza baterias 12v 7a aeropuertos telecomunicaciones baterias 12v 7a universidad juan agustin maza para universidad juan agustin maza"
@@ -2147,7 +2147,7 @@
         "label": "Teléfono IP"
       }
     ],
-    "kind": "call",
+    "kind": "product",
     "asset": "phone-ip"
   },
   "3220": {
@@ -2320,8 +2320,8 @@
         "label": "Servidor y servicios"
       }
     ],
-    "kind": "storage",
-    "asset": "drive-v2"
+    "kind": "backup",
+    "asset": "server"
   },
   "3235": {
     "identity": "procon s r l canalizacion para deteccion de incendios canalizacion para un sistema de deteccion de incendios",
@@ -2639,8 +2639,14 @@
   },
   "3261": {
     "identity": "cliente confidencial provision e instalacion de punto de acceso",
-    "parts": [],
-    "kind": "coverage",
+    "parts": [
+      {
+        "key": "ap",
+        "code": "101",
+        "label": "Punto de acceso"
+      }
+    ],
+    "kind": "product",
     "asset": "wifi"
   },
   "3260": {
@@ -2911,7 +2917,7 @@
         "label": "Teléfono IP"
       }
     ],
-    "kind": "call",
+    "kind": "product",
     "asset": "phone-ip",
     "verifiedIdentities": [
       "hospital teodoro schestakow telefonos ip infraestructura hospitalaria telefonos ip hospital teodoro schestakow para hospital teodoro schestakow"
@@ -3020,8 +3026,8 @@
         "label": "Almacenamiento"
       }
     ],
-    "kind": "storage",
-    "asset": "drive-v2"
+    "kind": null,
+    "asset": null
   },
   "3292": {
     "identity": "cliente confidencial provision de sirena en perimetro exterior provision de sirena en perimetro exterior para cliente confidencial",
@@ -3116,7 +3122,7 @@
         "label": "Puesto de trabajo"
       }
     ],
-    "kind": "energy",
+    "kind": "product",
     "asset": "ups"
   },
   "3299": {
@@ -3201,7 +3207,7 @@
         "qty": 40
       }
     ],
-    "kind": "call",
+    "kind": "product",
     "asset": "phone-analog"
   },
   "3304": {
@@ -3332,11 +3338,11 @@
     "parts": [
       {
         "key": "cableado",
-        "code": "101",
-        "label": "Cableado estructurado"
+        "code": "103",
+        "label": "Cableado telefónico"
       }
     ],
-    "kind": "call",
+    "kind": "phone-wiring",
     "asset": "phone-analog"
   },
   "3309": {
@@ -3413,7 +3419,7 @@
       {
         "key": "parlante",
         "code": "103",
-        "label": "Voceo y amplificación"
+        "label": "Parlante"
       },
       {
         "key": "sirena",
@@ -3433,8 +3439,8 @@
   "3316": {
     "identity": "construcciones ssd y memoria ram 8gb",
     "parts": [],
-    "kind": "storage",
-    "asset": "drive-v2"
+    "kind": null,
+    "asset": null
   },
   "3330": {
     "identity": "cliente confidencial provision de rack y canalizacion",
@@ -3474,7 +3480,7 @@
         "label": "Almacenamiento"
       }
     ],
-    "kind": "storage",
+    "kind": "product",
     "asset": "drive-v2",
     "verifiedIdentities": [
       "aeropuertos argentina 2000 disco duro 4tb aeropuertos telecomunicaciones disco duro 4tb aeropuertos argentina 2000 para aeropuertos argentina 2000"
@@ -3537,7 +3543,7 @@
         "label": "Discos para servidor"
       }
     ],
-    "kind": "storage",
+    "kind": "product",
     "asset": "drive-v2",
     "verifiedIdentities": [
       "bodegas y vinedos santa elena s r l tygia s r l ute provision de discos para servidor de aplicaciones para bodegas y vinedos santa elena srl tygia srl ute"
@@ -3678,8 +3684,8 @@
         "label": "Periscopios para puestos"
       }
     ],
-    "kind": "storage",
-    "asset": "drive-v2"
+    "kind": null,
+    "asset": null
   },
   "3338": {
     "identity": "triunfo cooperativa de seguros limitada extension de cableado de datos y electrico en la isla de legales",
@@ -3736,7 +3742,7 @@
       {
         "key": "parlante",
         "code": "103",
-        "label": "Voceo y amplificación"
+        "label": "Amplificador para la central de detección"
       },
       {
         "key": "central",
@@ -3744,7 +3750,7 @@
         "label": "Central de detección"
       }
     ],
-    "kind": "audio",
+    "kind": "product",
     "asset": "amplifier"
   },
   "3352": {
@@ -4480,7 +4486,7 @@
         "label": "Iluminación LED"
       }
     ],
-    "kind": "light",
+    "kind": "product",
     "asset": "lighting"
   },
   "3385": {
@@ -4742,7 +4748,7 @@
         "label": "Tablero eléctrico"
       }
     ],
-    "kind": "distribution",
+    "kind": "product",
     "asset": "distribution"
   },
   "3652": {
@@ -6111,7 +6117,7 @@
         "label": "Almacenamiento"
       }
     ],
-    "kind": "energy",
+    "kind": "product",
     "asset": "ups"
   },
   "3573": {
@@ -6211,7 +6217,7 @@
         "label": "Luminaria"
       }
     ],
-    "kind": "light",
+    "kind": "product",
     "asset": "lighting"
   },
   "3580": {
