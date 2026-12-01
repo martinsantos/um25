@@ -59,6 +59,7 @@ const isNetworks = code === '101';
 const functionalPilot = ['102', '108'].includes(code);
 const technicalScene = technicalSceneForService(code);
 const operationsScene = operationsSceneForService(code);
+const operationsDemo = code === "105" ? "disk" : code === "106" ? "survey" : undefined;
 const editorial = ['104', '105', '106'].includes(code) || functionalPilot || Boolean(technicalScene);
 const Hero = ServiceEditorialHero;
 const security = code === '102';
@@ -269,11 +270,11 @@ const cierre = cierrePorServicio[code];
         code={code} stories={own} sceneGroup={sceneGroup}
         introduction={isNetworks ? 'Qué instalamos, cómo lo verificamos y qué documentación recibe tu equipo según el alcance acordado.' : undefined}
       >
-        {sceneGroup && <div slot="flow">{operationsScene ? <OperationsSection content={operationsScene} /> : technicalScene ? <TechnicalSection content={technicalScene} /> : functionalPilot ? <FunctionalSection code={code} /> : <FlowSection flow={flowForService(code)} />}</div>}
+        {sceneGroup && <div slot="flow">{operationsScene ? <OperationsSection content={operationsScene} demo={operationsDemo} /> : technicalScene ? <TechnicalSection content={technicalScene} /> : functionalPilot ? <FunctionalSection code={code} /> : <FlowSection flow={flowForService(code)} />}</div>}
         {servicio.capabilities.length > 0 && <details class="technical-scope"><summary>Especificaciones adicionales</summary><ul class="lista">{servicio.capabilities.map((c) => <li>{c}</li>)}</ul></details>}
       </Provision>
     )}
-    {!sceneGroup && (operationsScene ? <OperationsSection content={operationsScene} /> : technicalScene ? <TechnicalSection content={technicalScene} /> : functionalPilot ? <FunctionalSection code={code} /> : <FlowSection flow={flowForService(code)} />)}
+    {!sceneGroup && (operationsScene ? <OperationsSection content={operationsScene} demo={operationsDemo} /> : technicalScene ? <TechnicalSection content={technicalScene} /> : functionalPilot ? <FunctionalSection code={code} /> : <FlowSection flow={flowForService(code)} />)}
     {code === '104' && <div id="demo-software" tabindex="-1"><SoftwareExperience /></div>}
 
     <Casos casos={otherCases} stories={stories} title={`Lo que hicimos en ${lower}`} selection={selectedCases}

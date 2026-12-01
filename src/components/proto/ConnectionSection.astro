@@ -1,7 +1,7 @@
 ---
 import SequenceSteps from "./SequenceSteps.astro";
 import rack from "../../assets/operations-scenes/perrupato-rack.webp?url";
-import optical from "../../assets/operations-scenes/aeropuerto-fibra.webp?url";
+import EquipmentDemo from "./EquipmentDemo.astro";
 import type { ConnectionContent } from "../../data/connectionScenes";
 import "../../styles/functional-scene.css";
 import "../../styles/connection-scene.css";
@@ -12,7 +12,6 @@ interface Props {
 const { content, embedded = false } = Astro.props;
 const Heading = embedded ? 'h3' : 'h2';
 const headingId = embedded ? undefined : 'connection-heading';
-const source = content.kind === "rack-detail" ? rack : optical;
 ---
 
 <section class={embedded ? "work-connection" : "sec"} id={embedded ? undefined : "flujo"} aria-label={embedded ? content.title : undefined} aria-labelledby={headingId}>
@@ -23,9 +22,11 @@ const source = content.kind === "rack-detail" ? rack : optical;
       </div>
       <p>{content.description}</p>
     </div>
-    <figure
+    {content.kind === "optical-detail"
+      ? <EquipmentDemo demo="fiber-termination" caseSteps={content.steps} />
+      : <figure
       class:list={["connection", `connection--${content.kind}`]}
-      style={`--equipment:url('${source}')`}
+      style={`--equipment:url('${rack}')`}
       data-functional-scene={content.kind}
       data-state="complete"
       data-phase="2"
@@ -41,13 +42,8 @@ const source = content.kind === "rack-detail" ? rack : optical;
         <div class="connection__assembly" aria-hidden="true">
           <div class="connection__object">
             <div class="connection__focus"><i></i><i></i><i></i><i></i></div>
-          </div><span class="connection__assembly-label"
-            >{
-              content.kind === "rack-detail"
-                ? "Rack · vista del conjunto"
-                : "Fibra · punto de terminación"
-            }</span
-          >
+          </div>
+          <span class="connection__assembly-label">Rack · vista del conjunto</span>
         </div>
         <div class="connection__detail" aria-hidden="true">
           <div class="connection__detail-heading">
@@ -76,7 +72,7 @@ const source = content.kind === "rack-detail" ? rack : optical;
       <figcaption>
         <SequenceSteps steps={content.steps} label="Componentes del recorrido" tone="dark" />
       </figcaption>
-    </figure>
+    </figure>}
   </div>
 </section>
 <script>

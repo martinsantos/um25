@@ -45,6 +45,8 @@ import {
   catalogSceneForCase,
   catalogOperationsForCase,
 } from "../../../../data/catalogCasePresentation";
+import WorkScene from "../../../../components/proto/WorkScene.astro";
+import { reviewedWorkSceneForCase } from "../../../../data/propuesta/workScenes";
 import TechnicalSection from "../../../../components/proto/TechnicalSection.astro";
 import ConnectionSection from "../../../../components/proto/ConnectionSection.astro";
 import { connectionSceneForCase } from "../../../../data/connectionScenes";
@@ -167,8 +169,11 @@ const equipmentScene = equipmentDetailForCase(c);
 const residentialScene = c.id === 3588 && Boolean(catalogPresentationFor(c));
 const hospitalScene =
   (c.id === 3085 || c.id === 3102) && Boolean(catalogPresentationFor(c));
+const reviewedScene = reviewedWorkSceneForCase(c);
+const reviewedTitle = reviewedScene?.format === 'process' ? reviewedScene.process.title
+  : reviewedScene?.format === 'equipment' ? reviewedScene.title : undefined;
 const catalogScene =
-  c.id === 3082 || technicalScene || operationsScene || connectionScene
+  c.id === 3082 || technicalScene || operationsScene || connectionScene || reviewedScene
     ? undefined
     : catalogSceneForCase(c);
 const accessProject = c.id === 3104;
@@ -178,8 +183,8 @@ const inventoryLabel = c.id === 3082 ? "Fibra óptica" : compactInventory ? "Com
 const sceneDescription = equipmentScene ?? interventionScene ?? connectionScene ?? operationsScene;
 const sceneLabel = accessProject ? "Lectura de credencial"
   : residentialScene ? "Portería y videovigilancia"
-  : hospitalScene ? "Del puesto de datos al rack"
-  : sceneDescription?.kicker.replace(/ · UM-\d+$/, '') ?? technicalScene?.title ?? catalogScene?.subject;
+  : hospitalScene ? (c.id === 3085 ? "Red de datos y tableros" : "Racks murales y de piso")
+  : reviewedTitle ?? sceneDescription?.kicker.replace(/ · UM-\d+$/, '') ?? technicalScene?.title ?? catalogScene?.subject;
 const leadingMeasure = caseDetail?.evidence[0];
 const sections = [
   { show: Boolean(caseDetail && !leadingMeasure), id: "alcance-del-proyecto", label: "Qué se hizo" },
@@ -567,10 +572,16 @@ const seoTitle = caseSeo.title.includes(ref)
           <InterventionSection content={interventionScene} />
         ) : connectionScene ? (
           <ConnectionSection content={connectionScene} />
+        ) : technicalScene ? (
+          <TechnicalSection content={technicalScene} />
+        ) : reviewedScene ? (
+          <section class="sec" id="flujo">
+            <div class="wrap">
+              <WorkScene content={reviewedScene} />
+            </div>
+          </section>
         ) : operationsScene ? (
           <OperationsSection content={operationsScene} />
-        ) : technicalScene ? (
-          <TechnicalSection content={technicalScene} project />
         ) : (
           !accessProject && catalogScene && <CatalogScene content={catalogScene} />
         )

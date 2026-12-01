@@ -53,7 +53,7 @@ export function connectionSceneForCase(story: {
       kicker: "Fibra óptica · UM-3080",
       title: "Acercarse al punto de conexión.",
       description:
-        "La fibra tiene un recorrido físico: cable, conector y terminación. Mirar esa unión de cerca ayuda a entender cómo se organiza un enlace óptico.",
+        "La escena muestra una terminación óptica dúplex. Permite seguir los dos sentidos de la señal y ver cómo el frente ordena el cableado.",
       accessible:
         "Vista cercana de una terminación óptica. El detalle recorre el cable, el conector y el frente de conexiones, con curvas amplias en la fibra.",
       steps: [

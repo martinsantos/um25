@@ -5,7 +5,7 @@ import cameraView from "../../assets/pilot-functional/camera-view.webp?url";
 import "../../styles/functional-scene.css";
 
 interface Props {
-  kind: "security" | "energy" | "fiber";
+  kind: "security" | "fiber";
 }
 const { kind } = Astro.props;
 const sceneContent = {
@@ -17,16 +17,6 @@ const sceneContent = {
       ["Captura", "La cámara observa la escena."],
       ["Registro", "El evento queda en la grabación."],
       ["Consulta", "La imagen se recupera en pantalla."],
-    ],
-  },
-  energy: {
-    title: "La energía cambia. La operación sigue.",
-    description:
-      "La UPS sostiene los equipos conectados cuando se interrumpe el suministro eléctrico.",
-    steps: [
-      ["Suministro", "La red alimenta la instalación."],
-      ["Respaldo", "La UPS utiliza sus baterías."],
-      ["Continuidad", "La carga permanece alimentada."],
     ],
   },
   fiber: {
@@ -54,17 +44,13 @@ const content = sceneContent[kind];
     role="img"
     aria-label={kind === "security"
       ? "Una cámara registra la apertura de un portón. El evento queda identificado y disponible en pantalla."
-      : kind === "energy"
-        ? "Al interrumpirse la red eléctrica, la UPS mantiene alimentados los servidores."
-        : "Vista cercana de las conexiones de fibra óptica."}
+      : "Vista cercana de las conexiones de fibra óptica."}
   >
     <div class="fs__eyebrow" aria-hidden="true">
       {
         kind === "security"
           ? "Videovigilancia IP"
-          : kind === "energy"
-            ? "Continuidad eléctrica"
-            : "Fibra óptica"
+          : "Fibra óptica"
       }
     </div>
     {
@@ -115,68 +101,6 @@ const content = sceneContent[kind];
                   <span class="fs__event-mark" />
                 </>
               </div>
-            </>
-          </div>
-        </>
-      )
-    }
-    {
-      kind === "energy" && (
-        <>
-          <div class="fs__input" aria-hidden="true">
-            <>
-              <span>Red eléctrica</span>
-              <svg class="fs__wave" viewBox="0 0 160 60" fill="none">
-                <>
-                  <path
-                    class="fs__wave-normal"
-                    d="M0 30 C10 -3 20 -3 30 30 S50 63 60 30 S80 -3 90 30 S110 63 120 30 S140 -3 150 30 L160 30"
-                  />
-                  <path class="fs__wave-cut" d="M0 30 H160" />
-                </>
-              </svg>
-              <strong class="fs__input-normal">Suministro activo</strong>
-              <strong class="fs__input-cut">Sin suministro</strong>
-            </>
-          </div>
-          <div class="fs__ups fs__device" aria-hidden="true">
-            <>
-              <div class="fs__sprite fs__sprite--ups" />
-              <div class="fs__lcd">
-                <>
-                  <span class="fs__lcd-ac">AC</span>
-                  <span class="fs__lcd-bat">BAT</span>
-                  <div class="fs__battery">
-                    <>
-                      <i />
-                      <i />
-                      <i />
-                    </>
-                  </div>
-                </>
-              </div>
-            </>
-          </div>
-          <div class="fs__rack fs__device" aria-hidden="true">
-            <>
-              <div class="fs__sprite fs__sprite--rack" />
-              <span class="fs__server-led fs__server-led--1" />
-              <span class="fs__server-led fs__server-led--2" />
-              <span class="fs__server-led fs__server-led--3" />
-            </>
-          </div>
-          <div class="fs__power-path" aria-hidden="true">
-            <>
-              <div class="fs__power-input" />
-              <div class="fs__power-output" />
-              <span class="fs__power-label">UPS · respaldo activo</span>
-            </>
-          </div>
-          <div class="fs__continuity" aria-hidden="true">
-            <>
-              <span class="fs__status-dot" />
-              <strong>Equipos activos</strong>
-              <span>La alimentación de salida se mantiene.</span>
             </>
           </div>
         </>
