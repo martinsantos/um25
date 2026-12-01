@@ -19,10 +19,12 @@ interface Props {
 const { content, embedded = false } = Astro.props;
 const Heading = embedded ? 'h3' : 'h2';
 const headingId = embedded ? undefined : 'catalog-heading';
+const reference = content.kicker.match(/ · (UM-\d+)$/);
+const topic = reference ? content.kicker.slice(0, reference.index) : content.kicker;
 const src =
   ({ optical, rack, server } as Record<string, string>)[content.asset] ||
   assets[`../../assets/catalog-scenes/${content.asset}.webp`];
-const detail = ["inspection", "product", "replacement"].includes(content.kind);
+const detail = !content.caseDemo && ["inspection", "product", "replacement"].includes(content.kind);
 const demonstration = content.caseDemo ?? (content.kind === "capture" ? "recording-review"
   : content.kind === "detection" ? "fire-zone"
   : content.kind === "backup" ? "backup-restore"
@@ -35,7 +37,7 @@ const demonstration = content.caseDemo ?? (content.kind === "capture" ? "recordi
   <div class={embedded ? undefined : "wrap"}>
     <header class="catalog-heading">
       {detail ? <Heading id={headingId}>{content.subject}</Heading> :
-        <><p>{content.kicker}</p><Heading id={headingId}>{content.title}</Heading></>}
+        <><p>{topic}{reference && <> <span class="catalog-reference">· {reference[1]}</span></>}</p><Heading id={headingId}>{content.title}</Heading></>}
     </header>
     {detail ? <CatalogEquipmentPhoto {content} {src} />
     : demonstration ? <EquipmentDemo demo={demonstration} caseSteps={content.steps} />

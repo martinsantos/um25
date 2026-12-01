@@ -59,7 +59,7 @@ const isNetworks = code === '101';
 const functionalPilot = ['102', '108'].includes(code);
 const technicalScene = technicalSceneForService(code);
 const operationsScene = operationsSceneForService(code);
-const operationsDemo = code === "105" ? "disk" : code === "106" ? "survey" : undefined;
+const operationsDemo = code === "106" ? "survey" : undefined;
 const editorial = ['104', '105', '106'].includes(code) || functionalPilot || Boolean(technicalScene);
 const Hero = ServiceEditorialHero;
 const security = code === '102';

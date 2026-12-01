@@ -5,12 +5,13 @@ import type { workScene } from '../../data/propuesta/workScenes';
 type Scene = Extract<NonNullable<ReturnType<typeof workScene>>, {format:'process'}>;
 interface Props { example: Scene['process'] }
 const { example } = Astro.props;
-const exchange = example.illustration === 'exchange';
+const animations = { exchange: 'billing-exchange', 'trace-history': 'environmental-trace' } as const;
+const demo = example.illustration && animations[example.illustration];
 const trace = example.format === 'software';
 ---
 <section class="process" aria-label={example.title}>
   <header><p>{example.project} · UM-{example.id}</p><h3>{example.title}</h3></header>
-  {exchange ? <EquipmentDemo demo="billing-exchange" caseSteps={example.steps} /> : <figure data-functional-scene={example.format} data-state="complete" data-phase="2">
+  {demo ? <EquipmentDemo {demo} caseSteps={example.steps} /> : <figure data-functional-scene={example.format} data-state="complete" data-phase="2">
     <div class="stage" data-functional-stage role="img" aria-label={trace ? 'Un registro conserva su alta, los cambios y el historial de consulta.' : 'Esquema de coordinación entre extremos, tendido y cruce con otra instalación.'}>
       {trace ? <div class="trace" aria-hidden="true">
         <div class="record"><FileClock size={36} stroke-width={1.4}/><strong>Registro</strong></div>

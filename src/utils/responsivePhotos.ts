@@ -12,4 +12,10 @@ export const variantes = (image: string) => {
 };
 
 /** El srcset de una foto con variantes, o nada. */
-export const srcsetDe = (image: string) => { const v = variantes(image); return v.ancho ? `${v.w480} 480w, ${v.w960} 960w, ${v.full} ${v.ancho}w` : undefined; };
+export const srcsetDe = (image: string) => {
+  const portada = image.match(/^(\/images\/portadas-20261201\/[a-z]+)-(1404|1280)\.webp$/);
+  if (portada) {
+    const small = portada[2] === '1280' ? 640 : 720;
+    return `${portada[1]}-${small}.webp ${small}w, ${image} ${portada[2]}w`;
+  }
+  const v = variantes(image); return v.ancho ? `${v.w480} 480w, ${v.w960} 960w, ${v.full} ${v.ancho}w` : undefined; };

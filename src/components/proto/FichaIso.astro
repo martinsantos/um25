@@ -8,6 +8,8 @@ interface Props {
 }
 const { story } = Astro.props;
 const { partes } = caseEquipmentFor(story);
+const textOnlyScopes = [3105, 3200, 3231, 3264, 3267, 3297, 3322, 3325, 3329, 3336, 3416, 3511, 3535, 3546, 3559, 3583, 3598, 3603, 3610, 3647, 3661];
+const hasComponentIllustrations = !textOnlyScopes.includes(story.id);
 const byCode = new Map(services.map((s) => [s.code, s.name]));
 ---
 
@@ -15,9 +17,9 @@ const byCode = new Map(services.map((s) => [s.code, s.name]));
   story.id === 3082 ? (
     <FunctionalScene kind="fiber" />
   ) : (
-    <div class:list={["fiso", "fiso--scope", "fiso--functional", { "fiso--single": partes.length === 1 }]}>
+    <div class:list={["fiso", "fiso--scope", { "fiso--functional": hasComponentIllustrations, "fiso--single": partes.length === 1 }]}>
       <div class="fiso__lista">
-        <Partes
+        <Partes illustrated={hasComponentIllustrations}
           items={partes.map((p) => ({
             key: p.key,
             code: p.code,

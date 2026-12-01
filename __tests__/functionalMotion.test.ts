@@ -164,6 +164,9 @@ describe("file-based scenes", () => {
   let callback: IntersectionObserverCallback;
   let diagrams: HTMLElement[];
   let frames: Element[];
+  let reducedListener: () => void;
+  const preference = { matches: false };
+  const rect = (top: number) => ({ top, bottom: top + 180, left: 0, right: 300, width: 300, height: 180 }) as DOMRect;
 
   const report = (...ratios: number[]) => callback(ratios.map((ratio, index) => ({
     target: frames[index],
@@ -181,7 +184,14 @@ describe("file-based scenes", () => {
       jest.spyOn(diagram, 'getClientRects').mockReturnValue([{ width: 300, height: 180 }] as unknown as DOMRectList)
     );
     Object.defineProperty(document, 'hidden', { configurable: true, value: false });
-    window.matchMedia = jest.fn(() => ({ matches: false, addEventListener: jest.fn() }) as unknown as MediaQueryList);
+    preference.matches = false;
+    window.matchMedia = jest.fn(() => ({
+      get matches() { return preference.matches; },
+      addEventListener: jest.fn((_, listener) => { reducedListener = listener; }),
+    }) as unknown as MediaQueryList);
+    jest.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(800);
+    jest.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1200);
+    frames.forEach(frame => jest.spyOn(frame, 'getBoundingClientRect').mockReturnValue(rect(200)));
     window.IntersectionObserver = jest.fn((cb: IntersectionObserverCallback) => {
       callback = cb;
       return { observe: jest.fn(), disconnect: jest.fn() };
@@ -189,7 +199,24 @@ describe("file-based scenes", () => {
     initFlowMotion(document);
   });
 
-  afterEach(() => window.dispatchEvent(new Event('pagehide')));
+  afterEach(() => {
+    window.dispatchEvent(new Event('pagehide'));
+    jest.restoreAllMocks();
+  });
+
+  it('does not load when motion is reenabled after scrolling beyond a stale observation', () => {
+    preference.matches = true;
+    report(0.8, 0);
+    expect(frames[0]!.querySelector('img')).toBeNull();
+    jest.spyOn(frames[0]!, 'getBoundingClientRect').mockReturnValue(rect(900));
+    preference.matches = false;
+    reducedListener();
+    expect(frames[0]!.querySelector('img')).toBeNull();
+    report(0, 0);
+    jest.spyOn(frames[0]!, 'getBoundingClientRect').mockReturnValue(rect(200));
+    report(0.8, 0);
+    expect(frames[0]!.querySelector('img')).not.toBeNull();
+  });
 
   it('keeps the same image across nearby scroll positions and removes it when mostly hidden', () => {
     report(0.8, 0);
@@ -221,7 +248,12 @@ describe("file-based scenes", () => {
     report(0.8, 0.8);
     frames[0]!.querySelector('img')!.dispatchEvent(new Event('error'));
     expect(frames[0]!.querySelector('img')).toBeNull();
+    expect(diagrams[0]!.hasAttribute('data-flow-error')).toBe(true);
     expect(frames[1]!.querySelector('img')?.getAttribute('src')).toBe('/segunda.gif');
+    report(0, 0);
+    report(0.8, 0);
+    frames[0]!.querySelector('img')!.dispatchEvent(new Event('load'));
+    expect(diagrams[0]!.hasAttribute('data-flow-error')).toBe(false);
   });
 });
 

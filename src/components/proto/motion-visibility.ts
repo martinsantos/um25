@@ -37,11 +37,15 @@ export function sceneViewport(
   let observer: IntersectionObserver | undefined;
   let observerOptions = "";
 
+  const navInsets = () => ({
+    top: header?.offsetHeight ?? 0,
+    bottom: tabBar?.offsetHeight ?? 0,
+  });
+
   function updateBounds() {
     // The open menu makes the page inert and temporarily removes the tab bar.
     if (observer && root.documentElement.classList.contains("um-ops-menu-open")) return;
-    const top = header?.offsetHeight ?? 0;
-    const bottom = tabBar?.offsetHeight ?? 0;
+    const { top, bottom } = navInsets();
     const rootMargin = `${-top}px 0px ${-bottom}px 0px`;
     const usableHeight = Math.max(0, root.documentElement.clientHeight - top - bottom);
     const thresholds = typeof threshold === "function" ? threshold(usableHeight) : threshold;
@@ -58,6 +62,13 @@ export function sceneViewport(
 
   const resizing = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(updateBounds);
   return {
+    isOnScreen(target: Element) {
+      const { top, bottom } = navInsets();
+      const bounds = target.getBoundingClientRect();
+      return bounds.width > 0 && bounds.height > 0 &&
+        bounds.right > 0 && bounds.left < root.documentElement.clientWidth &&
+        bounds.bottom > top && bounds.top < root.documentElement.clientHeight - bottom;
+    },
     connect() {
       if (observer) return;
       updateBounds();

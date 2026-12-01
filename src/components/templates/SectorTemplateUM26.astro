@@ -1366,6 +1366,9 @@ const nextLinks = strategicLinkGroups.flatMap((group: any) => group.links || [])
   :global(body[data-skin] main) .sector26-closing__cta { display: inline-flex !important; align-items: center; min-height: 48px !important; align-self: center; justify-self: start; width: auto; height: auto; padding: 0 22px !important; background: #dc2626 !important; color: #fff !important; font-weight: 600; text-decoration: none; border: 0 !important; border-radius: 4px; }
   :global(body[data-skin] main) .sector26-closing__cta:hover, :global(body[data-skin] main) .sector26-closing__cta:focus-visible { background: #b91c1c !important; }
 
+  /* The offset film must not scroll the title or its actions out of view. */
+  .um26-sector--software :global(.umc) { overflow: clip; }
+
   /* Specialized sector pages keep the same mobile reading order as the service pages. */
   @media (max-width: 900px) {
     .sector26-context { padding-block: 32px; gap: 32px; }

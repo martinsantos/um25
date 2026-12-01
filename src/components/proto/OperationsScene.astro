@@ -1,4 +1,5 @@
 ---
+import EquipmentDemo from "./EquipmentDemo.astro";
 import SequenceSteps from "./SequenceSteps.astro";
 import software from "../../assets/operations-scenes/software-terminal.webp?url";
 import support from "../../assets/operations-scenes/soporte-servidor.webp?url";
@@ -13,7 +14,7 @@ interface Props {
 const { content, compact = false } = Astro.props;
 const { kind } = content;
 const screen = ["software", "payments", "workspace"].includes(kind);
-const server = ["support", "hosting"].includes(kind);
+const server = kind === "hosting";
 const art = screen ? software : server ? support : consulting;
 const title =
   kind === "payments"
@@ -28,6 +29,9 @@ const labels =
       ? ["Consulta web", "Alojamiento", "Sitio disponible"]
       : ["Solicitud", "Lógica + API", "Respuesta"];
 ---
+{content.demo ? (
+    <EquipmentDemo demo={content.demo} caseSteps={content.steps} />
+  ) : (
     <figure
       class:list={["fs", "ops", `ops--${kind}`, { "ops--compact": compact }]}
       style={`--equipment:url('${art}')`}
@@ -104,9 +108,7 @@ const labels =
                 <>
                   <i />
                   <span>
-                    {kind === "hosting"
-                      ? "Servicio web"
-                      : "Componente en revisión"}
+                    Servicio web
                   </span>
                 </>
               </div>
@@ -126,9 +128,7 @@ const labels =
         <div class="ops__narrative" aria-hidden="true">
           <p class="ops__eyebrow">
             {
-              kind === "support"
-                ? "Atención técnica"
-                : kind === "consulting"
+              kind === "consulting"
                   ? "Criterio de ingeniería"
                   : kind === "workspace"
                     ? "Organización de accesos"
@@ -136,42 +136,7 @@ const labels =
             }
           </p>
           {
-            kind === "support" ? (
-              <div class="ops__incident">
-                <div class="ops__incident-heading">
-                  <>
-                    <i />
-                    <strong>Servicio en revisión</strong>
-                  </>
-                </div>
-                <div class="ops__trace">
-                  <>
-                    <span />
-                    <span />
-                    <span />
-                    <span />
-                    <span />
-                    <span />
-                    <span />
-                    <span />
-                    <span />
-                  </>
-                </div>
-                <ol>
-                  <>
-                    <li>
-                      <b>01</b> Incidente registrado <i />
-                    </li>
-                    <li>
-                      <b>02</b> Diagnóstico técnico <i />
-                    </li>
-                    <li>
-                      <b>03</b> Intervención documentada <i />
-                    </li>
-                  </>
-                </ol>
-              </div>
-            ) : kind === "consulting" ? (
+            kind === "consulting" ? (
               <div class="ops__report">
                 <div class="ops__report-title">
                   <>
@@ -286,6 +251,7 @@ const labels =
         <SequenceSteps steps={content.steps} label="Etapas del recorrido" tone="dark" />
       </figcaption>
     </figure>
+)}
 <script>
   import { initFunctionalScenes } from "./functional-motion";
   initFunctionalScenes(document);

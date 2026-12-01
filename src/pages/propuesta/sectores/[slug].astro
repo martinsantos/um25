@@ -91,7 +91,7 @@ const cifras: [string, string, string?][] = own.length ? [[String(own.length), o
     <Top current="sectores" />
     <main id="contenido" tabindex="-1">
 
-    <ServiceEditorialHero label={name} image={photo} metrics={cifras} imageAlt={detailPhoto?.title} naturalPhoto={Boolean(detailPhoto)}>
+    <ServiceEditorialHero label={name} image={photo} metrics={cifras} imageAlt={detailPhoto?.title} naturalPhoto={Boolean(detailPhoto && !detailPhoto.wide)}>
 
       <a class="sector-back" href={directoryReturnHref('/sectores', `/sectores/${slug}`)}>← Todos los sectores</a>
       <h1 style="font-size:clamp(2rem,3.6vw,3.6rem)">{relato.headline || name}<span class="dot">.</span></h1>
