@@ -34,10 +34,13 @@ def require(condition, description):
 def system_state(unit, prop):
     return subprocess.check_output(['systemctl', 'show', unit, '-p', prop, '--value'], text=True).strip()
 
+BACKUP_IDLE_STATES = {'inactive'}
+
+
 def guard():
     require(socket.gethostname() == 'srv2101069.hstgr.cloud', 'Wrong host')
     active = ROOT / ACTIVE / 'application/dist/client'
-    require(system_state('umsa-active-backup.service', 'ActiveState') == 'inactive', 'Backup running or in transition')
+    require(system_state('umsa-active-backup.service', 'ActiveState') in BACKUP_IDLE_STATES, 'Backup running or in transition')
     current = json.loads(STATE.read_bytes())
     require(current['assets'] == str(active) and current['unit'] == 'umsa-web-' + ACTIVE + '.service', 'Active installation changed')
     require(system_state(current['unit'], 'ActiveState') == 'active', 'Web service inactive')

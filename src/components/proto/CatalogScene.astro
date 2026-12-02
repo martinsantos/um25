@@ -4,6 +4,7 @@ import EquipmentDemo from "./EquipmentDemo.astro";
 import CredentialSequence from "./CredentialSequence.astro";
 import type { CatalogContent } from "../../data/catalogCasePresentation";
 import "../../styles/catalog-scene.css";
+import "../../styles/scene-spread.css";
 import optical from "../../assets/operations-scenes/aeropuerto-fibra.webp?url";
 import rack from "../../assets/operations-scenes/perrupato-rack.webp?url";
 import server from "../../assets/operations-scenes/soporte-servidor.webp?url";
@@ -34,10 +35,11 @@ const demonstration = content.caseDemo ?? (content.kind === "capture" ? "recordi
 ---
 
 <section class={embedded ? undefined : "sec"} id={embedded ? undefined : "flujo"} aria-labelledby={headingId} aria-label={embedded ? content.title : undefined}>
-  <div class={embedded ? undefined : "wrap"}>
+  <div class:list={[!embedded && "wrap", content.description && !embedded && "scene-spread"]}>
     <header class="catalog-heading">
       {detail ? <Heading id={headingId}>{content.subject}</Heading> :
         <><p>{topic}{reference && <> <span class="catalog-reference">· {reference[1]}</span></>}</p><Heading id={headingId}>{content.title}</Heading></>}
+      {content.description && <p class="catalog-description">{content.description}</p>}
     </header>
     {detail ? <CatalogEquipmentPhoto {content} {src} />
     : demonstration ? <EquipmentDemo demo={demonstration} caseSteps={content.steps} />

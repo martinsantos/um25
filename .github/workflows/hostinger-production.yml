@@ -230,6 +230,24 @@ jobs:
               [[ "$available" =~ ^[0-9]+$ ]]
             fi
           fi
+          if [[ "$PREVIOUS_MASTER" == 'a5ee3d0fec1757d9af54719aab040057c72672c9' ]]; then
+            installed=$(du -sc -B1 dist node_modules package.json package-lock.json | awk 'END {print $1}')
+            backup_floor=$((10 * 1024**3 + size + installed))
+            if (( backup_floor > required )); then required=$backup_floor; fi
+            ops=scripts/ops/hostinger-migration
+            program="$RUNNER_TEMP/umsa-scene-maintenance.py"
+            sed '/^if __name__ == /,$d' "$ops/prepare-visual-release-20261201.py" > "$program"
+            cat "$ops/prepare-scenes-20261202.py" >> "$program"
+            if (( available < required )); then
+              share_command=$(python3 "$program" command)
+              ssh "${opts[@]}" -o ServerAliveInterval=30 root@179.198.115.115 "$share_command" < "$program" | tee "$RUNNER_TEMP/static-receipt.jsonl"
+              python3 "$program" verify < "$RUNNER_TEMP/static-receipt.jsonl"
+              ssh "${opts[@]}" -o ServerAliveInterval=30 root@179.198.115.115 "env GITHUB_ACTIONS=true python3 -IBu - retire $required" < "$program"
+            fi
+            ssh "${opts[@]}" -o ServerAliveInterval=30 root@179.198.115.115 'systemctl start umsa-active-backup.service && test "$(systemctl show umsa-active-backup.service -pResult --value)" = success && test "$(systemctl show umsa-active-backup.service -pExecMainStatus --value)" = 0'
+            available=$(ssh "${opts[@]}" root@179.198.115.115 "df -B1 --output=avail /srv | tail -n 1" | tr -d '[:space:]')
+            [[ "$available" =~ ^[0-9]+$ ]]
+          fi
           case "$PREVIOUS_MASTER" in
             5db725a2f8af15564cb355b2d0f557d4118f03db)
               retirement=prune-pr728-transports.py

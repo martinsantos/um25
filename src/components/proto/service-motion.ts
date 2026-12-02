@@ -13,7 +13,43 @@ export function initFlowMotion(root: Document) {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const visible = new Set<HTMLElement>();
   const attempted = new Set<HTMLElement>();
-  let active: { diagram: HTMLElement; image: HTMLImageElement } | undefined;
+  type Playback = {
+    diagram: HTMLElement;
+    image: HTMLImageElement;
+    request?: AbortController;
+    objectUrl?: string;
+  };
+  const files = new Map<string, Blob>();
+  const introMedia = new WeakMap<HTMLSourceElement, string>();
+  let active: Playback | undefined;
+
+  // A new image element can inherit a completed GIF's decoder from the browser
+  // cache. Share the file bytes, but give each visible visit its own decoder.
+  async function loadImage(run: Playback, source: string) {
+    if (typeof URL.createObjectURL !== 'function' || typeof fetch !== 'function' ||
+        new URL(source, root.baseURI).origin !== window.location.origin) {
+      run.image.src = source;
+      return;
+    }
+    try {
+      let file = files.get(source);
+      if (!file) {
+        run.request = new AbortController();
+        const response = await fetch(source, { signal: run.request.signal });
+        if (!response.ok) {
+          unavailable(run);
+          return;
+        }
+        file = await response.blob();
+        if (active !== run) return;
+        files.set(source, file);
+      }
+      run.objectUrl = URL.createObjectURL(file);
+      run.image.src = run.objectUrl;
+    } catch {
+      if (active === run) run.image.src = source;
+    }
+  }
 
   function eligible(diagram: HTMLElement) {
     if (!visible.has(diagram) || root.hidden || reduced.matches ||
@@ -29,7 +65,21 @@ export function initFlowMotion(root: Document) {
     if (!active) return;
     active.diagram.removeAttribute('data-flow-running');
     active.image.remove();
+    active.request?.abort();
+    if (active.objectUrl) URL.revokeObjectURL(active.objectUrl);
     active = undefined;
+  }
+
+  function unavailable(run: Playback) {
+    if (active !== run) return;
+    run.diagram.setAttribute('data-flow-error', '');
+    const intro = run.diagram.querySelector<HTMLSourceElement>('source[data-flow-intro]');
+    if (intro && !introMedia.has(intro)) {
+      introMedia.set(intro, intro.media);
+      intro.media = 'not all';
+    }
+    stop();
+    update();
   }
 
   function update() {
@@ -45,7 +95,7 @@ export function initFlowMotion(root: Document) {
 
     attempted.add(diagram);
     const image = new Image(640, 142);
-    const run = { diagram, image };
+    const run: Playback = { diagram, image };
     active = run;
     image.className = 'flow-gif';
     image.alt = '';
@@ -53,18 +103,31 @@ export function initFlowMotion(root: Document) {
     image.addEventListener('load', () => {
       if (active !== run) return;
       if (eligible(diagram)) {
-        diagram.removeAttribute('data-flow-error');
+        if (diagram.hasAttribute('data-flow-error')) {
+          const intro = diagram.querySelector<HTMLSourceElement>('source[data-flow-intro]');
+          const originalMedia = intro && introMedia.get(intro);
+          if (intro && typeof originalMedia === 'string') {
+            intro.media = originalMedia;
+            introMedia.delete(intro);
+          }
+          diagram.removeAttribute('data-flow-error');
+        }
         diagram.setAttribute('data-flow-running', '');
       } else update();
     }, { once: true });
     image.addEventListener('error', () => {
       if (active !== run) return;
-      diagram.setAttribute('data-flow-error', '');
-      stop();
-      update();
-    }, { once: true });
+      if (run.objectUrl) {
+        // Keep ordinary image delivery available if a browser policy blocks blob URLs.
+        URL.revokeObjectURL(run.objectUrl);
+        run.objectUrl = undefined;
+        image.src = source;
+        return;
+      }
+      unavailable(run);
+    });
     frame.append(image);
-    image.src = source;
+    void loadImage(run, source);
   }
 
   const observer = sceneViewport(root, frames.keys(), (entries) => {
@@ -90,6 +153,7 @@ export function initFlowMotion(root: Document) {
     stop();
     visible.clear();
     attempted.clear();
+    files.clear();
     observer.disconnect();
   });
   window.addEventListener('pageshow', (event) => {
