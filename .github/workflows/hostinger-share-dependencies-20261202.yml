@@ -1,0 +1,43 @@
+name: Share identical UMSA dependencies and retire the copied 7567a13f transport
+on:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/hostinger-share-dependencies-20261202.yml'
+      - 'scripts/ops/hostinger-migration/share-dependencies-20261202.py'
+permissions:
+  contents: read
+concurrency:
+  group: hostinger-umsa-production
+  cancel-in-progress: false
+jobs:
+  maintain:
+    if: github.event.before == '9e21d0dfbe4293a9948cc25fe14716cd1eee8bbf' && vars.UMSA_PRODUCTION_TARGET == 'hostinger'
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /scripts/ops/hostinger-migration/
+          persist-credentials: false
+      - uses: webfactory/ssh-agent@v0.10.0
+        with:
+          ssh-private-key: ${{ secrets.HOSTINGER_MIGRATION_KEY }}
+      - name: Check the transport, share cold dependencies and verify each receipt before retirement
+        shell: bash
+        run: |
+          set -euo pipefail
+          ops=scripts/ops/hostinger-migration
+          program="$RUNNER_TEMP/share-dependencies.py"
+          sed '/^if __name__ == /,$d' "$ops/prepare-visual-release-20261201.py" > "$program"
+          sed -n '/^def eligible_package(/,/^def retire_if_needed(/{ /^def retire_if_needed(/!p; }' "$ops/prepare-scenes-20261202.py" >> "$program"
+          cat "$ops/share-dependencies-20261202.py" >> "$program"
+          host=root@179.198.115.115
+          opts=(-o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ops/known_hosts" -o ConnectTimeout=15 -o ServerAliveInterval=30)
+          ssh "${opts[@]}" "$host" 'nice -n 19 ionice -c 3 python3 -IBu - check-transport' < "$program"
+          share_command=$(python3 "$program" command)
+          ssh "${opts[@]}" "$host" "$share_command" < "$program" | tee "$RUNNER_TEMP/dependencies.jsonl"
+          python3 "$program" verify < "$RUNNER_TEMP/dependencies.jsonl"
+          ssh "${opts[@]}" "$host" 'env GITHUB_ACTIONS=true nice -n 19 ionice -c 3 python3 -IBu - retire-transport' < "$program"
