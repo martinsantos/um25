@@ -1,0 +1,8 @@
+@media (min-width: 900px) {
+  .scene-spread {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+    align-items: center;
+    column-gap: clamp(32px, 5vw, 84px);
+  }
+}

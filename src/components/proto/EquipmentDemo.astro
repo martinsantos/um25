@@ -127,7 +127,7 @@ function casePhotoMedia(key: CatalogCaseDemo | OperationsDemo, folder = "connect
     photo: casePhotoAssets[path + ".webp"],
     small: casePhotoAssets[path + "-540.webp"],
     still: casePhotoAssets[path + "-traza.webp"],
-    motion: casePhotoAssets[path + ".gif"],
+    motion: casePhotoAssets[path + "-motion.webp"] ?? casePhotoAssets[path + ".gif"],
   };
 }
 
@@ -168,7 +168,6 @@ const scenes = {
   },
   survey: {
     photo: survey, small: surveySmall, still: surveyStill, motion: surveyMotion,
-    startWithPhoto: true,
     alt: "Pasillo de planta con un punto de acceso en el techo. Se comparan lecturas de cobertura en tres puntos del recorrido.",
     label: "Ejemplo de relevamiento de cobertura Wi-Fi",
     steps: [
@@ -184,19 +183,16 @@ const scenes = {
   },
   "airfield-fire": {
     photo: airfield, small: airfieldSmall, still: airfieldStill, motion: airfieldMotion,
-    startWithPhoto: true,
     alt: "Un detector de techo comunica un evento a la central de incendios. La red del sistema permite comunicar el aviso a otros sectores.",
     label: "Detección en el balizamiento aeroportuario",
   },
   "power-panel": {
     photo: powerPanel, small: powerPanelSmall, still: powerPanelStill, motion: powerPanelMotion,
-    startWithPhoto: true,
     alt: "Tablero abierto con una entrada principal y protecciones separadas para circuitos de informática.",
     label: "Distribución eléctrica para informática",
   },
   "parking-camera": {
     photo: parkingCamera, small: parkingCameraSmall, still: parkingCameraStill, motion: parkingCameraMotion,
-    startWithPhoto: true,
     alt: "Una cámara montada en una viga cubre el mostrador de cobro. Las esquinas del encuadre indican el área de atención.",
     label: "Encuadre de la cámara del puesto de cobro",
   },
@@ -207,25 +203,21 @@ const scenes = {
   },
   "wall-data": {
     photo: uspallata, small: uspallataSmall, still: uspallataStill, motion: uspallataMotion,
-    startWithPhoto: true,
     alt: "Una canalización de pared lleva el cable de red hasta la toma de un puesto de trabajo.",
     label: "Canalización y puesto de datos",
   },
   "camera-installation": {
     photo: quilmes, small: quilmesSmall, still: quilmesStill, motion: quilmesMotion,
-    startWithPhoto: true,
     alt: "Una cámara industrial está fijada a una caja de montaje. Su conexión de datos sigue el tendido por la canalización.",
     label: "Montaje y conexión de una cámara",
   },
   "hospital-power": {
     photo: perrupato, small: perrupatoSmall, still: perrupatoStill, motion: perrupatoMotion,
-    startWithPhoto: true,
     alt: "El rack mural de datos y el tablero eléctrico se ven por separado. Cada uno tiene su canalización.",
     label: "Red de datos y distribución eléctrica",
   },
   "hospital-racks": {
     photo: lasheras, small: lasherasSmall, still: lasherasStill, motion: lasherasMotion,
-    startWithPhoto: true,
     alt: "Se comparan un rack mural y un rack de piso, con guías que muestran la diferencia de tamaño.",
     label: "Comparación de racks de 15U y 40U",
   },
@@ -236,7 +228,6 @@ const scenes = {
   },
   "billing-exchange": {
     photo: billing, small: billingSmall, still: billingStill, motion: billingMotion,
-    startWithPhoto: true,
     alt: "La aplicación reúne los datos del comprobante, los envía al servicio web y recibe una respuesta.",
     label: "Intercambio de datos con el servicio de factura electrónica",
   },
@@ -247,13 +238,11 @@ const scenes = {
   },
   "fire-zone": {
     photo: fireZone, small: fireZoneSmall, still: fireZoneStill, motion: fireZoneMotion,
-    startWithPhoto: true,
     alt: "El detector transmite un aviso. La central y un esquema del edificio señalan la misma zona.",
     label: "Ubicación de un evento de detección",
   },
   "pa-speaker": {
     photo: paging, small: pagingSmall, still: pagingStill, motion: pagingMotion,
-    startWithPhoto: true,
     alt: "El indicador del amplificador responde al aviso y el parlante de techo lo difunde en el área de cobertura.",
     label: "Amplificación y difusión de audio",
   },
@@ -294,28 +283,35 @@ const scenes = {
   },
   "wifi-event-kit": {
     ...casePhotoMedia("wifi-event-kit"),
-    alt: "El cable llega al punto de acceso junto a la mesa técnica y el equipo habilita la conexión de los dispositivos en el salón.",
-    label: "Distribución de la red de un evento",
+    alt: "Sobre la mesa técnica se ve el puerto Ethernet del punto de acceso. En detalle, el conector queda insertado y se enciende el indicador de enlace.",
+    label: "Conexión del punto de acceso en un montaje temporal",
   },
   "wifi-event-hall": {
-    ...casePhotoMedia("wifi-event-hall"),
-    alt: "El punto de acceso junto a la instalación técnica intercambia señal con el área del salón que cubre.",
-    label: "Conectividad inalámbrica en un salón",
+    photo: casePhotoAssets["../../assets/connectivity-demos/wifi-event-hall.webp"],
+    small: casePhotoAssets["../../assets/connectivity-demos/wifi-event-hall-540.webp"],
+    alt: "Un punto de acceso elevado junto a la mesa técnica da servicio al salón.",
+    label: "Wi-Fi de un evento",
+    caption: "En este montaje de ejemplo, el punto de acceso se fija en altura. El cable baja hasta la mesa donde se comprueba el enlace.",
   },
   "wifi-worksite": {
     ...casePhotoMedia("wifi-worksite"),
-    alt: "Un punto de acceso montado afuera comunica el espacio de trabajo junto al obrador.",
-    label: "Cobertura Wi‑Fi en un obrador",
+    alt: "Desde la ventana de una casilla, un instrumento detecta la red del obrador y comprueba que responde la puerta de enlace. En la casilla de enfrente se ve el punto de acceso.",
+    label: "Ejemplo de comprobación de Wi-Fi en un obrador",
+    readings: [["Señal en el puesto", "−62", "dBm"], ["Respuesta local", "3 de 3", ""]],
   },
   "wifi-office": {
-    ...casePhotoMedia("wifi-office"),
-    alt: "Un rack mural llega por cable al punto de acceso y éste conecta por Wi‑Fi a los equipos de la oficina.",
-    label: "Red cableada e inalámbrica en una oficina",
+    photo: casePhotoAssets["../../assets/connectivity-demos/wifi-office.webp"],
+    small: casePhotoAssets["../../assets/connectivity-demos/wifi-office-540.webp"],
+    alt: "El rack mural reúne las conexiones cableadas de la oficina. En el techo se distingue el punto de acceso inalámbrico.",
+    label: "Del rack al punto de acceso",
+    caption: "En el ejemplo, el gabinete queda accesible para mantenimiento y el punto de acceso se instala en el área de uso.",
   },
-  "switch-ports": {
-    ...casePhotoMedia("switch-ports"),
-    alt: "Dos conexiones Ethernet se señalan en la cara de un switch. Los datos entran por una y salen por la que corresponde a su destino.",
-    label: "Conmutación entre puertos Ethernet",
+  "aerial-span": {
+    photo: casePhotoAssets["../../assets/connectivity-demos/aerial-span.webp"],
+    small: casePhotoAssets["../../assets/connectivity-demos/aerial-span-540.webp"],
+    alt: "Un amarre sostiene el cable exterior en la ménsula de un poste.",
+    label: "Tendido de datos por postes",
+    caption: "Detalle de un amarre de retención. El herraje transmite al poste la tracción del tramo aéreo.",
   },
   "data-center-power": {
     ...casePhotoMedia("data-center-power", "power-demos"),
@@ -349,49 +345,41 @@ const scenes = {
   },
   "workflow-record": {
     ...casePhotoMedia("workflow-record", "software-demos"),
-    startWithPhoto: true,
     alt: "Un ejemplo de aplicación registra los datos, comprueba la operación y muestra el resultado guardado.",
     label: "Ejemplo de registro dentro de una aplicación",
   },
   "public-website": {
     ...casePhotoMedia("public-website", "software-demos"),
-    startWithPhoto: true,
     alt: "El ejemplo muestra el acceso a un portal, la apertura de su navegación y el contenido de una sección.",
     label: "Ejemplo de recorrido en un sitio web",
   },
   "web-hosting": {
     ...casePhotoMedia("web-hosting", "software-demos"),
-    startWithPhoto: true,
     alt: "El navegador envía una solicitud al alojamiento. El contenido vuelve al navegador y se muestra la página.",
     label: "Ejemplo de solicitud y respuesta de un sitio",
   },
   "irrigation-records": {
     ...casePhotoMedia("irrigation-records", "software-demos"),
-    startWithPhoto: true,
     alt: "La pantalla de una tableta muestra la gestión de datos sobre la distribución de riego.",
     label: "Ejemplo de gestión de información de riego",
   },
   "irrigation-notice": {
     ...casePhotoMedia("irrigation-notice", "software-demos"),
-    startWithPhoto: true,
     alt: "La información del registro de riego se vincula con un aviso por el canal SMS.",
     label: "Ejemplo de integración de riego y SMS",
   },
   "sales-discount": {
     ...casePhotoMedia("sales-discount", "software-demos"),
-    startWithPhoto: true,
     alt: "Un importe de ejemplo cambia de diez mil a nueve mil al aplicar una regla del diez por ciento.",
     label: "Ejemplo de descuentos configurables",
   },
   "citizen-services": {
     ...casePhotoMedia("citizen-services", "software-demos"),
-    startWithPhoto: true,
     alt: "La pantalla de un puesto de atención pasa de la lista de servicios a la selección de un trámite y la consulta de sus requisitos.",
     label: "Ejemplo de consulta de un trámite en una plataforma pública",
   },
   "environmental-trace": {
     ...casePhotoMedia("environmental-trace", "software-demos"),
-    startWithPhoto: true,
     alt: "La vista identifica un registro ambiental y ordena los cambios en su historial de ejemplo.",
     label: "Ejemplo de trazabilidad de un registro",
   },
@@ -407,31 +395,39 @@ const scenes = {
   },
   "support-event": {
     ...casePhotoMedia("support-event", "support-demos"),
-    startWithPhoto: true,
     alt: "Un puesto técnico en una sala pasa de la preparación al apoyo operativo del evento.",
     label: "Ejemplo de asistencia técnica en eventos",
   },
   "rack-relocation": {
     ...casePhotoMedia("rack-relocation"),
-    startWithPhoto: true,
     alt: "Un rack mural abierto. La escena marca la identificación del cable, la fijación del gabinete y el panel que recibe las conexiones.",
     label: "Ejemplo de montaje y reconexión de un rack",
   },
   "optical-signal": {
     ...casePhotoMedia("optical-signal"),
-    startWithPhoto: true,
     alt: "En un banco de demostración, dos equipos de red están unidos por una fibra. Un indicador recorre el cable desde el extremo emisor hasta el receptor.",
     label: "Ejemplo de transmisión por fibra óptica",
   },
+  "optical-meter": {
+    ...casePhotoMedia("optical-meter"),
+    alt: "Una fuente y un medidor están conectados por fibra. En el ejemplo, el medidor registra −16,4 dBm a 1310 nm.",
+    label: "Ejemplo de medición de potencia óptica",
+    readings: [["Referencia", "−15,0", "dBm"], ["Recepción", "−16,4", "dBm"], ["Pérdida", "1,4", "dB"]],
+  },
+  "wifi-event-support": {
+    photo: casePhotoAssets["../../assets/connectivity-demos/wifi-event-support.webp"],
+    small: casePhotoAssets["../../assets/connectivity-demos/wifi-event-support-540.webp"],
+    alt: "Desde una mesa lateral, una persona supervisa la conexión en una notebook. En la pared del salón se ve el punto de acceso.",
+    label: "Soporte de Wi-Fi durante un evento",
+    caption: "En el ejemplo, el puesto de soporte queda al costado de las filas. Desde ahí se puede comprobar la conexión durante la charla.",
+  },
   "ftth-last-drop": {
     ...casePhotoMedia("ftth-last-drop"),
-    startWithPhoto: true,
     alt: "El cable parte de una caja de distribución, recorre la pared y llega a una terminación óptica.",
     label: "Ejemplo de una acometida FTTH",
   },
   "relocated-data-outlet": {
     ...casePhotoMedia("relocated-data-outlet"),
-    startWithPhoto: true,
     alt: "Una toma de datos se señala como punto anterior. La escena marca el recorrido y la nueva ubicación de la toma.",
     label: "Ejemplo de reubicación de un puesto de datos",
   },
@@ -442,25 +438,21 @@ const scenes = {
   },
   "capacitor-maintenance": {
     ...casePhotoMedia("capacitor-maintenance", "power-demos"),
-    startWithPhoto: true,
     alt: "La escena distingue los grupos de capacitores, el controlador y el registro del mantenimiento de un tablero.",
     label: "Ejemplo de revisión de un tablero de compensación",
   },
   "dvr-disk-replacement": {
     ...casePhotoMedia("dvr-disk-replacement", "alert-demos"),
-    startWithPhoto: true,
     alt: "Un DVR abierto sobre un banco muestra el disco interno y una comprobación de grabación después del recambio.",
     label: "Ejemplo de recambio de disco y comprobación de un DVR",
   },
   "sip-trunk-call": {
     ...casePhotoMedia("sip-trunk-call"),
-    startWithPhoto: true,
     alt: "La escena marca la señalización hacia la central, el interno que recibe la llamada y el inicio de la conversación al atender.",
     label: "Ejemplo de una llamada recibida por una trama SIP",
   },
   "cctv-cable-path": {
     ...casePhotoMedia("cctv-cable-path", "alert-demos"),
-    startWithPhoto: true,
     alt: "Una guía sigue la conexión desde la cámara, pasa por la caja de montaje y continúa por la canalización.",
     label: "Ejemplo de recorrido de cableado de CCTV",
   },
@@ -471,19 +463,16 @@ const scenes = {
   },
   "cctv-live-check": {
     ...casePhotoMedia("cctv-live-check", "alert-demos"),
-    startWithPhoto: true,
     alt: "En el banco de prueba se selecciona una entrada de video y aparece su vista en el monitor.",
     label: "Ejemplo de comprobación de imagen de CCTV",
   },
   "cctv-recorder-change": {
     ...casePhotoMedia("cctv-recorder-change", "alert-demos"),
-    startWithPhoto: true,
     alt: "Se señalan las entradas de video y el grabador de reemplazo. El monitor muestra una vista de prueba.",
     label: "Ejemplo de conexión y comprobación de un grabador DVR",
   },
   "amplifier-bench": {
     ...casePhotoMedia("amplifier-bench", "alert-demos"),
-    startWithPhoto: true,
     alt: "En un amplificador sobre un banco se señalan la entrada de audio, la etapa de amplificación y la salida.",
     label: "Ejemplo de diagnóstico de un amplificador en banco",
   },
@@ -494,25 +483,21 @@ const scenes = {
   },
   "fire-valve-supervision": {
     ...casePhotoMedia("fire-valve-supervision", "alert-demos"),
-    startWithPhoto: true,
     alt: "El ejemplo señala la posición de una válvula, el sensor que supervisa su estado y el aviso que recibe la central.",
     label: "Ejemplo de supervisión de una válvula vinculada a detección de incendios",
   },
   "fire-maintenance": {
     ...casePhotoMedia("fire-maintenance", "alert-demos"),
-    startWithPhoto: true,
     alt: "Una central de detección muestra un aviso de prueba. La escena señala su lectura en el panel y la anotación de la observación.",
     label: "Ejemplo de mantenimiento de un sistema de detección de incendios",
   },
   "fire-panel-repair": {
     ...casePhotoMedia("fire-panel-repair", "alert-demos"),
-    startWithPhoto: true,
     alt: "En una central abierta sobre un banco se señalan los mandos, el módulo electrónico y la comprobación posterior.",
     label: "Ejemplo de revisión de una central de detección",
   },
   "smoke-detector-mount": {
     ...casePhotoMedia("smoke-detector-mount", "alert-demos"),
-    startWithPhoto: true,
     alt: "El detalle distingue la base que fija el detector al cielorraso y el cuerpo acoplado con sus ranuras de ventilación libres.",
     label: "Montaje de un detector de humo en cielorraso",
   },
@@ -523,27 +508,49 @@ const scenes = {
   },
   "nurse-station": {
     ...casePhotoMedia("nurse-station", "alert-demos"),
-    alt: "El pulsador de una habitación envía un llamado. El puesto de enfermería recibe el aviso e indica de qué habitación proviene.",
-    label: "Ejemplo de un llamado a enfermería",
+    alt: "El indicador del pulsador se enciende. El visor del puesto muestra un llamado de la habitación 04.",
+    label: "Ejemplo de un llamado de habitación",
   },
 } as const;
 const selected = scenes[demo];
-const { label, photo, small, still, motion, alt } = selected;
+const { label, photo, small, alt } = selected;
+const sizes = "(max-width: 760px) 94vw, (max-width: 1000px) 82vw, 62vw";
 const steps = caseSteps ?? ("steps" in selected ? selected.steps : []);
 ---
 <div class="equipment-demo">
-<figure data-equipment-demo={demo} aria-label={label}>
-  <AnimatedPhoto startWithPhoto={"startWithPhoto" in selected} {photo} {small} {still} {motion} {alt} sizes="(max-width: 760px) 94vw, (max-width: 1000px) 82vw, 62vw" />
-  <figcaption>
+<figure class:list={{ "with-steps": steps.length > 0 }} data-equipment-demo={demo} aria-label={label}>
+  {"motion" in selected
+    ? <AnimatedPhoto {photo} {small} still={selected.still} motion={selected.motion} {alt} {sizes} />
+    : <><img class="field-image" src={photo} srcset={`${small} 540w, ${photo} 1080w`} {sizes} width="1080" height="720" loading="lazy" decoding="async" {alt} />
+        <figcaption class="field-caption">{selected.caption}</figcaption></>}
+
+  {"readings" in selected && <figcaption>
+    <dl class="instrument-readings" aria-label="Lectura del ejemplo">
+      {selected.readings.map(([name, value, unit]) => <div><dt>{name}</dt><dd>{value}{unit && <> <small>{unit}</small></>}</dd></div>)}
+    </dl>
+  </figcaption>}
+  {steps.length > 0 && <figcaption>
     <SequenceSteps {steps} tone="dark" />
-  </figcaption>
+  </figcaption>}
 </figure>
 </div>
 
 <style>
   .equipment-demo { container-type: inline-size; }
   figure { margin: 0; background: #171b1d; }
+  .field-image { display: block; width: 100%; height: auto; }
+  .field-caption { padding: .75rem 0; color: var(--ink-2); background: var(--bg, #0b0c0d); font-size: .9rem; line-height: 1.45; }
+  .instrument-readings {
+    display: flex; margin: 0; padding-block: .85rem; background: var(--bg, #0b0c0d);
+    border-block-end: 1px solid var(--line, #373a3c);
+  }
+  .instrument-readings div { flex: 1; min-width: 0; padding-inline: clamp(.5rem, 2.4cqi, 1.25rem); }
+  .instrument-readings div:first-child { padding-inline-start: 0; }
+  .instrument-readings div + div { border-inline-start: 1px solid var(--line, #373a3c); }
+  .instrument-readings dt { color: var(--ink-2, #bdc0c1); font-size: .81rem; line-height: 1.35; }
+  .instrument-readings dd { color: var(--ink, #fff); margin: .24em 0 0; font-size: clamp(1rem, 3.1cqi, 1.5rem); font-variant-numeric: tabular-nums; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+  .instrument-readings small { font-size: .72em; font-weight: 500; }
   @container (min-width: 820px) {
-    figure { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: center; }
+    .with-steps { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: center; }
   }
 </style>

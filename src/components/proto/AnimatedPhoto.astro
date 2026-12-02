@@ -5,16 +5,19 @@ interface Props {
   still: string;
   motion: string;
   alt: string;
-  startWithPhoto?: boolean;
   sizes: string;
 }
-const { photo, small, still, motion, alt, sizes, startWithPhoto } = Astro.props;
+const { photo, small, still, motion, alt, sizes } = Astro.props;
 ---
-<div class="animated-photo" data-flow-gif={motion} data-photo-intro={startWithPhoto || undefined}>
-  <div class="photo-stage" data-flow-art>
-    <img class="plate" src={photo} srcset={`${small} 540w, ${photo} 1080w`}
-      {sizes} width="1080" height="720" loading="lazy" decoding="async" {alt} />
-    <img class="still" src={still} width="810" height="540" loading="lazy" decoding="async" alt="" />
+<div class="animated-photo" data-flow-gif={motion}>
+  <div class="photo-stage" data-flow-art role="img" aria-label={alt}>
+    <picture>
+      <source data-flow-intro
+        media="(scripting: enabled) and (prefers-reduced-motion: no-preference)"
+        srcset={`${small} 540w, ${photo} 1080w`} {sizes} />
+      <img src={still} width="810" height="540" loading="lazy" decoding="async" alt="" />
+    </picture>
+    <slot />
   </div>
 </div>
 
@@ -41,12 +44,7 @@ const { photo, small, still, motion, alt, sizes, startWithPhoto } = Astro.props;
   }
   .photo-stage :global(.flow-gif) { visibility: hidden; }
   [data-flow-running] .photo-stage :global(.flow-gif) { visibility: visible; }
-  [data-flow-running] .still { visibility: hidden; }
-  @media (prefers-reduced-motion: no-preference) {
-    [data-photo-intro][data-flow-ready]:not([data-flow-error]) .still { visibility: hidden; }
-  }
   @media (prefers-reduced-motion: reduce) {
     [data-flow-running] .photo-stage :global(.flow-gif) { visibility: hidden; }
-    [data-flow-running] .still { visibility: visible; }
   }
 </style>
