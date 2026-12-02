@@ -97,6 +97,7 @@ export type CatalogContent = {
   subject: string;
   title: string;
   kicker: string;
+  description?: string;
   steps: readonly (readonly [string, string])[];
   caseDemo?: CatalogCaseDemo;
 };
@@ -520,6 +521,12 @@ const cctvSystem = {
 } as const;
 
 const caseExamples = {
+  3074: {
+    kind: "inspection", asset: "optical", caseDemo: "optical-meter",
+    title: "Cuánta potencia llega por la fibra.",
+    description: "En este banco de prueba se guarda una referencia y se mide la potencia que llega por la fibra. La diferencia da la pérdida del enlace.",
+    steps: [],
+  },
   3282: sipConnection,
   3577: {
     kind: "inspection", asset: "capacitor-bank", caseDemo: "capacitor-maintenance",
@@ -590,13 +597,10 @@ const caseExamples = {
     ],
   },
   3657: {
-    kind: "inspection", asset: "wifi", caseDemo: "wifi-event-hall",
-    title: "Cómo se distribuye la conexión durante un evento.",
-    steps: [
-      ["Punto de acceso", "La ficha registra un punto de acceso para el encuentro."],
-      ["Salón", "El equipo extiende el acceso inalámbrico al área de uso del evento."],
-      ["Asistencia", "El alcance incluye una jornada de soporte."],
-    ],
+    kind: "inspection", asset: "wifi", caseDemo: "wifi-event-support", subject: "Soporte en sala",
+    title: "Wi-Fi y soporte para un encuentro de 50 personas.",
+    description: "El alcance incluyó un punto de acceso para el salón y una jornada de soporte durante el encuentro.",
+    steps: [],
   },
   3375: {
     kind: "audio", asset: "amplifier", caseDemo: "pa-speaker",
@@ -638,12 +642,9 @@ const caseExamples = {
   3401: {
     kind: "notification", asset: "nurse-call",
     caseDemo: "nurse-station",
-    title: "El llamado llega al puesto de enfermería.",
-    steps: [
-      ["Habitación", "La persona solicita asistencia desde el pulsador."],
-      ["Aviso", "El sistema comunica el llamado al puesto de enfermería."],
-      ["Ubicación", "El puesto puede identificar desde dónde se solicitó asistencia."],
-    ],
+    title: "Qué ve enfermería cuando alguien llama.",
+    description: "Al presionar el botón junto a la cama se enciende el testigo. En el puesto de enfermería aparece la habitación que llama. El visor del ejemplo indica la 04.",
+    steps: [],
   },
   3430: {
     kind: "attendance", asset: "access-reader",
@@ -678,52 +679,38 @@ const caseExamples = {
   3213: {
     kind: "coverage", asset: "wifi",
     caseDemo: "wifi-event-kit",
-    title: "Una red para el evento.",
-    steps: [
-      ["Llegada", "El tendido lleva la red hasta el punto de acceso."],
-      ["Acceso", "El equipo habilita la conexión inalámbrica en el salón."],
-      ["Uso", "Los dispositivos del evento pueden conectarse desde el área cubierta."],
-    ],
+    title: "Cómo se prepara el Wi‑Fi de Empretón.",
+    description: "La Cámara de Comercio, Industria y Agricultura de San Martín contrató el Wi‑Fi para Empretón 2022. En el ejemplo se ve cómo comprobar el enlace antes de abrir el salón.",
+    steps: [],
   },
   3422: {
     kind: "coverage", asset: "wifi",
     caseDemo: "wifi-event-hall",
-    title: "Cómo llega el Wi‑Fi al salón.",
-    steps: [
-      ["Punto de acceso", "El equipo vincula la red cableada con el área del evento."],
-      ["Cobertura", "La ubicación del equipo y los obstáculos influyen en dónde llega la señal."],
-      ["Conexión", "Los dispositivos dentro del área cubierta intercambian datos con el punto de acceso."],
-    ],
+    title: "Del punto de acceso a la mesa técnica.",
+    description: "ULTIMA MILLA dio servicio de Wi‑Fi durante el evento de un cliente confidencial.",
+    steps: [],
   },
   3482: {
     kind: "coverage", asset: "wifi",
     caseDemo: "wifi-worksite",
-    title: "La red llega a los obradores.",
-    steps: [
-      ["Instalación", "El punto de acceso se monta en una posición desde la que puede cubrir el área de trabajo."],
-      ["Cobertura", "El equipo emite y recibe señales en el área que alcanza."],
-      ["Puesto de trabajo", "Dentro de esa área, los dispositivos del obrador pueden conectarse a la red."],
-    ],
+    title: "¿Hay conexión desde el puesto de trabajo?",
+    description: "En este ejemplo, desde la casilla se mide la señal del punto de acceso de enfrente. Tres consultas a la puerta de enlace comprueban si la red local responde.",
+    steps: [],
   },
   3592: {
     kind: "coverage", asset: "wifi",
     caseDemo: "wifi-office",
-    title: "Del rack al punto de acceso.",
-    steps: [
-      ["Rack", "El rack reúne los equipos y las conexiones cableadas."],
-      ["Punto de acceso", "Un tramo de red une el punto de acceso con la distribución cableada."],
-      ["Puesto", "El punto de acceso permite que los equipos cercanos se conecten por Wi‑Fi."],
-    ],
+    title: "Del gabinete de red al Wi-Fi de la oficina.",
+    description: "El trabajo para EQALQ reunió dos piezas de la instalación. El rack concentra las conexiones cableadas y el punto de acceso las extiende a los puestos inalámbricos.",
+    steps: [],
   },
   3460: {
     kind: "network", asset: "network-switch-v2",
-    caseDemo: "switch-ports",
-    title: "Cómo el switch dirige los datos al puerto correcto.",
-    steps: [
-      ["Entrada", "Una trama de Ethernet llega por un puerto."],
-      ["Conmutación", "El equipo consulta qué puerto corresponde a la dirección de destino conocida."],
-      ["Salida", "El switch envía la trama por el puerto elegido."],
-    ],
+    caseDemo: "aerial-span",
+    subject: "Cableado exterior",
+    title: "Tres tendidos nuevos y un cuarto por evaluar.",
+    description: "La Agrícola necesitaba extender la red por postes e incorporar un switch. Recuperar el cuarto tramo dependía del estado del cable existente.",
+    steps: [],
   },
   3674: {
     kind: "light", asset: "lighting",
@@ -766,12 +753,13 @@ export function catalogSceneForCase(
       ?? caseExamples[story.id as keyof typeof caseExamples]
       ?? networkExample;
   const example = candidate?.kind === kind && candidate.asset === entry.asset
-    ? { caseDemo: candidate.caseDemo, title: candidate.title, steps: candidate.steps } : undefined;
+    ? { subject: "subject" in candidate ? candidate.subject : subject, caseDemo: candidate.caseDemo, title: candidate.title, steps: candidate.steps,
+        description: "description" in candidate ? candidate.description : undefined } : undefined;
   return {
     kind,
     asset: entry.asset,
     subject,
-    kicker: `${subject} · UM-${story.id}`,
+    kicker: `${example?.subject ?? subject} · UM-${story.id}`,
     ...explanations[kind],
     ...specificDetails[entry.asset],
     ...call,
