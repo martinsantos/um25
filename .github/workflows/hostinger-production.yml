@@ -350,7 +350,7 @@ jobs:
           PREVIOUS_MASTER: ${{ github.event.before }}
         run: |
           set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$PREVIOUS_MASTER" == 4467c3b31c0275908dd361e481b0dd2af18a85ec ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == push && "$PREVIOUS_MASTER" == 1e91d19351782e30000724d92dcc79d1e8e1c0ba ]]; then
             export UMSA_SHARE_NEW_ASSETS=1
           fi
           bash scripts/ops/hostinger-migration/ship-web-build.sh publish

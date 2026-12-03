@@ -2,7 +2,10 @@
 import SequenceSteps from "./SequenceSteps.astro";
 import webcam from "../../assets/intervention-scenes/usb-webcam.webp?url";
 import scanner from "../../assets/intervention-scenes/usb-scanner.webp?url";
-import pipe from "../../assets/intervention-scenes/red-pipe-joint.webp?url";
+import pipe from "../../assets/intervention-scenes/tucuman-tramo-1080.webp?url";
+import pipeSmall from "../../assets/intervention-scenes/tucuman-tramo-480.webp?url";
+import joint from "../../assets/intervention-scenes/tucuman-union-640.webp?url";
+import jointSmall from "../../assets/intervention-scenes/tucuman-union-360.webp?url";
 import flange from "../../assets/intervention-scenes/flange-parts.webp?url";
 import type { InterventionContent } from "../../data/interventionScenes";
 import "../../styles/functional-scene.css";
@@ -92,51 +95,24 @@ const bars = [2, 1, 3, 1, 1, 2, 4, 1, 2, 1, 3, 2, 1, 4, 1, 2, 2, 1, 3, 1, 2, 1];
               </div>
             </div>
           ) : content.kind === "pipe-repair" ? (
-            <div
-              class="pipe-detail"
-              aria-hidden="true"
-              style={`--pipe-image:url('${pipe}')`}
-            >
-              <span class="intervention__eyebrow">
-                Tubería · punto de intervención
-              </span>
-              <img
-                src={pipe}
-                width="1536"
-                height="1024"
-                alt=""
-                loading="lazy"
-                decoding="async"
-              />
-              <div class="pipe-detail__locator">
-                <>
-                  <i />
-                  <i />
-                  <i />
-                  <i />
-                </>
+            <div class="pipe-views" aria-hidden="true">
+              <div class="pipe-views__view">
+                <div class="pipe-views__image">
+                  <img src={pipeSmall} srcset={pipeSmall + ' 480w, ' + pipe + ' 1080w'}
+                    sizes="(max-width: 920px) 46vw, 620px" width="1080" height="720"
+                    alt="" loading="lazy" decoding="async" />
+                  <span class="pipe-views__focus" />
+                </div>
+                <p>Tramo de cañería</p>
               </div>
-              <div class="pipe-detail__water">
-                <>
-                  <i />
-                  <i />
-                  <i />
-                </>
-              </div>
-              <div class="pipe-detail__loupe">
-                <>
-                  <div />
-                  <span>Detalle de la unión</span>
-                </>
-              </div>
-              <div class="pipe-detail__baseline">
-                <>
-                  <span>Red</span>
-                  <i />
-                  <span>Unión</span>
-                  <i />
-                  <span>Continuidad</span>
-                </>
+              <div class="pipe-views__view pipe-views__view--detail">
+                <div class="pipe-views__image">
+                  <img src={jointSmall} srcset={jointSmall + ' 360w, ' + joint + ' 640w'}
+                    sizes="(max-width: 920px) 46vw, 620px" width="640" height="427"
+                    alt="" loading="lazy" decoding="async" />
+                  <span class="pipe-views__focus" />
+                </div>
+                <p>Detalle de la unión</p>
               </div>
             </div>
           ) : (
@@ -177,6 +153,7 @@ const bars = [2, 1, 3, 1, 1, 2, 4, 1, 2, 1, 3, 2, 1, 4, 1, 2, 2, 1, 3, 1, 2, 1];
         }
       </div>
       <figcaption>
+        {content.kind === "pipe-repair" && <p class="pipe-views__note">Vistas ilustrativas del tramo y la unión.</p>}
         <SequenceSteps steps={content.steps} label="Recorrido del detalle" tone="dark" />
       </figcaption>
     </figure>

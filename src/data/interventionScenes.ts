@@ -26,16 +26,16 @@ const scenes: Record<number, InterventionContent> = {
   },
   3229: {
     kind: "pipe-repair",
-    kicker: "Red contra incendio · UM-3229",
-    title: "Encontrar el punto. Recuperar la continuidad.",
+    kicker: "Red de incendio · UM-3229",
+    title: "Del tramo de cañería al punto de intervención.",
     description:
       "Búsqueda y reparación de una pérdida en la red de incendio del Aeropuerto de Tucumán.",
     accessible:
-      "Un acercamiento recorre una tubería y se detiene en una unión. El detalle destaca el punto de intervención en la red.",
+      "Ejemplo ilustrado en dos vistas. La primera ubica una unión dentro del tramo de cañería. La segunda muestra de cerca la zona de contacto entre las piezas.",
     steps: [
-      ["Localizar", "Ubicar el punto donde se manifiesta la pérdida."],
-      ["Intervenir", "Concentrar la reparación en el punto detectado."],
-      ["Revisar", "Volver sobre la unión y la continuidad de la red."],
+      ["Ubicar el tramo", "El recorrido permite identificar qué parte de la red requiere inspección."],
+      ["Acercarse al punto", "El detalle de la unión ayuda a delimitar el lugar de la intervención."],
+      ["Definir el alcance", "El punto identificado orienta la reparación y la revisión posterior."],
     ],
   },
   3490: {
