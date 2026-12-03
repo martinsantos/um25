@@ -1,6 +1,7 @@
 ---
 import CatalogEquipmentPhoto from "./CatalogEquipmentPhoto.astro";
 import EquipmentDemo from "./EquipmentDemo.astro";
+import BackupRecoveryScene from "./BackupRecoveryScene.astro";
 import CredentialSequence from "./CredentialSequence.astro";
 import type { CatalogContent } from "../../data/catalogCasePresentation";
 import "../../styles/catalog-scene.css";
@@ -26,9 +27,9 @@ const src =
   ({ optical, rack, server } as Record<string, string>)[content.asset] ||
   assets[`../../assets/catalog-scenes/${content.asset}.webp`];
 const detail = !content.caseDemo && ["inspection", "product", "replacement"].includes(content.kind);
+const backup = content.kind === "backup" && !content.caseDemo;
 const demonstration = content.caseDemo ?? (content.kind === "capture" ? "recording-review"
   : content.kind === "detection" ? "fire-zone"
-  : content.kind === "backup" ? "backup-restore"
   : content.kind === "phone-wiring" ? "phone-wiring"
   : content.kind === "call" && content.asset === "pbx" ? "central-call"
   : content.kind === "call" && content.asset === "intercom" ? "gate-call" : undefined);
@@ -42,6 +43,7 @@ const demonstration = content.caseDemo ?? (content.kind === "capture" ? "recordi
       {content.description && <p class="catalog-description">{content.description}</p>}
     </header>
     {detail ? <CatalogEquipmentPhoto {content} {src} />
+    : backup ? <BackupRecoveryScene />
     : demonstration ? <EquipmentDemo demo={demonstration} caseSteps={content.steps} />
     : content.kind === "access" ? <CredentialSequence embedded />
     : <CatalogEquipmentPhoto content={{ ...content, kind: "product" }} {src} />}

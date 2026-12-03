@@ -4,6 +4,7 @@ import ProcessWorkScene from './ProcessWorkScene.astro';
 import CatalogScene from './CatalogScene.astro';
 import SignalRoute from './SignalRoute.astro';
 import EquipmentDemo from './EquipmentDemo.astro';
+import PhoneCallRoute from './PhoneCallRoute.astro';
 import type { workScene } from '../../data/propuesta/workScenes';
 
 interface Props { content: NonNullable<ReturnType<typeof workScene>>; standalone?: boolean; referenceVisible?: boolean }
@@ -16,7 +17,8 @@ const Heading = standalone ? 'h2' : 'h3';
     : content.signalRoute ? <SignalRoute content={content} route={content.signalRoute} />
     : content.equipmentDemo ? <section aria-label={content.title}>
       <header>{!referenceVisible && <p>{content.kicker}</p>}<Heading class="scene-title">{content.title}</Heading></header>
-      <EquipmentDemo demo={content.equipmentDemo} caseSteps={content.steps} />
+      {content.equipmentDemo === 'wifi-phone' ? <PhoneCallRoute steps={content.steps} />
+        : <EquipmentDemo demo={content.equipmentDemo} caseSteps={content.steps} />}
     </section>
     : <CatalogScene content={content} embedded/>}
 </div>

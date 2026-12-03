@@ -12,7 +12,7 @@ import { serviceCaseCollection, serviceCasesBySector, serviceSectorWorkId } from
 import { sectorSystemTask } from '../data/propuesta/sector-integration';
 import { radioLinkEnquiry, sectorJourney, serviceJourney } from '../data/propuesta/recorrido';
 import { wineryContactParams, wineryZoneForCase, wineryZones } from '../data/propuesta/wineryZones';
-import { isServiceRadioExample, miningRadioHref, provisionDestination, sectorSystemHref } from '../data/propuesta/workScenes';
+import { isServiceRadioExample, miningRadioHref, panelActionId, provisionDestination, sectorSystemHref } from '../data/propuesta/workScenes';
 import { contactLink } from './contactEntry';
 import { publicDespiecePath } from './despieceRoutes';
 import { publicCaseFor, publicCaseTitle, samePublicClient } from '../components/proto/casePresentation';
@@ -189,10 +189,14 @@ export function caseJourney(story: Story, params: URLSearchParams, stories: Stor
     };
     const fromWorks = technical && params.get('via') === 'obras';
     const fromServiceWorks = !technical && params.get('via') === 'obras-por-sector';
+    const action = params.get('retorno') === 'obra' ? 'obra' : undefined;
+    const anchor = fromWorks ? 'casos-sector' : action ? panelActionId('provision', action) : 'provision';
+    const via = fromWorks ? 'obras' : fromServiceWorks ? 'obras-por-sector' : undefined;
     return {
-      href: technical ? '/' + slug + (fromWorks ? '#casos-sector' : '#provision') : sectorSystemHref(slug, code, fromServiceWorks ? 'obras-por-sector' : undefined),
+      href: technical ? '/' + slug + '#' + anchor
+        : sectorSystemHref(slug, code, fromServiceWorks ? 'obras-por-sector' : undefined, action),
       label: fromWorks ? 'Obras realizadas · ' + label : technical ? label : label + ' · ' + task,
-      contact: new URLSearchParams({ desde: 'sector', sector: slug, sistema: code, ...(fromWorks ? { via: 'obras' } : fromServiceWorks ? { via: 'obras-por-sector' } : {}) }),
+      contact: new URLSearchParams({ desde: 'sector', sector: slug, sistema: code, ...(via && { via }), ...(action && { retorno: action }) }),
     };
   }
   if (origin !== 'servicio') return;
@@ -205,13 +209,14 @@ export function caseJourney(story: Story, params: URLSearchParams, stories: Stor
   if (!memberWork && service.groups[group]?.reference?.id !== id) return;
   const destination = provisionDestination(code, group);
   const provisionOrigin = provisionOriginParams(params, code);
-  const returnQuery = memberWork || Object.keys(provisionOrigin).length
+  const fromPanelReference = params.get('retorno') === 'obra' && service.groups[group]?.reference?.id === id;
+  const returnQuery = fromPanelReference || memberWork || Object.keys(provisionOrigin).length
     ? '?' + new URLSearchParams({ ...provisionOrigin, prestacion: group }) : '';
-  const anchor = memberWork ? 'obra-prestacion-' + id : destination.id;
+  const anchor = fromPanelReference ? panelActionId(destination.id, 'obra') : memberWork ? 'obra-prestacion-' + id : destination.id;
   return {
     href: `/servicios/${code}${returnQuery}#${anchor}`,
     label: service.name + ' · ' + destination.label,
-    contact: new URLSearchParams({ desde: 'servicio', sistema: code, grupo: group, ...provisionOrigin }),
+    contact: new URLSearchParams({ desde: 'servicio', sistema: code, grupo: group, ...provisionOrigin, ...(fromPanelReference && { retorno: 'obra' }) }),
   };
 }
 
@@ -366,19 +371,22 @@ export function contactPanelReturn(from: string, params: URLSearchParams, work?:
     }
     else if (originSector) query.set('sectorOrigen', originSector.slug);
     const returnToGroup = source === 'prestacion' || Boolean(relatedWork);
-    const anchor = knownGroup && returnToGroup ? provisionDestination(code, group).id : 'provision';
+    const panel = knownGroup && returnToGroup ? provisionDestination(code, group).id : undefined;
+    const anchor = panel && source === 'prestacion' && params.get('retorno') === 'consulta'
+      ? panelActionId(panel, 'consulta') : panel || 'provision';
     return { href: from + '?' + query + '#' + anchor, label: returnToGroup ? 'Volver a la prestación' : 'Volver al servicio' };
   }
 
   if (source !== 'sistema') return;
   const sector = NAV_SECTORS.find(entry => entry.href === from && entry.slug === params.get('sector'));
   if (!sector) return;
+  const action = params.get('retorno') === 'consulta' ? 'consulta' : undefined;
   if (sector.href.startsWith('/sectores/')) {
     const origin = params.get('via') === 'obras-por-sector' ? 'obras-por-sector' : undefined;
-    return { href: sectorSystemHref(sector.slug, code, origin), label: 'Volver al sistema' };
+    return { href: sectorSystemHref(sector.slug, code, origin, action), label: 'Volver al sistema' };
   }
   if ((sector.slug === 'software' && code === '104') || (sector.slug === 'seguridad-electronica' && code === '102')) {
-    return { href: from + '#provision', label: 'Volver al sistema' };
+    return { href: from + '#' + (action ? panelActionId('provision', action) : 'provision'), label: 'Volver al sistema' };
   }
   return undefined;
 }

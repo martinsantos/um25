@@ -71,6 +71,11 @@ describe('returning from a contextual enquiry', () => {
     const destination = new URL(target!.href, 'https://example.invalid');
     expect(destination.searchParams.get('prestacion')).toBe('Distribución y puesta a tierra');
     expect(destination.hash).toBe('#tableros-de-informatica');
+
+    params.set('retorno', 'consulta');
+    const link = new URL(contactPanelReturn('/servicios/108', params)!.href, 'https://example.invalid');
+    expect(link.searchParams.get('prestacion')).toBe('Distribución y puesta a tierra');
+    expect(link.hash).toBe('#tableros-de-informatica-consulta');
   });
 
   test('uses the published section for a service group without a curated destination', () => {
@@ -84,6 +89,10 @@ describe('returning from a contextual enquiry', () => {
     const params = new URLSearchParams({ desde: 'sistema', sector: 'industria', sistema: '103' });
     expect(contactPanelReturn('/sectores/industria', params)?.href).toBe(
       '/sectores/industria?sistema=103#enlace-de-planta',
+    );
+    params.set('retorno', 'consulta');
+    expect(contactPanelReturn('/sectores/industria', params)?.href).toBe(
+      '/sectores/industria?sistema=103#enlace-de-planta-consulta',
     );
     params.set('sistema', '106');
     expect(contactPanelReturn('/sectores/industria', params)?.href).toBe(
@@ -130,6 +139,10 @@ describe('returning to a technical sector from an actual project', () => {
     const journey = caseJourney(repair, origin, [repair]);
     expect(journey?.href).toBe('/sectores/salud?sistema=107&desde=obras-por-sector#sistema-107');
     expect(journey?.contact.get('via')).toBe('obras-por-sector');
+    origin.set('retorno', 'obra');
+    const exact = caseJourney(repair, origin, [repair]);
+    expect(exact?.href).toBe('/sectores/salud?sistema=107&desde=obras-por-sector#sistema-107-obra');
+    expect(exact?.contact.get('retorno')).toBe('obra');
     const edited = { ...repair, title: 'Otro trabajo' };
     expect(caseJourney(edited, origin, [edited])).toBeUndefined();
   });
