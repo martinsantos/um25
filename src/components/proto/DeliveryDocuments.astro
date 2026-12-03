@@ -1,66 +1,112 @@
 ---
-import { ArrowDownToLine, ArrowUpRight, ChevronDown, FileCheck2 } from 'lucide-astro';
+import { ArrowDownToLine, ArrowUpRight, ChevronDown, FileCheck2, FileText } from 'lucide-astro';
 import type { ServiceSpec } from '../../data/serviceSpecs';
 import { datasheetSource, getDatasheetPublicPath } from '../../utils/datasheets';
 
 interface Props { spec: ServiceSpec; compact?: boolean; sector?: string; expanded?: boolean }
 const { spec, compact = false, sector, expanded = false } = Astro.props;
-const Tag = compact ? 'details' : 'div';
 const pdf = getDatasheetPublicPath(spec.slug);
 const origin = sector ? new URLSearchParams({ sector }) : new URLSearchParams({ desde: 'entregables' });
 const zone = Astro.url.searchParams.get('zona');
 if (sector === 'bodegas' && zone) origin.set('zona', zone);
 const { query } = datasheetSource(origin, spec.code);
+const [first, ...other] = spec.deliverables;
 ---
-<Tag class:list={['delivery-docs', { compact }]} open={(compact && expanded) || undefined}>
-  {compact
-    ? <summary id={'entrega-' + spec.code}><FileCheck2 size={20} aria-hidden="true" /><span>Documentación de entrega</span><ChevronDown size={18} aria-hidden="true" /></summary>
-    : <header>
-        <p class="service"><FileCheck2 size={20} aria-hidden="true" />{spec.name}</p>
-        <h2>Qué entregamos<span class="dot">.</span></h2>
-      </header>}
+
+<div class:list={['delivery-docs', { compact }]} id={compact ? 'entrega-' + spec.code : undefined} tabindex={compact ? -1 : undefined}>
+  <header>
+    {compact
+      ? <h3 class="compact-heading"><FileCheck2 size={20} aria-hidden="true" />Documentación de entrega</h3>
+      : <>
+          <p class="service"><FileCheck2 size={20} aria-hidden="true" />{spec.name}</p>
+          <h2>Qué entregamos<span class="dot">.</span></h2>
+        </>}
+    <p class="scope">Según el alcance contratado.</p>
+  </header>
   <div class="documents">
-    <p class="scope">Documentación de {spec.name}, según el alcance contratado.</p>
-    <ul>{spec.deliverables.map(doc => <li>{doc}</li>)}</ul>
+    {compact
+      ? first && <p class="preview"><FileText size={18} aria-hidden="true" />{first}</p>
+      : <ul>{spec.deliverables.map(doc => <li>{doc}</li>)}</ul>}
     <div class="downloads">
-      <a data-datasheet-zone={sector === 'bodegas' || undefined} href={`/servicios/${spec.code}/ficha?${query}`}>
+      <a class="sheet" data-datasheet-zone={sector === 'bodegas' || undefined} href={`/servicios/${spec.code}/ficha?${query}`}>
         Abrir ficha técnica imprimible<ArrowUpRight size={17} aria-hidden="true" />
       </a>
       {pdf && <a href={pdf} download>{sector ? 'Descargar PDF general' : 'Descargar PDF'}<ArrowDownToLine size={17} aria-hidden="true" /></a>}
     </div>
+    {compact && other.length > 0 && <details open={expanded || undefined}>
+      <summary>
+        <span class="show-deliverables">Ver {other.length} {other.length === 1 ? 'entregable más' : 'entregables más'}</span>
+        <span class="hide-deliverables">Ocultar otros entregables</span>
+        <ChevronDown size={16} aria-hidden="true" />
+      </summary>
+      <ul>{other.map(doc => <li>{doc}</li>)}</ul>
+    </details>}
   </div>
-</Tag>
+</div>
 <style>
   .delivery-docs {
-    display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);
-    gap:var(--s3) clamp(24px,5vw,84px);padding:clamp(20px,3vw,48px);
-    background:#e8ecea;color:#171d20;
+    --delivery-line:#b5c0bd;
+    --delivery-muted:#424b4e;
+    display:grid;
+    grid-template-columns:minmax(0,4fr) minmax(0,7fr);
+    gap:var(--s3) clamp(24px,5vw,84px);
+    padding:clamp(20px,3vw,48px);
+    background:#e8ecea;
+    color:#171d20;
   }
-  .delivery-docs:not(.compact) { --skin-muted:#424b4e; }
-  header {align-self:start;}
-  .service, summary {display:flex;align-items:center;gap:10px;}
-  .service {margin:0 0 14px;font-size:1rem;font-weight:600;}
-  h2 {margin:0;color:inherit;}
-  .documents {min-width:0;}
-  .scope {margin:0 0 10px;font-size:.95rem;line-height:1.45;color:#424b4e;}
-  ul {margin:0;padding:0;list-style:none;border-top:1px solid #b5c0bd;}
-  li {padding:13px 0;border-bottom:1px solid #b5c0bd;font-size:clamp(1rem,1.3vw,1.18rem);font-weight:550;line-height:1.4;}
-  .downloads {display:flex; flex-wrap:wrap; gap:0 18px; margin-top:8px;}
-  a {display:inline-flex;gap:8px;align-items:center;min-height:44px;color:inherit;text-decoration:underline;text-underline-offset:4px;font-weight:600;}
-  a :global(svg) {flex:none;}
-  a:hover {text-decoration-thickness:2px;}
-  .compact {display:block;padding:0;background:transparent;color:inherit;border-block:1px solid var(--line);}
-  summary {min-height:48px;list-style:none;cursor:pointer;font-weight:600;scroll-margin-top:12px;}
-  summary::-webkit-details-marker {display:none;}
-  summary span {flex:1;}
-  .compact[open] summary > :global(svg:last-child) {transform:rotate(180deg);}
-  .compact .documents {padding:4px 0 8px;}
-  .compact .scope {color:var(--ink-2);}
-  .compact ul,.compact li {border-color:var(--line);}
-  .compact li {padding:9px 0;font-size:1rem;font-weight:400;}
-  summary:focus-visible,a:focus-visible {outline:2px solid currentColor;outline-offset:2px;}
+  header { align-self:start; }
+  .service, .compact-heading, .preview, summary { display:flex; align-items:center; gap:10px; }
+  .service { margin:0 0 14px; font-size:1rem; font-weight:600; }
+  h2 { margin:0; color:inherit; }
+  .scope { margin:8px 0 0; font-size:.875rem; line-height:1.45; color:var(--delivery-muted); }
+  .documents { min-width:0; }
+  ul { margin:0; padding:0; list-style:none; border-top:1px solid var(--delivery-line); }
+  li { padding:13px 0; border-bottom:1px solid var(--delivery-line); font-size:clamp(1rem,1.3vw,1.18rem); font-weight:550; line-height:1.4; }
+  .downloads { display:flex; flex-wrap:wrap; gap:4px 16px; margin-top:14px; }
+  a { display:inline-flex; align-items:center; gap:7px; min-height:44px; color:inherit; text-decoration:underline; text-underline-offset:4px; font-weight:600; }
+  a :global(svg), .preview :global(svg), .compact-heading :global(svg), summary :global(svg) { flex:none; }
+  a:hover { text-decoration-thickness:2px; }
+  .sheet { background:#20282b; color:#f5f5f5; padding:4px 12px; text-decoration:none; }
+  .sheet:hover { background:#343e41; }
+  .compact {
+    --delivery-line:var(--line);
+    --delivery-muted:var(--ink-2);
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:12px;
+    padding:14px 0 8px;
+    background:transparent;
+    color:inherit;
+    border-block:1px solid var(--delivery-line);
+    scroll-margin-top:12px;
+  }
+  .compact-heading { margin:0; font-size:1.03rem; }
+  .compact .scope { margin-top:4px; }
+  .preview {
+    align-items:flex-start;
+    margin:0;
+    color:inherit;
+    font-weight:550;
+    line-height:1.4;
+  }
+  .preview :global(svg) { margin-top:3px; color:var(--delivery-muted); }
+  .compact .downloads { margin-top:10px; gap:0 12px; font-size:.9rem; }
+  .compact .sheet {
+    background:transparent;
+    color:inherit;
+    padding:0;
+    text-decoration:underline;
+  }
+  .compact details { border-top:1px solid var(--delivery-line); margin-top:5px; }
+  summary { justify-content:space-between; min-height:44px; list-style:none; cursor:pointer; color:var(--delivery-muted); font-size:.9rem; }
+  summary::-webkit-details-marker { display:none; }
+  .hide-deliverables, details[open] .show-deliverables { display:none; }
+  details[open] .hide-deliverables { display:inline; }
+  details[open] summary :global(svg) { transform:rotate(180deg); }
+  .compact li { padding:9px 0; font-size:.95rem; font-weight:400; }
+  summary:focus-visible,a:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
   @media(max-width:720px) {
-    .delivery-docs {grid-template-columns:minmax(0,1fr);gap:16px;}
-    .service {margin-bottom:6px;}
+    .delivery-docs:not(.compact) { grid-template-columns:minmax(0,1fr); gap:16px; }
+    .service { margin-bottom:6px; }
   }
 </style>

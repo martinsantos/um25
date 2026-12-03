@@ -58,10 +58,6 @@ import lasherasSmall from "../../assets/equipment-demos/lasheras-540.webp?url";
 import lasherasStill from "../../assets/equipment-demos/lasheras-traza.webp?url";
 import lasherasMotion from "../../assets/equipment-demos/lasheras.gif?url";
 
-import voice from "../../assets/equipment-demos/telefonia.webp?url";
-import voiceSmall from "../../assets/equipment-demos/telefonia-540.webp?url";
-import voiceStill from "../../assets/equipment-demos/telefonia-traza.webp?url";
-import voiceMotion from "../../assets/equipment-demos/telefonia.gif?url";
 import billing from "../../assets/equipment-demos/facturacion.webp?url";
 import billingSmall from "../../assets/equipment-demos/facturacion-540.webp?url";
 import billingStill from "../../assets/equipment-demos/facturacion-traza.webp?url";
@@ -97,10 +93,6 @@ import recordingSmall from "../../assets/equipment-demos/grabacion-540.webp?url"
 import recordingStill from "../../assets/equipment-demos/grabacion-traza.webp?url";
 import recordingMotion from "../../assets/equipment-demos/grabacion.gif?url";
 
-import backup from "../../assets/equipment-demos/backup.webp?url";
-import backupSmall from "../../assets/equipment-demos/backup-540.webp?url";
-import backupStill from "../../assets/equipment-demos/backup-traza.webp?url";
-import backupMotion from "../../assets/equipment-demos/backup.gif?url";
 
 import central from "../../assets/equipment-demos/central.webp?url";
 import centralSmall from "../../assets/equipment-demos/central-540.webp?url";
@@ -133,8 +125,8 @@ function casePhotoMedia(key: CatalogCaseDemo | OperationsDemo | "uspallata-rack"
 interface Props {
   demo: "ups" | "disk" | "alignment" | "survey" | "health-cabling" | "power-panel" | "parking-camera" | "suite-wifi" | "wall-data" | "uspallata-rack"
     | "camera-installation" | "hospital-power" | "hospital-racks"
-    | "wifi-phone" | "billing-exchange" | "mining-link" | "fire-zone"
-    | "pa-speaker" | "fiber-termination" | "fiber-splice" | "plant-data" | "recording-review" | "backup-restore"
+    | "billing-exchange" | "mining-link" | "fire-zone"
+    | "pa-speaker" | "fiber-termination" | "fiber-splice" | "plant-data" | "recording-review"
     | "central-call" | "gate-call" | "phone-wiring" | CatalogCaseDemo | OperationsDemo;
   caseSteps?: readonly (readonly [string, string])[];
 }
@@ -220,11 +212,6 @@ const scenes = {
     alt: "Se comparan un rack mural y un rack de piso, con guías que muestran la diferencia de tamaño.",
     label: "Comparación de racks de 15U y 40U",
   },
-  "wifi-phone": {
-    photo: voice, small: voiceSmall, still: voiceStill, motion: voiceMotion,
-    alt: "Un teléfono IP inalámbrico inicia una llamada por Wi-Fi y el interno llamado recibe la comunicación.",
-    label: "Llamada interna por Wi-Fi",
-  },
   "billing-exchange": {
     photo: billing, small: billingSmall, still: billingStill, motion: billingMotion,
     alt: "Ejemplo de facturación. Al enviar un comprobante, la aplicación registra la solicitud y la respuesta del servicio web.",
@@ -265,11 +252,6 @@ const scenes = {
     photo: recording, small: recordingSmall, still: recordingStill, motion: recordingMotion,
     alt: "Vista de ejemplo de una grabación de acceso. El indicador avanza por el registro hasta localizar un instante.",
     label: "Consulta de un registro de video",
-  },
-  "backup-restore": {
-    photo: backup, small: backupSmall, still: backupStill, motion: backupMotion,
-    alt: "Un monitor junto a un servidor muestra cómo se elige una copia, se recupera un archivo y se abre en un destino de prueba.",
-    label: "Ejemplo de recuperación desde una copia de seguridad",
   },
   "central-call": {
     photo: central, small: centralSmall, still: centralStill, motion: centralMotion,

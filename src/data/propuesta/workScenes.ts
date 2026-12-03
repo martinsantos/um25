@@ -49,9 +49,9 @@ const hospitalPhone: EquipmentExample = {
   id: 3094, anchor: 'telefonia-del-schestakow', asset: 'phone-ip', kind: 'call', equipmentDemo: 'wifi-phone',
   title: 'Cómo viaja la llamada entre dos internos',
   steps: [
-    ['Interno', 'La llamada se inicia desde un interno.'],
-    ['Red', 'La red del establecimiento transporta la voz.'],
-    ['Destino', 'El interno llamado recibe la comunicación.'],
+    ['Origen', 'El interno Wi-Fi marca el número del otro puesto.'],
+    ['Red', 'La red lleva el aviso de llamada y, al atender, la voz.'],
+    ['Destino', 'Suena el otro interno. Al atender, ambos pueden hablar.'],
   ],
 };
 const radioLink: EquipmentExample = {
@@ -215,9 +215,17 @@ export function sectorSystemAnchor(slug: string, code: string) {
   return sectorWorkExamples[slug]?.[code]?.anchor || `sistema-${code}`;
 }
 
-export function sectorSystemHref(slug: string, code: string, origin?: 'obras-por-sector') {
+type PanelAction = 'obra' | 'consulta';
+
+export function panelActionId(panel: string, action: PanelAction) {
+  return panel + '-' + action;
+}
+
+export function sectorSystemHref(slug: string, code: string, origin?: 'obras-por-sector', action?: PanelAction) {
+  const panel = sectorSystemAnchor(slug, code);
   const anchor = origin || sectorSystemTask(slug, code)
-    ? sectorSystemAnchor(slug, code) : slug === 'bodegas' ? 'sistemas' : 'integracion';
+    ? action ? panelActionId(panel, action) : panel
+    : slug === 'bodegas' ? 'sistemas' : 'integracion';
   const query = new URLSearchParams({ sistema: code });
   if (origin) query.set('desde', origin);
   return `/sectores/${slug}?${query}#${anchor}`;

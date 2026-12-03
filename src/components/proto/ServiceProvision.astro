@@ -95,7 +95,7 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
           {originHref && <a class="regreso-catalogo" href={originHref}>
             <ArrowLeft size={16} aria-hidden="true" /> {returnLabel}
           </a>}
-          <JourneyAction code={props.code} group={system.title} search={search} story={fromWork || !example || scene ? story : undefined} {fromWork} showThumbnail={!hasScene}>
+          <JourneyAction code={props.code} panel={id} group={system.title} search={search} story={fromWork || !example || scene ? story : undefined} {fromWork} showThumbnail={!hasScene}>
             {featuredPart?.key === 'termografia' ? <Termografia {scopeId} /> : featuredPart && <figure class="componente-destacado" id={componentFlow ? 'flujo' : undefined}
               tabindex={componentFlow ? -1 : undefined} data-focus-part={featuredPart.key} data-provision-part={featuredPart.key}>
               <ProvisionPartVisual part={featuredPart} size={160} />
@@ -123,7 +123,7 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
                   {member.summary && <p>{member.summary}</p>}
                   {member.scopeDetail && <p><strong>{member.scopeDetail.label}</strong> · {member.scopeDetail.text}</p>}
                   {member.reference && <a class="reference" id={'obra-prestacion-' + member.reference.id}
-                    data-regreso-obra={'prestacion-' + member.reference.id} href={member.reference.href + '?' + workOrigin}>
+                    data-obra-destino={'obra-prestacion-' + member.reference.id} data-regreso-obra={'prestacion-' + member.reference.id} href={member.reference.href + '?' + workOrigin}>
                     <span><small>Obra documentada · UM-{member.reference.id}</small>
                       <strong>{publicCaseTitle(member.reference)}</strong>
                       <small>{member.reference.client}{member.reference.year ? ' · ' + member.reference.year : ''}</small></span>
@@ -161,6 +161,7 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
   .reference span { min-width:0; display:grid; gap:3px; line-height:1.35; }
   .reference small { font-size:.875rem; color:var(--ink-2); }
   .reference :global(svg) { flex:none; color:var(--red-text); }
+  .reference:target { outline:2px solid currentColor; outline-offset:3px; }
   .reference:is(:hover,:focus-visible) strong { text-decoration:underline; text-underline-offset:.2em; }
   .systems { margin-top:var(--s3); border-bottom:1px solid var(--line); }
   .systems details { border-top:1px solid var(--line); }

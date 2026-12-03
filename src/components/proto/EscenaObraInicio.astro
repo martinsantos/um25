@@ -7,6 +7,7 @@ import { catalogSceneForCase } from '../../data/catalogCasePresentation';
 import { technicalSceneForCase } from '../../data/technicalScenes';
 import ProcessWorkScene from './ProcessWorkScene.astro';
 import EquipmentDemo from './EquipmentDemo.astro';
+import PhoneCallRoute from './PhoneCallRoute.astro';
 import CredentialSequence from './CredentialSequence.astro';
 
 interface Props { story: Story; code: string }
@@ -19,6 +20,7 @@ const fire = code === '107' ? technicalSceneForCase(story) : undefined;
 {credential ? <CredentialSequence embedded preview />
   : fire?.visual === "airfield-fire" ? <Balizamiento steps={fire.steps} compact />
   : scene?.format === 'process' ? <ProcessWorkScene example={scene.process} preview />
+  : scene?.format === 'equipment' && scene.equipmentDemo === 'wifi-phone' ? <PhoneCallRoute steps={[]} />
   : scene?.format === 'equipment' && scene.equipmentDemo ? <EquipmentDemo demo={scene.equipmentDemo} caseSteps={[]} />
   : story.image && <img class="portada-obra" src={photoThumbnail(story.image)} srcset={srcsetDe(story.image)}
       sizes="(max-width:650px) 100vw, (max-width:980px) 50vw, 38vw"

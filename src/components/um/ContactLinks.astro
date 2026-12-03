@@ -68,6 +68,8 @@
       if (fromWork) continue;
       if (action) {
         const target = new URL(action.href);
+        // The global entry takes the system context. Only the panel's own link returns to itself.
+        if (target.searchParams.get('retorno') === 'consulta') target.searchParams.delete('retorno');
         const intent = new URL(base).searchParams.get('intent');
         if (intent && !target.searchParams.has('intent')) target.searchParams.set('intent', intent);
         link.href = target.href;
