@@ -1,0 +1,133 @@
+---
+import { FileText, CircleCheck } from 'lucide-astro';
+import compact from '../../assets/signal-routes/servidor-respaldo-640.webp?url';
+import wide from '../../assets/signal-routes/servidor-respaldo-1120.webp?url';
+---
+
+<figure class="recovery" data-functional-scene="backup-restore" data-duration="5000" data-state="complete" data-phase="2">
+  <div class="stage" data-functional-stage>
+    <div class="equipment">
+      <img src={compact} srcset={`${compact} 640w, ${wide} 1120w`}
+        sizes="auto, (max-width: 760px) 94vw, 32vw" width="1120" height="700"
+        alt="Servidor de respaldo de ejemplo montado en un gabinete con bandejas frontales de discos."
+        loading="lazy" decoding="async" />
+    </div>
+    <div class="example">
+      <p class="example-label">Ejemplo de recuperación</p>
+      <ol class="timeline" aria-label="Horario de copias e incidente" role="list">
+        <li class="chosen"><time datetime="15:00">15:00</time><span>Copia elegida</span></li>
+        <li class="incident"><time datetime="15:40">15:40</time><span>Incidente</span></li>
+        <li><time datetime="16:00">16:00</time><span>Copia posterior</span></li>
+      </ol>
+      <div class="transfer">
+        <span class="path" aria-hidden="true"><i></i></span>
+        <span>Se restaura en un destino de prueba separado del original.</span>
+      </div>
+      <div class="restored">
+        <FileText size={20} aria-hidden="true" />
+        <div><strong>inventario.csv</strong><span>Se abre y se verifica el contenido esperado.</span></div>
+        <CircleCheck class="validation" size={21} aria-hidden="true" />
+      </div>
+      <p class="recovery-window">Se recupera la versión de las 15:00. Los cambios posteriores a esa copia quedan fuera.</p>
+    </div>
+  </div>
+</figure>
+
+<script>
+  import { initFunctionalScenes } from './functional-motion';
+  initFunctionalScenes(document);
+</script>
+
+<style>
+  .recovery { min-width:0; margin:0; container-type:inline-size; }
+  .stage { display:grid; border:1px solid var(--line); background:#15191b; }
+  .equipment { position:relative; aspect-ratio:16/9; min-width:0; }
+  .equipment img { display:block; width:100%; height:100%; object-fit:cover; }
+  .example { display:grid; min-width:0; gap:10px; padding:clamp(12px,2.55cqi,26px); }
+  .example-label { margin:0; font-weight:650; font-size:.95rem; }
+  .timeline {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:4px;
+    padding:0;
+    margin:0;
+    list-style:none;
+  }
+  .timeline li {
+    display:grid;
+    align-content:start;
+    gap:3px;
+    padding:6px max(4px,1cqi) 7px;
+    border-top:2px solid #4c575b;
+    line-height:1.28;
+  }
+  .timeline time { font-variant-numeric:tabular-nums; font-size:1.05rem; font-weight:660; }
+  .timeline span { color:var(--ink-2); font-size:.82rem; }
+  .timeline .chosen { background:#251a1c; border-color:#f47772; }
+  .timeline .chosen span { color:#f4f4f5; }
+  .timeline .incident { border-color:#be9e75; }
+  .transfer {
+    display:grid;
+    grid-template-columns:12px minmax(0,1fr);
+    align-items:center;
+    gap:7px;
+    min-height:30px;
+    color:var(--ink-2);
+    font-size:.83rem;
+    line-height:1.3;
+  }
+  .path { display:block; position:relative; justify-self:center; width:1px; height:27px; background:#df6c67; }
+  .path::after {
+    content:""; position:absolute; bottom:0; left:-3px; width:7px; height:7px;
+    border:solid #e97570; border-width:0 1px 1px 0; transform:rotate(45deg);
+  }
+  .path i { display:none; position:absolute; top:0; left:-2px; width:5px; height:5px; border-radius:50%; background:#ffe0db; }
+  .restored {
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    gap:9px;
+    align-items:center;
+    padding:8px 10px;
+    border:1px solid #525f62;
+    background:#101415;
+    line-height:1.28;
+  }
+  .restored :global(svg) { color:var(--ink-2); }
+  .restored :global(.validation) { color:#a9d5ba; }
+  .restored strong,.restored span { display:block; }
+  .restored strong { font-size:.91rem; overflow-wrap:anywhere; }
+  .restored span, .recovery-window { color:var(--ink-2); font-size:.83rem; }
+  .restored span { margin-top:3px; }
+  .recovery-window { margin:0; line-height:1.35; }
+  @container (min-width: 700px) {
+    .stage { grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr); }
+    .equipment { aspect-ratio:auto; }
+    .equipment img { position:absolute; inset:0; }
+    .example { gap:12px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .recovery[data-state="running"][data-phase="0"] .chosen {
+      animation:restore-select 1150ms ease-out both;
+    }
+    .recovery[data-state="running"][data-phase="1"] .path i {
+      display:block;
+      animation:restore-transfer 1750ms ease-in-out both;
+    }
+    .recovery[data-state="running"]:not([data-phase="2"]) :global(.validation) { opacity:.35; }
+    .recovery[data-state="running"][data-phase="2"] :global(.validation) {
+      animation:restore-check 850ms ease-out both;
+    }
+  }
+  @keyframes restore-select {
+    from { background:#3d2427; border-color:#ffd0c6; }
+    to { background:#251a1c; border-color:#f47772; }
+  }
+  @keyframes restore-transfer {
+    from { transform:translateY(0); }
+    to { transform:translateY(21px); }
+  }
+  @keyframes restore-check {
+    from { transform:scale(.75); opacity:.35; }
+    to { transform:scale(1); opacity:1; }
+  }
+</style>

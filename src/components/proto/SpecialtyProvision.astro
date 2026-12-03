@@ -1,7 +1,7 @@
 ---
 import { Activity, ArrowRight, ArrowUpRight, Blocks, ChartNoAxesCombined, Cctv, CodeXml, Flame, ScanLine, Workflow } from 'lucide-astro';
 import { serviceJourney } from '../../data/propuesta/recorrido';
-import { provisionDestination, serviceWorkExamples, workScene } from '../../data/propuesta/workScenes';
+import { panelActionId, provisionDestination, serviceWorkExamples, workScene } from '../../data/propuesta/workScenes';
 import { matchesServiceReference } from './serviceReference';
 import { publicCaseTitle } from './casePresentation';
 import type { Story } from './isoData';
@@ -27,7 +27,8 @@ const featureGroup = options[0]!.group;
 const identity = serviceJourney[code]!.groups[featureGroup]?.reference;
 const example = story && identity && matchesServiceReference(story, identity) ? story : undefined;
 const billing = !security && workScene(serviceWorkExamples[code]?.[featureGroup], example);
-const caseHref = example && example.href + '?' + new URLSearchParams({ sistema: code, sector, desde: 'sector' });
+const exampleId = panelActionId('provision', 'obra');
+const caseHref = example && example.href + '?' + new URLSearchParams({ sistema: code, sector, desde: 'sector', retorno: 'obra' });
 ---
 <div class="specialty">
   <div>
@@ -43,10 +44,10 @@ const caseHref = example && example.href + '?' + new URLSearchParams({ sistema: 
         </a></li>;
       })}
     </ul>
-    <JourneyAction {code} {sector} />
+    <JourneyAction {code} {sector} panel="provision" />
   </div>
   {example && caseHref && (security || billing) && <article class="example">
-    <a class="example-link" href={caseHref} data-regreso-obra={'sistema-' + code + '-' + sector}>
+    <a class="example-link" href={caseHref} id={exampleId} data-obra-destino={exampleId} data-regreso-obra={'sistema-' + code + '-' + sector}>
       <small>{example.client} · UM-{example.id}</small>
       <h3>{publicCaseTitle(example)}</h3>
       <span>Ver obra <ArrowUpRight size={16} aria-hidden="true" /></span>
@@ -71,9 +72,12 @@ const caseHref = example && example.href + '?' + new URLSearchParams({ sistema: 
   .example-link small { grid-column:1/-1; }
   .example-link span { display:inline-flex; align-items:center; gap:4px; font-size:.9375rem; }
   a { color:var(--ink); text-decoration:none; }
-  a:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+  a:focus-visible, .example-link:target { outline:2px solid currentColor; outline-offset:2px; }
   .task:is(:hover,:focus-visible) strong,.example-link:is(:hover,:focus-visible) h3 { text-decoration:underline; text-underline-offset:3px; }
   .specialty :global(.next-step) { margin:0; }
+  :global(html:not([data-ficha-index])) .specialty :global(a[data-obra-destino]) {
+    scroll-margin-top:calc(var(--um-ops-header-h, 66px) + 24px);
+  }
   @media(max-width:800px) {
     .specialty { grid-template-columns:minmax(0,1fr); gap:20px; }
     .task { padding:10px 0; }

@@ -5,8 +5,10 @@ import { ArrowRight } from 'lucide-astro';
 import JourneyProject from './JourneyProject.astro';
 import { type Story } from './isoData';
 import { journeyContext } from '../../data/propuesta/recorrido';
-interface Props { search?: ReturnType<typeof provisionSearchOrigin>; code:string; group?:string; sector?:string; story?:Story; fromWork?:boolean; fromServiceWorks?:boolean; showThumbnail?:boolean }
-const { code, group, sector, story, search, fromWork = false, fromServiceWorks = false, showThumbnail = true } = Astro.props;
+import { panelActionId } from '../../data/propuesta/workScenes';
+interface Props { search?: ReturnType<typeof provisionSearchOrigin>; code:string; group?:string; sector?:string; story?:Story; fromWork?:boolean; fromServiceWorks?:boolean; showThumbnail?:boolean; panel:string }
+const { code, group, sector, story, search, fromWork = false, fromServiceWorks = false, showThumbnail = true, panel } = Astro.props;
+const enquiryId = panelActionId(panel, 'consulta');
 const hasDetail = Astro.slots.has('default');
 const returnGroup = `sistema-${code}-${group || sector || ''}`;
 const params = new URLSearchParams({sistema:code});
@@ -22,7 +24,11 @@ if (sector) {
 const context = journeyContext(params);
 const origin = group ? 'servicio' : sector ? 'sector' : undefined;
 const projectParams = new URLSearchParams(params);
-if (origin) projectParams.set('desde', origin);
+if (origin) {
+  projectParams.set('desde', origin);
+  projectParams.set('retorno', 'obra');
+}
+params.set('retorno', 'consulta');
 const selection = fromWork ? Astro.locals.serviceWorkEnquiry?.archive : undefined;
 const projectHref = story && story.href + (fromWork ? selection?.query || '' : origin ? '?' + projectParams : '');
 if (fromServiceWorks) params.set('via', 'obras-por-sector');
@@ -32,9 +38,9 @@ if (fromWork && story) {
 }
 ---
 {(story || context || hasDetail) && <div class:list={['next-step', { 'with-detail': hasDetail }]}>
-  {story && projectHref && <JourneyProject {story} href={projectHref} {returnGroup} {fromWork} {showThumbnail} />}
+  {story && projectHref && <JourneyProject {story} href={projectHref} id={panelActionId(panel, "obra")} {returnGroup} {fromWork} {showThumbnail} />}
   {!fromWork && <slot />}
-  {context && <a class="enquire" data-regreso-obra={returnGroup + "-consulta"} href={contactLink(Astro.url.pathname, '/contacto?' + params)} aria-label={'Consultar por '+context.subject} data-contact-subject={context.subject} data-contact-question={context.question}>
+  {context && <a class="enquire" id={enquiryId} data-obra-destino={enquiryId} data-regreso-obra={returnGroup + "-consulta"} href={contactLink(Astro.url.pathname, '/contacto?' + params)} aria-label={'Consultar por '+context.subject} data-contact-subject={context.subject} data-contact-question={context.question}>
     {group ? 'Consultar por esta prestación' : 'Consultar por este sistema'} <ArrowRight size={17} aria-hidden="true" />
   </a>}
   {fromWork && <slot />}
@@ -48,6 +54,6 @@ if (fromWork && story) {
   .with-detail > .enquire { border-top:1px solid var(--line); justify-self:stretch; }
   .enquire { display:inline-flex;justify-self:start;align-items:center;gap:8px;color:inherit;text-decoration:none;font-weight:600;min-height:48px;padding:6px 0; }
   .enquire :global(svg) { color:var(--red-text,#ff6868); }
-  a:focus-visible { outline:2px solid currentColor;outline-offset:3px; }
+  a:focus-visible, a:target { outline:2px solid currentColor;outline-offset:3px; }
   .enquire:hover { text-decoration:underline;text-underline-offset:4px; }
 </style>

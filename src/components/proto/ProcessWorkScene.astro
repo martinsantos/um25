@@ -1,10 +1,6 @@
 ---
 import EquipmentDemo from './EquipmentDemo.astro';
-import AnimatedPhoto from './AnimatedPhoto.astro';
-import model from '../../assets/coordinacion/maqueta-1080.webp?url';
-import modelSmall from '../../assets/coordinacion/maqueta-540.webp?url';
-import sectionStill from '../../assets/coordinacion/corte.webp?url';
-import sectionMotion from '../../assets/coordinacion/corte.gif?url';
+import CoordinationScene from './CoordinationScene.astro';
 import { processSceneDemos, type workScene } from '../../data/propuesta/workScenes';
 
 type Scene = Extract<NonNullable<ReturnType<typeof workScene>>, {format:'process'}>;
@@ -16,31 +12,11 @@ const Heading = standalone ? 'h2' : 'h3';
   {!preview && <header><p>{example.project} · UM-{example.id}</p><Heading class="process-title">{example.title}</Heading></header>}
   {'illustration' in example
     ? <EquipmentDemo demo={processSceneDemos[example.illustration]} caseSteps={preview ? [] : example.steps} />
-    : <figure class:list={{preview}} data-coordination>
-        <AnimatedPhoto photo={model} small={modelSmall} motion={sectionMotion} still={sectionStill}
-          sizes="(max-width: 740px) 96vw, (max-width: 1300px) 58vw, 780px"
-          alt="Maqueta de coordinación. La bandeja de datos cruza por debajo de un conducto. El corte muestra el espacio vertical entre ambos." />
-        {!preview && <figcaption>
-          <ol>{example.steps.map(([name,text]) => <li><strong>{name}</strong><p>{text}</p></li>)}</ol>
-        </figcaption>}
-      </figure>}
+    : <CoordinationScene {preview} />}
 </section>
 <style>
   .process { container-type:inline-size; }
   header { margin-bottom:16px; }
   header p { color:var(--ink-2); margin-bottom:8px; }
   .process-title { font-size:clamp(1.35rem,3.8cqi,1.85rem); line-height:1.15; text-wrap:balance; }
-  figure { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(0,1fr); align-items:center; margin:0; background:var(--bg-2); }
-  figure.preview { display:block; }
-  figcaption { padding:clamp(18px,3.5cqi,40px); }
-  ol { list-style:none; padding:0; margin:0; }
-  li + li { margin-top:clamp(10px,2cqi,20px); border-top:1px solid var(--line); padding-top:clamp(10px,2cqi,20px); }
-  strong { color:var(--ink); }
-  figcaption p { margin:4px 0 0; color:var(--ink-2); line-height:1.45; }
-  @container(max-width:740px) {
-    figure { grid-template-columns:minmax(0,1fr); }
-    figcaption { padding:16px 4px; }
-    li { display:grid; grid-template-columns:minmax(80px,.52fr) minmax(0,1.48fr); column-gap:12px; }
-    figcaption p { margin:0; }
-  }
 </style>

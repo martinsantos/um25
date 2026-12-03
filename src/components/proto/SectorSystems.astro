@@ -12,7 +12,7 @@ import JourneyProject from './JourneyProject.astro';
 import JourneyAction from './JourneyAction.astro';
 import DeliveryDocuments from './DeliveryDocuments.astro';
 import { SERVICE_SPECS } from '../../data/serviceSpecs';
-import { provisionDestination, sectorSystemAnchor, serviceSectorIntegrationId, serviceWorkExamples } from '../../data/propuesta/workScenes';
+import { panelActionId, provisionDestination, sectorSystemAnchor, serviceSectorIntegrationId, serviceWorkExamples } from '../../data/propuesta/workScenes';
 import type { Story } from './isoData';
 import { sectorSystemEvidence } from './sectorSystemEvidence';
 import { sectorIntegrationScope, sectorSystemTask } from '../../data/propuesta/sector-integration';
@@ -57,6 +57,7 @@ const intro=intros[slug] || ['Integración por sistema',`Tecnología para ${name
     const serviceQuery = new URLSearchParams({ sectorOrigen: slug });
     if (relatedGroup) serviceQuery.set('prestacion', relatedGroup);
     const serviceLink = `/servicios/${item.code}?${serviceQuery}#${serviceDestination?.id || 'provision'}`;
+    const panel = sectorSystemAnchor(slug, item.code);
     const archive = worksArchiveEntry('sector', item.code, slug);
     const task = sectorSystemTask(slug,item.code);
     const miningRadio = slug === 'mineria' && item.code === '103';
@@ -67,7 +68,7 @@ const intro=intros[slug] || ['Integración por sistema',`Tecnología para ${name
     })}#${provisionDestination(item.code, measurementGroup).id}`;
     return <details name={`sector-system-${slug}`} open={item === initialItem}>
     <summary data-title={task || item.name}><span class="system-name"><Icon size={22} stroke-width={1.6} aria-hidden="true"/><span class="task">{task || item.name}{task && <small>{item.name}</small>}</span></span><ChevronDown size={20} aria-hidden="true"/></summary>
-    <div class="system-body" id={sectorSystemAnchor(slug, item.code)} data-system-body tabindex="-1">
+    <div class="system-body" id={panel} data-system-body tabindex="-1">
       <div class="system-copy">
         {sourceService && <a class="system-origin" data-service-works-return
           href={`/servicios/${sourceService.code}#${serviceSectorIntegrationId(slug)}`}>
@@ -78,8 +79,8 @@ const intro=intros[slug] || ['Integración por sistema',`Tecnología para ${name
         {wineryFire && <a class="zone-shortcut" href="?zona=nave#integracion">Ver la detección en la nave de producción →</a>}
         {thermalLink && <a class="zone-shortcut" href={thermalLink}>Ver cómo se inspecciona un tablero con termografía →</a>}
       </div>
-      {story && <JourneyProject {story} href={story.href + '?' + new URLSearchParams({ sistema:item.code, sector:slug, desde:'sector', ...(item === sourceService ? { via:'obras-por-sector' } : {}) })}
-        returnGroup={`sistema-${item.code}-${slug}`} />}
+      {story && <JourneyProject {story} href={story.href + '?' + new URLSearchParams({ sistema:item.code, sector:slug, desde:'sector', retorno:'obra', ...(item === sourceService ? { via:'obras-por-sector' } : {}) })}
+        id={panelActionId(panel, "obra")} returnGroup={`sistema-${item.code}-${slug}`} />}
       {!wineryFire && (caseScene ? <div class="system-scene"><WorkScene content={caseScene} /></div>
         : story ? <SectorCaseScene {story} code={item.code} />
         : !example && <div class="system-scene"><ServiceScene code={item.code} sector={slug} /></div>)}
@@ -100,7 +101,7 @@ const intro=intros[slug] || ['Integración por sistema',`Tecnología para ${name
       </section>}
       <div class:list={['system-next', { 'has-docs': SERVICE_SPECS[item.code] }]}>
         <div class="system-evidence">
-          <JourneyAction code={item.code} sector={slug} fromServiceWorks={item === sourceService} />
+          <JourneyAction code={item.code} {panel} sector={slug} fromServiceWorks={item === sourceService} />
           <nav class="system-links" aria-label={`Más sobre ${item.name}`}>
             <a href={serviceLink}>{serviceDestination?.label || 'Desglose del servicio'} →</a>
             {item.count > 0 && <a id={archive.anchor} href={catalogResultsHref({ sector: slug, service: item.code, catalogo: archive.key })}>{item.count} {item.count === 1 ? 'antecedente' : 'antecedentes'} en {name.toLowerCase()} →</a>}
