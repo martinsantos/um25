@@ -58,7 +58,7 @@ def share_static_ranges(source_fd, candidate_fd, size):
             raise RuntimeError('Filesystem did not confirm an identical static range')
 
 
-def share_candidate_static(source, candidate):
+def share_candidate_static(source, candidate, minimum_size=65536):
     """Deduplicate only byte-identical regular files in the unpublished candidate."""
     if source.resolve(strict=True) != source or candidate.resolve(strict=True) != candidate:
         raise RuntimeError('Unexpected static root symlink')
@@ -76,7 +76,7 @@ def share_candidate_static(source, candidate):
             target = target_folder / name
             reference = source_folder / name
             target_stat = target.lstat()
-            if not stat.S_ISREG(target_stat.st_mode) or target_stat.st_nlink != 1 or target_stat.st_size < 65536:
+            if not stat.S_ISREG(target_stat.st_mode) or target_stat.st_nlink != 1 or target_stat.st_size < minimum_size:
                 continue
             try:
                 ref_stat = reference.lstat()
@@ -349,9 +349,14 @@ def main(mode, revision, run_id, attempt, expected, share_static='0'):
         if share_static == '1':
             if not STATE.is_file() or json.loads(STATE.read_text()) != previous:
                 raise RuntimeError('Active release changed before sharing candidate statics')
-            summary = share_candidate_static(reviewed_source, assets)
+            summary = share_candidate_static(reviewed_source, assets, minimum_size=1)
             print('Candidate static sharing: ' + json.dumps(summary), flush=True)
-            if summary['available_after'] < BACKUP_RESERVE:
+            active_app = reviewed_source.parents[1]
+            dependencies = share_candidate_static(
+                active_app / 'node_modules', application / 'node_modules', minimum_size=1,
+            )
+            print('Candidate dependency sharing: ' + json.dumps(dependencies), flush=True)
+            if dependencies['available_after'] < BACKUP_RESERVE:
                 raise RuntimeError('Candidate would leave insufficient disk for the next backup')
         env = (STAGE / 'clean-astro-ultimamilla.environment').read_text()
         env, count = re.subn(r'(?m)^PORT=.*$', 'PORT="' + str(port) + '"', env)
