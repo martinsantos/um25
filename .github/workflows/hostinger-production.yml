@@ -35,10 +35,35 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: ${{ github.event.before == 'e33f6a8927e48a33e08a889b856405fbec62d698' && 2 || 1 }}
       - uses: actions/setup-node@v6
         with:
           node-version: '20.19.6'
+      - name: Identify the reviewed thumbnail supplement
+        id: thumbnails
+        env:
+          PREVIOUS_MASTER: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          supplement=0
+          if [[ "$GITHUB_EVENT_NAME" == push && "$PREVIOUS_MASTER" == e33f6a8927e48a33e08a889b856405fbec62d698 ]]; then
+            git diff --no-renames --name-only "$PREVIOUS_MASTER" "$GITHUB_SHA" | LC_ALL=C sort > "$RUNNER_TEMP/thumbnail-diff.txt"
+            LC_ALL=C sort > "$RUNNER_TEMP/thumbnail-allowed.txt" <<'EOF'
+          .github/workflows/hostinger-production.yml
+          public/images/portadas-20261201/constructoras-320.webp
+          public/images/portadas-20261201/consultoria-320.webp
+          public/images/portadas-20261201/gobierno-320.webp
+          public/images/portadas-20261201/salud-320.webp
+          scripts/ops/hostinger-migration/install-menu-thumbnails-20261203.py
+          EOF
+            cmp "$RUNNER_TEMP/thumbnail-diff.txt" "$RUNNER_TEMP/thumbnail-allowed.txt"
+            supplement=1
+          fi
+          echo "supplement=$supplement" >> "$GITHUB_OUTPUT"
       - name: Validate and build the exact release
+        env:
+          THUMBNAIL_SUPPLEMENT: ${{ steps.thumbnails.outputs.supplement }}
         run: |
           npm ci --include=dev
           npm run lint
@@ -48,12 +73,17 @@ jobs:
           npm run build
           npm run seo:ci
           python3 -m unittest discover -s scripts/ops/hostinger-migration -p 'test_*.py' -q
-          npm prune --omit=dev --ignore-scripts
-          tar -czf "$RUNNER_TEMP/umsa-clean-web.tar.gz" dist node_modules package.json package-lock.json
+          if [[ "$THUMBNAIL_SUPPLEMENT" == 1 ]]; then
+            python3 scripts/ops/hostinger-migration/install-menu-thumbnails-20261203.py pack > "$RUNNER_TEMP/umsa-menu-thumbnails.py"
+          else
+            npm prune --omit=dev --ignore-scripts
+            tar -czf "$RUNNER_TEMP/umsa-clean-web.tar.gz" dist node_modules package.json package-lock.json
+          fi
       - uses: webfactory/ssh-agent@v0.10.0
         with:
           ssh-private-key: ${{ secrets.HOSTINGER_MIGRATION_KEY }}
       - name: Check available disk before sending the CI package
+        if: steps.thumbnails.outputs.supplement != '1'
         env:
           PREVIOUS_MASTER: ${{ github.event.before }}
           RETRY_REFACTOR_20261129: ${{ github.event_name == 'workflow_dispatch' && inputs.retry_refactor_20261129 }}
@@ -314,6 +344,7 @@ jobs:
             exit 1
           fi
       - name: Publish only after the migration cutover gate
+        if: steps.thumbnails.outputs.supplement != '1'
         env:
           CLEAN_WEB_PACKAGE: ${{ runner.temp }}/umsa-clean-web.tar.gz
           PREVIOUS_MASTER: ${{ github.event.before }}
@@ -323,3 +354,10 @@ jobs:
             export UMSA_SHARE_NEW_ASSETS=1
           fi
           bash scripts/ops/hostinger-migration/ship-web-build.sh publish
+      - name: Install the four missing thumbnails on the verified active release
+        if: steps.thumbnails.outputs.supplement == '1'
+        run: |
+          set -euo pipefail
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UpdateHostKeys=no -o ConnectTimeout=15 \
+            -o UserKnownHostsFile=scripts/ops/hostinger-migration/known_hosts root@179.198.115.115 \
+            'python3 -IBu -' < "$RUNNER_TEMP/umsa-menu-thumbnails.py"
