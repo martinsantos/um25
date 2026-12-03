@@ -18,6 +18,7 @@ import { publicDespiecePath } from './despieceRoutes';
 import { publicCaseFor, publicCaseTitle, samePublicClient } from '../components/proto/casePresentation';
 import { namedService, quotationSubject, provisionQuery, provisionSearchOrigin, provisionOriginParams } from '../components/proto/provisionSearch';
 import { carriedCatalogCaseJourney } from '../components/proto/catalogCaseJourney';
+import { interventionSceneForCase } from '../data/interventionScenes';
 
 function isDocumentationSample(story: Story | undefined, origin: string | null) {
   return origin === 'muestra-documental' && story?.id === 3102 && Boolean(publicCaseFor(story));
@@ -26,6 +27,9 @@ function isDocumentationSample(story: Story | undefined, origin: string | null) 
 /** The project page and its enquiry use the same documented scope. */
 export function projectEnquiryQuestion(work: Story, requestedService: string, hasContext: boolean, lang: 'es' | 'en') {
   if (lang === 'es' && (!requestedService || requestedService === '103') && isServiceRadioExample(work)) return radioLinkEnquiry.question;
+  if (lang === 'es' && (!requestedService || requestedService === '107') && interventionSceneForCase(work)?.kind === 'pipe-repair') {
+    return '¿En qué tramo de la red aparece la pérdida y qué área debe seguir operativa?';
+  }
   const selectedService = /^10[1-8]$/.test(requestedService) ? serviceJourney[requestedService] : undefined;
   const guidedServices = selectedService ? [selectedService] : Object.values(serviceJourney);
   const group = guidedServices.flatMap(service => Object.values(service.groups))

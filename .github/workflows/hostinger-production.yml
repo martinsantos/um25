@@ -95,6 +95,17 @@ jobs:
           available=$(ssh "${opts[@]}" root@179.198.115.115 "df -B1 --output=avail /srv | tail -n 1" | tr -d '[:space:]')
           [[ "$available" =~ ^[0-9]+$ ]]
           required=$((size + (5 * size > 5 * 1024**3 ? 5 * size : 5 * 1024**3)))
+          if [[ "$GITHUB_EVENT_NAME" == push && "$PREVIOUS_MASTER" == 1e91d19351782e30000724d92dcc79d1e8e1c0ba ]]; then
+            ops=scripts/ops/hostinger-migration
+            program="$RUNNER_TEMP/umsa-tucuman-dependencies.py"
+            sed '/^PACKAGE_RELEASE = /,$d' "$ops/prepare-visual-release-20261201.py" > "$program"
+            cat "$ops/share-tucuman-dependencies.py" >> "$program"
+            remote_command=$(python3 "$program" command)
+            ssh "${opts[@]}" -o ServerAliveInterval=30 root@179.198.115.115 "$remote_command" < "$program" | tee "$RUNNER_TEMP/umsa-tucuman-dependencies.jsonl"
+            python3 "$program" verify < "$RUNNER_TEMP/umsa-tucuman-dependencies.jsonl"
+            available=$(ssh "${opts[@]}" root@179.198.115.115 "df -B1 --output=avail /srv | tail -n 1" | tr -d '[:space:]')
+            [[ "$available" =~ ^[0-9]+$ ]]
+          fi
           if [[ "$PREVIOUS_MASTER" == '22d51a5e7b55947a320ce8a976eaf3e63b1c368e' ]]; then
             installed=$(du -sc -B1 dist node_modules package.json package-lock.json | awk 'END {print $1}')
             backup_floor=$((10 * 1024**3 + size + installed))
@@ -350,7 +361,7 @@ jobs:
           PREVIOUS_MASTER: ${{ github.event.before }}
         run: |
           set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$PREVIOUS_MASTER" == 4467c3b31c0275908dd361e481b0dd2af18a85ec ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == push && "$PREVIOUS_MASTER" == 1e91d19351782e30000724d92dcc79d1e8e1c0ba ]]; then
             export UMSA_SHARE_NEW_ASSETS=1
           fi
           bash scripts/ops/hostinger-migration/ship-web-build.sh publish
