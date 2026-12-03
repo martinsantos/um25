@@ -12,34 +12,24 @@ export type EquipmentDetailContent = {
 const scenes: Record<number, EquipmentDetailContent> = {
   3568: {
     kind: "siren",
-    kicker: "Aviso en campo de vuelo · UM-3568",
-    title: "Un aviso en el campo de vuelo.",
+    kicker: "Montaje de sirenas · UM-3568",
+    title: "Avisos de emergencia en el campo de vuelo.",
     description:
-      "Montaje de sirenas y avisos de emergencia en campo de vuelo. El detalle sigue la activación de una sirena hasta la emisión del aviso sonoro.",
+      "Montamos sirenas en el campo de vuelo. La boca de la sirena orienta el sonido hacia el sector que debe recibir el aviso.",
     accessible:
-      "Una señal de activación llega a una sirena de exterior. Tres frentes de onda salen de la boca del dispositivo y se expanden hacia el entorno. La escena no reproduce sonido.",
-    steps: [
-      ["Activación", "La señal inicia el aviso."],
-      ["Emisión", "El dispositivo produce el sonido."],
-      ["Entorno", "El aviso sonoro se propaga desde la sirena."],
-    ],
+      "Detalle de una sirena exterior. Tres ondas sucesivas se alejan de la boca de la sirena en la dirección del aviso.",
+    steps: [],
   },
-
   3292: {
     kind: "siren",
-    kicker: "Aviso en el perímetro · UM-3292",
-    title: "Una señal que se hace escuchar.",
+    kicker: "Provisión de equipo · UM-3292",
+    title: "Una sirena para el perímetro exterior.",
     description:
-      "La sirena exterior convierte su activación en un aviso sonoro. El detalle sigue esa transición: de la señal de entrada a la emisión hacia el entorno.",
+      "Proveímos una sirena para el perímetro. Al activarse, la bocina dirige el aviso sonoro hacia el espacio exterior.",
     accessible:
-      "Una señal de activación llega a una sirena de exterior. Tres frentes de onda salen de la boca del dispositivo y se expanden hacia el entorno. La escena no reproduce sonido.",
-    steps: [
-      ["Activación", "La señal inicia el aviso."],
-      ["Emisión", "El dispositivo produce el sonido."],
-      ["Entorno", "El aviso sonoro se propaga desde la sirena."],
-    ],
+      "Sirena de exterior vista de costado. La animación muestra cómo se propaga el sonido desde la bocina.",
+    steps: [],
   },
-
   3602: {
     kind: "cable-duct",
     kicker: "Canalización · UM-3602",
@@ -56,17 +46,13 @@ const scenes: Record<number, EquipmentDetailContent> = {
   },
   3463: {
     kind: "videowall",
-    kicker: "Cuatro pantallas de 55 pulgadas · UM-3463",
-    title: "Cuatro superficies. Una imagen continua.",
+    kicker: "Videowall · UM-3463",
+    title: "Un paisaje en cuatro pantallas.",
     description:
-      "El sistema de videowall de Triunfo reúne cuatro televisores de 55 pulgadas. El detalle muestra cómo una composición se reparte entre las pantallas.",
+      "El videowall de Triunfo reúne cuatro televisores de 55 pulgadas. Cada uno muestra un cuadrante del paisaje. La línea de las montañas continúa de una pantalla a la siguiente.",
     accessible:
-      "Cuatro pantallas organizadas en dos filas reciben cuatro partes de una misma composición. Las cuatro partes se alinean para mostrar la continuidad visual.",
-    steps: [
-      ["Contenido", "Una composición define la imagen del conjunto."],
-      ["Reparto", "Cada pantalla presenta una parte de esa imagen."],
-      ["Continuidad", "Las cuatro partes se leen como una superficie."],
-    ],
+      "Cuatro televisores forman un rectángulo de dos filas. El paisaje se desplaza a través de las uniones y los marcos quedan fijos.",
+    steps: [],
   },
   3667: {
     kind: "barcode",

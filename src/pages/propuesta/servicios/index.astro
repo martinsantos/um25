@@ -5,16 +5,18 @@ import Head from '../../../components/proto/Head.astro';
 import Top from '../../../components/proto/Top.astro';
 import Cierre from '../../../components/proto/Cierre.astro';
 import CatalogoEditorial from '../../../components/proto/CatalogoEditorial.astro';
-import { featuredServiceProvisions, serviceOverview } from '../../../components/proto/serviceReference';
+import { wifiWorksFor, reviewedWifiWork } from '../../../components/proto/wifiWorks';
+import { featuredServiceProvisions, matchesSearchedWork, searchedWorkScope, serviceOverview } from '../../../components/proto/serviceReference';
 import { directoryProvisionId } from '../../../data/navigation';
 import { getServicios } from '../../../lib/um26-directus';
+import type { ProvisionPart } from '../../../data/propuesta/service-provision-visuals';
 import { groupServiceProvision, securityProvisionGroups, serviceProvisionItems } from '../../../utils/serviceProvision';
-import { provisionDestination } from '../../../data/propuesta/workScenes';
+import { provisionDestination, serviceWorkExamples, workScene, processSceneDemos } from '../../../data/propuesta/workScenes';
 import { directoryReference } from '../../../components/proto/casePresentation';
 import { catalogReferenceId, catalogResultsHref } from '../../../components/proto/catalogFilters';
-import { loadStories, services, SERVICE_PHOTO } from '../../../components/proto/isoData';
+import { loadCatalogStory, loadStories, services, SERVICE_PHOTO } from '../../../components/proto/isoData';
 
-import { namedService, quotationSubject, provisionQuery, provisionResults, type SearchableProvision, provisionResultId } from '../../../components/proto/provisionSearch';
+import { namedService, quotationSubject, provisionQuery, provisionResults, searchedProvisionScope, type SearchableProvision, provisionResultId } from '../../../components/proto/provisionSearch';
 import BuscadorPrestaciones from '../../../components/proto/BuscadorPrestaciones.astro';
 import ObraDeBusqueda from '../../../components/proto/ObraDeBusqueda.astro';
 import ObrasPortada from '../../../components/proto/ObrasPortada.astro';
@@ -25,11 +27,12 @@ const query = provisionQuery(Astro.url.searchParams);
 const caseId = catalogReferenceId(query);
 if (caseId !== undefined) return Astro.redirect(catalogResultsHref({ q: 'UM-' + caseId }), 302);
 const service = query ? namedService(quotationSubject(query) ?? query) : undefined;
+const scope = !service && query ? searchedWorkScope(query) : undefined;
+const partScope = scope ?? (!service && query ? searchedProvisionScope(query) : undefined);
 const [{ stories }, definitions] = await Promise.all([
   !query || service ? loadStories() : { stories: [] },
   getServicios(),
 ]);
-const example = service && serviceOverview(stories, service.code).reference;
 const purposes: Record<string, string> = {
   '101': 'Conectar puestos de trabajo, racks y edificios.',
   '102': 'Supervisar zonas críticas y registrar quién ingresa.',
@@ -42,6 +45,7 @@ const purposes: Record<string, string> = {
 };
 const [feature, ...obras] = query ? [] : portadaCases(stories, 'servicios');
 const searchGroups: SearchableProvision[] = [];
+const componentPreviews = new Map<string, ProvisionPart>();
 const items = services.map(service => {
   const { reference, count } = query ? { reference: undefined, count: 0 } : serviceOverview(stories, service.code);
   const definition = definitions.find(item => item.code === Number(service.code));
@@ -53,6 +57,10 @@ const items = services.map(service => {
       const { id, label } = provisionDestination(service.code, group.title);
       const shortcut = featured.find(item => item.group === group.title);
       const parts = group.parts.map(part => part.label);
+      if (partScope?.code === service.code && partScope.group === group.title) {
+        const part = group.parts.find(part => part.key === partScope.topic?.part && part.photo);
+        if (part) componentPreviews.set(provisionResultId(service.code, id), part);
+      }
       const vocabulary = [
         service.name, group.title, label,
         shortcut?.label, ...(shortcut?.searchTerms ?? []), ...parts,
@@ -62,7 +70,7 @@ const items = services.map(service => {
       const names = [label, shortcut?.label, ...parts, ...group.members.map(member => member.title)];
       searchGroups.push({
         id: provisionResultId(service.code, id), service: service.name,
-        label, names, vocabulary: vocabulary.join(' '),
+        label, names, searchTerms: [...(shortcut?.searchTerms ?? []), ...(shortcut?.topics?.flatMap(topic => topic.terms) ?? [])], vocabulary: vocabulary.join(' '),
         href: service.href + '?' + params + '#' + id,
       });
     }
@@ -91,6 +99,23 @@ const items = services.map(service => {
   };
 });
 const { results, subject, combined } = provisionResults(query, searchGroups);
+const component = results.length === 1 && results[0] ? componentPreviews.get(results[0].id) : undefined;
+const scopedResult = scope && results.length === 1 && results[0]?.id ===
+  provisionResultId(scope.code, provisionDestination(scope.code, scope.group).id);
+const scopedStory = scopedResult ? await loadCatalogStory(scope.reference.id) : undefined;
+const example = service ? serviceOverview(stories, service.code).reference
+  : scopedStory && scope && matchesSearchedWork(scopedStory, scope) ? scopedStory : undefined;
+const wireless = await Promise.all(wifiWorksFor(query).map(async work => {
+  const story = await loadCatalogStory(work.id);
+  return story && reviewedWifiWork(story, query) ? { story, title: work.title } : undefined;
+}));
+const wifi = wireless.filter(item => item !== undefined);
+const exampleCode = service?.code ?? scope?.code;
+const scene = example && scope && workScene(serviceWorkExamples[scope.code]?.[scope.group], example);
+const searchDemo = scene?.format === 'equipment' && !scene.signalRoute ? scene.equipmentDemo
+  : scene?.format === 'process' && 'illustration' in scene.process
+  ? processSceneDemos[scene.process.illustration] : undefined;
+const archiveWork = scopedResult && scope?.topic?.archive ? { q: scope.topic.archive, service: scope.code } : undefined;
 ---
 <!doctype html>
 <html lang="es">
@@ -101,10 +126,14 @@ const { results, subject, combined } = provisionResults(query, searchGroups);
     <Top current="servicios" />
     <main id="contenido" tabindex="-1" class="wrap">
       {query ? (
-        <section class:list={["busqueda-prestaciones", { "con-ejemplo": example }]} id="buscar-prestacion" tabindex="-1" aria-labelledby="titulo-busqueda">
-          <h1 id="titulo-busqueda">{combined ? 'Cotización conjunta' : 'Buscar en Servicios'}<span class="dot">.</span></h1>
-          <BuscadorPrestaciones {query} {results} quotationSubject={subject} {combined} {service} />
-          {example && service && <ObraDeBusqueda story={example} code={service.code} {query} />}
+        <section class:list={["busqueda-prestaciones", { "con-ejemplo": example || wifi.length }]} id="buscar-prestacion" tabindex="-1" aria-labelledby="titulo-busqueda">
+          <h1 id="titulo-busqueda">{wifi.length ? 'Wi-Fi en obra' : combined ? 'Cotización conjunta' : (scopedResult && scope?.topic?.terms[0]) || 'Buscar en Servicios'}<span class="dot">.</span></h1>
+          <BuscadorPrestaciones {query} {results} {archiveWork} {component} quotationSubject={subject} {combined} {service} withExample={Boolean(example || wifi.length)} wifiCount={wifi.length}>
+            {wifi.length > 0 && <div class="obras-wifi">{wifi.map(({ story, title }) =>
+              <ObraDeBusqueda {story} code="101" {query} title={title} anchor={'wifi-' + story.id} />
+            )}</div>}
+            {example && exampleCode && <ObraDeBusqueda story={example} code={exampleCode} {query} demo={searchDemo} />}
+          </BuscadorPrestaciones>
         </section>
       ) : (
         <CatalogoEditorial
@@ -113,7 +142,7 @@ const { results, subject, combined } = provisionResults(query, searchGroups);
           items={items} feature={feature} hasWorks={obras.length > 0}
         >
           <BuscadorPrestaciones slot="buscador" {query} {results} />
-          <ObrasPortada directory="obras-servicios" deferFeaturedImage inset obras={obras} title="Ingeniería e integración en obra" />
+          <ObrasPortada source="obras-servicios" deferFeaturedImage inset obras={obras} title="Ingeniería e integración en obra" />
         </CatalogoEditorial>
       )}
     </main>
@@ -126,11 +155,11 @@ const { results, subject, combined } = provisionResults(query, searchGroups);
     max-width: 48rem;
     padding-block: clamp(24px, 4vw, 56px);
   }
-  .con-ejemplo { max-width:none; }
+  .obras-wifi { display:grid; gap:16px; grid-template-columns:minmax(0,1fr); }
   @media(min-width:961px) {
-    .con-ejemplo { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); column-gap:clamp(32px,5vw,80px); align-items:start; }
-    .con-ejemplo h1 { grid-column:1/-1; }
+    .obras-wifi { grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); }
   }
+  .con-ejemplo { max-width:none; }
   .busqueda-prestaciones:focus-visible { outline: none; }
   .busqueda-prestaciones:focus-visible h1 {
     text-decoration: underline .06em var(--red-text);

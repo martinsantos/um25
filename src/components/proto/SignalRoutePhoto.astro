@@ -1,0 +1,60 @@
+---
+import AnimatedPhoto from './AnimatedPhoto.astro';
+import nucetePhoto from '../../assets/signal-routes/nucete-radio.webp?url';
+import nuceteSmall from '../../assets/signal-routes/nucete-radio-540.webp?url';
+import nuceteStill from '../../assets/signal-routes/nucete-radio-traza.webp?url';
+import nuceteMotion from '../../assets/signal-routes/nucete-radio.gif?url';
+import detectorPhoto from '../../assets/signal-routes/esmeralda-detector.webp?url';
+import detectorSmall from '../../assets/signal-routes/esmeralda-detector-540.webp?url';
+import detectorStill from '../../assets/signal-routes/esmeralda-detector-traza.webp?url';
+import detectorMotion from '../../assets/signal-routes/esmeralda-detector.gif?url';
+interface Props { route: 'radio-link' | 'fire-loop'; sizes: string }
+const { route, sizes } = Astro.props;
+const scenes = {
+  'radio-link': {
+    photo: nucetePhoto, small: nuceteSmall, still: nuceteStill, motion: nuceteMotion,
+    alt: 'En el ejemplo, el radio de Nucete está a la izquierda y el del chalet a la derecha. La señal cruza el espacio entre ambos en los dos sentidos.',
+  },
+  'fire-loop': {
+    photo: detectorPhoto, small: detectorSmall, still: detectorStill, motion: detectorMotion,
+    alt: 'El detector de humo envía la señal por el cable hasta la central. En el detalle ampliado se ve cómo se enciende el indicador y aparece el aviso de humo.',
+  },
+};
+---
+<AnimatedPhoto {...scenes[route]} {sizes}>
+  {route === 'radio-link' ? <>
+    <span class="extremo planta" aria-hidden="true">Nucete</span>
+    <span class="extremo chalet" aria-hidden="true">Chalet</span>
+  </> : <span class="detalle-central" aria-hidden="true">
+    <span>Detalle de la central</span>
+  </span>}
+</AnimatedPhoto>
+<style>
+  /* The leaders end at the two antenna centres in the 810 × 540 radio sequence. */
+  .extremo {
+    position:absolute; z-index:1; transform:translate(-50%, calc(-100% - 12px));
+    border-radius:2px; padding:3px 7px; background:#1b2022; color:#fff;
+    font-size:.8125rem; font-weight:600; line-height:1.2; white-space:nowrap;
+    pointer-events:none;
+  }
+  .extremo::after {
+    content:''; position:absolute; left:50%; top:100%; width:1px; height:9px;
+    background:#1b2022; box-shadow:1px 0 0 #fff;
+  }
+  .planta { left:37.78%; top:38.33%; }
+  .chalet { left:84.44%; top:53.15%; }
+  /* Posición de la ampliación incorporada en los fotogramas de 810 × 540. */
+  .detalle-central {
+    position:absolute; z-index:1; left:4.6914%; top:54.0741%;
+    width:31.4815%; height:35.1852%; outline:1px solid #313638; pointer-events:none;
+  }
+  .detalle-central > span {
+    position:absolute; bottom:100%; left:-1px; width:max-content;
+    padding:3px 6px; color:#fff; background:#24292b;
+    font-size:.8125rem; font-weight:600; line-height:1.2;
+  }
+  .detalle-central::after {
+    content:''; position:absolute; top:50%; left:100%; width:87%; height:1px;
+    border-block-start:1px solid #303637; background:#eef0ed;
+  }
+</style>

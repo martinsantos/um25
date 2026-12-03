@@ -58,8 +58,7 @@ export const alcancesArchivo: Readonly<Partial<Record<number, ArchiveScope>>> = 
     description: 'Diseñamos e instalamos en las oficinas la red de datos, la telefonía, el control de acceso y la detección de incendios.',
   },
   10813: {
-    description: 'Desarrollamos un sistema para respaldar el proceso de certificación orgánica de la bodega.',
-    functions: ['Registro de trazabilidad de alimentos'],
+    description: 'Desarrollamos el software para documentar el recorrido de los alimentos y respaldar su certificación orgánica.',
     question: '¿Qué productos necesitás rastrear y en qué etapas del proceso?',
   },
   10817: {

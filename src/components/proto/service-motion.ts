@@ -1,4 +1,4 @@
-import { sceneHasLeft, sceneInView, sceneViewport, sceneVisibilityThresholds } from './motion-visibility';
+import { pageMotionSuspended, sceneHasLeft, sceneInView, sceneViewport } from './motion-visibility';
 
 /** GIFs are loaded only for the diagram the visitor can see. */
 export function initFlowMotion(root: Document) {
@@ -52,7 +52,7 @@ export function initFlowMotion(root: Document) {
   }
 
   function eligible(diagram: HTMLElement) {
-    if (!visible.has(diagram) || root.hidden || reduced.matches ||
+    if (!visible.has(diagram) || pageMotionSuspended(root, reduced) ||
         diagram.closest("[inert]") ||
         diagram.closest('[data-flow-preview]')?.querySelector('.detalle-control:checked')) return false;
 
@@ -139,7 +139,7 @@ export function initFlowMotion(root: Document) {
       if (sceneHasLeft(entry)) attempted.delete(diagram);
     }
     update();
-  }, sceneVisibilityThresholds);
+  });
 
   diagrams.forEach(diagram => diagram.setAttribute('data-flow-ready', ''));
   observer.connect();

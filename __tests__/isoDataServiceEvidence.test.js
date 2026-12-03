@@ -159,3 +159,39 @@ describe('project illustrations respect the documented setting and scope', () =>
     expect(illustrationSiteFor({ sectorSlug: 'constructoras', serviceCodes: [] })).toBeUndefined();
   });
 });
+
+describe('public catalog reads', () => {
+  const row = { id: 99201, title: 'Enlace de fibra', slug: 'enlace-de-fibra', client: 'Cliente de prueba',
+    sector_slug: 'industria', service_codes: [101], year: 2024, month: 1, location: '',
+    scope: [], status: 'verificado', image: '', summary: 'Tendido de fibra óptica.', tags: [] };
+
+  test('overlapping reads share the CMS response but edits stay local to each caller', async () => {
+    const { getAntecedentes } = await import('../src/lib/um26-directus');
+    const { loadStories } = await import('../src/components/proto/isoData');
+    const find = result => result.stories.find(story => story.id === row.id);
+    let release;
+    getAntecedentes.mockReset().mockReturnValueOnce(new Promise(resolve => { release = resolve; }));
+    const pending = [loadStories(), loadStories()];
+    expect(getAntecedentes).toHaveBeenCalledTimes(1);
+    release([row]);
+    const [first, second] = await Promise.all(pending);
+    expect(find(first)).toEqual(find(second));
+    find(first).serviceCodes.splice(0);
+    expect(find(second).serviceCodes).toEqual(['101']);
+    getAntecedentes.mockResolvedValueOnce([row]);
+    expect(find(await loadStories()).serviceCodes).toEqual(['101']);
+    getAntecedentes.mockResolvedValueOnce([{ ...row, client: 'Laboratorio Sur' }]);
+    expect(find(await loadStories()).client).toBe('Laboratorio Sur');
+    getAntecedentes.mockResolvedValueOnce([]);
+    expect(find(await loadStories())).toBeUndefined();
+  });
+
+  test('after a failed read the next request can try the CMS again', async () => {
+    const { getAntecedentes } = await import('../src/lib/um26-directus');
+    const { loadStories } = await import('../src/components/proto/isoData');
+    getAntecedentes.mockReset().mockRejectedValueOnce(new Error('temporarily unavailable')).mockResolvedValueOnce([row]);
+    await expect(loadStories()).rejects.toThrow('temporarily unavailable');
+    expect((await loadStories()).stories.some(story => story.id === row.id)).toBe(true);
+    expect(getAntecedentes).toHaveBeenCalledTimes(2);
+  });
+});

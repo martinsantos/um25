@@ -1,0 +1,28 @@
+---
+import type { Story } from './isoData';
+import { photoThumbnail, srcsetDe } from '../../utils/responsivePhotos';
+import Balizamiento from './Balizamiento.astro';
+import { serviceWorkExamples, workScene } from '../../data/propuesta/workScenes';
+import { catalogSceneForCase } from '../../data/catalogCasePresentation';
+import { technicalSceneForCase } from '../../data/technicalScenes';
+import ProcessWorkScene from './ProcessWorkScene.astro';
+import EquipmentDemo from './EquipmentDemo.astro';
+import CredentialSequence from './CredentialSequence.astro';
+
+interface Props { story: Story; code: string }
+const { story, code } = Astro.props;
+const example = Object.values(serviceWorkExamples[code] ?? {}).find(item => item.id === story.id);
+const scene = workScene(example, story);
+const credential = code === '102' && story.id === 3104 && catalogSceneForCase(story)?.asset === 'access-reader';
+const fire = code === '107' ? technicalSceneForCase(story) : undefined;
+---
+{credential ? <CredentialSequence embedded preview />
+  : fire?.visual === "airfield-fire" ? <Balizamiento steps={fire.steps} compact />
+  : scene?.format === 'process' ? <ProcessWorkScene example={scene.process} preview />
+  : scene?.format === 'equipment' && scene.equipmentDemo ? <EquipmentDemo demo={scene.equipmentDemo} caseSteps={[]} />
+  : story.image && <img class="portada-obra" src={photoThumbnail(story.image)} srcset={srcsetDe(story.image)}
+      sizes="(max-width:650px) 100vw, (max-width:980px) 50vw, 38vw"
+      width="1200" height="750" alt="" loading="lazy" decoding="async" />}
+<style>
+  .portada-obra { display:block; width:100%; height:auto; }
+</style>

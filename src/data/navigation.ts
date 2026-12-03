@@ -1,6 +1,6 @@
 // Fuente única de los frentes de servicio y sectores para navegación comercial
-// (mega-menú desktop, barra de pestañas mobile y home). Los textos replican la
-// home de producción; los conteos de casos salen del catálogo verificado.
+// (mega-menú desktop, barra de pestañas mobile y home). Los conteos de obras
+// salen del catálogo verificado.
 import { isSectorSpecialty, SECTOR_ROWS } from './sectorDirectoryRows';
 
 export interface NavService {
@@ -15,56 +15,56 @@ export const NAV_SERVICES: NavService[] = [
   {
     code: '101',
     name: 'Redes',
-    text: 'Cableado estructurado y fibra óptica certificada.',
+    text: 'Instalamos y certificamos redes de cobre y fibra óptica.',
     href: '/servicios/101',
     image: '/cine/media/cine-fachada-redes-poster.jpg',
   },
   {
     code: '102',
     name: 'Seguridad electrónica',
-    text: 'CCTV IP, accesos y monitoreo documentado.',
+    text: 'Integramos cámaras IP, grabación y control de accesos.',
     href: '/servicios/102',
     image: '/cine/media/cine-aeropuerto-seguridad-poster.jpg',
   },
   {
     code: '103',
     name: 'Telecomunicaciones',
-    text: 'Enlaces de datos, voz y video para sitios remotos.',
+    text: 'Conectamos sedes remotas y puestos de trabajo por voz y datos.',
     href: '/servicios/103',
     image: '/cine/media/cine-planta-telecom-poster.jpg',
   },
   {
     code: '104',
     name: 'Software a medida',
-    text: 'Sistemas, APIs y tableros para procesos críticos.',
+    text: 'Desarrollamos aplicaciones y conectamos los sistemas que ya usás.',
     href: '/servicios/104',
     image: '/cine/media/cine-hospital-software-poster.jpg',
   },
   {
     code: '105',
     name: 'Soporte 24/7',
-    text: 'Mesa de ayuda, NOC y mantenimiento con SLA.',
+    text: 'Atendemos incidentes y monitoreamos equipos con tiempos de respuesta acordados.',
     href: '/servicios/105',
     image: '/cine/media/cine-aeropuerto-soporte-poster.jpg',
   },
   {
     code: '106',
     name: 'Consultoría IT',
-    text: 'Arquitectura, auditoría y roadmap operativo.',
+    text: 'Evaluamos tu infraestructura y definimos qué cambios conviene hacer primero.',
     href: '/servicios/106',
     image: '/cine/media/cine-fachada-consultoria-poster.jpg',
   },
   {
     code: '107',
     name: 'Detección de incendios',
-    text: 'SDI, sensores y paneles para entornos productivos.',
+    text: 'Integramos detectores, centrales y alarmas según el ambiente que hay que cubrir.',
     href: '/servicios/107',
     image: '/cine/media/cine-bodega-incendios-poster.jpg',
   },
   {
     code: '108',
     name: 'Eléctricos IT',
-    text: 'Tableros, UPS y energía limpia para infraestructura.',
+    text: 'Diseñamos tableros y respaldo con UPS para los equipos que deben seguir encendidos.',
     href: '/servicios/108',
     image: '/cine/media/cine-hospital-electricos-poster.jpg',
   },
@@ -103,6 +103,10 @@ export function navigationCurrent(href: string, path: string): 'page' | 'locatio
   return inSection ? 'location' : undefined;
 }
 
+export function sectorComparisonHref(code: string, slug: string) {
+  return '/sectores?servicio=' + encodeURIComponent(code) + '#' + directoryCardId('/sectores/' + slug);
+}
+
 export function directoryCardId(href: string) {
   return 'ficha-' + href.split('/').filter(Boolean).pop();
 }
@@ -123,9 +127,10 @@ export function englishServiceOverviewHref(code: string) {
   return '/en/services#' + directoryCardId('/servicios/' + code);
 }
 
-export function sectorFromServiceLink(params: URLSearchParams) {
+export function sectorFromServiceLink(params: URLSearchParams, code?: string) {
   const slug = params.get('sectorOrigen');
-  return NAV_SECTORS.find(sector => sector.slug === slug && sector.href.startsWith('/sectores/'));
+  return NAV_SECTORS.find(sector => sector.slug === slug && (sector.href.startsWith('/sectores/')
+    || (slug === 'software' && code === '104') || (slug === 'seguridad-electronica' && code === '102')));
 }
 
 /** On a listed detail page, the directory link returns to that same card. */
@@ -145,6 +150,13 @@ export function worksArchiveEntry(side: 'servicio' | 'sector', code: string, slu
   };
 }
 
+const homeWorksLabels = new Map([
+  ['casos', 'Obras destacadas'], ['mas-obras', 'Obras por disciplina'],
+  ['obra-bodega', 'Bodega'], ['obra-aeropuerto', 'Aeropuerto'], ['obra-hospitales', 'Hospitales'],
+  ['obras-seguridad', 'Seguridad e incendios'], ['obras-redes', 'Redes y comunicaciones'],
+  ['obras-software', 'Software y datos'], ['obras-energia', 'Ingeniería y energía'], ['obras-otros', 'Otras obras'],
+]);
+
 /** Resolve an archive origin against the public navigation entries. */
 export function catalogArchiveOrigin(value?: string | null) {
   if (value?.startsWith('buscador-servicios:')) {
@@ -158,6 +170,12 @@ export function catalogArchiveOrigin(value?: string | null) {
   }
   const [kind, key, slug, ...extra] = (value || '').split(':');
   if (!key || extra.length) return;
+  if (kind === 'sectores-sistema') {
+    const service = NAV_SERVICES.find(item => item.code === key);
+    const sector = NAV_SECTORS.find(item => item.slug === slug && item.href.startsWith('/sectores/'));
+    if (!service || !sector) return;
+    return { key: [kind,key,sector.slug].join(':'), href: sectorComparisonHref(key, sector.slug), label: 'Volver a ' + service.name + ' por sector' };
+  }
   if (kind === 'obras-servicio' || kind === 'obras-sector') {
     const service = NAV_SERVICES.find(item => item.code === key);
     const sector = NAV_SECTORS.find(item => item.slug === slug && item.href.startsWith('/sectores/'));
@@ -175,6 +193,14 @@ export function catalogArchiveOrigin(value?: string | null) {
     return;
   }
   if (slug !== undefined) return;
+  if (kind === 'inicio-obras') {
+    const label = homeWorksLabels.get(key);
+    return label ? { key: kind + ':' + key, href: '/#' + key, label: 'Volver a ' + label + ' en Inicio' } : undefined;
+  }
+  if (kind === 'obras-especialidad') {
+    const specialty = NAV_SECTORS.find(item => item.slug === key && isSectorSpecialty(item.slug));
+    return specialty && { key: kind + ':' + key, href: specialty.href + '#casos-sector', label: 'Volver a las obras de ' + specialty.name };
+  }
   const service = kind === 'servicios' || kind === 'en-services' || kind === 'inicio-servicio';
   if (!service && kind !== 'sectores' && kind !== 'inicio-sector') return;
   const card = service

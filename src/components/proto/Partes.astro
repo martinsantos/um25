@@ -7,13 +7,13 @@
  */
 import Parte from './Parte.astro';
 import type { ParteKey } from './despiece';
-interface Props { items: { key: ParteKey; label: string; meta?: string; n?: string; code?: string }[]; interactivo?: boolean; illustrated?: boolean }
-const { items, interactivo = false, illustrated = true } = Astro.props;
+interface Props { items: { key: ParteKey; label: string; meta?: string; n?: string; code?: string }[]; interactivo?: boolean; illustrated?: boolean; individual?: boolean }
+const { items, interactivo = false, illustrated = true, individual = false } = Astro.props;
 ---
 <ol class:list={['partes', { 'partes--text': !illustrated }]} data-partes={interactivo ? '' : undefined}>
   {items.map((p) => <li data-code={p.code}>{interactivo ? <button type="button" class="parte-control" data-diagram-code={p.code} data-name={p.meta || p.label} aria-description="Mostrar este sistema en el esquema" aria-pressed="false">
-    {illustrated && <Parte k={p.key} size={72} />}<b>{p.label}</b>{p.meta && <span class="small">{p.meta}</span>}{p.n && <span class="n">{p.n}</span>}
-  </button> : <>{illustrated && <Parte k={p.key} size={72} />}<b>{p.label}</b>{p.meta && <span class="small">{p.meta}</span>}{p.n && <span class="n">{p.n}</span>}</>}</li>)}
+    {illustrated && <Parte k={p.key} size={72} {individual} />}<b>{p.label}</b>{p.meta && <span class="small">{p.meta}</span>}{p.n && <span class="n">{p.n}</span>}
+  </button> : <>{illustrated && <Parte k={p.key} size={72} {individual} />}<b>{p.label}</b>{p.meta && <span class="small">{p.meta}</span>}{p.n && <span class="n">{p.n}</span>}</>}</li>)}
 </ol>
 
 <style>

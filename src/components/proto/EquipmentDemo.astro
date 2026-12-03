@@ -13,6 +13,7 @@ import supportStill from "../../assets/equipment-demos/soporte-traza.webp?url";
 import supportMotion from "../../assets/equipment-demos/soporte.gif?url";
 
 import alignment from "../../assets/equipment-demos/alineacion.webp?url";
+import alignmentPreview from "../../assets/equipment-demos/alineacion-previa.webp?inline";
 import alignmentSmall from "../../assets/equipment-demos/alineacion-540.webp?url";
 import alignmentStill from "../../assets/equipment-demos/alineacion-traza.webp?url";
 import alignmentMotion from "../../assets/equipment-demos/alineacion.gif?url";
@@ -25,10 +26,6 @@ import cabling from "../../assets/equipment-demos/salud.webp?url";
 import cablingSmall from "../../assets/equipment-demos/salud-540.webp?url";
 import cablingStill from "../../assets/equipment-demos/salud-traza.webp?url";
 import cablingMotion from "../../assets/equipment-demos/salud.gif?url";
-import airfield from "../../assets/equipment-demos/balizamiento.webp?url";
-import airfieldSmall from "../../assets/equipment-demos/balizamiento-540.webp?url";
-import airfieldStill from "../../assets/equipment-demos/balizamiento-traza.webp?url";
-import airfieldMotion from "../../assets/equipment-demos/balizamiento.gif?url";
 
 import powerPanel from "../../assets/equipment-demos/tableros.webp?url";
 import powerPanelSmall from "../../assets/equipment-demos/tableros-540.webp?url";
@@ -90,8 +87,10 @@ import fiberMotion from "../../assets/equipment-demos/fibra.gif?url";
 
 import sorter from "../../assets/equipment-demos/selectora.webp?url";
 import sorterSmall from "../../assets/equipment-demos/selectora-540.webp?url";
+import socketDetail from "../../assets/equipment-demos/selectora-toma.webp?url";
+import plugDetail from "../../assets/equipment-demos/selectora-ficha.webp?url";
 import sorterStill from "../../assets/equipment-demos/selectora-traza.webp?url";
-import sorterMotion from "../../assets/equipment-demos/selectora.gif?url";
+import sorterMotion from "../../assets/equipment-demos/selectora-motion.webp?url";
 
 import recording from "../../assets/equipment-demos/grabacion.webp?url";
 import recordingSmall from "../../assets/equipment-demos/grabacion-540.webp?url";
@@ -121,7 +120,7 @@ import wiringMotion from "../../assets/equipment-demos/tendido-telefonico.gif?ur
 const casePhotoAssets = import.meta.glob<string>("../../assets/{connectivity-demos,power-demos,alert-demos,support-demos,software-demos}/*.{webp,gif}", {
   eager: true, query: "?url", import: "default",
 });
-function casePhotoMedia(key: CatalogCaseDemo | OperationsDemo, folder = "connectivity-demos") {
+function casePhotoMedia(key: CatalogCaseDemo | OperationsDemo | "uspallata-rack" | "fiber-splice", folder = "connectivity-demos") {
   const path = `../../assets/${folder}/${key}`;
   return {
     photo: casePhotoAssets[path + ".webp"],
@@ -132,10 +131,10 @@ function casePhotoMedia(key: CatalogCaseDemo | OperationsDemo, folder = "connect
 }
 
 interface Props {
-  demo: "ups" | "disk" | "alignment" | "survey" | "health-cabling" | "airfield-fire" | "power-panel" | "parking-camera" | "suite-wifi" | "wall-data"
+  demo: "ups" | "disk" | "alignment" | "survey" | "health-cabling" | "power-panel" | "parking-camera" | "suite-wifi" | "wall-data" | "uspallata-rack"
     | "camera-installation" | "hospital-power" | "hospital-racks"
     | "wifi-phone" | "billing-exchange" | "mining-link" | "fire-zone"
-    | "pa-speaker" | "fiber-termination" | "plant-data" | "recording-review" | "backup-restore"
+    | "pa-speaker" | "fiber-termination" | "fiber-splice" | "plant-data" | "recording-review" | "backup-restore"
     | "central-call" | "gate-call" | "phone-wiring" | CatalogCaseDemo | OperationsDemo;
   caseSteps?: readonly (readonly [string, string])[];
 }
@@ -181,11 +180,6 @@ const scenes = {
     alt: "Dos tomas de red llegan al panel superior del rack mural. El distribuidor de fibra ocupa un módulo separado.",
     label: "Puestos de datos y telefonía",
   },
-  "airfield-fire": {
-    photo: airfield, small: airfieldSmall, still: airfieldStill, motion: airfieldMotion,
-    alt: "Un detector de techo comunica un evento a la central de incendios. La red del sistema permite comunicar el aviso a otros sectores.",
-    label: "Detección en el balizamiento aeroportuario",
-  },
   "power-panel": {
     photo: powerPanel, small: powerPanelSmall, still: powerPanelStill, motion: powerPanelMotion,
     alt: "Tablero abierto con una entrada principal y protecciones separadas para circuitos de informática.",
@@ -205,6 +199,11 @@ const scenes = {
     photo: uspallata, small: uspallataSmall, still: uspallataStill, motion: uspallataMotion,
     alt: "Una canalización de pared lleva el cable de red hasta la toma de un puesto de trabajo.",
     label: "Canalización y puesto de datos",
+  },
+  "uspallata-rack": {
+    ...casePhotoMedia("uspallata-rack"),
+    alt: "Un corte de la canalización deja ver el cable que entra en la toma. A su lado, un detalle ampliado muestra los puertos del panel que concentra las conexiones en el rack mural.",
+    label: "Del puesto de datos al panel del rack",
   },
   "camera-installation": {
     photo: quilmes, small: quilmesSmall, still: quilmesStill, motion: quilmesMotion,
@@ -228,7 +227,7 @@ const scenes = {
   },
   "billing-exchange": {
     photo: billing, small: billingSmall, still: billingStill, motion: billingMotion,
-    alt: "La aplicación reúne los datos del comprobante, los envía al servicio web y recibe una respuesta.",
+    alt: "Ejemplo de facturación. Al enviar un comprobante, la aplicación registra la solicitud y la respuesta del servicio web.",
     label: "Intercambio de datos con el servicio de factura electrónica",
   },
   "mining-link": {
@@ -246,6 +245,11 @@ const scenes = {
     alt: "El indicador del amplificador responde al aviso y el parlante de techo lo difunde en el área de cobertura.",
     label: "Amplificación y difusión de audio",
   },
+  "fiber-splice": {
+    ...casePhotoMedia("fiber-splice"),
+    alt: "La pantalla de la fusionadora amplía dos fibras. Sus extremos se alinean y se unen hasta formar un tramo continuo.",
+    label: "Empalme de fibra óptica por fusión",
+  },
   "fiber-termination": {
     photo: fiber, small: fiberSmall, still: fiberStill, motion: fiberMotion,
     alt: "Primer plano de un conector óptico dúplex. Dos guías separan los sentidos de transmisión y recepción.",
@@ -253,8 +257,9 @@ const scenes = {
   },
   "plant-data": {
     photo: sorter, small: sorterSmall, still: sorterStill, motion: sorterMotion,
-    alt: "Una toma industrial conecta el tendido protegido de red con el puesto de la selectora a través de un conector RJ45.",
+    alt: "Vista de perfil de una toma fija y la ficha RJ45 de un latiguillo azul. La ficha se alinea y entra en la toma.",
     label: "Conexión de datos en una selectora",
+    stepImages: { "Toma fija": socketDetail, "Conexión al puesto": plugDetail },
   },
   "recording-review": {
     photo: recording, small: recordingSmall, still: recordingStill, motion: recordingMotion,
@@ -283,8 +288,15 @@ const scenes = {
   },
   "wifi-event-kit": {
     ...casePhotoMedia("wifi-event-kit"),
-    alt: "Sobre la mesa técnica se ve el puerto Ethernet del punto de acceso. En detalle, el conector queda insertado y se enciende el indicador de enlace.",
-    label: "Conexión del punto de acceso en un montaje temporal",
+    alt: "El indicador del puerto se enciende al conectar el cable. Desde el salón, la notebook se asocia al Wi-Fi y recibe respuesta de la puerta de enlace local.",
+    label: "Prueba de la red local antes de un evento",
+  },
+  "wifi-event-support": {
+    photo: casePhotoAssets["../../assets/connectivity-demos/wifi-event-support.webp"],
+    small: casePhotoAssets["../../assets/connectivity-demos/wifi-event-support-540.webp"],
+    alt: "Desde una mesa lateral, una persona supervisa la conexión en una notebook. En la pared del salón se ve el punto de acceso.",
+    label: "Soporte de Wi-Fi durante un evento",
+    caption: "En el ejemplo, el puesto de soporte queda al costado de las filas. Desde ahí se puede comprobar la conexión durante la charla.",
   },
   "wifi-event-hall": {
     photo: casePhotoAssets["../../assets/connectivity-demos/wifi-event-hall.webp"],
@@ -323,6 +335,11 @@ const scenes = {
     alt: "La entrada desde la red se interrumpe. El indicador de la UPS cambia a batería y la central de detección sigue alimentada.",
     label: "Ejemplo del respaldo eléctrico de la central de detección",
   },
+  "ups-y-zonas": {
+    ...casePhotoMedia("ups-y-zonas", "power-demos"),
+    alt: "Dos equipos de ejemplo. El visor de la UPS cambia de red a batería. En el otro panel se enciende el indicador de la zona 2.",
+    label: "Lectura de los indicadores de energía y detección",
+  },
   "plant-light": {
     ...casePhotoMedia("plant-light", "power-demos"),
     alt: "Una luminaria se enciende sobre un sector de planta. La luz alcanza la superficie de trabajo debajo del equipo.",
@@ -342,6 +359,11 @@ const scenes = {
     ...casePhotoMedia("remote-siren", "alert-demos"),
     alt: "El control remoto activa el aviso. La escena marca la orden y cómo el parlante la convierte en un aviso sonoro.",
     label: "Accionamiento de un aviso sonoro",
+  },
+  "payment-exchange": {
+    ...casePhotoMedia("payment-exchange", "software-demos"),
+    alt: "Una solicitud viaja del módulo de pedidos a la API de Mercado Pago. Una respuesta recorre el camino de vuelta.",
+    label: "Solicitud y respuesta entre el pedido y la API de pago",
   },
   "workflow-record": {
     ...casePhotoMedia("workflow-record", "software-demos"),
@@ -414,13 +436,6 @@ const scenes = {
     label: "Ejemplo de medición de potencia óptica",
     readings: [["Referencia", "−15,0", "dBm"], ["Recepción", "−16,4", "dBm"], ["Pérdida", "1,4", "dB"]],
   },
-  "wifi-event-support": {
-    photo: casePhotoAssets["../../assets/connectivity-demos/wifi-event-support.webp"],
-    small: casePhotoAssets["../../assets/connectivity-demos/wifi-event-support-540.webp"],
-    alt: "Desde una mesa lateral, una persona supervisa la conexión en una notebook. En la pared del salón se ve el punto de acceso.",
-    label: "Soporte de Wi-Fi durante un evento",
-    caption: "En el ejemplo, el puesto de soporte queda al costado de las filas. Desde ahí se puede comprobar la conexión durante la charla.",
-  },
   "ftth-last-drop": {
     ...casePhotoMedia("ftth-last-drop"),
     alt: "El cable parte de una caja de distribución, recorre la pared y llega a una terminación óptica.",
@@ -451,6 +466,11 @@ const scenes = {
     alt: "La escena marca la señalización hacia la central, el interno que recibe la llamada y el inicio de la conversación al atender.",
     label: "Ejemplo de una llamada recibida por una trama SIP",
   },
+  "balun-bayoneta": {
+    ...casePhotoMedia("balun-bayoneta"),
+    alt: "Un par trenzado llega a los bornes del balun. El extremo BNC entra en la toma de video y el collar gira hasta quedar trabado.",
+    label: "Conexión de un balun de CCTV",
+  },
   "cctv-cable-path": {
     ...casePhotoMedia("cctv-cable-path", "alert-demos"),
     alt: "Una guía sigue la conexión desde la cámara, pasa por la caja de montaje y continúa por la canalización.",
@@ -478,8 +498,8 @@ const scenes = {
   },
   "camera-monitoring": {
     ...casePhotoMedia("camera-monitoring", "alert-demos"),
-    alt: "Tres vistas de un puesto de monitoreo. La vista central se amplía para su revisión y luego vuelve al conjunto.",
-    label: "Supervisión desde un puesto de video",
+    alt: "El puesto muestra tres cámaras: ingreso, carga y pasillo. El operador selecciona carga, amplía esa vista y vuelve a las tres cámaras.",
+    label: "Ejemplo de supervisión desde un puesto de CCTV",
   },
   "fire-valve-supervision": {
     ...casePhotoMedia("fire-valve-supervision", "alert-demos"),
@@ -520,7 +540,7 @@ const steps = caseSteps ?? ("steps" in selected ? selected.steps : []);
 <div class="equipment-demo">
 <figure class:list={{ "with-steps": steps.length > 0 }} data-equipment-demo={demo} aria-label={label}>
   {"motion" in selected
-    ? <AnimatedPhoto {photo} {small} still={selected.still} motion={selected.motion} {alt} {sizes} />
+    ? <AnimatedPhoto {photo} {small} preview={demo === "alignment" ? alignmentPreview : undefined} still={selected.still} motion={selected.motion} {alt} {sizes} />
     : <><img class="field-image" src={photo} srcset={`${small} 540w, ${photo} 1080w`} {sizes} width="1080" height="720" loading="lazy" decoding="async" {alt} />
         <figcaption class="field-caption">{selected.caption}</figcaption></>}
 
@@ -530,7 +550,7 @@ const steps = caseSteps ?? ("steps" in selected ? selected.steps : []);
     </dl>
   </figcaption>}
   {steps.length > 0 && <figcaption>
-    <SequenceSteps {steps} tone="dark" />
+    <SequenceSteps {steps} tone="dark" images={"stepImages" in selected ? selected.stepImages : undefined} />
   </figcaption>}
 </figure>
 </div>

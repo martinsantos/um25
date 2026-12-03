@@ -221,7 +221,10 @@ export async function getAntecedentes(options: FetchOptions = {}): Promise<Antec
 }
 
 export async function getAntecedenteById(id: number): Promise<Antecedente | null> {
-  return (await getAntecedentes({ limit: 1000 })).find((antecedente) => antecedente.id === Number(id)) ?? null;
+  const key = Number(id);
+  if (!Number.isSafeInteger(key) || key < 1) return null;
+  const [row] = mapearAntecedentes(await getAllAntecedentes(key));
+  return row ? toAntecedente(row) : null;
 }
 
 export async function getAntecedenteBySlug(slug: string): Promise<Antecedente | null> {

@@ -6,15 +6,16 @@ import SignalRoute from './SignalRoute.astro';
 import EquipmentDemo from './EquipmentDemo.astro';
 import type { workScene } from '../../data/propuesta/workScenes';
 
-interface Props { content: NonNullable<ReturnType<typeof workScene>> }
-const { content } = Astro.props;
+interface Props { content: NonNullable<ReturnType<typeof workScene>>; standalone?: boolean; referenceVisible?: boolean }
+const { content, standalone, referenceVisible } = Astro.props;
+const Heading = standalone ? 'h2' : 'h3';
 ---
 <div class="work-example">
   {content.format === 'connection' ? <ConnectionSection content={content.connection} embedded />
-    : content.format === 'process' ? <ProcessWorkScene example={content.process} />
+    : content.format === 'process' ? <ProcessWorkScene example={content.process} {standalone} />
     : content.signalRoute ? <SignalRoute content={content} route={content.signalRoute} />
     : content.equipmentDemo ? <section aria-label={content.title}>
-      <header><p>{content.kicker}</p><h3>{content.title}</h3></header>
+      <header>{!referenceVisible && <p>{content.kicker}</p>}<Heading class="scene-title">{content.title}</Heading></header>
       <EquipmentDemo demo={content.equipmentDemo} caseSteps={content.steps} />
     </section>
     : <CatalogScene content={content} embedded/>}
@@ -27,5 +28,5 @@ const { content } = Astro.props;
   .work-example { container-type:inline-size; min-width:0; }
   header, .work-example :global(.catalog-heading) { margin-bottom:16px; }
   header p { color:var(--ink-3);margin-bottom:8px; }
-  h3, .work-example :global(.catalog-heading h3) { font-size:clamp(1.35rem,3.8cqi,1.85rem);line-height:1.14;text-wrap:balance; }
+  .scene-title, .work-example :global(.catalog-heading h3) { font-size:clamp(1.35rem,3.8cqi,1.85rem);line-height:1.14;text-wrap:balance; }
 </style>

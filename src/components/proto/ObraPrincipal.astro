@@ -9,11 +9,12 @@ const { obra, compact = false, besideDirectory = false, moreWorks = false, sourc
 const image = obra.contextImage || obra.image;
 const links = featuredProjectLinks(obra, source);
 const interventions = besideDirectory && obra.links.length > 1 && obra.links.every(link => link.detail);
+const imageInIntervention = interventions && links.some(link => link.image === obra.image && link.image);
 const titleId = 'obra-destacada-' + obra.key;
 ---
 <article class:list={['principal', { compact, 'junto-al-directorio': besideDirectory, 'sin-imagen': !image }]} data-caso-catalogo={obra.key} aria-labelledby={titleId}>
-  {image && <div class="imagen"><img src={image} srcset={srcsetDe(image)} sizes={besideDirectory ? '(max-width:700px) 38vw, (max-width:960px) 52vw, 34vw' : compact ? '(max-width:700px) 100vw, 52vw' : '(max-width:700px) 38vw, 52vw'} width="960" height="540" alt="" fetchpriority="high" />
-    {obra.image && obra.contextImage && obra.image !== image && <img class="detalle-foto" src={obra.image} srcset={srcsetDe(obra.image)} sizes="(max-width:700px) 16vw, 12vw" alt="" width="320" height="200" />}
+  {image && <div class="imagen"><img src={image} srcset={srcsetDe(image)} sizes={besideDirectory ? '(max-width:700px) calc(100vw - 40px), (max-width:960px) 52vw, 34vw' : compact ? '(max-width:700px) 100vw, 52vw' : '(max-width:700px) 38vw, 52vw'} width="960" height="540" alt="" fetchpriority="high" />
+    {obra.image && obra.contextImage && obra.image !== image && !imageInIntervention && <img class="detalle-foto" src={obra.image} srcset={srcsetDe(obra.image)} sizes="(max-width:700px) 16vw, 12vw" alt="" width="320" height="200" />}
   </div>}
   <div class="parte">
     <header class="identidad">
@@ -21,7 +22,7 @@ const titleId = 'obra-destacada-' + obra.key;
       <h2 id={titleId}>{obra.title}</h2>
     </header>
     <div class="explicacion">
-      {interventions ? <IntervencionesObra links={links} group={'principal-' + obra.key} light /> : <>
+      {interventions ? <IntervencionesObra links={links} group={'principal-' + obra.key} showImages light /> : <>
         {!obra.editorialEvidence && obra.measure && <p class="medida"><b>{obra.measure[0]}</b> {obra.measure[1]}</p>}
         {!compact && <p class="alcance">{obra.editorialScope || obra.scope}</p>}
         {obra.editorialEvidence && <ProjectEvidence evidence={obra.editorialEvidence} light />}
@@ -79,6 +80,35 @@ const titleId = 'obra-destacada-' + obra.key;
     .parte :global(.evidencia) { margin-block:10px 4px; padding-block-start:8px; }
     .destinos { column-gap:14px; }
     .destinos a { font-size:.875rem; line-height:1.25; }
+    .junto-al-directorio:not(.compact,.sin-imagen) {
+      grid-template-columns: minmax(0,1fr);
+      grid-template-areas: "apertura" "detalle";
+    }
+    .junto-al-directorio:not(.sin-imagen) .imagen,
+    .junto-al-directorio:not(.sin-imagen) .identidad { grid-area: apertura; }
+    .junto-al-directorio:not(.sin-imagen) .imagen { background: #25292a; }
+    .junto-al-directorio:not(.sin-imagen) .identidad {
+      position: relative;
+      align-self: stretch;
+      display: flex;
+      flex-direction: column;
+      justify-content: end;
+      --photo-headroom: clamp(72px,20vw,126px);
+      padding: var(--photo-headroom) 16px 16px;
+      background: linear-gradient(to bottom, transparent, #0b1013ab var(--photo-headroom), #0b1013ed);
+      color: #fff;
+    }
+    .junto-al-directorio:not(.sin-imagen) .identidad h2 {
+      max-width: 29ch;
+      font-size: clamp(1.3rem,5.4vw,1.85rem);
+      line-height: 1.08;
+    }
+    .junto-al-directorio .explicacion { grid-area: detalle; }
+    .junto-al-directorio .detalle-foto {
+      top: 8px; bottom: auto; right: 8px;
+      z-index: 1;
+      width: min(18%, 76px);
+    }
     .compact .identidad, .compact .explicacion, .sin-imagen .identidad, .sin-imagen .explicacion { padding:0; }
   }
 </style>

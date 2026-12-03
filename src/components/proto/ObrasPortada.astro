@@ -1,9 +1,16 @@
 ---
 import { ArrowDown, ArrowUpRight, ChevronDown, Hospital, Plane, Wine } from 'lucide-astro';
 import { featuredProjectLinks, type DirectoryWorkSource, type Project } from './portadaCases';
+import { catalogResultsHref } from './catalogFilters';
 import { srcsetDe } from './isoData';
 import IntervencionesObra from './IntervencionesObra.astro';
 import ProjectEvidence from './ProjectEvidence.astro';
+import bodegaRack from '../../assets/archivo-dimension/bousquet-rack-360.webp?url';
+import bodegaLote from '../../assets/trazabilidad/lote-540.webp?url';
+import balizamientoPlaca from '../../assets/equipment-demos/balizamiento-placa-540.webp?url';
+import perrupatoRack from '../../assets/equipment-demos/perrupato-540.webp?url';
+import lasHerasRacks from '../../assets/equipment-demos/lasheras-540.webp?url';
+import uspallataRack from '../../assets/connectivity-demos/uspallata-rack-540.webp?url';
 interface Props {
   obras: Project[];
   title?: string;
@@ -13,19 +20,29 @@ interface Props {
   continuation?: boolean;
   home?: boolean;
   deferFeaturedImage?: boolean;
-  directory?: DirectoryWorkSource;
+  source?: DirectoryWorkSource | 'obras-antecedentes';
   destinationLanguage?: 'es-AR';
   jump?: { label: string; href: string };
   archiveJump?: { label: string; href: string };
 }
-const { obras, title = 'Obras destacadas', inset = false, compact = false, fold = false, continuation = false, home = false, deferFeaturedImage = false, directory, destinationLanguage,
+const { obras, title = 'Obras destacadas', inset = false, compact = false, fold = false, continuation = false, home = false, deferFeaturedImage = false, source, destinationLanguage,
   jump = { label:'Todos los antecedentes', href:'/antecedentes' }, archiveJump } = Astro.props;
+const directory = source === 'obras-servicios' || source === 'obras-sectores';
 const showcase = home && !continuation;
 const featuredLabels: Partial<Record<string, { label: string; scope: string; icon: typeof Wine }>> = {
   bodega: { label: 'Bodega', scope: 'Datos y trazabilidad', icon: Wine },
   aeropuerto: { label: 'Aeropuerto', scope: 'Detección de incendios', icon: Plane },
   hospitales: { label: 'Hospitales', scope: 'Puestos de red', icon: Hospital },
 };
+const interventionImages: Partial<Record<string, string>> = {
+  'archivo-10771': bodegaRack,
+  'archivo-10813': bodegaLote,
+  '3126': balizamientoPlaca,
+  '3085': perrupatoRack,
+  '3102': lasHerasRacks,
+  '3103': uspallataRack,
+};
+const homeArchive = (anchor: string) => catalogResultsHref({ catalogo: 'inicio-obras:' + anchor });
 const sectionId = continuation ? 'mas-obras' : 'casos';
 const headingId = continuation ? 'mas-obras-titulo' : 'obras-titulo';
 const JumpIcon = jump.href.startsWith('#') ? ArrowDown : ArrowUpRight;
@@ -57,9 +74,9 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
 {obras.length > 0 && <section id={sectionId} tabindex="-1" data-obras-portada data-filtro-obras={themes.length > 1 || undefined} class:list={['seleccion',{inset,compact,continuation,home,showcase}]} aria-labelledby={headingId}>
   <div class:list={[!inset && 'wrap']}>
     <header><h2 id={headingId}>{title}<span class="dot">.</span></h2>
-      {showcase && archiveJump && <a class="archivo-destacado" href={archiveJump.href}>{archiveJump.label}<ArrowUpRight size={16} aria-hidden="true" /></a>}
+      {showcase && archiveJump && <a class="archivo-destacado" data-archivo-inicio={archiveJump.href} href={archiveJump.href}>{archiveJump.label}<ArrowUpRight size={16} aria-hidden="true" /></a>}
       {!fold && !showcase && <div class="enlaces-seccion">
-        <a href={jump.href} hreflang={destinationLanguage}>{jump.label}<JumpIcon size={16} aria-hidden="true" /></a>
+        <a href={jump.href} data-archivo-inicio={home && continuation ? jump.href : undefined} hreflang={destinationLanguage}>{jump.label}<JumpIcon size={16} aria-hidden="true" /></a>
         {archiveJump && <a href={archiveJump.href}>{archiveJump.label}<ArrowUpRight size={16} aria-hidden="true" /></a>}
       </div>}
     </header>
@@ -67,7 +84,7 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
       {obras.map(obra => {
         const shortcut = featuredLabels[obra.key];
         const Icon = shortcut?.icon ?? ArrowDown;
-        return <a href={'#obra-'+obra.key} aria-controls={'obra-'+obra.key}><Icon size={18} aria-hidden="true" /><span>{shortcut?.label ?? obra.client}{shortcut && <small>{shortcut.scope}</small>}</span></a>;
+        return <a href={'#obra-'+obra.key} aria-controls={'obra-'+obra.key} data-archivo={homeArchive('obra-'+obra.key)}><Icon size={18} aria-hidden="true" /><span>{shortcut?.label ?? obra.client}{shortcut && <small>{shortcut.scope}</small>}</span></a>;
       })}
     </nav>}
     {themes.length > 1 && <>
@@ -81,7 +98,7 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
       </div>
       <nav class="indice-obras" aria-label="Explorar obras por disciplina">
         <a href={'#'+sectionId} data-obras-todas hidden>Todas las disciplinas</a>
-        {themes.map(theme => <a href={'#'+theme.id}>{theme.label}<ArrowDown size={15} aria-hidden="true" /></a>)}
+        {themes.map(theme => <a href={'#'+theme.id} data-archivo={homeArchive(theme.id)}>{theme.label}<ArrowDown size={15} aria-hidden="true" /></a>)}
       </nav>
       <p class="estado-obras" role="status"></p>
     </>}
@@ -99,13 +116,19 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
             const evidence = obra.editorialEvidence;
             const position = i + offset;
             const byIntervention = (showcase || directory) && obra.links.length > 1 && obra.links.every(link => link.detail);
-            const destinations = featuredProjectLinks(obra, home ? 'obras-inicio' : directory);
+            const destinations = featuredProjectLinks(obra, home ? 'obras-inicio' : source).map(link => {
+              if (!showcase) return link;
+              const url = new URL(link.href, Astro.url);
+              const work = url.hash.slice(1) || /^\/antecedentes\/(\d+)\//.exec(url.pathname)?.[1];
+              return { ...link, image: work && interventionImages[work] || link.image };
+            });
             const kind = continuation ? (image ? 'galeria' : 'archivo') :
               position === 0 ? 'principal' : position < 3 ? 'lateral' : position < 6 ? 'media' : 'breve';
+            // Mobile selections span the panel. In wide lateral cards the tall cover crop also needs a larger source.
             const sizes = showcase && kind === 'principal'
               ? '(max-width:850px) 94vw, (max-width:1500px) 49vw, 740px'
               : showcase && kind === 'lateral'
-              ? (byIntervention ? '(max-width:640px) 26vw, (max-width:1219px) 45vw, 280px' : '(max-width:640px) 94vw, (max-width:1219px) 45vw, 280px')
+              ? '(max-width:850px) 94vw, (max-width:1219px) 45vw, 570px'
               : kind === 'galeria'
               ? id ? '(max-width:700px) 94vw, (max-width:1500px) 46vw, 680px'
                 : '(max-width:700px) 94vw, (max-width:940px) 45vw, (max-width:1500px) 31vw, 448px'
@@ -130,7 +153,7 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
                 {!byIntervention && evidence && <ProjectEvidence evidence={evidence} light={kind === 'principal'} /> }
                 <div class:list={['destinos', { 'destinos--lista': home && destinations.length > 1 && !byIntervention }]}>
                   {byIntervention
-                    ? <IntervencionesObra links={destinations} group={sectionId + '-' + obra.key} light={kind === 'principal'} />
+                    ? <IntervencionesObra links={destinations} group={sectionId + '-' + obra.key} light={kind === 'principal'} showImages={showcase} imageBeside={showcase} />
                     : destinations.map(({id, href, label}) =>
                       <a id={id} data-obra-destino={id} data-regreso-obra={sectionId + "-" + obra.key} href={href}
                         hreflang={destinationLanguage} aria-label={label+' · '+obra.title}>
@@ -156,7 +179,12 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
   if (featured && index) {
     const choices = [...index.querySelectorAll<HTMLAnchorElement>('a')];
     const projects = [...featured.querySelectorAll<HTMLElement>('article[data-obra]')];
+    const archive = featured.querySelector<HTMLAnchorElement>('[data-archivo-inicio]');
     const select = (project: HTMLElement) => {
+      if (archive) {
+        const choice = choices.find(item => item.hash === '#' + project.id && location.hash === item.hash);
+        archive.href = choice?.dataset.archivo || archive.dataset.archivoInicio!;
+      }
       for (const item of projects) item.toggleAttribute('data-elegida', item === project);
       for (const choice of choices) {
         if (choice.hash === '#' + project.id) choice.setAttribute('aria-current', 'location');
@@ -196,6 +224,7 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
     const options = [...section.querySelectorAll<HTMLAnchorElement>('.indice-obras a')];
     const selector = section.querySelector<HTMLSelectElement>('#disciplina-inicio');
     const status = section.querySelector<HTMLElement>('.estado-obras');
+    const archive = section.querySelector<HTMLAnchorElement>('[data-archivo-inicio]');
     if (!selector || !status) continue;
 
     const present = () => {
@@ -207,6 +236,10 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
       }
       const id = active?.id || section.id;
       selector.value = id;
+      if (archive) {
+        const option = options.find(item => item.hash === '#' + id);
+        archive.href = option?.dataset.archivo || archive.dataset.archivoInicio!;
+      }
       for (const option of options) {
         if (option.hash === '#' + id) option.setAttribute('aria-current', 'location');
         else option.removeAttribute('aria-current');

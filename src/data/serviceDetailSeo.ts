@@ -19,7 +19,7 @@ export const serviceDetailSeo: Readonly<Partial<Record<string, ServiceSeo>>> = {
   },
   '105': {
     title: 'Soporte IT 24/7, mesa de ayuda y monitoreo | ULTIMA MILLA',
-    description: 'Mesa de ayuda, monitoreo y mantenimiento de infraestructura IT. Definimos tiempos de respuesta y atención en sitio según el acuerdo de servicio.',
+    description: 'Mesa de ayuda, monitoreo y mantenimiento de infraestructura IT. La guardia 24/7 y los tiempos de respuesta dependen del abono contratado.',
   },
   '106': {
     title: 'Consultoría IT y auditoría de infraestructura | ULTIMA MILLA',

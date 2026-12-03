@@ -1,7 +1,7 @@
 import type { ParteKey } from '../../components/proto/despiece';
 
-export type ProvisionPart = { key: ParteKey; label: string };
-type VisualEntry = [serviceCode: number, title: string, parts: [ParteKey, string][]];
+export type ProvisionPart = { key: ParteKey; label: string; photo?: 'odf' | 'otdr' | 'pulsador' | 'sirena-baliza' | 'pbx' | 'phone-ip' | 'ups' | 'bateria-ups' | 'grupo-electrogeno' | 'certificador-cobre' | 'termografia'; functionText?: string };
+type VisualEntry = [serviceCode: number, title: string, parts: [ParteKey, string, ProvisionPart['photo']?, string?][]];
 
 /**
  * Visual vocabulary for the published product catalog, separate from project evidence.
@@ -15,7 +15,7 @@ const entries: VisualEntry[] = [
   [101, 'Switching de Alto Rendimiento', [['switch', 'Switches'], ['pantalla', 'Configuración y monitoreo']]],
   [101, 'Data Center Llave en Mano', [['rack', 'Racks'], ['tablero', 'Energía'], ['cableado', 'Cableado']]],
   [101, 'Radioenlaces Punto a Punto', [['antena', 'Radioenlaces'], ['plano', 'Estudio de factibilidad']]],
-  [101, 'Certificación Profesional de Red', [['cableado', 'Puntos de red'], ['plano', 'Reportes de medición']]],
+  [101, 'Certificación Profesional de Red', [['cableado', 'Puntos de red'], ['maletin', 'Certificador de cableado', 'certificador-cobre', 'La unidad principal y la remota se conectan en extremos opuestos del enlace.'], ['plano', 'Reportes de medición']]],
   [101, 'Gestión Profesional de Fibra Óptica', [['fibra', 'Fibra y ODF'], ['plano', 'Medición por hilo']]],
   [102, 'Videovigilancia IP Profesional', [['camara', 'Cámaras IP'], ['nvr', 'Grabadores NVR'], ['servidor', 'Servidor de video']]],
   [102, 'Cámaras de Exterior Alta Definición', [['camara', 'Cámaras exteriores'], ['cableado', 'Cableado protegido']]],
@@ -26,9 +26,9 @@ const entries: VisualEntry[] = [
   [102, 'Grabación y Almacenamiento de Video', [['nvr', 'Grabadores NVR'], ['disco', 'Almacenamiento'], ['pantalla', 'Acceso remoto']]],
   [102, 'Detección de Intrusos PIR', [['alarma', 'Sensores PIR'], ['sirena', 'Sirenas'], ['pantalla', 'Monitoreo central']]],
   [103, 'Central Telefónica IP', [['central-ip', 'Central IP'], ['telefono', 'Telefonía IP']]],
-  [103, 'Telefonía Cloud', [['servidor', 'Telefonía en nube'], ['telefono', 'Internos y numeración']]],
+  [103, 'Telefonía Cloud', [['servidor', 'Telefonía en la nube'], ['telefono', 'Internos y numeración']]],
   [103, 'Sistema de Voceo y PA', [['parlante', 'Parlantes'], ['central-ip', 'Amplificación y control']]],
-  [103, 'Integración Microsoft Teams', [['pantalla', 'Microsoft Teams'], ['central-ip', 'Integración telefónica']]],
+  [103, 'Integración Microsoft Teams', [['pantalla', 'Integración con Teams'], ['central-ip', 'Integración telefónica']]],
   [103, 'Radiotroncalizado Digital', [['antena', 'Radio y repetidores'], ['puesto', 'Consolas de despacho']]],
   [103, 'Videocolaboración Profesional', [['pantalla', 'Pantallas'], ['camara', 'Cámaras de video'], ['parlante', 'Audio de sala']]],
   [104, 'Desarrollo Web Full Stack', [['pantalla', 'Aplicaciones web'], ['plano', 'Diseño UX/UI']]],
@@ -50,24 +50,24 @@ const entries: VisualEntry[] = [
   [107, 'Centrales de Detección Inteligentes', [['central', 'Centrales de detección']]],
   [107, 'Detectores de Humo Fotoeléctricos', [['detector', 'Detectores de humo']]],
   [107, 'Detectores de Temperatura', [['detector', 'Detectores térmicos']]],
-  [107, 'Pulsadores Manuales de Alarma', [['pulsador', 'Pulsadores manuales']]],
-  [107, 'Sirenas y Balizas Estroboscópicas', [['sirena', 'Sirenas y balizas']]],
+  [107, 'Pulsadores Manuales de Alarma', [['pulsador', 'Pulsador manual', 'pulsador']]],
+  [107, 'Sirenas y Balizas Estroboscópicas', [['sirena', 'Sirena con baliza', 'sirena-baliza']]],
   [107, 'Módulos de Control y Supervisión', [['modulo', 'Módulos de control']]],
   [107, 'Detectores Especiales VESDA', [['vesda', 'Detección por aspiración']]],
   [107, 'Software de Gestión y Reportes', [['servidor', 'Servidor dedicado'], ['pantalla', 'Gestión y reportes']]],
   [108, 'Tableros Eléctricos Principales', [['tablero', 'Tableros eléctricos']]],
   [108, 'Sistemas de Puesta a Tierra', [['tierra', 'Malla y puesta a tierra']]],
   [108, 'Instalaciones Eléctricas Industriales', [['tablero', 'Distribución eléctrica'], ['canalizacion', 'Canalizaciones'], ['plano', 'Proyecto y ensayos']]],
-  [108, 'Sistemas de Alimentación Ininterrumpida (UPS)', [['ups', 'UPS'], ['bateria', 'Baterías y autonomía']]],
-  [108, 'Grupos Electrógenos', [['generador', 'Grupos electrógenos']]],
+  [108, 'Sistemas de Alimentación Ininterrumpida (UPS)', [['ups', 'UPS', 'ups', 'Mantiene alimentados los equipos durante un corte.'], ['bateria', 'Baterías para UPS', 'bateria-ups', 'Almacenan energía. La autonomía depende de su capacidad y de la carga conectada.']]],
+  [108, 'Grupos Electrógenos', [['generador', 'Grupo electrógeno', 'grupo-electrogeno', 'Entrega energía una vez que el motor arranca y se transfiere la carga.']]],
   [108, 'Instalaciones Fotovoltaicas', [['solar', 'Paneles solares'], ['tablero', 'Instalación eléctrica']]],
   [108, 'Bancos de Capacitores Automáticos', [['capacitores', 'Banco de capacitores']]],
-  [108, 'Termografía y Análisis de Calidad de Energía', [['termografia', 'Inspección termográfica'], ['plano', 'Mediciones e informe']]],
+  [108, 'Termografía y Análisis de Calidad de Energía', [['termografia', 'Inspección termográfica', 'termografia', 'La cámara permite comparar temperaturas y detectar puntos calientes en los circuitos bajo carga.'], ['plano', 'Mediciones e informe']]],
 ];
 
 const catalog = new Map(entries.map(([code, title, parts]) => [
   `${code}:${title}`,
-  parts.map(([key, label]) => ({ key, label })),
+  parts.map(([key, label, photo, functionText]) => ({ key, label, ...(photo && { photo }), ...(functionText && { functionText }) })),
 ]));
 
 export function serviceProvisionParts(serviceCode: number, title: string): ProvisionPart[] {
@@ -75,12 +75,13 @@ export function serviceProvisionParts(serviceCode: number, title: string): Provi
 }
 
 // Name a shared illustration only when both represented functions are present.
-const sharedCaptions: Array<[string, string, string]> = [
-  ['Fibra óptica', 'Fibra y ODF', 'Fibra y distribuidores ópticos'],
-  ['Medición y documentación', 'Medición por hilo', 'Medición por hilo e informe'],
+const sharedCaptions: Array<[string, string, string, ProvisionPart['photo']?]> = [
+  ['Fibra óptica', 'Fibra y ODF', 'Distribuidor óptico (ODF)', 'odf'],
+  ['Medición y documentación', 'Medición por hilo', 'Reflectómetro óptico (OTDR)', 'otdr'],
   ['Cableado de red', 'Puntos de red', 'Cableado y puntos de red'],
-  ['Central IP', 'Integración telefónica', 'Central e integración IP'],
-  ['Telefonía IP', 'Internos y numeración', 'Internos y numeración IP'],
+  ['Cámaras IP', 'Cámaras exteriores', 'Cámaras IP y de exterior'],
+  ['Central IP', 'Integración telefónica', 'Central telefónica IP', 'pbx'],
+  ['Telefonía IP', 'Internos y numeración', 'Teléfono IP de puesto', 'phone-ip'],
   ['Análisis de procesos', 'Documentación', 'Análisis y documentación de procesos'],
   ['Gestión de tickets', 'Gestión ITSM', 'Tickets e incidentes ITSM'],
   ['Relevamiento e informes', 'Matriz de riesgos', 'Informe y matriz de riesgos'],
@@ -88,19 +89,22 @@ const sharedCaptions: Array<[string, string, string]> = [
   ['Detectores de humo', 'Detectores térmicos', 'Detectores de humo y temperatura'],
   ['Tableros eléctricos', 'Distribución eléctrica', 'Tableros de distribución'],
 ];
-const captionByLabels = new Map(sharedCaptions.map(([a, b, caption]) => [[a, b].sort().join('|'), caption]));
+const captionByLabels = new Map(sharedCaptions.map(([a, b, label, photo]) => [[a, b].sort().join('|'), { label, photo }]));
 
 export function groupedProvisionParts(items: Array<{ parts: ProvisionPart[] }>): ProvisionPart[] {
-  const labels = new Map<ParteKey, Set<string>>();
+  const byKey = new Map<ParteKey, Map<string, ProvisionPart>>();
   for (const item of items) {
     for (const part of item.parts) {
-      const names = labels.get(part.key) ?? new Set<string>();
-      names.add(part.label);
-      labels.set(part.key, names);
+      const variants = byKey.get(part.key) ?? new Map<string, ProvisionPart>();
+      variants.set(part.label, part);
+      byKey.set(part.key, variants);
     }
   }
-  return Array.from(labels, ([key, names]) => ({
-    key,
-    label: captionByLabels.get([...names].sort().join('|')) ?? [...names].join(' · '),
-  }));
+  return Array.from(byKey, ([key, variants]) => {
+    const parts = [...variants.values()];
+    if (parts.length === 1) return parts[0]!;
+    const labels = [...variants.keys()];
+    const shared = captionByLabels.get([...labels].sort().join('|'));
+    return { key, ...(shared ?? { label: labels.join(' · ') }) };
+  });
 }

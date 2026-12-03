@@ -735,7 +735,7 @@ export function getAntecedenteImageUrl(
  * Obtiene todos los antecedentes V4 desde Directus
  * Usado en página de listado de antecedentes con todas las imágenes únicas
  */
-export async function getAllAntecedentes(): Promise<AntecedenteV4[]> {
+export async function getAllAntecedentes(id?: number): Promise<AntecedenteV4[]> {
   try {
     const fields = [
       'id',
@@ -749,11 +749,14 @@ export async function getAllAntecedentes(): Promise<AntecedenteV4[]> {
       'Presupuesto',
       'original_id',
     ].join(',');
+    const selection = id === undefined ? 'sort[]=-Fecha&sort[]=-id&limit=-1'
+      : new URLSearchParams({ 'filter[id][_eq]': String(id), limit: '1' }).toString();
     const response = await requestDirectusJson<{ data?: AntecedenteV4[] }>(
-      `/items/Antecedentes?fields=${encodeURIComponent(fields)}&sort[]=-Fecha&sort[]=-id&limit=-1`,
+      `/items/Antecedentes?fields=${encodeURIComponent(fields)}&${selection}`,
     );
 
     const list = directusDataArray<AntecedenteV4>(response).map(protectPublicCase);
+    if (id !== undefined) return list.filter(item => Number(item.id) === id);
     if (list.length > 0) return list;
 
     console.warn('[directus] Antecedentes vacíos desde API, usando snapshot');
@@ -761,7 +764,9 @@ export async function getAllAntecedentes(): Promise<AntecedenteV4[]> {
   } catch (error) {
     console.error('Error fetching antecedentes V4 from Directus, trying snapshot:', error);
     try {
-      return getAntecedentesFromSnapshot();
+      if (id === undefined) return await getAntecedentesFromSnapshot();
+      const row = await getAntecedenteFromSnapshot(id);
+      return row ? [row] : [];
     } catch {
       return [];
     }

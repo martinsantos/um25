@@ -1,5 +1,7 @@
 ---
+import CableadoYaguar from "./CableadoYaguar.astro";
 import DetalleRedOptica from "./DetalleRedOptica.astro";
+import Balizamiento from "./Balizamiento.astro";
 import EquipmentDemo from "./EquipmentDemo.astro";
 import type { TechnicalContent } from "../../data/technicalScenes";
 
@@ -8,6 +10,10 @@ const { content } = Astro.props;
 const { visual, steps } = content;
 ---
 
-{visual === "switch" || visual === "odf"
-  ? <DetalleRedOptica detail={visual} {content} />
+{visual === "odf"
+  ? <CableadoYaguar {content} />
+  : visual === "switch"
+  ? <DetalleRedOptica {content} />
+  : visual === "airfield-fire"
+  ? <Balizamiento {steps} />
   : <EquipmentDemo demo={visual} caseSteps={steps} />}

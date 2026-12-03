@@ -1,10 +1,10 @@
 ---
-import { ArrowRight, ArrowUpRight, Cctv, ChevronDown, ChevronRight, CodeXml, FileText, Flame, Headset, Network, RadioTower, Workflow, Zap } from 'lucide-astro';
+import { ArrowRight, ArrowUpRight, Cctv, ChevronDown, ChevronRight, CodeXml, Flame, Headset, Network, RadioTower, Workflow, Zap } from 'lucide-astro';
 import { homeArchiveId, NAV_SERVICES } from '../../data/navigation';
 import type { Servicio } from '../../lib/um26-directus';
 import { groupServiceProvision, securityProvisionGroups, serviceProvisionItems } from '../../utils/serviceProvision';
 import { provisionDestination } from '../../data/propuesta/workScenes';
-import ServiceScene from './ServiceScene.astro';
+import EscenaObraInicio from './EscenaObraInicio.astro';
 import type { Story } from './isoData';
 import { catalogResultsHref } from './catalogFilters';
 import { serviceOverview } from './serviceReference';
@@ -75,19 +75,20 @@ const frentes = NAV_SERVICES.map((servicio) => {
                   aria-label={'Consultar por ' + name}>Consultar <ArrowUpRight size={15} aria-hidden="true" /></a>
               </div>
             </div>
-            <ServiceScene code={code} compact />
-            <div class="evidencia">
-              {obra && <a id={`referencia-servicio-${code}`} class="referencia" data-regreso-obra={`inicio-servicio-${code}`} href={obra.href + `?desde=inicio&sistema=${code}`}>
-                <FileText size={19} stroke-width={1.6} aria-hidden="true" />
-                <span><small>Proyecto de referencia{obra.year > 0 && ` · ${obra.year}`}</small>
-                  <strong>{tituloObra}</strong>{obra.client && !tituloObra?.toLocaleLowerCase('es').includes(obra.client.toLocaleLowerCase('es')) && <span class="cliente">{obra.client}</span>}</span>
-                <ArrowUpRight size={18} aria-hidden="true" />
-              </a>}
-              {total > 0 && <a class="archivo" id={archiveId} data-obra-destino={archiveId} data-regreso-obra={`inicio-servicio-${code}`} href={catalogResultsHref({ service: code, catalogo: 'inicio-servicio:' + code })}>{total} {total === 1 ? 'antecedente' : 'antecedentes'} <ArrowRight size={16} aria-hidden="true" /></a>}
-            </div>
+            {obra && <a id={`referencia-servicio-${code}`} class="referencia" data-regreso-obra={`inicio-servicio-${code}`}
+              href={obra.href + `?desde=inicio&sistema=${code}`} aria-labelledby={`obra-inicio-${code}`}>
+              <EscenaObraInicio story={obra} {code} />
+              <div class="ficha-obra" id={`obra-inicio-${code}`}>
+                <small>UM-{obra.id}{obra.year > 0 && ` · ${obra.year}`}</small>
+                <strong>{tituloObra}</strong>
+                {obra.client && !tituloObra?.toLocaleLowerCase('es').includes(obra.client.toLocaleLowerCase('es')) && <span class="cliente">{obra.client}</span>}
+                <span class="ver-obra">Ver obra <ArrowRight size={16} aria-hidden="true" /></span>
+              </div>
+            </a>}
             {links.length > 0 && <nav class="prestaciones" aria-label={`Prestaciones de ${name}`}>
               {links.map(link => <a data-regreso-obra={`inicio-servicio-${code}`} href={link.href}>{link.label}<ChevronRight size={14} aria-hidden="true" /></a>)}
             </nav>}
+            {total > 0 && <a class="archivo" id={archiveId} data-obra-destino={archiveId} data-regreso-obra={`inicio-servicio-${code}`} href={catalogResultsHref({ service: code, catalogo: 'inicio-servicio:' + code })}>{total} {total === 1 ? 'antecedente' : 'antecedentes'} <ArrowRight size={16} aria-hidden="true" /></a>}
           </article>
         </>;
       })}
@@ -158,8 +159,8 @@ const frentes = NAV_SERVICES.map((servicio) => {
   .panel {
     display:none; grid-column:2; grid-row:1 / span 8;
     grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
-    grid-template-rows:auto auto 1fr;
-    grid-template-areas:"alcance escena" "evidencia escena" "prestaciones escena";
+    grid-template-rows:auto 1fr auto;
+    grid-template-areas:"alcance escena" "prestaciones escena" "archivo escena";
     min-width:0; border-left:1px solid var(--line); background:var(--bg-2);
   }
   .opcion:has(.selector:checked) + .panel { display:grid; }
@@ -176,19 +177,19 @@ const frentes = NAV_SERVICES.map((servicio) => {
   }
   .consulta-servicio:is(:hover,:focus-visible) { color:var(--ink); text-decoration-color:currentColor; }
   .provision :global(svg),.archivo :global(svg) { color:var(--red-text); }
-  .evidencia {
-    grid-area:evidencia; display:grid; justify-items:start;
-    padding:12px clamp(18px,2.3vw,36px) 2px;
-    border-top:1px solid var(--line); background:var(--bg);
-  }
   .referencia {
-    scroll-margin-top:12px; display:grid; grid-template-columns:19px minmax(0,1fr) 18px;
-    align-items:center; gap:10px; width:100%; min-width:0; min-height:44px;
+    grid-area:escena; display:block; min-width:0; align-self:start;
+    background:var(--bg); border-inline-start:1px solid var(--line);
+    scroll-margin-block-start:6rem;
   }
-  .referencia > :global(svg) { flex:none; color:var(--ink-2); }
-  .referencia small,.cliente { display:block; color:var(--ink-2); font-size:.875rem; line-height:1.4; }
-  .referencia strong { display:block; font-size:1.03rem; line-height:1.25; margin:3px 0; }
-  .archivo { color:var(--ink-2); font-size:.9rem; }
+  .referencia:focus-visible { outline:2px solid var(--ink); outline-offset:-2px; }
+  .ficha-obra { padding:16px clamp(16px,2vw,26px); }
+  .ficha-obra small,.cliente { display:block; color:var(--ink-2); font-size:.875rem; line-height:1.4; }
+  .ficha-obra small { font-variant-numeric:tabular-nums; }
+  .ficha-obra strong { display:block; font-size:clamp(1.1rem,1.45vw,1.4rem); line-height:1.2; margin:5px 0; text-wrap:pretty; }
+  .ver-obra { display:inline-flex; align-items:center; gap:8px; font-weight:600; margin-top:10px; }
+  .ver-obra :global(svg) { color:var(--red-text); }
+  .archivo { grid-area:archivo; color:var(--ink-2); font-size:.9375rem; margin:0 clamp(18px,2.3vw,36px) 8px; }
   @media(min-width:981px){.mesa{grid-template-rows:repeat(8,56px) minmax(0,1fr)}.panel{grid-row:1 / -1}}
   @media(max-width:980px) {
     .encabezado { flex-wrap:wrap; gap:4px 14px; margin-bottom:12px; }
@@ -204,7 +205,7 @@ const frentes = NAV_SERVICES.map((servicio) => {
     .alcance { padding:16px; gap:6px; }
     .alcance h3 { font-size:1.5rem; }
     .alcance p { font-size:1rem; }
-    .evidencia { padding-inline:16px; }
+    .archivo { margin-inline:16px; }
   }
   .prestaciones {
     grid-area:prestaciones; display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
@@ -215,23 +216,12 @@ const frentes = NAV_SERVICES.map((servicio) => {
   .prestaciones a:hover { text-decoration:underline;text-underline-offset:3px; }
   @media(max-width:980px) { .prestaciones { padding-inline:16px; } }
   .prestaciones :global(svg) { flex:none;color:var(--ink-2); }
-  .panel > :global(.service-scene) {
-    grid-area:escena; align-self:start; min-width:0; border-inline-start:1px solid var(--line);
-  }
-  .panel :global(.cctv-sequence) { grid-template-columns:1fr;gap:0; }
-  .panel :global(figcaption p), .panel :global(.sequence-caption .step-number) {display:none;}
-  .panel :global(figure > figcaption) {padding:12px 16px;}
-  .panel :global(figure > figcaption ol) {display:flex;flex-wrap:wrap;gap:4px 12px;list-style:none;padding:0;margin:0;}
-  .panel :global(figure > figcaption ol li) {display:block;padding:0;border:0;}
-  .panel :global(.sequence-caption .sequence-steps) { --step-rule:100% 1px; }
-  .panel :global(figure > figcaption .sequence-caption li) { padding:3px 4px; }
-  .panel :global(figure > figcaption strong) {font-size:.875rem;line-height:1.4;}
   @media(max-width:650px) {
     .panel {
       grid-template-columns:minmax(0,1fr); grid-template-rows:auto;
-      grid-template-areas:"alcance" "escena" "evidencia" "prestaciones";
+      grid-template-areas:"alcance" "escena" "prestaciones" "archivo";
     }
-    .panel > :global(.service-scene) { border-inline-start:0; }
+    .referencia { border-inline-start:0; border-block-start:1px solid var(--line); }
   }
   @media(max-width:560px) {
     .mesa { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -295,7 +285,7 @@ const frentes = NAV_SERVICES.map((servicio) => {
     }
   }
   @media(max-width:360px) {
-    .alcance,.evidencia,.prestaciones { padding-inline:12px; }
+    .alcance,.prestaciones { padding-inline:12px; }
     .alcance-acciones { column-gap:12px; }
   }
 </style>

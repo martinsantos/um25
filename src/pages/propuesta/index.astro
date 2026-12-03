@@ -2,6 +2,7 @@
 /* Portada pública: catálogo, explorador de servicios y proyectos documentados. */
 import '../../styles/proto-despiece.css';
 import SectoresInicio from '../../components/proto/SectoresInicio.astro';
+import { catalogResultsHref } from '../../components/proto/catalogFilters';
 import Head from '../../components/proto/Head.astro';
 import Top from '../../components/proto/Top.astro';
 import planta from '../../media/home/planta-1440.webp?url';
@@ -64,7 +65,7 @@ const anios = yearsOfExperience();
     <AperturaPortada cover={cover} obras={obrasPortada} obrasHref={principales.length ? "#casos" : "/antecedentes"} />
 
     {principales.length ? <ObrasPortada home obras={principales} jump={enlaceMasObras}
-      archiveJump={enlaceMasObras ? { label:'Ver todos los antecedentes', href:'/antecedentes' } : undefined} /> :
+      archiveJump={enlaceMasObras ? { label:'Ver todos los antecedentes', href:catalogResultsHref({ catalogo:'inicio-obras:casos' }) } : undefined} /> :
       <Casos casos={[]} stories={stories} candidates={stories} title="Obras de ULTIMA MILLA" max={3} portada />}
 
     <section class="sec" id="servicios" tabindex="-1" aria-labelledby="explorador-titulo">
@@ -75,7 +76,7 @@ const anios = yearsOfExperience();
     </section>
 
     {masObras.length > 0 && <ObrasPortada home obras={masObras} continuation title="Obras por disciplina"
-      jump={{label: `Ver los ${total} antecedentes`, href: '/antecedentes'}} />}
+      jump={{label: `Ver los ${total} antecedentes`, href: catalogResultsHref({ catalogo:'inicio-obras:mas-obras' })}} />}
 
     <ClientDirectory title="Para quién lo hicimos" clients={clientes} archiveLabel="Ver todos los antecedentes" />
 

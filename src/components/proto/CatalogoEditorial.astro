@@ -1,4 +1,5 @@
 ---
+import { detailPhotographs } from '../../data/photography';
 import { directoryCardId } from '../../data/navigation';
 import { sectorChoiceGroups } from '../../data/sectorDirectoryRows';
 import { catalogResultsHref, catalogState } from './catalogFilters';
@@ -46,7 +47,7 @@ const jumpLabel = english ? 'Jump to a service' : sector ? 'Ir a un sector' : 'I
 const directory = english
   ? { browse: 'Service pages', comparison: 'Compare services', heading: 'Service scope' }
   : sector
-    ? { browse: 'Fichas por sector', comparison: 'Explorar integraciones', heading: 'Integración por sector' }
+    ? { browse: 'Fichas por sector', comparison: 'Comparar por servicio', heading: 'Integración por sector' }
     : { browse: 'Fichas por servicio', comparison: 'Comparar servicios', heading: 'Servicios y prestaciones' };
 
 const icons: Record<string, typeof Network> = {
@@ -69,7 +70,7 @@ const icons: Record<string, typeof Network> = {
       {featuredDirectory && <button class="indice salto-fichas" type="button" hidden aria-controls="fichas" aria-expanded="false">
         {directoryTitle} <ChevronDown size={17} aria-hidden="true" />
       </button>}
-      <a class="indice" href="#catalogo">{directory.comparison} <ArrowDown size={17} aria-hidden="true" /></a>
+      <a class="indice" href={Astro.slots.has('comparador') ? '#comparar-sectores' : '#catalogo'}>{directory.comparison} <ArrowDown size={17} aria-hidden="true" /></a>
     </div>
     <nav id={featuredDirectory || Astro.slots.has('buscador') ? "fichas" : undefined} tabindex={featuredDirectory || Astro.slots.has('buscador') ? -1 : undefined} aria-label={directory.browse}>
       {choices.map(group => <>
@@ -95,6 +96,8 @@ const icons: Record<string, typeof Network> = {
 
 {feature && !featuredDirectory && <div class="obra-apertura"><ObraPrincipal obra={feature} moreWorks={hasWorks} /></div>}
 
+<slot name="comparador" />
+
 <section id="catalogo" class="comparacion" tabindex="-1" aria-labelledby="catalogo-titulo">
   <h2 id="catalogo-titulo">{directory.heading}<span class="dot">.</span></h2>
   <form class="salto-catalogo" data-catalog-jump-control hidden>
@@ -107,10 +110,11 @@ const icons: Record<string, typeof Network> = {
     <button type="submit" disabled>{english ? 'Go' : 'Ir'} <ArrowDown size={15} aria-hidden="true" /></button>
   </form>
   <ol role="list" class:list={["catalogo", { "catalogo--sectores": sector }]}>
-    {items.map(({ name, summary, count, photo, href, archiveHref, detailHref, detailLabel, reference, shortcuts }) => (
-      <li>
+    {items.map(({ name, summary, count, photo, href, archiveHref, detailHref, detailLabel, reference, shortcuts }) => {
+      const cover = detailPhotographs[href.split('/').at(-1)!]?.src ?? photo;
+      return <li>
         <a id={directoryCardId(href)} href={english ? href + '?via=catalogo-en' : href} hreflang={langOfDetails} class="catalogo-ficha" aria-label={english ? `${name} · Service details in Spanish` : name}>
-          <img src={photo} srcset={srcsetDe(photo)} sizes={sector ? "auto, (max-width:700px) 27vw, (max-width:960px) 45vw, 30vw" : "auto, (max-width:700px) 27vw, 14vw"}
+          <img src={cover} srcset={srcsetDe(cover)} sizes={sector ? "auto, (max-width:700px) 27vw, (max-width:960px) 45vw, 30vw" : "auto, (max-width:700px) 27vw, 14vw"}
             alt="" width="1672" height="941" loading="lazy" decoding="async" />
           <h3>{name}<ArrowUpRight size={17} aria-hidden="true" /></h3>
           <p class="resumen">{summary}</p>
@@ -143,8 +147,8 @@ const icons: Record<string, typeof Network> = {
             </a>
           )}
         </div>
-      </li>
-    ))}
+      </li>;
+    })}
   </ol>
 </section>
 <slot />

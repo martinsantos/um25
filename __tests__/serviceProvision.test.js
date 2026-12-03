@@ -3,6 +3,7 @@ import { getServiciosV4 } from '../src/lib/directus';
 import { getServicios } from '../src/lib/um26-directus';
 import { groupServiceProvision, serviceProvisionItems } from '../src/utils/serviceProvision';
 import { normalizeEmbeddedProductCatalog } from '../src/utils/directusProductCatalog';
+import { groupedProvisionParts } from '../src/data/propuesta/service-provision-visuals';
 import reviewed from '../src/data/propuesta/service-provision-copy.json';
 import { readFileSync } from 'node:fs';
 
@@ -40,6 +41,27 @@ describe('Service provision survives the redesigned service adapter', () => {
     const blocks = groupServiceProvision(serviceProvisionItems([edited, otherFiber], 101));
     expect(blocks.map(block => block.title)).toEqual([edited.titulo, otherFiber.titulo]);
     expect(blocks.flatMap(block => block.members).map(row => row.summary)).toContain(edited.servicio_asociado);
+  });
+
+  test('preserves both camera labels only when the video group includes both products', () => {
+    const group = groupServiceProvision(serviceProvisionItems(current, 102)).find(item => item.title === 'Videovigilancia IP');
+    const cameraLabel = members => groupedProvisionParts(members).find(part => part.key === 'camara')?.label;
+    expect(cameraLabel(group.members)).toBe('Cámaras IP y de exterior');
+    expect(cameraLabel(group.members.filter(member => member.title !== 'Cámaras de Exterior Alta Definición'))).toBe('Cámaras IP');
+    expect(cameraLabel(group.members.filter(member => member.title !== 'Videovigilancia IP Profesional'))).toBe('Cámaras exteriores');
+  });
+
+  test('uses the two equipment photos for the verified fiber group only', () => {
+    const groups = groupServiceProvision(serviceProvisionItems(current, 101));
+    const fiber = groups.find(group => group.title === 'Fibra óptica');
+    expect(groupedProvisionParts(fiber.members).map(part => part.photo)).toEqual(['odf', 'otdr']);
+    for (const member of fiber.members) {
+      expect(groupedProvisionParts([member]).some(part => part.photo)).toBe(false);
+    }
+    expect(groups.filter(group => group !== fiber).flatMap(group => groupedProvisionParts(group.members))
+      .some(part => ['odf', 'otdr'].includes(part.photo))).toBe(false);
+    const copper = groups.find(group => group.title === 'Cableado y certificación');
+    expect(groupedProvisionParts(copper.members).filter(part => part.photo).map(part => part.photo)).toEqual(['certificador-cobre']);
   });
 
   test('Redes keeps its provision details and links only while the source is verified', () => {

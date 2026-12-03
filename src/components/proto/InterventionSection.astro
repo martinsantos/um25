@@ -9,18 +9,20 @@ import "../../styles/functional-scene.css";
 import "../../styles/intervention-scene.css";
 interface Props {
   content: InterventionContent;
+  embedded?: boolean;
 }
-const { content } = Astro.props;
+const { content, embedded = false } = Astro.props;
+const Heading = embedded ? 'h3' : 'h2';
 const bars = [2, 1, 3, 1, 1, 2, 4, 1, 2, 1, 3, 2, 1, 4, 1, 2, 2, 1, 3, 1, 2, 1];
 ---
 
-<section class="sec" id="flujo" aria-labelledby="intervention-heading">
-  <div class="wrap">
+<section class={embedded ? "system-scene" : "sec"} id={embedded ? undefined : "flujo"} aria-label={embedded ? content.title : undefined} aria-labelledby={embedded ? undefined : "intervention-heading"}>
+  <div class={embedded ? undefined : "wrap"}>
     <header class="intervention-heading">
       <div>
-        <p>{content.kicker}</p><h2 id="intervention-heading">
+        <p>{content.kicker}</p><Heading id={embedded ? undefined : "intervention-heading"}>
           {content.title}
-        </h2>
+        </Heading>
       </div>
       <p>{content.description}</p>
     </header>

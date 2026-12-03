@@ -4,14 +4,17 @@ interface Props {
   label?: string;
   tone?: 'light' | 'dark';
   stacked?: boolean;
+  images?: Readonly<Record<string, string>>;
 }
-const { steps, label, tone = 'light', stacked = false } = Astro.props;
+const { steps, label, tone = 'light', stacked = false, images } = Astro.props;
 ---
 <div class:list={['sequence-caption', tone, { stacked }]}>
   <ol class="sequence-steps" aria-label={label} role="list">
     {steps.map(([title, description], index) => (
       <li data-functional-step={index}>
-        <span class="step-number" aria-hidden="true">{index + 1}</span>
+        {images?.[title]
+          ? <img class="step-photo" src={images[title]} alt="" width="64" height="64" loading="lazy" decoding="async" />
+          : <span class="step-number" aria-hidden="true">{index + 1}</span>}
         <div><strong>{title}</strong><p>{description}</p></div>
       </li>
     ))}
@@ -37,13 +40,16 @@ const { steps, label, tone = 'light', stacked = false } = Astro.props;
     --step-tint:#22272a;
   }
   .sequence-steps {
-    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0;
+    display:grid; grid-template-columns:repeat(var(--sequence-columns,3),minmax(0,1fr)); gap:0;
     padding:0; margin:0; list-style:none;
     color:var(--step-text);
   }
+  .sequence-steps:has(> li:nth-child(2):last-child) { --sequence-columns:2; }
+  .sequence-steps:has(> li:only-child) { --sequence-columns:1; }
   li { display:flex; align-items:flex-start; gap:10px; min-width:0; padding:clamp(12px,2vw,20px); }
   li + li { border-inline-start:1px solid var(--step-border); }
   .dark li { border-block:1px solid var(--step-border); }
+  .step-photo { width:clamp(48px,12cqi,68px); height:auto; flex:none; align-self:center; }
   .step-number {
     flex:none; display:grid; place-items:center;
     width:24px; height:24px; background:var(--step-number); color:#fff;

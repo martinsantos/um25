@@ -1,4 +1,6 @@
 ---
+import { ArrowDown } from 'lucide-astro';
+import { isServiceRadioExample, provisionDestination } from '../../../data/propuesta/workScenes';
 import { pageContactLink } from '../../../lib/caseJourney';
 import { serviceDetailReference, serviceWorkEnquiry } from '../../../components/proto/serviceReference';
 import '../../../styles/pilot-fichas.css';
@@ -67,9 +69,10 @@ const Provision = security ? SecurityProvision : ServiceProvision;
 const { stories } = await loadStories();
 const { own, casos, rankedCases, selectedCases } = serviceCaseCollection(stories, code);
 const heroReference = serviceDetailReference(stories, code);
+const radioProject = code === '103' ? own.find(isServiceRadioExample) : undefined;
 const archiveHref = `/antecedentes?service=${code}#obras-filtradas`;
 const archiveText = own.length > 0 ? `Ver los ${own.length} antecedentes` : 'Ver todos los antecedentes';
-const agregado = new Map(despieceAgregado(own, caseEquipmentFor).map((p) => [p.key, p]));
+const agregado = new Map((editorial ? [] : despieceAgregado(own, caseEquipmentFor, code)).map((p) => [p.key, p]));
 const kit = (KIT_DE_SERVICIO[code] || []).map(([key, label]) => ({ key, label, n: agregado.get(key)?.proyectos || 0, u: agregado.get(key)?.unidades || 0 }));
 const detailPhoto = detailPhotographs[code];
 const photo = detailPhoto?.src || SERVICE_PHOTO[code];
@@ -94,14 +97,13 @@ const { documentedCases, moreCases } = additionalCaseProjects(own, rankedCases, 
 const hasMoreCases = !security && (documentedCases.length > 0 || moreCases.length > 0);
 const additionalCaseQuery = '?' + new URLSearchParams({ desde: 'mas-proyectos', sistema: code });
 const lower = servicio.name.toLowerCase().replace(/\bit\b/g, 'IT');
-const bySector = serviceCasesBySector(own, rankedCases);
+const bySector = serviceCasesBySector(own, rankedCases, code);
 const clientes = clientsForStories(own);
 const anios = own.map((c) => c.year).filter(Boolean);
 const desde = anios.length ? Math.min(...anios) : 0;
 const cifras: [string, string, string?][] = own.length ? [[String(own.length), 'antecedentes registrados', archiveHref], [String(clientes.length), clientes.length === 1 ? 'cliente identificado' : 'clientes identificados', clientes.length ? '#clientes' : undefined], [String(bySector.length), bySector.length === 1 ? 'sector' : 'sectores', bySector.length ? '#obras-por-sector' : undefined], [String(desde), 'primer registro']] : [];
 const meta = Object.fromEntries(servicio.metadata.map((m) => [m.label, m.value]));
 const condiciones = ['Implementación', 'Garantía', 'Cobertura'].filter((k) => meta[k]).map((k) => `${k}: ${meta[k]}`).join('. ');
-const choices = serviceDecisionGuide[Number(code)] ?? [];
 const provision = serviceProvisionItems(servicio.products, Number(code)).map((item) => ({
   ...item,
   reference: item.referenceCaseId === undefined ? undefined : own.find((c) => c.id === item.referenceCaseId && c.documentedScope),
@@ -114,6 +116,16 @@ const sceneGroupByCode: Record<string, string> = {
 };
 const provisionGroups = groupServiceProvision(provision);
 const groups = security ? securityProvisionGroups(provision) : provisionGroups;
+const sceneGroup = provisionGroups.find(group => group.title === sceneGroupByCode[code])?.title;
+const choices = (serviceDecisionGuide[Number(code)] ?? []).map(choice => {
+  const id = 'scene' in choice ? technicalScene && !sceneGroup && choice.scene
+    : groups.some(group => group.title === choice.group) && provisionDestination(code, choice.group).id;
+  return { ...choice, href: id ? '#' + id : undefined };
+});
+const primaryContact = code === '105' ? { label: 'Consultar por soporte', href: '/contacto' }
+  : code === '104' ? { label: 'Consultar por un desarrollo', href: '/contacto' }
+  : { label: 'Pedir un relevamiento', href: '/contacto?intent=relevamiento' };
+
 const sectionLinks = [
   ...(softwareArchive.length ? [{ href: '#desarrollos', label: 'Desarrollos realizados' }] : []),
   { href: '#alcance', label: 'Qué cubre' },
@@ -131,7 +143,6 @@ const sectionLinks = [
   ...(hasMoreCases ? [{ href: '#mas-proyectos', label: 'Más proyectos' }] : []),
 ];
 Astro.locals.serviceWorkEnquiry = serviceWorkEnquiry(code, Astro.url.searchParams, stories, groups);
-const sceneGroup = provisionGroups.find(group => group.title === sceneGroupByCode[code])?.title;
 const showProjectArchive = own.length > 0 || isNetworks;
 const copy = serviceSingleDemoCopy[Number(code)]!;
 const pageSeo = serviceDetailSeo[code] ?? {
@@ -188,6 +199,7 @@ const cierre = cierrePorServicio[code];
   <head>
     <Head title={pageSeo.title} description={pageSeo.description} image={photo} precargar imageSizes={EDITORIAL_HERO_SIZES} />
     <style>
+      .enlace-wifi { text-decoration: underline; text-underline-offset: .15em; }
       .delivery-terms { margin-top:var(--s4); display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:var(--s3) var(--s4); }
       .cubre { position: relative; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s4) clamp(28px, 4vw, 72px); align-items: center; }
       .cubre--guia { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
@@ -196,10 +208,20 @@ const cierre = cierrePorServicio[code];
       .caps p { margin: 8px 0 0; color: var(--ink-2); font-size: 1rem; line-height: 1.6; }
       .technical-scope { margin-top: var(--s4); }
       .technical-scope summary { cursor: pointer; font-weight: 600; padding-block: 12px; }
-      .caps li { padding: 18px 0; border-bottom: 1px solid var(--line-2); font-size: 1.1rem; color: var(--ink); }
+      .caps li { position:relative; padding: 18px 0; border-bottom: 1px solid var(--line-2); font-size: 1.1rem; color: var(--ink); }
       .cubre.cubre--editorial { display: block; }
-      .cubre--editorial .caps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s4); }
-      .cubre--editorial .caps li { padding-block: 24px; }
+      .cubre--editorial .caps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s4); }
+      .choice-photo { display:block; width:100%; aspect-ratio:2.1; height:auto; object-fit:cover; margin-bottom:14px; }
+      [data-equipment-guide] .choice-photo { aspect-ratio:3/2; }
+      .caps h3:has(> svg) { display:flex; gap:12px; align-items:baseline; }
+      .caps h3 > :global(svg) { flex:none; align-self:center; color:var(--ink-2); }
+      .caps h3:has(> svg) a { flex:1; }
+      .caps h3 a { display:flex; align-items:baseline; justify-content:space-between; gap:12px; color:inherit; text-decoration:none; }
+      .caps h3 a::after { content:''; position:absolute; inset:0; }
+      .caps h3 a :global(svg) { flex:none; align-self:center; color:var(--red-text); }
+      .caps h3 a:is(:hover,:focus-visible) { text-decoration:underline; text-underline-offset:.18em; }
+      .caps h3 a:focus-visible { outline:0; }
+      .caps h3 a:focus-visible::after { outline:2px solid currentColor; outline-offset:2px; }
       .condiciones { margin-top: var(--s4); color: var(--ink-3); }
       @media (min-width: 901px) {
         :global(.service-editorial) h1.service-detail-title { font-size: clamp(2.5rem, 4vw, 3.5rem); }
@@ -207,9 +229,16 @@ const cierre = cierrePorServicio[code];
       }
       @media (max-width: 900px) {
         .cubre--editorial .caps { grid-template-columns: minmax(0, 1fr); }
+        .caps .illustrated { display:grid; grid-template-columns:clamp(88px,30%,175px) minmax(0,1fr); gap:4px 14px; align-content:center; }
+        .illustrated .choice-photo { grid-row:span 2; aspect-ratio:1.25; margin:0; align-self:center; }
+        .illustrated .choice-photo--link { aspect-ratio:2; object-fit:contain; }
+        .illustrated h3 { align-self:end; }
+        .illustrated p { margin:0; line-height:1.45; }
         .cubre { grid-template-columns: minmax(0, 1fr); gap: var(--s4); align-items: start; }
         .caps li { font-size: 1rem; padding: 10px 0; }
       }
+      .radio-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 24px; padding-top:var(--s3); }
+      .radio-actions a { display:inline-flex; align-items:center; min-height:44px; max-width:100%; }
       .software-obras { padding-block: 22px 36px; }
       .software-obras__head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 24px; margin-bottom:20px; }
       .software-obras h2 { font-size:clamp(1.65rem,3.1vw,3rem);margin:0;letter-spacing:-.04em; }
@@ -233,13 +262,13 @@ const cierre = cierrePorServicio[code];
       </a>}
       <h1 class:list={['service-detail-title', { 'redes-titulo': isNetworks }]} style={code === '103' ? 'font-size:clamp(2rem,3.6vw,3.5rem)' : undefined}>{servicio.name}<span class="dot">.</span></h1>
       {code === '104' ? <p class="tag">Portales, trámites e integraciones.</p> :
-        <p>{isNetworks ? 'Instalamos cableado estructurado, fibra óptica, redes LAN/WAN y Wi-Fi corporativo desde Mendoza. Medimos los enlaces y documentamos la instalación.' : pageSeo.description}</p>}
+        <p>{isNetworks ? <>Instalamos cableado estructurado, fibra óptica, redes LAN/WAN y <a href="/servicios?equipo=Wi-Fi" class="enlace-wifi">Wi-Fi corporativo</a> desde Mendoza. Medimos los enlaces y documentamos la instalación.</> : pageSeo.description}</p>}
       {openingWork && <ReferenciaFicha actionLabel="Ver obra" reference={openingWork} />}
       {code === '104' && !openingWork && <p>{copy.paragraph}</p>}
       <div class="editorial-actions">
         <a class="btn" data-contact-follow id="consulta-principal"
-          href={pageContactLink(Astro, code === '104' ? '/contacto' : '/contacto?intent=relevamiento')}>
-          {code === '104' ? 'Consultar por un desarrollo' : 'Pedir un relevamiento'}
+          href={pageContactLink(Astro, primaryContact.href)}>
+          {primaryContact.label}
         </a>
         {provision.length > 0 && <a class="u" href="#provision">Ver qué proveemos</a>}
         {!showProjectArchive && <a class="u" href={archiveHref}>{archiveText}</a>}
@@ -256,8 +285,12 @@ const cierre = cierrePorServicio[code];
     <section class="sec" id="alcance" tabindex="-1">
       <div class="wrap">
         <div class="sec__head"><h2>Qué cubre<span class="dot">.</span></h2></div>
-        <div class:list={['cubre', editorial ? 'cubre--editorial' : 'cubre--guia']} data-cubre>
-          <ul class="caps" data-caps>{choices.map((choice) => <li><h3>{choice.title}</h3><p>{choice.description}</p></li>)}</ul>
+        <div class:list={['cubre', editorial ? 'cubre--editorial' : 'cubre--guia']} data-cubre data-equipment-guide={choices.some(choice => choice.photo) && code !== '105' || undefined}>
+          <ul class="caps" data-caps>{choices.map((choice) => <li class:list={{ illustrated: choice.photo }}>
+            {choice.photo && <img class:list={["choice-photo", { "choice-photo--link": "scene" in choice }]} src={choice.photo} alt="" width="810" height="540" loading="lazy" decoding="async" />}
+            <h3>{choice.icon && <choice.icon size={23} stroke-width={1.6} aria-hidden="true" />}{choice.href ? <a href={choice.href} data-system-choice>{choice.title}<ArrowDown size={18} aria-hidden="true" /></a> : choice.title}</h3>
+            <p>{choice.description}</p>
+          </li>)}</ul>
           {!editorial && <DeviceExploded code={code} />}
         </div>
         {!provision.length && servicio.capabilities.length > 0 && <details class="technical-scope"><summary>Especificaciones adicionales</summary><ul class="lista">{servicio.capabilities.map((c) => <li>{c}</li>)}</ul></details>}
@@ -274,7 +307,12 @@ const cierre = cierrePorServicio[code];
         {servicio.capabilities.length > 0 && <details class="technical-scope"><summary>Especificaciones adicionales</summary><ul class="lista">{servicio.capabilities.map((c) => <li>{c}</li>)}</ul></details>}
       </Provision>
     )}
-    {!sceneGroup && (operationsScene ? <OperationsSection content={operationsScene} demo={operationsDemo} /> : technicalScene ? <TechnicalSection content={technicalScene} /> : functionalPilot ? <FunctionalSection code={code} /> : <FlowSection flow={flowForService(code)} />)}
+    {!sceneGroup && (operationsScene ? <OperationsSection content={operationsScene} demo={operationsDemo} /> : technicalScene ? <TechnicalSection content={technicalScene}>
+      {code === '103' && <div class="radio-actions">
+        {radioProject && <a class="u" href={radioProject.href + '?desde=radioenlace&sistema=103#flujo'}>Ver el radioenlace de Nucete</a>}
+        <a class="btn" data-scene-enquiry href={pageContactLink(Astro, '/contacto?desde=radioenlace')}>Consultar por un enlace entre sedes</a>
+      </div>}
+    </TechnicalSection> : functionalPilot ? <FunctionalSection code={code} /> : <FlowSection flow={flowForService(code)} />)}
     {code === '104' && <div id="demo-software" tabindex="-1"><SoftwareExperience /></div>}
 
     <Casos casos={otherCases} stories={stories} title={`Lo que hicimos en ${lower}`} selection={selectedCases}

@@ -1,42 +1,34 @@
 ---
 import CatalogResultsReturn from '../proto/CatalogResultsReturn.astro';
 import WorkContextActions from '../proto/WorkContextActions.astro';
+import { catalogResultsHref } from '../proto/catalogFilters';
 import { directoryReturnHref } from "../../data/navigation";
 import { pageContactLink } from "../../lib/caseJourney";
-import { isShowcaseProject, pageCaseCandidates, sectorReference } from '../proto/caseSelection';
-import { publicCaseTitle } from '../proto/casePresentation';
-import CctvSequence from '../proto/CctvSequence.astro';
-import JourneyAction from '../proto/JourneyAction.astro';
+import { hasReferenceThumbnail, isShowcaseProject, pageCaseCandidates, sectorReference } from '../proto/caseSelection';
+import { publicCaseFor, publicCaseTitle } from '../proto/casePresentation';
+import SpecialtyProvision from '../proto/SpecialtyProvision.astro';
+import traceHistory from '../../assets/software-demos/environmental-trace-traza.webp?url';
+import { catalogPresentationFor } from '../../data/catalogCasePresentation';
 import DeliveryDocuments from '../proto/DeliveryDocuments.astro';
 import IndiceFicha from '../proto/IndiceFicha.astro';
 import { SERVICE_SPECS } from '../../data/serviceSpecs';
 import SoftwareExperience from '../proto/SoftwareExperience.astro';
-import { loadStories, SECTOR_PHOTO, srcsetDe } from '../proto/isoData';
-import { truncateEditorialText } from '../../utils/editorialContent';
+import { loadStories, SECTOR_PHOTO, srcsetDe, thumbOf } from '../proto/isoData';
 import SiteDespiece from '../cine/SiteDespiece.astro';
 import CineBanner from '../cine/CineBanner.astro';
 import SnapRail from '../cine/SnapRail.astro';
 import { sectorBySlug, V4_CUTS, SOFTWARE_FILM } from '../../data/cine/scenes';
-import { getAntecedentesCountShort, getAntecedentesCatalogCount } from '../../utils/verifiedProof';
-import { buildSectorStrategicLinkGroups } from '../../data/strategicLinkGraph';
 
 interface Props {
   sector?: any;
   antecedentes?: any[];
-  valueProps?: any[];
-  serviciosRelacionados?: any[];
 }
 
 const {
   sector = {},
   antecedentes = [],
-  valueProps = [],
-  serviciosRelacionados = [],
 } = Astro.props;
 
-const truncate = (value: unknown, length = 150) => truncateEditorialText(value, length);
-const serviceExcerpt = (value: unknown, length = 150) => truncate(value, length)
-  .replace(/soluciones integrales/gi, 'arquitectura técnica integrada');
 const sectorSlug = sector.slug || '';
 const sectorDataSlug = sectorSlug === 'gobierno' ? 'gobiernosectorpublico' : sectorSlug;
 const isSoftware = sectorDataSlug === 'software';
@@ -48,14 +40,16 @@ const sectorSummary = sector.pageSummary || sector.summary || sector.descripcion
 const sectorImage = SECTOR_PHOTO[sectorDataSlug] || sector.heroImage || sector.image;
 const { stories } = await loadStories();
 const storyById = new Map(stories.map((story) => [story.id, story]));
-const sectorServices = Array.isArray(sector.services) ? sector.services : [];
-const proofLabel = getAntecedentesCountShort();
 const sectorAntecedentesHref = sectorSlug
-  ? `/antecedentes?sector=${encodeURIComponent(sectorSlug)}#obras-filtradas`
+  ? catalogResultsHref({ sector: sectorSlug, catalogo: serviceCode ? 'obras-especialidad:' + sectorSlug : undefined })
   : '/antecedentes';
-const reference = serviceCode
-  ? sectorReference(sectorDataSlug, pageCaseCandidates(stories.filter(story => story.serviceCodes.includes(serviceCode)), sectorDataSlug, serviceCode))
-  : undefined;
+const eligible = serviceCode ? pageCaseCandidates(stories.filter(story => story.serviceCodes.includes(serviceCode)), sectorDataSlug, serviceCode) : [];
+const reference = sectorReference(sectorDataSlug, eligible);
+const selectedIds = isSoftware ? [3064, 3457, 3451, 3496, 3083] : isSecurity ? [3588, 3140, 3640, 3078, 3088] : [];
+const reviewed = selectedIds.flatMap(id => {
+  const work = eligible.find(story => story.id === id);
+  return work && (catalogPresentationFor(work) || publicCaseFor(work)) ? [work] : [];
+});
 const candidates = antecedentes.flatMap(item => {
   const story = storyById.get(Number(item.id));
   return story ? [story] : [];
@@ -64,74 +58,34 @@ const evidencePool = serviceCode
   ? pageCaseCandidates(candidates.filter(story => story.serviceCodes.includes(serviceCode)), sectorDataSlug, serviceCode)
   : candidates.filter(isShowcaseProject);
 const seenCases = new Set<string>();
-const evidenceCases = (reference ? [reference, ...evidencePool] : evidencePool).filter(story => {
-  const key = story.client.toLowerCase() + '|' + publicCaseTitle(story).toLowerCase();
+const evidenceCases = [...reviewed, ...(reference ? [reference] : []), ...evidencePool].filter(story => {
+  const series = isSoftware && /alojamiento y mantenimiento.*(?:municipal|municipio)/i.test(publicCaseTitle(story));
+  const key = story.client.toLowerCase() + '|' + (series ? 'mantenimiento web municipal' : publicCaseTitle(story).toLowerCase());
   if (seenCases.has(key)) return false;
   seenCases.add(key);
   return true;
 }).slice(0, 6);
 const evidenceQuery = serviceCode ? '?' + new URLSearchParams({ desde: 'sector', sector: sectorDataSlug, sistema: serviceCode, via: 'obras' }) : '';
-const serviceItems = (serviciosRelacionados || []).slice(0, 8);
-const criteriaItems = (valueProps || []).slice(0, 6);
-const heroStats = [
-  { label: 'Archivo', value: proofLabel },
-  { label: 'Operación', value: '24/7' },
-  { label: 'Antecedentes', value: `${antecedentes.length}+` },
-];
-const sectorOrder = [
-  'aeropuertos',
-  'bodegas',
-  'gobiernosectorpublico',
-  'salud',
-  'constructoras',
-  'industria',
-  'mineria',
-  'seguridad-electronica',
-  'software',
-];
-const sectorNumber = String(Math.max(1, sectorOrder.indexOf(sectorDataSlug) + 1)).padStart(2, '0');
-const sectorAccent = sectorDataSlug === 'bodegas'
-  ? '#2d8a2d'
-  : sectorDataSlug === 'mineria'
-    ? '#71717a'
-    : sectorDataSlug === 'seguridad-electronica' || sectorDataSlug === 'salud' || sectorDataSlug === 'industria'
-      ? '#dc2626'
-      : '#1a56c0';
-const strategicLinkGroups = buildSectorStrategicLinkGroups({
-  currentPath: sectorSlug ? `/${sectorSlug}` : '/sectores',
-  sectorSlug: sectorDataSlug,
-  sectorName,
-  title: sectorTitle,
-  summary: sectorSummary,
-  text: [
-    sector.operatingNeed,
-    sector.proof,
-    sectorServices.join(' '),
-  ].filter(Boolean).join(' '),
-  relatedServices: serviceItems,
-  relatedCases: antecedentes.slice(0, 4),
-});
 const cineSector = sectorBySlug(sectorDataSlug);
 const cineScene = cineSector?.scene || 'fachada';
 // /software: el banner es la película propia de pantallas con transparencias, sin cortes por servicio.
 const sectorDirectoryHref = directoryReturnHref('/sectores', Astro.url.pathname);
 const deliverySpec = serviceCode ? SERVICE_SPECS[serviceCode] : undefined;
 const sectionLinks = [
-  ...(isSoftware ? [{ href: '#demostracion-sector', label: 'Cómo funciona' }] : []),
   { href: '#provision', label: 'Qué proveemos' },
   ...(evidenceCases.length ? [{ href: '#casos-sector', label: 'Obras realizadas' }] : []),
+  ...(isSoftware ? [{ href: '#demostracion-sector', label: 'Demo de comunidades' }] : []),
   ...(deliverySpec ? [{ href: '#entregables', label: 'Qué entregamos' }] : []),
 ];
-const assessmentHref = '/contacto?intent=relevamiento';
-const contactHref = pageContactLink(Astro, assessmentHref + (serviceCode ? '&sistema=' + serviceCode : ''));
-const cineStats = [
-  cineSector?.count
-    ? { label: 'Casos en el sector', value: cineSector.count }
-    : { label: 'Proyectos documentados', value: String(getAntecedentesCatalogCount()) },
-  { label: 'Soporte', value: '24/7' },
-  { label: 'Trayectoria', value: '24+ años' },
-];
-const nextLinks = strategicLinkGroups.flatMap((group: any) => group.links || []).slice(0, 4);
+const contactParams = new URLSearchParams();
+if (!isSoftware) contactParams.set('intent', 'relevamiento');
+if (serviceCode) {
+  contactParams.set('sistema', serviceCode);
+  contactParams.set('sector', sectorDataSlug);
+  contactParams.set('desde', 'sistema');
+}
+const contactHref = pageContactLink(Astro, '/contacto?' + contactParams);
+const contactLabel = isSoftware ? 'Consultar por un desarrollo' : 'Pedir un relevamiento';
 
 ---
 
@@ -154,25 +108,19 @@ const nextLinks = strategicLinkGroups.flatMap((group: any) => group.links || [])
     scenes={[isSoftware ? SOFTWARE_FILM : cineScene]}
     variants={isSoftware ? {} : { [cineScene]: Object.keys(V4_CUTS).filter((k) => k.startsWith(`${cineScene}-`)) }}
     titleId="sector26-title"
-    kicker={cineSector?.text || `Sector ${sectorNumber}`}
     title={sectorTitle}
     lead={sectorSummary}
-    primary={{ href: contactHref, label: 'Pedir un relevamiento' }}
+    primary={{ href: contactHref, label: contactLabel }}
     secondary={serviceCode ? { href: '#provision', label: 'Ver qué proveemos' } : undefined}
-    stats={cineStats}
     back={{ href: sectorDirectoryHref, label: '← Todos los sectores' }}
   />}
 
   {serviceCode && <IndiceFicha class="sector26-shell" links={sectionLinks} />}
-  {isSoftware && <div id="demostracion-sector" tabindex="-1"><SoftwareExperience /></div>}
 
-  {serviceCode && <section id="provision" tabindex="-1" class="sector26-provision sector26-shell" aria-labelledby="sector26-provision-title">
-    <div><CatalogResultsReturn />
-      {Astro.locals.sectorWorkEnquiry && <WorkContextActions work={Astro.locals.sectorWorkEnquiry.story} />}
-      <h2 id="sector26-provision-title">Qué proveemos<span>.</span></h2><p>Conocé los productos, prestaciones y componentes de {isSoftware ? 'Software a medida' : 'Seguridad electrónica'}, con el detalle de instalación, integración y soporte según el proyecto.</p></div>
-    <div class="sector26-journey"><a href={`/servicios/${isSoftware ? '104' : '102'}#provision`}>Ver el desglose del servicio <span aria-hidden="true">→</span></a>
-      <JourneyAction code={serviceCode} sector={sectorDataSlug} story={evidenceCases[0]} /></div>
-    {isSecurity && <div class="sector26-camera"><CctvSequence /></div>}
+  {serviceCode && <section id="provision" tabindex="-1" class="sector26-shell specialty-provision" aria-labelledby="sector26-provision-title">
+    <CatalogResultsReturn />
+    {Astro.locals.sectorWorkEnquiry && <WorkContextActions work={Astro.locals.sectorWorkEnquiry.story} />}
+    <SpecialtyProvision code={serviceCode} sector={sectorDataSlug} story={reference} />
   </section>}
 
   {!isSoftware && !isSecurity && <SiteDespiece scene={cineScene} sectorSlug={sectorDataSlug} sectorName={sectorName} linkBanner />}
@@ -183,11 +131,13 @@ const nextLinks = strategicLinkGroups.flatMap((group: any) => group.links || [])
         <h2>Lo que hicimos en {sectorName.toLowerCase()}.</h2>
         <a href={sectorAntecedentesHref}>Ver todos los proyectos</a>
       </div>
-      <ol class:list={["sector26-evidence-grid", { "sector26-evidence-grid--software": isSoftware }]}>
-        {evidenceCases.map(story => (
+      <ol class:list={["sector26-evidence-grid", { "sector26-evidence-grid--software": isSoftware, "specialty-works": serviceCode }]} style={'--related-rows:' + Math.max(1, evidenceCases.length - 1)}>
+        {evidenceCases.map((story, index) => (
           <li>
             <a href={story.href + evidenceQuery} class="sector26-evidence-card">
-              {!isSoftware && <img src={story.image || sectorImage} srcset={srcsetDe(story.image || sectorImage)} sizes="(max-width: 900px) 100vw, 50vw" alt="" width="1200" height="750" loading="lazy" decoding="async" />}
+              {isSoftware ? index === 0 && story.id === 3064 && catalogPresentationFor(story) && <img src={traceHistory} alt="Ejemplo del historial de un registro ambiental." width="810" height="540" loading="lazy" decoding="async" />
+                : isSecurity ? hasReferenceThumbnail(story) && <img src={index === 0 ? story.image : thumbOf(story.image)} srcset={srcsetDe(story.image)} sizes={index === 0 ? '(max-width:800px) 92vw, 46vw' : '84px'} alt="" width="960" height="600" loading="lazy" decoding="async" />
+                : <img src={story.image || sectorImage} srcset={srcsetDe(story.image || sectorImage)} sizes="(max-width: 900px) 100vw, 50vw" alt="" width="1200" height="750" loading="lazy" decoding="async" />}
               <h3>{publicCaseTitle(story)}</h3>
               <span>{story.client}{story.year > 0 && ` · ${story.year}`}</span>
             </a>
@@ -197,6 +147,8 @@ const nextLinks = strategicLinkGroups.flatMap((group: any) => group.links || [])
     </div>
   </section>
 
+  {isSoftware && <div id="demostracion-sector" tabindex="-1"><SoftwareExperience /></div>}
+
   {deliverySpec && <section id="entregables" class="sector26-shell sector26-documentos" tabindex="-1">
     <DeliveryDocuments spec={deliverySpec} sector={sectorDataSlug} />
   </section>}
@@ -204,11 +156,11 @@ const nextLinks = strategicLinkGroups.flatMap((group: any) => group.links || [])
   <section class="sector26-closing">
     <div class="sector26-shell sector26-closing__panel">
       <div>
-        <h2>Contanos qué tiene que seguir funcionando.</h2>
-        <p>Relevamos en el lugar y te decimos qué hace falta.</p>
+        <h2>{isSoftware ? '¿Qué proceso necesitás resolver?' : 'Contanos qué tiene que seguir funcionando.'}</h2>
+        <p>{isSoftware ? 'Contanos quién hace hoy esa tarea y qué sistemas intervienen.' : 'Relevamos en el lugar y te decimos qué hace falta.'}</p>
       </div>
       <div class="sector26-closing__links">
-        <a class="sector26-closing__cta" href={contactHref}>Pedir un relevamiento</a>
+        <a class="sector26-closing__cta" href={contactHref}>{contactLabel}</a>
       </div>
     </div>
   </section>
@@ -220,14 +172,7 @@ const nextLinks = strategicLinkGroups.flatMap((group: any) => group.links || [])
   :is(#provision,#demostracion-sector,#casos-sector,#entregables) { scroll-margin-top: calc(var(--top-h, 66px) + 12px); }
   :global(html[data-ficha-index]) :is(#provision,#demostracion-sector,#casos-sector,#entregables) { scroll-margin-top: 0; }
   .sector26-documentos { padding-block:clamp(20px,3vw,40px); }
-  .sector26-camera { grid-column:1/-1;min-width:0; }
-  .sector26-journey { min-width:0;max-width:44rem; }
-  .sector26-provision { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 48px; align-items: center; padding-block: 48px; border-block: 1px solid #50545b; }
-  .sector26-provision h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); }
-  .sector26-provision h2 span { color: #dc2626; }
-  .sector26-provision p { max-width: 70ch; margin-top: 16px; color: #c4c7cc; font-size: 1.125rem; line-height: 1.6; }
-  .sector26-provision a { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-size: 1rem; text-decoration: underline; text-underline-offset: 4px; }
-  @media (max-width: 900px) { .sector26-provision { grid-template-columns: 1fr; } }
+  .specialty-provision { padding-block:clamp(28px,4vw,58px); border-block:1px solid #41474a; }
   .sector26-context { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; gap: clamp(28px, 4vw, 64px); padding-block: clamp(48px, 7vw, 100px); }
   .sector26-context h1 { font-size: clamp(2.6rem, 5vw, 4.8rem); line-height: 1.05; margin-block: 24px; }
   .sector26-context h1 span { color: #dc2626; }
@@ -248,6 +193,23 @@ const nextLinks = strategicLinkGroups.flatMap((group: any) => group.links || [])
   @media (hover: hover) { .sector26-evidence-card:hover h3 { text-decoration: underline; text-decoration-color: #dc2626; } }
   @media (max-width: 900px) { .sector26-context, .sector26-evidence-grid { grid-template-columns: minmax(0, 1fr); } }
 
+  .specialty-works { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; gap:0 clamp(24px,4vw,64px); }
+  .specialty-works li { min-width:0; }
+  .specialty-works li:first-child { grid-column:1; grid-row:1 / span var(--related-rows); padding-top:0; border:0; }
+  .specialty-works li:first-child img { aspect-ratio:3/2; max-height:28rem; object-fit:cover; }
+  .specialty-works li:first-child h3 { font-size:clamp(1.45rem,2.3vw,2rem); line-height:1.15; }
+  .specialty-works li:not(:first-child) { grid-column:2; border-top:1px solid #41474a; padding:0; }
+  .specialty-works li:not(:first-child) a { align-items:center; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; padding:14px 0; }
+  .specialty-works li:not(:first-child) img { grid-column:2; grid-row:1 / span 2; width:78px; height:60px; }
+  .specialty-works li:not(:first-child) :is(h3,span) { grid-column:1; }
+  .specialty-works li:not(:first-child) h3 { font-size:1.0625rem; line-height:1.3; }
+  .specialty-works li:not(:first-child) span { font-size:.9375rem; line-height:1.4; }
+  @media(max-width:800px) {
+    .specialty-works { grid-template-columns:minmax(0,1fr); }
+    .specialty-works li:first-child { grid-row:auto; padding-bottom:20px; }
+    .specialty-works li:not(:first-child) { grid-column:1; }
+  }
+
   :global(body[data-skin]) main {
     background: #0a0a0b;
   }
@@ -262,337 +224,12 @@ const nextLinks = strategicLinkGroups.flatMap((group: any) => group.links || [])
     margin-inline: auto;
   }
 
-  .sector26-hero-card {
-    position: relative;
-    padding: clamp(66px, 8vw, 104px) 0 52px;
-    overflow: hidden;
-    isolation: isolate;
-    background: #0a0a0b;
-  }
-
-  .sector26-back {
-    display: inline-flex;
-    margin-bottom: 32px;
-    color: rgba(255,255,255,0.78);
-    font-family: var(--um-font-mono);
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    text-decoration: none;
-  }
-
-  .sector26-back:hover {
-    color: #fff;
-  }
-
-  .sector26-hero-frame {
-    position: relative;
-    min-height: min(62vh, 610px);
-    overflow: hidden;
-    isolation: isolate;
-    background: #0f0f11;
-    border: 1px solid rgba(255,255,255,0.1);
-    border-top: 3px solid var(--sector-accent, #1a56c0);
-  }
-
-  .sector26-hero-frame > img,
-  .sector26-hero-frame__veil {
-    position: absolute;
-    inset: 0;
-  }
-
-  .sector26-hero-frame > img {
-    z-index: -3;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    filter: contrast(1.1) saturate(0.9) brightness(0.54);
-  }
-
-  .sector26-hero-frame__veil {
-    z-index: -2;
-    background:
-      linear-gradient(to top, rgba(10,10,11,0.99), rgba(10,10,11,0.72) 58%, rgba(10,10,11,0.42)),
-      linear-gradient(100deg, rgba(10,10,11,0.94), rgba(10,10,11,0.64) 58%, rgba(10,10,11,0.86));
-  }
-
-  .sector26-hero-frame__body {
-    position: absolute;
-    z-index: 2;
-    left: clamp(28px, 4vw, 56px);
-    right: clamp(28px, 4vw, 56px);
-    bottom: clamp(32px, 5vw, 64px);
-  }
-
-  .sector26-hero-frame h1 {
-    max-width: 870px;
-    margin: 0;
-    color: #fff;
-    font-family: var(--um-font-display);
-    font-size: clamp(2.5rem, 4vw, 3.5rem);
-    font-weight: 600;
-    letter-spacing: 0;
-    line-height: 1.08;
-    text-wrap: balance;
-  }
-
-  .sector26-hero-frame__body > p:not(.sector26-kicker) {
-    max-width: 740px;
-    margin: 18px 0 0;
-    color: rgba(255,255,255,0.88);
-    font-size: clamp(1rem, 1.25vw, 1.18rem);
-    line-height: 1.7;
-    text-shadow: 0 2px 18px rgba(0,0,0,0.82);
-  }
-
-  .sector26-hero-frame__stats {
-    position: absolute;
-    top: 28px;
-    right: 30px;
-    z-index: 2;
-    display: flex;
-    gap: 1px;
-    margin: 0;
-    background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(255,255,255,0.08);
-  }
-
-  .sector26-hero-frame__stats div {
-    min-width: 118px;
-    padding: 12px 14px;
-    background: rgba(10,10,11,0.72);
-  }
-
-  .sector26-hero-frame__stats dt {
-    color: rgba(255,255,255,0.74);
-    font-family: var(--um-font-mono);
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-  }
-
-  .sector26-hero-frame__stats dd {
-    margin: 5px 0 0;
-    color: #fff;
-    font-family: var(--um-font-display);
-    font-size: 1.2rem;
-    font-weight: 700;
-    line-height: 1;
-  }
-
-  .sector26-hero {
-    position: relative;
-    min-height: 78vh;
-    overflow: hidden;
-    isolation: isolate;
-    background: #0a0a0b;
-    border-bottom: 1px solid rgba(255,255,255,0.08);
-  }
-
-  .sector26-hero > img,
-  .sector26-hero__veil {
-    position: absolute;
-    inset: 0;
-  }
-
-  .sector26-hero > img {
-    z-index: -3;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    filter: grayscale(0.08) contrast(1.08) saturate(0.9);
-  }
-
-  .sector26-hero__veil {
-    z-index: -2;
-    background:
-      linear-gradient(100deg, rgba(10,10,11,0.96), rgba(10,10,11,0.72) 48%, rgba(10,10,11,0.26)),
-      linear-gradient(to top, #0a0a0b, rgba(10,10,11,0.4), transparent);
-  }
-
-  .sector26-hero__grid {
-    position: relative;
-    z-index: 1;
-    min-height: 78vh;
-    display: grid;
-    grid-template-columns: minmax(0, 0.62fr) minmax(330px, 0.38fr);
-    gap: clamp(28px, 5vw, 72px);
-    align-items: end;
-    padding: clamp(64px, 8vw, 112px) 0 72px;
-  }
-
-  .sector26-crumb {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 9px;
-    margin-bottom: 28px;
-    color: rgba(255,255,255,0.78);
-    font-size: 1rem;
-    font-weight: 700;
-  }
-
-  .sector26-crumb a {
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .sector26-crumb a:hover {
-    color: #fff;
-  }
-
-  .sector26-kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    color: rgba(255,255,255,0.78);
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    line-height: 1.2;
-    text-transform: uppercase;
-  }
-
-  .sector26-kicker span {
-    width: 34px;
-    height: 2px;
-    background: #DC2626;
-  }
-
-  .sector26-hero h1 {
-    max-width: 850px;
-    margin-top: 16px;
-    color: #fff;
-    font-size: clamp(2.75rem, 4.5vw, 3.5rem);
-    line-height: 1.06;
-    font-weight: 600;
-    letter-spacing: 0;
-    text-wrap: balance;
-  }
-
-  .sector26-hero__copy > p:not(.sector26-kicker) {
-    max-width: 760px;
-    margin-top: 22px;
-    color: rgba(255,255,255,0.86);
-    font-size: clamp(1rem, 1.25vw, 1.18rem);
-    line-height: 1.7;
-  }
-
-  .sector26-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 26px;
-  }
-
-  .sector26-btn {
-    min-height: 46px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 18px;
-    color: #fff;
-    font-size: 1rem;
-    font-weight: 700;
-    text-decoration: none;
-  }
-
-  .sector26-btn--red {
-    background: #DC2626;
-  }
-
-  .sector26-btn--ghost {
-    background: rgba(255,255,255,0.08);
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.18);
-  }
-
-  .sector26-proofline {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-    margin: 30px 0 0;
-  }
-
-  .sector26-proofline dt,
-  .sector26-hero__panel dt {
-    color: rgba(255,255,255,0.74);
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    line-height: 1.2;
-    text-transform: uppercase;
-  }
-
-  .sector26-proofline dd {
-    margin: 6px 0 0;
-    color: #fff;
-    font-size: 1rem;
-    font-weight: 700;
-  }
-
-  .sector26-hero__panel {
-    align-self: center;
-    padding: clamp(24px, 3vw, 34px);
-    background: rgba(5,5,5,0.72);
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12);
-    backdrop-filter: blur(6px);
-  }
-
-  .sector26-hero__panel strong {
-    display: block;
-    color: #fff;
-    font-size: clamp(1.45rem, 2.3vw, 2rem);
-    line-height: 1.05;
-    font-weight: 600;
-  }
-
-  .sector26-hero__panel > p {
-    margin-top: 12px;
-    color: rgba(255,255,255,0.84);
-    font-size: 1rem;
-    line-height: 1.55;
-  }
-
-  .sector26-hero__panel dl {
-    display: grid;
-    margin-top: 22px;
-  }
-
-  .sector26-hero__panel dl div {
-    padding: 17px 0;
-    border-top: 1px solid rgba(255,255,255,0.14);
-  }
-
-  .sector26-hero__panel dd {
-    margin: 7px 0 0;
-    color: #fff;
-    font-size: 1rem;
-    font-weight: 700;
-    line-height: 1.42;
-  }
-
-  .sector26-intro,
-  .sector26-services,
-  .sector26-criteria,
   .sector26-evidence,
   .sector26-closing {
     background: #0a0a0b;
     border-top: 1px solid rgba(255,255,255,0.08);
   }
 
-  .sector26-intro {
-    padding: clamp(58px, 8vw, 108px) 0;
-  }
-
-  .sector26-intro__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr);
-    gap: clamp(28px, 6vw, 92px);
-    align-items: start;
-  }
-
-  .sector26-intro h2,
   .sector26-section-head h2,
   .sector26-closing h2 {
     margin-top: 14px;
@@ -606,15 +243,12 @@ const nextLinks = strategicLinkGroups.flatMap((group: any) => group.links || [])
     hyphens: none;
   }
 
-  .sector26-intro__grid > p,
   .sector26-closing p {
     color: rgba(255,255,255,0.78);
     font-size: clamp(1rem, 1.3vw, 1.18rem);
     line-height: 1.78;
   }
 
-  .sector26-services,
-  .sector26-criteria,
   .sector26-evidence,
   .sector26-closing {
     padding: clamp(60px, 8vw, 112px) 0;
@@ -650,374 +284,6 @@ const nextLinks = strategicLinkGroups.flatMap((group: any) => group.links || [])
   .sector26-section-head--split a::after {
     content: " →";
     color: #DC2626;
-  }
-
-  .sector26-service-grid,
-  .sector26-criteria-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    border-top: 1px solid rgba(255,255,255,0.12);
-  }
-
-  .sector26-service-card,
-  .sector26-criteria-grid article {
-    position: relative;
-    isolation: isolate;
-    --um-click-hover-bg:
-      radial-gradient(circle at 100% 0%, rgba(220,38,38,0.18), transparent 48%),
-      #171719;
-    min-height: 260px;
-    padding: clamp(22px, 3.1vw, 38px);
-    background:
-      radial-gradient(circle at 100% 0%, rgba(220,38,38,0.12), transparent 46%),
-      #101012;
-    border-right: 1px solid rgba(255,255,255,0.1);
-    border-bottom: 1px solid rgba(255,255,255,0.1);
-    color: #fff;
-    text-decoration: none;
-    transition:
-      background 180ms ease,
-      border-color 180ms ease,
-      color 180ms ease;
-  }
-
-  a.sector26-service-card:hover,
-  a.sector26-service-card:focus-visible {
-    background:
-      radial-gradient(circle at 100% 0%, rgba(220,38,38,0.18), transparent 48%),
-      #171719;
-    border-color: rgba(255,255,255,0.22);
-  }
-
-  a.sector26-service-card:focus-visible {
-    outline: 3px solid rgba(220, 38, 38, 0.42);
-    outline-offset: 4px;
-  }
-
-  a.sector26-service-card:hover strong,
-  a.sector26-service-card:focus-visible strong {
-    color: #fff !important;
-  }
-
-  a.sector26-service-card:hover p,
-  a.sector26-service-card:focus-visible p {
-    color: rgba(255,255,255,0.84);
-  }
-
-  .sector26-service-card span,
-  .sector26-criteria-grid span,
-  .sector26-case-row > span {
-    color: #DC2626;
-    font-size: 1rem;
-    font-weight: 700;
-  }
-
-  .sector26-service-card strong,
-  .sector26-criteria-grid h3 {
-    display: block;
-    margin-top: 20px;
-    color: #fff;
-    font-size: clamp(1.3rem, 1.75vw, 1.8rem);
-    line-height: 1.04;
-    font-weight: 600;
-  }
-
-  .sector26-service-card p,
-  .sector26-criteria-grid p {
-    margin-top: 14px;
-    color: rgba(255,255,255,0.76);
-    font-size: var(--um-copy-description);
-    line-height: 1.56;
-  }
-
-  .sector26-service-card em {
-    display: inline-flex;
-    align-items: center;
-    margin-top: 22px;
-    color: #fff;
-    font-style: normal;
-    font-weight: 700;
-    text-decoration: underline;
-    text-decoration-color: rgba(220,38,38,0.66);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 5px;
-    transition:
-      color 180ms ease,
-      text-decoration-color 180ms ease;
-  }
-
-  .sector26-service-card em::after {
-    content: " ->";
-    color: #DC2626;
-    margin-left: 6px;
-    transition: transform 180ms ease;
-  }
-
-  a.sector26-service-card:hover em,
-  a.sector26-service-card:focus-visible em {
-    color: #fff;
-    text-decoration-color: #DC2626;
-  }
-
-  a.sector26-service-card:hover em::after,
-  a.sector26-service-card:focus-visible em::after {
-    transform: translateX(4px);
-  }
-
-  .sector26-feature-case {
-    position: relative;
-    isolation: isolate;
-    --um-click-hover-bg: #111;
-    min-height: 420px;
-    display: grid;
-    align-items: end;
-    overflow: hidden;
-    color: #fff;
-    text-decoration: none;
-    border: 1px solid rgba(255,255,255,0.12);
-    background: #111;
-  }
-
-  .sector26-feature-case:hover,
-  .sector26-feature-case:focus-visible {
-    border-color: rgba(255,255,255,0.26);
-  }
-
-  .sector26-feature-case:focus-visible {
-    outline: 3px solid rgba(220, 38, 38, 0.42);
-    outline-offset: 4px;
-  }
-
-  .sector26-feature-case > img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    filter: contrast(1.08) saturate(0.9);
-  }
-
-  .sector26-feature-case::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, rgba(0,0,0,0.92), rgba(0,0,0,0.64), rgba(0,0,0,0.28));
-  }
-
-  .sector26-feature-case > div {
-    position: relative;
-    z-index: 1;
-    width: min(620px, 100%);
-    padding: clamp(28px, 4vw, 54px);
-  }
-
-  .sector26-feature-case p:first-child,
-  .sector26-case-row p {
-    color: #DC2626;
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .sector26-feature-case h3 {
-    margin-top: 10px;
-    color: #fff;
-    font-size: clamp(1.8rem, 3vw, 3rem);
-    line-height: 1.02;
-    font-weight: 600;
-  }
-
-  .sector26-frame-action {
-    display: inline-flex;
-    min-height: 46px;
-    align-items: center;
-    justify-content: center;
-    margin-top: 24px;
-    padding: 0 18px;
-    background: #dc2626;
-    color: #fff;
-    font-size: 1rem;
-    font-weight: 700;
-    line-height: 1.2;
-    text-decoration: none;
-  }
-
-  .sector26-frame-action:hover,
-  .sector26-frame-action:focus-visible {
-    background: #b91c1c;
-  }
-
-  .sector26-feature-case p:not(:first-child) {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 4;
-    overflow: hidden;
-    margin-top: 14px;
-    color: rgba(255,255,255,0.86);
-    font-size: 1rem;
-    line-height: 1.62;
-  }
-
-  .sector26-feature-case dl {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    margin-top: 22px;
-  }
-
-  .sector26-feature-case dl div {
-    padding: 13px;
-    background: rgba(255,255,255,0.08);
-  }
-
-  .sector26-feature-case dt {
-    color: rgba(255,255,255,0.74);
-    font-size: 1rem;
-    font-weight: 700;
-    text-transform: uppercase;
-  }
-
-  .sector26-feature-case dd {
-    margin: 5px 0 0;
-    color: #fff;
-    font-size: 1rem;
-    font-weight: 700;
-  }
-
-  .sector26-feature-case strong {
-    display: inline-flex;
-    align-items: center;
-    margin-top: 20px;
-    color: #fff;
-    font-size: 1rem;
-    text-decoration: underline;
-    text-decoration-color: rgba(220,38,38,0.66);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 5px;
-    transition: color 180ms ease, text-decoration-color 180ms ease;
-  }
-
-  .sector26-feature-case strong::after {
-    content: " ->";
-    color: #DC2626;
-    margin-left: 6px;
-    transition: transform 180ms ease;
-  }
-
-  .sector26-feature-case:hover strong,
-  .sector26-feature-case:focus-visible strong {
-    color: #fff !important;
-    text-decoration-color: #DC2626;
-  }
-
-  .sector26-feature-case:hover strong::after,
-  .sector26-feature-case:focus-visible strong::after {
-    transform: translateX(4px);
-  }
-
-  .sector26-case-list {
-    display: grid;
-    margin-top: 20px;
-    border-top: 1px solid rgba(255,255,255,0.12);
-  }
-
-  .sector26-case-row {
-    position: relative;
-    isolation: isolate;
-    --um-click-hover-bg:
-      linear-gradient(105deg, rgba(220,38,38,0.12), transparent 46%),
-      #171719;
-    display: grid;
-    grid-template-columns: 70px 190px minmax(0, 1fr) auto;
-    gap: 22px;
-    align-items: center;
-    padding: 20px;
-    color: #fff;
-    text-decoration: none;
-    border-bottom: 1px solid rgba(255,255,255,0.12);
-    background: #0f0f10;
-    transition:
-      background 180ms ease,
-      border-color 180ms ease,
-      color 180ms ease;
-  }
-
-  .sector26-case-row:hover,
-  .sector26-case-row:focus-visible {
-    background:
-      linear-gradient(105deg, rgba(220,38,38,0.12), transparent 46%),
-      #171719;
-    border-color: rgba(255,255,255,0.24);
-  }
-
-  .sector26-case-row:focus-visible {
-    outline: 3px solid rgba(220, 38, 38, 0.42);
-    outline-offset: 4px;
-  }
-
-  .sector26-case-row img {
-    width: 190px;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
-  }
-
-  .sector26-case-row strong {
-    display: block;
-    margin-top: 6px;
-    color: #fff;
-    font-size: 1rem;
-  }
-
-  .sector26-case-row:hover strong,
-  .sector26-case-row:focus-visible strong {
-    color: #fff !important;
-  }
-
-  .sector26-case-row em {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-    margin-top: 5px;
-    color: rgba(255,255,255,0.74);
-    font-style: normal;
-    line-height: 1.46;
-  }
-
-  .sector26-case-row:hover em,
-  .sector26-case-row:focus-visible em {
-    color: rgba(255,255,255,0.84);
-  }
-
-  .sector26-case-row b {
-    display: inline-flex;
-    align-items: center;
-    color: #fff;
-    font-size: 1rem;
-    text-decoration: underline;
-    text-decoration-color: rgba(220,38,38,0.66);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 5px;
-    transition: color 180ms ease, text-decoration-color 180ms ease;
-  }
-
-  .sector26-case-row b::after {
-    content: " ->";
-    color: #DC2626;
-    margin-left: 6px;
-    transition: transform 180ms ease;
-  }
-
-  .sector26-case-row:hover b,
-  .sector26-case-row:focus-visible b {
-    color: #DC2626;
-    text-decoration-color: #DC2626;
-  }
-
-  .sector26-case-row:hover b::after,
-  .sector26-case-row:focus-visible b::after {
-    transform: translateX(4px);
   }
 
   .sector26-closing__panel {
@@ -1072,193 +338,22 @@ const nextLinks = strategicLinkGroups.flatMap((group: any) => group.links || [])
       width: min(100% - 32px, 720px);
     }
 
-    .sector26-hero-card {
-      padding: 54px 0 40px;
-    }
-
-    .sector26-back {
-      margin-bottom: 22px;
-    }
-
-    .sector26-hero-frame {
-      min-height: 430px;
-    }
-
-    .sector26-hero-frame h1 {
-      font-size: clamp(2.125rem, 5vw, 2.625rem);
-      line-height: 1.1;
-    }
-
-    .sector26-hero-frame__stats {
-      left: 16px;
-      right: 16px;
-      top: 16px;
-    }
-
-    .sector26-hero-frame__stats div {
-      min-width: 0;
-      flex: 1;
-      padding: 10px;
-    }
-
-    .sector26-hero__grid,
-    .sector26-intro__grid,
     .sector26-closing__panel {
       grid-template-columns: 1fr;
     }
 
-    .sector26-hero h1 {
-      font-size: 2.625rem;
-      line-height: 1.08;
-      overflow-wrap: normal;
-      word-break: normal;
-      hyphens: none;
-    }
-
-    .sector26-intro h2,
     .sector26-section-head h2,
     .sector26-closing h2 {
       font-size: clamp(1.75rem, 8vw, 2rem);
       line-height: 1.1;
     }
 
-    .sector26-proofline,
-    .sector26-service-grid,
-    .sector26-criteria-grid,
-    .sector26-feature-case dl,
     .sector26-closing__links {
       grid-template-columns: 1fr;
-    }
-
-    .sector26-service-card,
-    .sector26-criteria-grid article {
-      min-height: 0;
-      padding: 24px 20px;
-      border-right: 0;
-    }
-
-    .sector26-feature-case {
-      min-height: auto;
-      display: grid;
-      align-items: start;
-      overflow: hidden;
-      background: #101114;
-      border: 1px solid rgba(255,255,255,0.14);
-    }
-
-    .sector26-feature-case > img {
-      position: static;
-      width: 100%;
-      height: auto;
-      aspect-ratio: 16 / 10;
-      object-fit: cover;
-      filter: contrast(1.06) saturate(0.9) brightness(0.82);
-    }
-
-    .sector26-feature-case::after {
-      display: none;
-    }
-
-    .sector26-feature-case > div {
-      width: 100%;
-      padding: 20px;
-      background: #0f1012;
-    }
-
-    .sector26-feature-case p:first-child {
-      color: rgba(255,255,255,0.78) !important;
-    }
-
-    .sector26-feature-case h3 {
-      margin-top: 10px;
-      color: #fff !important;
-      font-size: clamp(1.45rem, 6.4vw, 1.85rem);
-      line-height: 1.12;
-    }
-
-    .sector26-feature-case p:not(:first-child) {
-      color: rgba(255,255,255,0.86) !important;
-      line-height: 1.58;
-    }
-
-    .sector26-feature-case dl div {
-      padding: 14px 0 0;
-      background: transparent;
-      border-top: 1px solid rgba(255,255,255,0.16);
-    }
-
-    .sector26-feature-case dt {
-      color: rgba(255,255,255,0.74) !important;
-    }
-
-    .sector26-feature-case dd {
-      color: #fff !important;
-    }
-
-    .sector26-case-row {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-areas:
-        "number"
-        "media"
-        "copy"
-        "action";
-      align-items: start;
-      gap: 14px;
-      padding: 18px;
-    }
-
-    .sector26-case-row > span {
-      grid-area: number;
-      justify-self: start;
-      line-height: 1;
-    }
-
-    .sector26-case-row img {
-      grid-area: media;
-      width: 100%;
-      max-height: none;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
-    }
-
-    .sector26-case-row > div {
-      grid-area: copy;
-      width: 100%;
-      max-width: 100%;
-      min-width: 0;
-    }
-
-    .sector26-case-row p {
-      display: none;
-    }
-
-    .sector26-case-row strong {
-      margin-top: 0;
-      max-width: 100%;
-      font-size: clamp(1.15rem, 5.3vw, 1.38rem);
-      line-height: 1.16;
-      overflow-wrap: break-word;
-      word-break: normal;
-      hyphens: none;
-    }
-
-    .sector26-case-row em {
-      display: none;
-    }
-
-    .sector26-case-row b {
-      grid-area: action;
-      display: inline-flex;
-      width: fit-content;
-      justify-self: start;
-      margin-top: 2px;
-      line-height: 1.2;
     }
   }
 
   @media (max-width: 760px) {
-    .sector26-services,
-    .sector26-criteria,
     .sector26-evidence,
     .sector26-closing {
       padding: 56px 0;
@@ -1285,35 +380,6 @@ const nextLinks = strategicLinkGroups.flatMap((group: any) => group.links || [])
       min-height: 44px;
     }
 
-    /* Carriles: servicios, proyectos y próximos pasos. */
-    .sector26-service-grid {
-      border-top: 0;
-    }
-
-    .sector26-service-grid .sector26-service-card {
-      padding: 20px;
-      border: 1px solid rgba(255,255,255,0.12);
-    }
-
-    .sector26-case-list .sector26-case-row {
-      height: 100%;
-      grid-template-rows: auto auto 1fr auto;
-      border: 1px solid rgba(255,255,255,0.12);
-    }
-
-    .sector26-case-list .sector26-case-row + .sector26-case-row {
-      margin-top: 0;
-    }
-
-    .sector26-case-list {
-      margin-top: 0;
-      border-top: 0;
-    }
-
-    .sector26-feature-case {
-      margin-bottom: 16px;
-    }
-
     .sector26-closing__panel {
       padding: 28px 20px;
       gap: 24px;
@@ -1322,47 +388,7 @@ const nextLinks = strategicLinkGroups.flatMap((group: any) => group.links || [])
     .sector26-closing__links a {
       min-height: 0;
     }
-
-    .sector26-criteria-grid article {
-      padding: 20px 0;
-    }
   }
-
-  @media (max-width: 640px) {
-    .sector26-hero-frame__stats {
-      display: none;
-    }
-
-    .sector26-hero h1 {
-      font-size: 2.125rem;
-      line-height: 1.08;
-    }
-  }
-
-  @media (max-width: 360px) {
-    .sector26-hero h1 {
-      font-size: 2.125rem;
-    }
-  }
-  .sector26-case-list { list-style: none; margin: 0; padding: 0; }
-  .sector26-case-list li { border-top: 1px solid rgba(255, 255, 255, 0.12); }
-  .sector26-case-list li:last-child { border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
-  .sector26-case-list .sector26-case-row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) auto; gap: 24px; padding: 18px 0; color: #fff; text-decoration: none; font-size: 1.0625rem; line-height: 1.45; border: 0; background: none; }
-  .sector26-case-list b { font-weight: 600; }
-  .sector26-case-list span { color: #c4c7cc; }
-  .sector26-case-list em { font-style: normal; color: #9a9a9a; font-variant-numeric: tabular-nums; }
-  .sector26-case-list a:hover b, .sector26-case-list a:focus-visible b { text-decoration: underline; text-decoration-color: #dc2626; }
-  @media (max-width: 760px) { .sector26-case-list .sector26-case-row { grid-template-columns: 1fr; gap: 2px; padding: 14px 0; } }
-  .sector26-case-row > b { font-weight: 600; color: #fff; }
-  .sector26-case-row > span { color: #c4c7cc; font-size: 1.0625rem; font-weight: 400; }
-  .sector26-case-row > em { font-style: normal; color: #9a9a9a; display: block; -webkit-line-clamp: unset; }
-  .sector26-case-row:hover > b, .sector26-case-row:focus-visible > b { text-decoration: underline; text-decoration-color: #dc2626; }
-  /* v4.css pinta estas filas con !important; `main` va en :global para que Astro no le pegue el cid del componente. */
-  :global(body[data-skin] main) .sector26-case-row > span { color: #c4c7cc !important; font-weight: 400 !important; font-size: 1.0625rem !important; }
-  :global(body[data-skin] main) .sector26-case-row > b { color: #fff !important; text-decoration: none !important; }
-  :global(body[data-skin] main) .sector26-case-row > em { color: #9a9a9a !important; }
-  :global(body[data-skin] main) .sector26-case-row > b::after { content: none !important; }
-  :global(body[data-skin] main) .sector26-case-row:hover > b, :global(body[data-skin] main) .sector26-case-row:focus-visible > b { color: #fff !important; text-decoration: underline !important; text-decoration-color: #dc2626 !important; }
   :global(body[data-skin] main) .sector26-closing__cta { display: inline-flex !important; align-items: center; min-height: 48px !important; align-self: center; justify-self: start; width: auto; height: auto; padding: 0 22px !important; background: #dc2626 !important; color: #fff !important; font-weight: 600; text-decoration: none; border: 0 !important; border-radius: 4px; }
   :global(body[data-skin] main) .sector26-closing__cta:hover, :global(body[data-skin] main) .sector26-closing__cta:focus-visible { background: #b91c1c !important; }
 

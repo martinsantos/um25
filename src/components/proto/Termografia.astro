@@ -1,0 +1,94 @@
+---
+import { ArrowDown } from 'lucide-astro';
+import tablero from '../../assets/power-demos/termografia-frente.webp?url';
+import tableroMovil from '../../assets/power-demos/termografia-frente-480.webp?url';
+
+interface Props { scopeId: string }
+const { scopeId } = Astro.props;
+const views = [
+  { label: 'Vista del tablero', description: 'Frente del tablero con dos protecciones del mismo conjunto señaladas como A y B.' },
+  { label: 'Lectura térmica del ejemplo', description: 'La zona B se ve más cálida que la zona A en el mismo frente del tablero.', thermal: true },
+];
+---
+<section class="termografia" aria-labelledby={scopeId + '-termografia'} data-focus-part="termografia"
+  data-provision-part="termografia" data-functional-scene data-duration="4300">
+  <h3 id={scopeId + '-termografia'}>Inspección termográfica</h3>
+  <p>Comparamos cómo se calientan dos puntos del mismo tablero mientras está en servicio.</p>
+  <div class="vistas" data-functional-stage>
+    {views.map(view => (
+      <figure>
+        <div class:list={['tablero', { 'termico': view.thermal }]}>
+          <img src={tableroMovil} srcset={tableroMovil + ' 480w, ' + tablero + ' 960w'}
+            sizes="(max-width:900px) 47vw, (max-width:1450px) 34vw, 510px"
+            width="480" height="320" alt={view.description} decoding="async" loading="lazy" />
+          {view.thermal && <span class="mapa-termico" aria-hidden="true"></span>}
+          <span class="punto punto-a" aria-hidden="true">A</span>
+          <span class="punto punto-b" aria-hidden="true">B</span>
+        </div>
+        <figcaption>{view.label}</figcaption>
+      </figure>
+    ))}
+  </div>
+  <div class="criterio">
+    <p><strong>B se calienta más que A.</strong> Para interpretar la diferencia, se verifica la carga de los circuitos y se revisa el punto señalado.</p>
+    <a href={'#' + scopeId}>Ver el desglose <ArrowDown size={15} aria-hidden="true" /></a>
+  </div>
+</section>
+<script>
+  import { initFunctionalScenes } from './functional-motion';
+  initFunctionalScenes(document);
+</script>
+<style>
+  .termografia { display:grid; gap:8px; }
+  h3 { margin:0; font-size:clamp(1.3rem,2.4vw,2rem); line-height:1.14; }
+  p { margin:0; color:var(--ink-2); line-height:1.45; max-width:60ch; }
+  .vistas { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(8px,1.6vw,20px); margin:8px 0 2px; }
+  figure { margin:0; min-width:0; }
+  .tablero {
+    --a:34.4%; --b:64.1%; --alto:51%; --separacion:clamp(16px,3vw,42px);
+    position:relative; isolation:isolate; aspect-ratio:3/2; background:#3b4041;
+    overflow:hidden;
+  }
+  img { display:block; width:100%; height:100%; }
+  .termico img { filter:grayscale(1) contrast(1.12) brightness(.6); }
+  .termico { background:#20214b; }
+  .mapa-termico {
+    position:absolute; inset:0; pointer-events:none; mix-blend-mode:screen; opacity:.95;
+    background:
+      radial-gradient(ellipse at var(--b) var(--alto), #fff27b 0%, #ffad3f 4%, #f44852 8%, #a23796 15%, transparent 26%),
+      radial-gradient(ellipse at var(--a) var(--alto), #5da5db 0%, #4f50a3 9%, transparent 25%),
+      linear-gradient(155deg,#212260,#534091);
+  }
+  .punto {
+    position:absolute; top:calc(var(--alto) + var(--separacion)); width:clamp(21px,3vw,31px); height:auto; aspect-ratio:1; display:grid; place-items:center;
+    translate:-50% -50%; border:1px solid #fff; border-radius:50%; background:#182022; color:#fff;
+    font-size:clamp(.75rem,1.2vw,.9rem); line-height:1; font-weight:650;
+  }
+  .punto::before {
+    position:absolute; left:50%; bottom:100%; height:calc(var(--separacion) - 10px);
+    width:1px; content:''; background:currentColor;
+  }
+  .punto::after {
+    position:absolute; inset:-5px; content:''; border:1px solid currentColor; border-radius:50%;
+    opacity:.8;
+  }
+  .punto-a { left:var(--a); }
+  .punto-b { left:var(--b); }
+  .termico .punto-b { color:#fff4a9; border-color:currentColor; }
+  figcaption { color:var(--ink-2); font-size:.875rem; line-height:1.32; margin-top:7px; }
+  .criterio {
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+    gap:0 16px; border-block-start:1px solid var(--line); padding-top:9px;
+  }
+  strong { color:var(--ink); }
+  a { display:inline-flex; align-items:center; min-height:44px; gap:8px; text-decoration:underline; text-underline-offset:4px; font-weight:600; }
+  a :global(svg) { flex:none; color:var(--red-text); }
+  @media (prefers-reduced-motion:no-preference) {
+    [data-state="running"] .termico img { animation:lectura-base 1.25s .7s ease-out both; }
+    [data-state="running"] .mapa-termico { animation:lectura-color 1.25s .7s ease-out both; }
+    [data-state="running"] .termico .punto-b::after { animation:foco-termico .75s 2.05s ease-out both; }
+  }
+  @keyframes lectura-base { from { filter:none; } to { filter:grayscale(1) contrast(1.12) brightness(.6); } }
+  @keyframes lectura-color { from { opacity:0; } to { opacity:.95; } }
+  @keyframes foco-termico { from { transform:scale(1.32); opacity:0; } to { transform:scale(1); opacity:.8; } }
+</style>

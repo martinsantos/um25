@@ -9,6 +9,8 @@ from pathlib import Path, PurePosixPath
 import re
 import shutil
 import socket
+import stat
+import struct
 import subprocess
 import sys
 import tarfile
@@ -26,6 +28,80 @@ INITIAL = {'port': 4321, 'unit': 'umsa-clean-astro-ultimamilla.service',
 ROUTES = ('/', '/servicios', '/antecedentes', '/estilo/fuentes/plantilla', '/status/')
 PROC = Path('/proc')
 TRANSIENT_CURL_ERRORS = frozenset((7, 18, 28, 52, 55, 56, 92))
+REVIEWED_STATIC_SOURCE = '9e21d0dfbe4293a9948cc25fe14716cd1eee8bbf-46863146985-1'
+BACKUP_RESERVE = 10 * 1024**3
+DEDUPE_RANGE = 0xC0189436
+DEDUPE_CHUNK = 8 * 1024**2
+
+
+def static_digest(fd):
+    digest = hashlib.sha256()
+    os.lseek(fd, 0, os.SEEK_SET)
+    for chunk in iter(lambda: os.read(fd, 1024**2), b''):
+        digest.update(chunk)
+    return digest.digest()
+
+
+def static_identity(info):
+    return (info.st_dev, info.st_ino, info.st_mode, info.st_nlink, info.st_size,
+            info.st_uid, info.st_gid, info.st_mtime_ns, info.st_ctime_ns)
+
+
+def share_static_ranges(source_fd, candidate_fd, size):
+    for offset in range(0, size, DEDUPE_CHUNK):
+        length = min(DEDUPE_CHUNK, size - offset)
+        request = bytearray(struct.pack('=QQHHI', offset, length, 1, 0, 0)
+                            + struct.pack('=qQQiI', candidate_fd, offset, 0, 0, 0))
+        fcntl.ioctl(source_fd, DEDUPE_RANGE, request, True)
+        _, _, shared, status, _ = struct.unpack_from('=qQQiI', request, 24)
+        if status != 0 or shared != length:
+            raise RuntimeError('Filesystem did not confirm an identical static range')
+
+
+def share_candidate_static(source, candidate):
+    """Deduplicate only byte-identical regular files in the unpublished candidate."""
+    if source.resolve(strict=True) != source or candidate.resolve(strict=True) != candidate:
+        raise RuntimeError('Unexpected static root symlink')
+    if source == candidate or source in candidate.parents or candidate in source.parents:
+        raise RuntimeError('Static release roots must be distinct')
+    free_before = shutil.disk_usage(candidate).free
+    files = logical = 0
+    read_flags = os.O_NOFOLLOW | getattr(os, 'O_NOATIME', 0)
+    for folder, _, names in os.walk(candidate, followlinks=False):
+        target_folder = Path(folder)
+        source_folder = source / target_folder.relative_to(candidate)
+        if not source_folder.is_dir() or source_folder.resolve() != source_folder:
+            continue
+        for name in names:
+            target = target_folder / name
+            reference = source_folder / name
+            target_stat = target.lstat()
+            if not stat.S_ISREG(target_stat.st_mode) or target_stat.st_nlink != 1 or target_stat.st_size < 65536:
+                continue
+            try:
+                ref_stat = reference.lstat()
+            except FileNotFoundError:
+                continue
+            if not stat.S_ISREG(ref_stat.st_mode) or ref_stat.st_dev != target_stat.st_dev or ref_stat.st_size != target_stat.st_size:
+                continue
+            if ref_stat.st_ino == target_stat.st_ino:
+                raise RuntimeError('Candidate already shares the active inode')
+            with open(reference, 'rb', opener=lambda p, _: os.open(p, read_flags | os.O_RDONLY)) as src, \
+                 open(target, 'r+b', opener=lambda p, _: os.open(p, read_flags | os.O_RDWR)) as dst:
+                source_fd, candidate_fd = src.fileno(), dst.fileno()
+                if (static_identity(os.fstat(source_fd)) != static_identity(ref_stat) or
+                        static_identity(os.fstat(candidate_fd)) != static_identity(target_stat)):
+                    raise RuntimeError('Static file changed while opening')
+                digest = static_digest(source_fd)
+                if static_digest(candidate_fd) != digest:
+                    continue
+                share_static_ranges(source_fd, candidate_fd, target_stat.st_size)
+                if static_digest(candidate_fd) != digest:
+                    raise RuntimeError('Candidate static content changed after sharing')
+            files += 1
+            logical += target_stat.st_size
+    return {'identical_files': files, 'logical_bytes': logical, 'available_before': free_before,
+            'available_after': shutil.disk_usage(candidate).free}
 
 
 def probe_after_reload(url, log, resolve):
@@ -211,7 +287,7 @@ def retire_drained_web_release(previous, port):
     print('Retired drained runtime ' + unit + '; release files retained.', flush=True)
 
 
-def main(mode, revision, run_id, attempt, expected):
+def main(mode, revision, run_id, attempt, expected, share_static='0'):
     os.umask(0o022)
     if mode not in ('rehearse', 'publish') or not re.fullmatch('[0-9a-f]{40}', revision):
         raise ValueError('Invalid mode or revision')
@@ -237,6 +313,10 @@ def main(mode, revision, run_id, attempt, expected):
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     previous = json.loads(STATE.read_text()) if STATE.exists() else INITIAL.copy()
     validate_previous(previous)
+    reviewed_source = RELEASES / REVIEWED_STATIC_SOURCE / 'application/dist/client'
+    if share_static not in ('0', '1') or (share_static == '1' and
+            (not production or Path(previous['assets']) != reviewed_source)):
+        raise RuntimeError('Static sharing does not match this reviewed publication')
     port = 4322 if previous['port'] == 4321 else 4321
     try:
         with socket.socket() as probe:
@@ -266,6 +346,13 @@ def main(mode, revision, run_id, attempt, expected):
         assets = application / 'dist/client'
         # Preserve historical URLs missing from the new build. Never remove data.
         run(['rsync', '-a', '--ignore-existing', previous['assets'] + '/', str(assets) + '/'])
+        if share_static == '1':
+            if not STATE.is_file() or json.loads(STATE.read_text()) != previous:
+                raise RuntimeError('Active release changed before sharing candidate statics')
+            summary = share_candidate_static(reviewed_source, assets)
+            print('Candidate static sharing: ' + json.dumps(summary), flush=True)
+            if summary['available_after'] < BACKUP_RESERVE:
+                raise RuntimeError('Candidate would leave insufficient disk for the next backup')
         env = (STAGE / 'clean-astro-ultimamilla.environment').read_text()
         env, count = re.subn(r'(?m)^PORT=.*$', 'PORT="' + str(port) + '"', env)
         if count != 1 or 'HOST="127.0.0.1"' not in env:

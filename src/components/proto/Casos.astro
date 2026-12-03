@@ -3,7 +3,7 @@
 import type { Caso } from './relato';
 import { isNamedClient } from './catalogEditorial';
 import ObraArchivo from './ObraArchivo.astro';
-import { featuredWorkReturn } from './portadaCases';
+import { directWorkComparison, featuredWorkReturn } from './portadaCases';
 import PruebaProyecto from './PruebaProyecto.astro';
 import { caseIntroduction, publicCaseFor, publicCaseTitle } from './casePresentation';
 import { destacados, srcsetDe, cleanSummary, type Story } from './isoData';
@@ -36,7 +36,7 @@ const items = selected.map(({ caso: c, pub }) => {
 // Keep the historical scope available without suggesting a photo or a public
 // identity crosswalk that has not been verified against the current catalog.
 const archive = safeCases.filter(c => !c.publicado).slice(0, max)
-  .map(obra => ({ obra, returnTo: featuredWorkReturn(Astro.url, stories, obra.id) }));
+  .map(obra => ({ obra, returnTo: featuredWorkReturn(Astro.url, stories, obra.id), directComparison: directWorkComparison(Astro.url, stories, obra.id, true) }));
 
 ---
 {(items.length > 0 || archive.length > 0) && (
@@ -60,8 +60,8 @@ const archive = safeCases.filter(c => !c.publicado).slice(0, max)
       {portada && <a class="u al-archivo" href="/antecedentes">Ver todos los antecedentes <span aria-hidden="true">→</span></a>}
       {archive.length > 0 && <details class="casos-archivo" open={archive.some(entry => entry.returnTo)}>
         <summary>Más proyectos del archivo <span>{archive.length}</span></summary>
-        <div class="casos-archivo__grid">{archive.map(({ obra, returnTo }) =>
-          <ObraArchivo obra={obra} returnTo={returnTo} />
+        <div class="casos-archivo__grid">{archive.map(({ obra, returnTo, directComparison }) =>
+          <ObraArchivo obra={obra} returnTo={returnTo} directComparison={directComparison} />
         )}</div>
       </details>}
     </div>

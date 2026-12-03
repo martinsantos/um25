@@ -1,6 +1,9 @@
 ---
 import CredentialSequence from './CredentialSequence.astro';
-import Parte from './Parte.astro';
+import installedCamera from '../../assets/provision-parts/camara-exterior.webp?url';
+import recordingStorage from '../../assets/provision-parts/grabador-bandeja.webp?url';
+import playbackMonitor from '../../assets/equipment-demos/grabacion-540.webp?url';
+import { groupedProvisionParts } from '../../data/propuesta/service-provision-visuals';
 import type { Story } from './isoData';
 import ServiceProvision from './ServiceProvision.astro';
 import { securityProvisionGroups, type ServiceProvisionItem } from '../../utils/serviceProvision';
@@ -8,29 +11,38 @@ interface Props { items: ServiceProvisionItem[]; stories:Story[]; code:string; s
 const systems = securityProvisionGroups(Astro.props.items);
 const camera = systems.find(system => system.title === 'Videovigilancia IP');
 const { code, stories } = Astro.props;
+const parts = camera ? groupedProvisionParts(camera.members) : [];
 const stages = [
-  { title: 'Capturar', keys: ['camara', 'cableado'] },
-  { title: 'Grabar', keys: ['nvr', 'servidor', 'disco'] },
-  { title: 'Consultar', keys: ['pantalla'] },
+  { title: 'Capturar la imagen', photo: installedCamera, keys: ['camara', 'cableado'] },
+  { title: 'Grabar el video', photo: recordingStorage, keys: ['nvr', 'servidor', 'disco'] },
+  { title: 'Consultar la grabación', photo: playbackMonitor, keys: ['pantalla'] },
 ];
-const complete = camera?.parts.every(part => stages.some(stage => stage.keys.includes(part.key)));
+const complete = parts.length > 0 && parts.every(part => stages.some(stage => stage.keys.includes(part.key)));
 ---
 <ServiceProvision sceneGroup={Astro.props.sceneGroup} code={code} stories={stories} systems={systems} introduction="Elegí el sistema que necesitás para ver sus componentes y el trabajo que incluye.">
   <slot name="flow" slot="flow" />
   <CredentialSequence inline slot="accessReader" />
   {camera && complete && <div class="camera-stages" slot="cameraStages">
-    {stages.map(stage => <div class="stage"><h3>{stage.title}</h3><ul>
-      {camera.parts.filter(part => stage.keys.includes(part.key)).map(part => <li data-provision-part={part.key}><Parte k={part.key} size={88}/><span>{part.label}</span></li>)}
-    </ul></div>)}
+    {stages.map(stage => {
+      const equipment = parts.filter(part => stage.keys.includes(part.key));
+      return equipment.length > 0 && <section class="stage">
+        <img src={stage.photo} alt="" width="420" height="280" loading="lazy" decoding="async" />
+        <div><h3>{stage.title}</h3><ul role="list">
+          {equipment.map(part => <li data-provision-part={part.key}>{part.label}</li>)}
+        </ul></div>
+      </section>;
+    })}
   </div>}
   <slot />
 </ServiceProvision>
 <style>
-  .camera-stages {background:#e3e8e6;color:#20292b;padding:4px 20px;}
-  .stage {display:grid;grid-template-columns:6em minmax(0,1fr);gap:12px;padding:12px 0;align-items:center;}
-  .stage + .stage {border-top:1px solid #b7c1bf;}
-  .stage h3 {font-size:1rem;line-height:1.4;margin:0;}
-  .stage ul {display:flex;align-items:start;flex-wrap:wrap;margin:0;padding:0;gap:8px 12px;list-style:none;}
-  .stage li {display:grid;justify-items:center;text-align:center;width:6.4em;line-height:1.2;font-size:.92rem;}
-  @media(max-width:720px){.camera-stages {padding:0 14px;} .stage {grid-template-columns:4.7em minmax(0,1fr);gap:6px;align-items:center;} .stage ul {display:grid;gap:5px;}.stage li {min-width:0;overflow-wrap:anywhere;width:auto;display:flex;align-items:center;gap:10px;text-align:left;}.stage li :global(svg){width:68px;height:60px;flex:none;} }
+  .camera-stages { display:grid; gap:12px; }
+  .stage {
+    display:grid; grid-template-columns:minmax(0,38%) minmax(0,1fr);
+    gap:clamp(12px,1.6vw,22px); align-items:center;
+    border-top:1px solid var(--line); padding-top:12px;
+  }
+  .stage img { display:block; width:100%; height:auto; }
+  .stage h3 { margin:0 0 5px; font-size:clamp(1.03rem,1.4vw,1.2rem); line-height:1.2; }
+  .stage ul { margin:0; padding:0; list-style:none; color:var(--ink-2); font-size:.9375rem; line-height:1.45; }
 </style>

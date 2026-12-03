@@ -1,15 +1,18 @@
 ---
 import Partes from "./Partes.astro";
 import FunctionalScene from "./FunctionalScene.astro";
-import { caseEquipmentFor } from "./casePresentation";
+import { illustratesCaseEquipment } from "./casePresentation";
+import type { Despiece } from "./despiece";
 import { services, type Story } from "./isoData";
 interface Props {
   story: Story;
+  scope: Despiece;
 }
-const { story } = Astro.props;
-const { partes } = caseEquipmentFor(story);
-const textOnlyScopes = [3105, 3200, 3231, 3264, 3267, 3297, 3322, 3325, 3329, 3336, 3416, 3511, 3535, 3546, 3559, 3583, 3598, 3603, 3610, 3647, 3661];
-const hasComponentIllustrations = !textOnlyScopes.includes(story.id);
+const { story, scope } = Astro.props;
+const { partes } = scope;
+const hasComponentIllustrations = illustratesCaseEquipment(story.id, scope);
+const sameService = partes.length > 1 && story.serviceCodes.length === 1
+  && partes.every(part => part.code === story.serviceCodes[0]);
 const byCode = new Map(services.map((s) => [s.code, s.name]));
 ---
 
@@ -17,14 +20,14 @@ const byCode = new Map(services.map((s) => [s.code, s.name]));
   story.id === 3082 ? (
     <FunctionalScene kind="fiber" />
   ) : (
-    <div class:list={["fiso", "fiso--scope", { "fiso--functional": hasComponentIllustrations, "fiso--single": partes.length === 1 }]}>
+    <div class:list={["fiso", "fiso--scope", { "fiso--functional": hasComponentIllustrations, "fiso--single": partes.length === 1, "fiso--same-service": sameService }]}>
       <div class="fiso__lista">
-        <Partes illustrated={hasComponentIllustrations}
+        <Partes individual illustrated={hasComponentIllustrations}
           items={partes.map((p) => ({
             key: p.key,
             code: p.code,
             label: (p.qty ? `${p.qty} × ` : "") + p.label,
-            meta: byCode.get(p.code),
+            meta: sameService ? undefined : byCode.get(p.code),
           }))}
         />
       </div>
@@ -35,37 +38,39 @@ const byCode = new Map(services.map((s) => [s.code, s.name]));
   .fiso--scope {
     grid-template-columns: minmax(0, 1fr);
   }
-  .fiso--functional :global(.partes) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 32px;
+  .fiso--scope :global(.partes) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+    gap: 0 clamp(20px, 3vw, 40px);
   }
-  .fiso--functional :global(.partes li) {
-    grid-template-columns: 96px minmax(0, 1fr);
-    gap: 0 16px;
-    min-height: 112px;
+  .fiso--single :global(.partes) { grid-template-columns: minmax(0, 1fr); border: 0; }
+  .fiso--scope :global(.partes li) {
+    align-content: center;
+    grid-template-rows: auto auto;
+    row-gap: 2px;
     padding-block: 12px;
   }
+  .fiso--functional { --figure-size: clamp(84px, 12vw, 104px); }
+  .fiso--functional :global(.partes li) {
+    grid-template-columns: var(--figure-size) minmax(0, 1fr);
+    column-gap: clamp(12px, 2vw, 20px);
+  }
   .fiso--functional :global(.partes .parte) {
-    width: 96px;
-    height: 96px;
+    width: var(--figure-size);
+    height: var(--figure-size);
+    grid-row: 1 / 3;
+    background: #dce1df;
   }
-  .fiso--single :global(.partes) {
-    grid-template-columns:minmax(0,1fr);
-    border:0;
+  .fiso--scope :global(.partes .small) { color: var(--ink-2); }
+  .fiso--same-service :global(.partes b) { grid-row: 1 / -1; align-self: center; }
+  .fiso--scope :global(.partes--text li) {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
   }
-  .fiso--single :global(.partes li) {
-    grid-template-columns:88px minmax(0,1fr);
-    min-height:88px;
-    padding-block:0;
-    border:0;
-  }
-  .fiso--single :global(.partes .parte) {
-    width:88px;
-    height:88px;
-  }
+  .fiso--scope :global(.partes--text li > *) { grid-column: 1; }
+  .fiso--single :global(.partes li) { padding-block: 0; border: 0; }
   @media (max-width: 600px) {
-    .fiso--functional :global(.partes) {
-      grid-template-columns: 1fr;
-    }
+    .fiso--scope :global(.partes li) { padding-block: 8px; }
+    .fiso--single :global(.partes li) { padding-block: 0; }
   }
 </style>

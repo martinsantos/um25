@@ -1,12 +1,18 @@
 import { titulosArchivo } from './titulosArchivo';
 import { isNamedClient } from './catalogEditorial';
-import { publicCaseFor } from './casePresentation';
+import { publicCaseFor, samePublicClient } from './casePresentation';
 import { isShowcaseProject } from './caseSelection';
-import { casoDe } from './relato';
+import { casoDe, casoDeConsulta } from './relato';
 import { SECTOR_PHOTO, type Story } from './isoData';
 import { publicDespiecePath } from '../../lib/despieceRoutes';
 
-type Link = { label: string; href: string; detail?: string; evidence?: readonly Evidence[] };
+type Link = { label: string; href: string; detail?: string; image?: string; year?: number; evidence?: readonly Evidence[] };
+export interface WorkComparison {
+  title: string;
+  shortcut: string;
+  items: { label: string; detail: string; href: string; workPath: string; counts?: { value: number; label: string }[]; selected: boolean }[];
+}
+
 type Evidence = readonly [value: string, label: string];
 export type Project = {
   key: string; sector: string; title: string; client: string; scope: string;
@@ -31,7 +37,7 @@ const editorialCopy: Record<string, { title: string; scope: string; client?: str
   bodega: {
     title: 'Del centro de datos a la trazabilidad de alimentos',
     scope: 'Pusimos en marcha el centro de datos, integramos telefonía, accesos y detección en oficinas, y desarrollamos software de trazabilidad para respaldar la certificación orgánica.',
-    links: ['Centro de datos', 'Trazabilidad', 'Sistemas de oficinas'],
+    links: [],
   },
   compresoras: {
     title: 'Ingeniería de voz y datos para las compresoras de gas',
@@ -139,6 +145,17 @@ const editorialCopy: Record<string, { title: string; scope: string; client?: str
   },
 };
 
+// The same three public records drive the links from Home and between interventions.
+export const bousquetWorks = [
+  { id: 10771, page:'/sectores/bodegas', label:'Centro de datos', detail:'Proyectamos la infraestructura y la pusimos en marcha.' },
+  { id: 10813, page:'/servicios/104', label:'Trazabilidad', detail:'Desarrollamos el registro de alimentos para respaldar la certificación orgánica.' },
+  { id: 10798, page:'/sectores/bodegas', label:'Sistemas de oficinas', detail:'Red de datos, telefonía, control de acceso y detección de incendios.' },
+].flatMap(({ id, page, label, detail }) => {
+  const record = casoDeConsulta(page, String(id));
+  if (record?.cliente !== 'Bodega Domaine Bousquet') return [];
+  return [{ id, label, detail, year: record.year || undefined, href: page + '#archivo-' + id }];
+});
+
 export function portadaCases(stories: Story[], surface: 'inicio' | 'servicios' | 'sectores' | 'antecedentes' | 'blog' | 'nosotros') {
   const current = (id: number) => stories.find(s => s.id === id && publicCaseFor(s) && isShowcaseProject(s));
   // Unmapped historical records already appear in the public archive of their sector or service.
@@ -170,18 +187,15 @@ export function portadaCases(stories: Story[], surface: 'inicio' | 'servicios' |
   if (archived(10817)) projects.push({key:'justicia', sector:'Software · Justicia', title:'Un portal judicial que valida usuarios y documentos',
     client:'Suprema Corte de Justicia de Mendoza', scope:'El desarrollo integró validación de usuarios, certificación de documentos con sello de tiempo y un chatbot conectado a los servicios web internos.',
     image:SECTOR_PHOTO.software, links:[{ label:'Ver el desarrollo del portal', href:'/servicios/104#archivo-10817' }] });
-  if (archived(10798) && archived(10771) && archived(10813)) projects.push({key:'bodega',sector:'Industria vitivinícola',
+  if (bousquetWorks.length === 3) projects.push({key:'bodega',sector:'Industria vitivinícola',
     title:'Del data center a la trazabilidad de alimentos',client:'Bodega Domaine Bousquet',
     scope:'Proyectamos e implementamos el data center de la bodega. En las oficinas integramos datos, telefonía, accesos y detección de incendios. Para la producción desarrollamos el sistema de trazabilidad de alimentos.',
-    image:SECTOR_PHOTO.bodegas, links:[
-      { label:'Data center', href:'/sectores/bodegas#archivo-10771', detail:'Proyectamos la infraestructura y la pusimos en marcha.' },
-      { label:'Trazabilidad', href:'/servicios/104#archivo-10813', detail:'Desarrollamos el registro de alimentos para respaldar la certificación orgánica.' },
-      { label:'Oficinas', href:'/sectores/bodegas#archivo-10798', detail:'Red de datos, telefonía, control de acceso y detección de incendios.' },
-    ]});
+    image:SECTOR_PHOTO.bodegas, links:bousquetWorks });
   const runway=current(3126);
-  if (archived(10737) && runway) projects.push({ key:'aeropuerto',measure:['3','centrales de detección'],sector:'Infraestructura aeroportuaria',title:'Detección de incendios en El Plumerillo',
+  const airportArchive = archived(10737);
+  if (airportArchive && runway && samePublicClient(airportArchive.cliente, runway.client)) projects.push({ key:'aeropuerto',measure:['3','centrales de detección'],sector:'Infraestructura aeroportuaria',title:'Detección de incendios en El Plumerillo',
     client:runway.client,scope:'En la etapa IV de El Plumerillo, el alcance incluyó el estacionamiento y las edificaciones externas. Otra ficha documenta la instalación en balizamiento y Mantenimiento Central.',
-    fact:'Balizamiento · 3 centrales de detección', contextImage:SECTOR_PHOTO.aeropuertos, image:runway.image,links:[{label:'Remodelación de El Plumerillo',href:'/sectores/aeropuertos#archivo-10737',detail:'Detección de incendios en el estacionamiento y los edificios externos.'},{label:'Balizamiento',href:runway.href,detail:'Cobertura de los sectores norte y sur y de Mantenimiento Central.'}]});
+    fact:'Balizamiento · 3 centrales de detección', contextImage:SECTOR_PHOTO.aeropuertos, image:runway.image,links:[{label:'Remodelación de El Plumerillo',href:'/sectores/aeropuertos#archivo-10737',detail:'Detección de incendios en el estacionamiento y los edificios externos.'},{label:'Balizamiento',href:runway.href,image:runway.image,detail:'Cobertura de los sectores norte y sur y de Mantenimiento Central.'}]});
   if (archived(10778)) projects.push({ key:'gobierno',sector:'Servicios digitales',title:'Un portal para los trámites y servicios de Mendoza',
     client:'Gobierno de Mendoza', scope:'El trabajo sobre mendoza.gov.ar reunió sitios de ministerios, buscador, directorio y API de trámites. También incluyó capacitación a usuarios y mantenimiento.',
     image:SECTOR_PHOTO.gobierno, links:[{label:'Ver el proyecto del Gobierno',href:'/servicios/104#archivo-10778'}]});
@@ -261,6 +275,7 @@ const featuredSources = {
   'obras-inicio': 'inicio',
   'obras-servicios': 'servicios',
   'obras-sectores': 'sectores',
+  'obras-antecedentes': 'antecedentes',
 } as const;
 type FeaturedWorkSource = keyof typeof featuredSources;
 export type DirectoryWorkSource = Extract<FeaturedWorkSource, 'obras-servicios' | 'obras-sectores'>;
@@ -295,6 +310,38 @@ export function featuredWorkContext(params: URLSearchParams): { desde: FeaturedW
   }
 }
 
+function comparisonFor(project: Project, position: number, stories: Story[], source?: FeaturedWorkSource): WorkComparison | undefined {
+  const heading = project.key === 'hospitales' ? { title: 'Tres hospitales de FUESMEN', shortcut: 'Comparar hospitales' }
+    : project.key === 'aeropuerto' ? { title: 'Intervenciones en El Plumerillo', shortcut: 'Comparar intervenciones' } : undefined;
+  return heading && {
+    ...heading,
+    items: project.links.map((link, index) => {
+      const hospital = project.key === 'hospitales' && stories.find(story => story.href === link.href);
+      const record = hospital ? publicCaseFor(hospital) : undefined;
+      const counts = record?.parts.flatMap(part => {
+        const type = /^puestos (simples|dobles)\b/i.exec(part.label)?.[1];
+        return part.key === 'cableado' && part.qty && type ? [{ value: part.qty, label: type }] : [];
+      });
+      const distribution = record?.scope.find(part => part.label === 'Distribución' || part.label === 'Infraestructura eléctrica');
+      return {
+        label: link.label, detail: (counts?.length && distribution ? distribution.description : link.detail) || '',
+        workPath: link.href, counts, selected: index === position,
+        href: source ? featuredWorkLink(link.href, project.key, source, index).href : link.href,
+      };
+    }),
+  };
+}
+
+/** Direct entries link between the same verified works without inventing a return journey. */
+export function directWorkComparison(url: URL, stories: Story[], id: number, archive = false) {
+  if (url.search || ![3085, 3102, 3103, 3126, 10737].includes(id)) return;
+  const target = publicDespiecePath(url.pathname) + (archive ? '#archivo-' + id : '');
+  const project = portadaCases(stories, 'inicio').find(work =>
+    (work.key === 'hospitales' || work.key === 'aeropuerto') && work.links.some(link => link.href === target));
+  if (!project) return;
+  return comparisonFor(project, project.links.findIndex(link => link.href === target), stories);
+}
+
 /** Resolve only destinations actually linked from the named public page. */
 export function featuredWorkReturn(url: URL, stories: Story[], archiveId?: number) {
   const context = featuredWorkContext(url.searchParams);
@@ -308,8 +355,14 @@ export function featuredWorkReturn(url: URL, stories: Story[], archiveId?: numbe
   if (position < 0) return;
   if (context.desde === 'portada-inicio' && (!project.measure || position !== 0 || !homeReferenceKeys.some(key => key === project.key))) return;
   const pathname = surface === 'inicio' ? '/' : '/' + surface;
-  const label = { inicio: 'Inicio', servicios: 'Servicios', sectores: 'Sectores' }[surface];
-  return { href: pathname + '#' + featuredWorkAnchor(project.key, context.desde, position), label: 'Volver a obras de ' + label };
+  const label = {
+    inicio: 'Volver a obras de Inicio',
+    servicios: 'Volver a obras de Servicios',
+    sectores: 'Volver a obras de Sectores',
+    antecedentes: 'Volver a la selección de Antecedentes',
+  }[surface];
+  const comparison = comparisonFor(project, position, stories, context.desde);
+  return { href: pathname + '#' + featuredWorkAnchor(project.key, context.desde, position), label, comparison };
 }
 
 /** Keep the verified entry page available while browsing related projects. */
@@ -336,5 +389,6 @@ export function featuredProjectJourney(current: Story, input: URLSearchParams, s
     href: onFeatured ? entry.href : original.pathname + original.search + '#obras-relacionadas',
     label: onFeatured ? entry.label : 'Volver a la obra destacada',
     contact: onFeatured ? params : relatedParams,
+    comparison: onFeatured ? entry.comparison : undefined,
   };
 }

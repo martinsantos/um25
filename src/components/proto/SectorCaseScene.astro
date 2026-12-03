@@ -1,0 +1,31 @@
+---
+import type { Story } from './isoData';
+import { catalogOperationsForCase, catalogPresentationFor, catalogSceneForCase } from '../../data/catalogCasePresentation';
+import { reviewedWorkSceneForCase } from '../../data/propuesta/workScenes';
+import { technicalSceneForCase } from '../../data/technicalScenes';
+import { interventionSceneForCase } from '../../data/interventionScenes';
+import CatalogScene from './CatalogScene.astro';
+import ResidentialIntegration from './ResidentialIntegration.astro';
+import HospitalIntegration from './HospitalIntegration.astro';
+import WorkScene from './WorkScene.astro';
+import InterventionSection from './InterventionSection.astro';
+import OperationsScene from './OperationsScene.astro';
+import TechnicalScene from './TechnicalScene.astro';
+interface Props { story: Story; code: string }
+const { story, code } = Astro.props;
+const record = catalogPresentationFor(story);
+const part = story.id === 3588 && record && (code === '103' ? 'entry' : code === '102' ? 'video' : undefined);
+const hospitalPower = story.id === 3085 && record && code === '108';
+const reviewed = reviewedWorkSceneForCase(story);
+const intervention = interventionSceneForCase(story);
+const technical = technicalSceneForCase(story);
+const operations = catalogOperationsForCase(story);
+const catalog = catalogSceneForCase(story);
+---
+{part ? <ResidentialIntegration {part} />
+  : hospitalPower ? <HospitalIntegration caseId={3085} embedded />
+  : reviewed ? <WorkScene content={reviewed} />
+  : intervention ? <InterventionSection content={intervention} embedded />
+  : technical ? <TechnicalScene content={technical} />
+  : operations ? <OperationsScene content={operations} compact />
+  : catalog && <CatalogScene content={catalog} embedded />}
