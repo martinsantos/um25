@@ -1,25 +1,50 @@
 ---
 import { ArrowRight } from 'lucide-astro';
-import { services, srcsetDe, thumbOf } from './isoData';
+import { services, srcsetDe, thumbOf, type Story } from './isoData';
 import { projectMediaKey } from './caseSelection';
 import { publicCaseTitle } from './casePresentation';
 import { relatedCaseAnchor, sharedRecordedSystem, type RelatedGroup } from './relatedCaseGroups';
 
-interface Props { cover: string; groups: RelatedGroup[]; query?: string; serviceCodes: readonly string[] }
-const { cover, groups, query = '', serviceCodes } = Astro.props;
-const photos = new Set([projectMediaKey(cover)]);
-const relation = { tecnologia: 'Obra comparable en otro sector', cliente: 'Mismo cliente', sector: 'Mismo sector', servicio: 'Mismo servicio' };
+interface Props { story: Story; groups: RelatedGroup[]; query?: string; serviceCodes: readonly string[] }
+const { story, groups, query = '', serviceCodes } = Astro.props;
+const photos = new Set([projectMediaKey(story.image)]);
+const relation = { cliente: 'Mismo cliente', sector: 'Mismo sector', servicio: 'Mismo servicio' };
 ---
 {groups.length > 0 && <section class:list={['related', { 'related--single': groups.length === 1 }]} id="obras-relacionadas" tabindex="-1" aria-labelledby="related-heading">
   <div class="wrap">
     <h2 id="related-heading">Obras relacionadas<span class="dot">.</span></h2>
     <div class="groups">
       {groups.map(group => {
+        if (group.kind === 'tecnologia') {
+          const [related] = group.works;
+          const works = [
+            { work: story, parts: group.evidence.current, label: 'Esta obra', link: false },
+            { work: related, parts: group.evidence.related, label: 'Obra comparable', link: true },
+          ];
+          return <section data-related-group="tecnologia" class="compare" aria-labelledby="related-tecnologia">
+            <h3 id="related-tecnologia"><span>Una tecnología en dos sectores</span>{group.name}</h3>
+            <div class="comparison-works">
+              {works.map(({ work, parts, label, link }) => <article class="comparison-work" aria-labelledby={'compare-work-' + work.id}>
+                <p class="comparison-reference">{label} <span>UM-{work.id}</span></p>
+                <h4 id={'compare-work-' + work.id}>{publicCaseTitle(work)}</h4>
+                <p class="comparison-client">{[work.sector, work.client].filter(Boolean).join(' · ')}</p>
+                <ul class="comparison-parts" role="list">
+                  {parts.map(part => <li>
+                    {part.qty !== undefined && <strong>{part.qty} × </strong>}{part.label}
+                  </li>)}
+                </ul>
+                {link && <a class="comparison-link" href={work.href + query} id={relatedCaseAnchor(work.id)} data-related-case={work.id} aria-label={'Ver obra UM-' + work.id}>
+                  Ver obra <ArrowRight size={17} aria-hidden="true" />
+                </a>}
+              </article>)}
+            </div>
+          </section>;
+        }
         const illustrated = group.works.find(s => /^\/images\/(antecedentes|photography)\//.test(s.image) && !photos.has(projectMediaKey(s.image)));
         if (illustrated) photos.add(projectMediaKey(illustrated.image));
-        return <section data-related-group={group.kind} class:list={[{ compare: group.kind === 'tecnologia' }]} aria-labelledby={'related-' + group.kind}>
+        return <section data-related-group={group.kind} aria-labelledby={'related-' + group.kind}>
           <h3 id={'related-' + group.kind}><span>{relation[group.kind]}</span>{group.name}</h3>
-          <ul>{group.works.map(s => {
+          <ul class="related-list">{group.works.map(s => {
             const sharedCode = sharedRecordedSystem(serviceCodes, s);
             const shared = services.find(service => service.code === sharedCode);
             return <li>
@@ -27,8 +52,8 @@ const relation = { tecnologia: 'Obra comparable en otro sector', cliente: 'Mismo
                 {s === illustrated && <img src={thumbOf(s.image)} srcset={srcsetDe(s.image)} sizes="(max-width: 550px) 96px, 148px" width="148" height="96" alt="" loading="lazy" decoding="async" />}
                 <span class="record">
                   <strong>{publicCaseTitle(s)}</strong>
-                  {shared && (group.kind === 'cliente' || group.kind === 'sector') && <span class="shared-service">{shared.name}</span>}
-                  <small>{[group.kind !== 'cliente' && s.client, group.kind === 'tecnologia' && s.sector, `UM-${s.id}`, s.year || ''].filter(Boolean).join(' · ')}</small>
+                  {shared && group.kind !== 'servicio' && <span class="shared-service">{shared.name}</span>}
+                  <small>{[group.kind !== 'cliente' && s.client, `UM-${s.id}`, s.year || ''].filter(Boolean).join(' · ')}</small>
                 </span>
                 <ArrowRight size={17} aria-hidden="true" />
               </a>
@@ -53,32 +78,44 @@ const relation = { tecnologia: 'Obra comparable en otro sector', cliente: 'Mismo
   h3 span { color:var(--ink-2); font-size:.875rem; font-weight:500; }
   .compare {
     grid-column:1/-1;
-    display:grid; align-items:center; gap:4px clamp(18px,3vw,40px);
-    padding:clamp(14px,2.4vw,28px);
+    padding:clamp(14px,2.2vw,28px);
     border:1px solid var(--line); border-inline-start:3px solid var(--red);
     background:var(--bg-2);
   }
-  .compare h3 { margin:0; font-size:clamp(1.2rem,1.8vw,1.6rem); }
-  .compare li { border-block-start:0; }
-  .compare li a { padding-block:8px; }
-  @media(min-width:781px) {
-    .compare { grid-template-columns:minmax(180px,1fr) minmax(0,2fr); }
+  .compare h3 { margin-bottom:clamp(14px,2vw,22px); font-size:clamp(1.25rem,1.9vw,1.6rem); }
+  .comparison-works { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); }
+  .comparison-work { min-width:0; display:flex; flex-direction:column; gap:8px; padding:clamp(12px,1.8vw,22px); background:var(--bg); }
+  .comparison-reference { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; margin:0; color:var(--ink-2); font-size:.875rem; }
+  .comparison-reference span { font-variant-numeric:tabular-nums; }
+  .comparison-work h4 { margin:0; font-size:clamp(1rem,1.4vw,1.25rem); line-height:1.3; overflow-wrap:anywhere; }
+  .comparison-client { color:var(--ink-2); font-size:.9375rem; line-height:1.4; margin:0 0 auto; overflow-wrap:anywhere; }
+  .comparison-parts { display:grid; gap:6px; margin-top:4px; padding-top:12px; border-block-start:1px solid var(--line); line-height:1.4; }
+  .comparison-parts strong { color:var(--red-text); }
+  .comparison-link { display:inline-flex; gap:8px; align-items:center; align-self:flex-start; min-height:44px; font-weight:600; text-decoration:underline; text-underline-offset:.2em; }
+  @media(min-width:561px) { .comparison-work:first-child { padding-bottom:calc(clamp(12px,1.8vw,22px) + 52px); } }
+  @supports (grid-template-rows:subgrid) {
+    @media(min-width:561px) {
+      .comparison-works { grid-template-rows:repeat(4,auto) 1fr; row-gap:8px; }
+      .comparison-work { display:grid; grid-row:1/span 5; grid-template-rows:subgrid; }
+      .comparison-work:first-child { padding-bottom:clamp(12px,1.8vw,22px); }
+      .comparison-client { margin-bottom:0; }
+      .comparison-link { justify-self:start; }
+    }
   }
-  @media(max-width:780px) {
-    .compare ul { margin-top:6px; border-block-start:1px solid var(--line); }
-  }
+  @media(max-width:560px) { .comparison-works { grid-template-columns:minmax(0,1fr); } }
   ul { padding: 0; margin: 0; list-style: none; }
-  li { border-block-start: 1px solid var(--line); }
-  li a { display: flex; gap: clamp(10px,1.4vw,20px); align-items: center; padding-block: 14px; min-height: 52px; scroll-margin-top:calc(var(--top-h) + 16px); }
+  .related-list li { border-block-start: 1px solid var(--line); }
+  .related-list a { display: flex; gap: clamp(10px,1.4vw,20px); align-items: center; padding-block: 14px; min-height: 52px; }
   img { width: clamp(96px,10.4vw,148px); height: auto; aspect-ratio: 3 / 2; object-fit: cover; flex: none; }
   .record { flex: 1; min-width: 0; display: grid; gap: 4px; overflow-wrap: anywhere; }
   strong { font-weight: 600; line-height: 1.35; }
   .shared-service { font-size:.875rem; color:var(--red-text); font-weight:550; }
   small { font-size: .9375rem; line-height: 1.45; color: var(--ink-2); }
-  li a:target { outline:2px solid var(--red-text); outline-offset:2px; }
+  [data-related-case] { scroll-margin-top:calc(var(--top-h) + 16px); }
+  [data-related-case]:target { outline:2px solid var(--red-text); outline-offset:2px; }
   a :global(svg) { flex: none; }
   .archive { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: underline; text-underline-offset: .25em; }
-  li a:hover strong, li a:focus-visible strong { text-decoration: underline; text-underline-offset: .2em; }
+  .related-list a:hover strong, .related-list a:focus-visible strong { text-decoration: underline; text-underline-offset: .2em; }
   a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
   @media(max-width: 780px) { .groups { grid-template-columns: minmax(0,1fr); } }
   @media(max-width: 360px) { img { width: 80px; } }

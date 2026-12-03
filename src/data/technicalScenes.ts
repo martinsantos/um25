@@ -5,6 +5,7 @@ export type TechnicalContent = {
   kind: TechnicalKind;
   kicker: string;
   title: string;
+  shortcut?: string;
   description: string;
   visual: "switch" | "odf" | "health-cabling" | "airfield-fire" | "alignment"
     | "mining-link" | "fire-zone";
@@ -84,6 +85,7 @@ export function technicalSceneForCase(story: {
       visual: "airfield-fire",
       kicker: "Detección · balizamiento aeroportuario",
       title: "El recorrido de un aviso de incendio",
+      shortcut: "Aviso de incendio",
       description:
         "En El Plumerillo instalamos detección de incendios en el balizamiento principal, norte y sur, y en Mantenimiento Central.",
       steps: [
@@ -101,6 +103,7 @@ export function technicalSceneForCase(story: {
     title: yaguar
       ? "Cobre en los puestos, fibra entre racks"
       : "Datos y telefonía, con un recorrido ordenado",
+    shortcut: yaguar ? "Cableado y fibra" : "Datos y telefonía",
     description: yaguar
       ? ""
       : "El cableado de los puestos se concentra en racks murales. La fibra monomodo completa el alcance de la infraestructura del edificio.",

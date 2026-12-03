@@ -20,6 +20,12 @@ export function matchesServiceReference(story: Story, reference: ServiceReferenc
     || (story.client === reference.client && story.title === reference.title));
 }
 
+/** An explicit provision reference must still match its recorded service and scope. */
+export function matchesProvisionMember(story: Story, code: string, referenceCaseId?: number) {
+  return story.id === referenceCaseId && story.serviceCodes.includes(code)
+    && Boolean(story.documentedScope || catalogPresentationFor(story)?.parts.some(part => part.code === code));
+}
+
 export function serviceWorkEnquiry(code: string, query: URLSearchParams, stories: Story[], groups: readonly { title: string }[]) {
   if (query.get('desde') !== 'obra') return;
   const id = query.get('antecedente');

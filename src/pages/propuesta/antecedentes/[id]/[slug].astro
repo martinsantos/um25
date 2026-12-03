@@ -146,9 +146,8 @@ const returnLabel = returnDestination ? '← ' + returnDestination.label : undef
 const neighborQuery = selection?.query || '';
 const prev = selection?.prev;
 const next = selection?.next;
-const comparison = featuredJourney?.comparison ?? directWorkComparison(Astro.url, stories, c.id);
-const comparedPaths = new Set(comparison?.items.map(item => item.workPath));
-const related = relatedCaseGroups(c, comparison ? stories.filter(story => !comparedPaths.has(story.href)) : stories);
+const comparison = featuredJourney?.comparison ?? (!journey ? directWorkComparison(new URL(c.href, Astro.url), stories, c.id) : undefined);
+const related = relatedCaseGroups(c, stories, comparison);
 const relatedQuery = relatedJourney?.nextQuery || relatedCaseQuery(
   c,
   selection ? { id: c.id, ...selection } : undefined,
@@ -187,7 +186,7 @@ const sceneDescription = equipmentScene ?? interventionScene ?? connectionScene 
 const sceneLabel = accessProject ? "Lectura de credencial"
   : residentialScene ? "Portería y videovigilancia"
   : hospitalScene ? (c.id === 3085 ? "Red de datos y tableros" : "Racks murales y de piso")
-  : reviewedTitle ?? sceneDescription?.kicker.replace(/ · UM-\d+$/, '') ?? technicalScene?.title ?? catalogScene?.subject;
+  : reviewedTitle ?? sceneDescription?.kicker.replace(/ · UM-\d+$/, '') ?? technicalScene?.shortcut ?? technicalScene?.title ?? catalogScene?.subject;
 const leadingMeasure = caseDetail?.evidence[0];
 const sections = [
   { show: Boolean(comparison), id: "obras-del-cliente", label: comparison?.shortcut },
@@ -209,7 +208,7 @@ const homeWorkQuestion = chosenTask?.get('desde') === 'inicio'
   : undefined;
 const closingQuestion = featuredJourney ? caseDetail?.enquiryQuestion
   : chosenTask?.has('zona') ? taskContext?.question
-  : homeWorkQuestion || (!journey || interventionScene?.kind === 'pipe-repair' || chosenTask?.has('grupo') || chosenTask?.get('desde') === 'radioenlace'
+  : homeWorkQuestion || (!journey || interventionScene?.enquiry || catalogScene?.enquiry || chosenTask?.has('grupo') || chosenTask?.get('desde') === 'radioenlace'
     ? projectEnquiryQuestion(c, chosenTask?.get('sistema') || '', Boolean(taskContext), 'es') || taskContext?.question
     : undefined);
 const contactHref = pageContactLink(Astro, `/contacto?antecedente=${c.id}#formulario`);
@@ -289,10 +288,10 @@ const seoTitle = caseSeo.title.includes(ref)
         font-size: .9375rem;
         font-weight: 550;
         line-height: 1.35;
-        color: var(--ink-2);
+        color: var(--ink);
       }
-      .project-sections a:is(:hover,:focus-visible) { color:var(--ink); text-decoration:underline; text-underline-offset:.22em; }
-      .project-sections :global(svg) { flex: none; }
+      .project-sections a:is(:hover,:focus-visible) { text-decoration:underline; text-underline-offset:.22em; }
+      .project-sections :global(svg) { flex: none; color: var(--red-text); }
       @media (max-width:600px) {
         .project-sections ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 16px; }
         .project-sections li:only-child { grid-column:1 / -1; }
@@ -522,6 +521,13 @@ const seoTitle = caseSeo.title.includes(ref)
               </a>}
             </div>
           </header>
+          {sections.length > 0 && (
+            <nav class="project-sections" aria-label="En esta obra">
+              <ul>{sections.map(({ id, label }) => (
+                <li><a href={`#${id}`}>{label}<ArrowDown size={15} aria-hidden="true" /></a></li>
+              ))}</ul>
+            </nav>
+          )}
           {photo && (
             <div class="project-visual">
               <figure class="obra">
@@ -537,13 +543,6 @@ const seoTitle = caseSeo.title.includes(ref)
                 />
               </figure>
             </div>
-          )}
-          {sections.length > 0 && (
-            <nav class="project-sections" aria-label="En esta obra">
-              <ul>{sections.map(({ id, label }) => (
-                <li><a href={`#${id}`}>{label}<ArrowDown size={15} aria-hidden="true" /></a></li>
-              ))}</ul>
-            </nav>
           )}
           {(c.sector || svcs.length > 0) && <dl class="tabla">
             {c.sector && <div>
@@ -624,7 +623,7 @@ const seoTitle = caseSeo.title.includes(ref)
             )}
           </section>
       </div>}
-      <RelatedCases cover={c.image} groups={related} query={relatedQuery} serviceCodes={scope.partes.map(part => part.code)} />
+      <RelatedCases story={c} groups={related} query={relatedQuery} serviceCodes={scope.partes.map(part => part.code)} />
       <div class="wrap">
         {selection && (!briefRecord || selection.total > 1) && (
           <nav class="case-return" aria-label="Navegar los resultados">

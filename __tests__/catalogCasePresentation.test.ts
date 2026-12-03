@@ -256,8 +256,13 @@ describe("network scenes distinguish signal, last drop and data outlets", () => 
       id: 3403, client: "Cliente Confidencial",
       title: "Tendido de red de FTTH en Guaymallén", summary: "",
     };
-    expect(catalogSceneForCase(link)?.caseDemo).toBe("optical-signal");
-    expect(catalogSceneForCase(lastDrop)?.caseDemo).toBe("ftth-last-drop");
+    const meter = {
+      id: 3074, client: "FUESMEN - Fundación Escuela Medicina Nuclear",
+      title: "Implementación de Redes de Datos y Fibra Óptica", summary: "",
+    };
+    expect(catalogSceneForCase(link)).toMatchObject({ caseDemo: "optical-signal", title: "Una señal óptica une los dos extremos." });
+    expect(catalogSceneForCase(meter)).toMatchObject({ caseDemo: "optical-meter", title: "Cuánta potencia llega por la fibra." });
+    expect(catalogSceneForCase(lastDrop)).toMatchObject({ caseDemo: "ftth-last-drop", subject: "Última milla FTTH", enquiry: { serviceCode: "101" } });
     expect(catalogPresentationFor(lastDrop)?.parts).toHaveLength(1);
     expect(catalogSceneForCase({ ...lastDrop, summary: "Provisión de un adaptador." })).toBeUndefined();
   });
