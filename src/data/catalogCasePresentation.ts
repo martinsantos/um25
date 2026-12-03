@@ -100,6 +100,7 @@ export type CatalogContent = {
   steps: readonly (readonly [string, string])[];
   description?: string;
   caseDemo?: CatalogCaseDemo;
+  enquiry?: { serviceCode: string; question: string };
 };
 const labels: Record<CatalogAsset, string> = {
   "phone-ip": "Teléfono IP",
@@ -373,7 +374,9 @@ const rackRelocation = {
 } as const;
 const fiberDeployment = {
   kind: "inspection", asset: "optical", caseDemo: "fiber-deployment",
+  subject: "Tendido de fibra óptica",
   title: "Cómo se encamina la fibra durante el tendido.",
+  enquiry: { serviceCode: "101", question: "¿Qué puntos necesitás conectar con fibra y cómo es el recorrido entre ellos?" },
   steps: [
     ["Carrete", "El cable sale de forma controlada mientras se desenrolla."],
     ["Recorrido", "El tendido conserva curvas amplias para respetar el radio de curvatura del cable."],
@@ -382,7 +385,9 @@ const fiberDeployment = {
 } as const;
 const ftthDrop = {
   kind: "inspection", asset: "optical", caseDemo: "ftth-last-drop",
+  subject: "Última milla FTTH",
   title: "El último tramo de fibra llega al punto de uso.",
+  enquiry: { serviceCode: "101", question: "¿Desde qué punto de distribución sale la fibra y hasta qué inmueble tiene que llegar?" },
   steps: [
     ["Distribución", "El punto de distribución da salida al tramo que va hacia el destino."],
     ["Acometida", "La fibra de acometida recorre ese último tramo hasta el inmueble."],
@@ -776,7 +781,8 @@ export function catalogSceneForCase(
       ?? networkExample;
   const example = candidate?.kind === kind && candidate.asset === entry.asset
     ? { subject: "subject" in candidate ? candidate.subject : subject, caseDemo: candidate.caseDemo, title: candidate.title, steps: candidate.steps,
-        description: "description" in candidate ? candidate.description : undefined } : undefined;
+        description: "description" in candidate ? candidate.description : undefined,
+        enquiry: "enquiry" in candidate ? candidate.enquiry : undefined } : undefined;
   return {
     kind,
     asset: entry.asset,

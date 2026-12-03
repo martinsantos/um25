@@ -2,7 +2,7 @@
 import { ArrowDown } from 'lucide-astro';
 import { isServiceRadioExample, provisionDestination } from '../../../data/propuesta/workScenes';
 import { pageContactLink } from '../../../lib/caseJourney';
-import { serviceDetailReference, serviceWorkEnquiry } from '../../../components/proto/serviceReference';
+import { matchesProvisionMember, serviceDetailReference, serviceWorkEnquiry } from '../../../components/proto/serviceReference';
 import '../../../styles/pilot-fichas.css';
 import '../../../styles/proto-despiece.css';
 import Head from '../../../components/proto/Head.astro';
@@ -106,7 +106,7 @@ const meta = Object.fromEntries(servicio.metadata.map((m) => [m.label, m.value])
 const condiciones = ['Implementación', 'Garantía', 'Cobertura'].filter((k) => meta[k]).map((k) => `${k}: ${meta[k]}`).join('. ');
 const provision = serviceProvisionItems(servicio.products, Number(code)).map((item) => ({
   ...item,
-  reference: item.referenceCaseId === undefined ? undefined : own.find((c) => c.id === item.referenceCaseId && c.documentedScope),
+  reference: item.referenceCaseId === undefined ? undefined : own.find((c) => matchesProvisionMember(c, code, item.referenceCaseId)),
 }));
 // Radioenlaces entre sedes es un caso transversal de Telecomunicaciones.
 const sceneGroupByCode: Record<string, string> = {

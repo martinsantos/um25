@@ -6,6 +6,7 @@ export type InterventionContent = {
   title: string;
   description: string;
   accessible: string;
+  enquiry?: { serviceCode: "107" | "108"; question: string };
   steps: readonly (readonly [string, string])[];
 };
 
@@ -32,6 +33,7 @@ const scenes: Record<number, InterventionContent> = {
       "Búsqueda y reparación de una pérdida en la red de incendio del Aeropuerto de Tucumán.",
     accessible:
       "Ejemplo ilustrado en dos vistas. La primera ubica una unión dentro del tramo de cañería. La segunda muestra de cerca la zona de contacto entre las piezas.",
+    enquiry: { serviceCode: "107", question: "¿En qué tramo de la red aparece la pérdida y qué área debe seguir operativa?" },
     steps: [
       ["Ubicar el tramo", "El recorrido permite identificar qué parte de la red requiere inspección."],
       ["Acercarse al punto", "El detalle de la unión ayuda a delimitar el lugar de la intervención."],
@@ -41,10 +43,11 @@ const scenes: Record<number, InterventionContent> = {
   3490: {
     kind: "flange-repair",
     kicker: "Bridas de transformador · UM-3490",
-    title: "Cada superficie cuenta en la unión.",
-    description: "Una mirada al encuentro entre las piezas de una brida.",
+    title: "La unión de la brida, en contexto y en detalle.",
+    description: "La obra documenta la reparación de bridas de transformador para Cervecería y Maltería Quilmes.",
     accessible:
-      "Dos caras de una brida y una junta se presentan separadas y se aproximan sobre un mismo eje. El movimiento permite reconocer el plano de contacto.",
+      "Una vista ilustrativa ubica la brida en la conexión de un transformador. En el despiece, dos caras y una junta se aproximan sobre el mismo eje para mostrar el plano de contacto.",
+    enquiry: { serviceCode: "108", question: "¿En qué transformador está la brida y qué problema observaste en la unión?" },
     steps: [
       ["Caras", "Las superficies enfrentadas forman la unión."],
       ["Contacto", "La junta ocupa el plano entre las piezas."],

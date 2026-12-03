@@ -217,7 +217,7 @@
   font-weight: 600;
   line-height: 1.3;
 }
-.pipe-views__note {
+.intervention__note {
   margin: 8px 0 12px;
   color: var(--ink-2);
   font-size: .875rem;
@@ -228,9 +228,42 @@
     opacity: 0;
   }
 }
+.flange-views {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: #bfc9c5;
+}
+.flange-context {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: #e9edec;
+}
+.flange-context__media {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  min-height: 100%;
+}
+.flange-context__media img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+}
+.flange-context p {
+  margin: 0;
+  padding: 11px clamp(12px, 2vw, 28px);
+  font-size: .875rem;
+}
 .flange-detail {
   position: relative;
-  padding: 58px 40px 26px;
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  padding: 58px clamp(12px, 2vw, 30px) 26px;
+  background: #e9edec;
 }
 .flange-detail__axis {
   position: absolute;
@@ -241,6 +274,7 @@
   background: #bbc6c0;
 }
 .flange-detail__pieces {
+  width: 100%;
   max-width: 680px;
   margin-inline: auto;
   position: relative;
@@ -488,6 +522,9 @@
   }
   .flange-detail {
     padding: 68px 5px 24px;
+  }
+  .flange-views {
+    grid-template-columns: minmax(0, 1fr);
   }
   .flange-detail__crop {
     aspect-ratio: 1 / 1.6;
