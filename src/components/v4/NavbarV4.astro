@@ -1318,7 +1318,9 @@ const mobileCatalogs = {
         if (event.key !== 'ArrowDown') return;
         event.preventDefault();
         selectMega(mega);
-        panel.querySelector<HTMLAnchorElement>('.um-ops-mega__grid a')?.focus();
+        const entry = panel.querySelector<HTMLAnchorElement>('.um-ops-mega__grid a[aria-current]')
+          || panel.querySelector<HTMLAnchorElement>('.um-ops-mega__grid a');
+        entry?.focus();
       });
       container.addEventListener('focusout', event => {
         if (activeMega === mega && event.relatedTarget instanceof Node && !container.contains(event.relatedTarget)) {
@@ -1412,7 +1414,7 @@ const mobileCatalogs = {
     let rootScroll = 0;
     const catalogScroll = new Map<HTMLButtonElement, number>();
     const currentCatalog = () => groupButtons.find(button => button.getAttribute('aria-expanded') === 'true');
-    const selectCatalog = (selected?: HTMLButtonElement) => {
+    const selectCatalog = (selected?: HTMLButtonElement, focusEntry = false) => {
       const previous = currentCatalog();
       if (previous) catalogScroll.set(previous, mobileMenu.scrollTop);
       else if (selected) rootScroll = mobileMenu.scrollTop;
@@ -1430,6 +1432,14 @@ const mobileCatalogs = {
         if (active) button.focus({ preventScroll: true });
       }
       mobileMenu.scrollTop = selected ? catalogScroll.get(selected) ?? 0 : rootScroll;
+      if (selected && !catalogScroll.has(selected)) {
+        const panel = document.getElementById(selected.getAttribute('aria-controls')!);
+        const entry = panel?.querySelector<HTMLAnchorElement>('.um-ops-mobile__destinations a[aria-current]');
+        if (entry) {
+          if (focusEntry) entry.focus({ preventScroll: true });
+          revealEntry(mobileMenu, entry, catalogs.getBoundingClientRect().bottom);
+        }
+      }
     };
     const menuIndex = () => {
       const from = currentCatalog();
@@ -1437,7 +1447,7 @@ const mobileCatalogs = {
       from?.focus({ preventScroll: true });
       from?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     };
-    groupButtons.forEach(button => button.addEventListener('click', () => selectCatalog(button)));
+    groupButtons.forEach(button => button.addEventListener('click', () => selectCatalog(button, true)));
     switches.forEach(button => button.addEventListener('click', () => {
       const target = groupButtons.find(group => group.getAttribute('aria-controls') === button.getAttribute('aria-controls'));
       if (target) selectCatalog(target);
@@ -1505,6 +1515,12 @@ const mobileCatalogs = {
       }
     });
     // Restore only destinations that still exist in the catalogue at this viewport.
+    function revealEntry(panel: HTMLElement, link: HTMLElement, top: number) {
+      const item = link.getBoundingClientRect();
+      const bottom = panel.getBoundingClientRect().bottom;
+      if (item.top < top) panel.scrollTop += item.top - top;
+      else if (item.bottom > bottom) panel.scrollTop += item.bottom - bottom;
+    }
     function restoreCatalog(saved: { href: string; desktop: boolean; scrollTop: number }) {
       const selector = desktop.matches ? '.um-ops-mega__grid a' : '.um-ops-mobile__destinations a';
       const menu = desktop.matches ? header : mobileMenu;
@@ -1525,11 +1541,7 @@ const mobileCatalogs = {
       }
       if (desktop.matches === saved.desktop) panel.scrollTop = saved.scrollTop;
       link.focus({ preventScroll: true });
-      const bounds = panel.getBoundingClientRect();
-      const top = desktop.matches ? bounds.top : catalogs.getBoundingClientRect().bottom;
-      const item = link.getBoundingClientRect();
-      if (item.top < top) panel.scrollTop += item.top - top;
-      else if (item.bottom > bounds.bottom) panel.scrollTop += item.bottom - bounds.bottom;
+      revealEntry(panel, link, desktop.matches ? panel.getBoundingClientRect().top : catalogs.getBoundingClientRect().bottom);
     }
     addEventListener('pageshow', (event) => {
       closeMenu();

@@ -1,5 +1,5 @@
 import { archiveIdentity } from '../src/components/proto/casePresentation';
-import { catalogCardFacts, caseContextQuery, catalogClientRecovery, catalogHref, catalogMatcher, catalogNavigationHref, catalogRecoveryOptions, catalogState, matchesCatalog, orderCatalog } from '../src/components/proto/catalogFilters';
+import { catalogFieldChoices, catalogCardFacts, catalogCardExcerpt, caseContextQuery, catalogClientRecovery, catalogHref, catalogMatcher, catalogNavigationHref, catalogRecoveryOptions, catalogState, matchesCatalog, orderCatalog, showCatalogHighlights } from '../src/components/proto/catalogFilters';
 import { catalogContext } from '../src/components/proto/catalogContext';
 import { clientsForStories } from '../src/components/proto/clientDirectory';
 
@@ -10,6 +10,18 @@ test('shared old service/year links still constrain results after a sort interac
   const state = catalogState(new URLSearchParams('servicio=107&anio=2024&orden=client'));
   expect([airport, government].filter(it => matchesCatalog(it, state))).toEqual([airport]);
 });
+test('changing a date or client retains the other active archive filters', () => {
+  const anotherYear = { ...airport, year: '2023' };
+  const records = [airport, government, anotherYear];
+  const choices = catalogFieldChoices(records, catalogMatcher({ service: '107', year: '2024' }));
+  expect([...choices.years].sort()).toEqual(['2023', '2024']);
+  expect([...choices.clients]).toEqual(['aeropuertos-argentina-2000']);
+  expect([...choices.periods]).toEqual(['2024']);
+  const none = catalogFieldChoices(records, catalogMatcher({ service: '104', year: '2010' }));
+  expect([...none.years]).toEqual(['2020']);
+  expect(none.clients.size).toBe(0);
+});
+
 test('search finds accented client and scope with unaccented typing', () => {
   expect(matchesCatalog(government, { q: 'guaymallen' })).toBe(true);
   expect(matchesCatalog(airport, { q: 'deteccion de incendios' })).toBe(true);
@@ -22,6 +34,24 @@ test('equipment plurals find documented units and keep client and sector constra
   expect(matchesCatalog(record, { q: 'servidores Yaguar' })).toBe(false);
   expect(matchesCatalog({ ...record, search: 'Microservidor de pruebas' }, { q: 'servidores' })).toBe(false);
   expect(matchesCatalog({ ...record, search: 'Detector de humo' }, { q: 'detectores humo' })).toBe(true);
+});
+
+test('technical prefixes start a word and never match an unrelated word ending', () => {
+  const replacement = { ...airport, search: 'Provisión y reemplazo de discos duros para DVR' };
+  const loops = { ...airport, search: 'Avisos de lazos Notifier NFS-320-SP' };
+  expect(matchesCatalog(replacement, { q: 'lazo' })).toBe(false);
+  expect(matchesCatalog(loops, { q: 'lazo NFS-320-SP' })).toBe(true);
+  expect(matchesCatalog(replacement, { q: 'reempl' })).toBe(true);
+});
+
+test('a search excerpt adds detail from the published scope without duplicating the card', () => {
+  const scope = ['Conectamos el frente de portería con las estaciones interiores.',
+    'La instalación incluyó switches PoE, rack mural, canal de tensión y UPS.'];
+  const visible = 'Portería IP y CCTV para el complejo DTP Marqués · 31 estaciones interiores';
+  expect(catalogCardExcerpt(scope, visible, 'canal de tensión')).toBe(scope[1]);
+  expect(catalogCardExcerpt(scope, visible, 'estaciones DTP')).toBe('');
+  expect(catalogCardExcerpt(scope, visible + ' · 4 switches PoE', 'PoE')).toBe('');
+  expect(catalogCardExcerpt(scope, visible, 'UM 3588')).toBe('');
 });
 
 test('compiled searches reuse the record text without keeping an outdated scope', () => {
@@ -252,6 +282,10 @@ test('keeps active results and the expanded window in the archive navigation lin
 });
 
 test.each([
+  ['inicio-obras:obra-hospitales', '/#obra-hospitales'],
+  ['inicio-obras:obras-redes', '/#obras-redes'],
+  ['inicio-obras:casos', '/#casos'],
+  ['inicio-obras:mas-obras', '/#mas-obras'],
   ['inicio-sector:salud', '/#archivo-sector-inicio-salud'],
   ['inicio-servicio:102', '/?servicio=102#archivo-servicio-inicio-102'],
   ['inicio-servicio:101', '/#archivo-servicio-inicio-101'],
@@ -263,12 +297,14 @@ test.each([
 });
 
 test('rejects unlisted home entries and keys from the wrong directory', () => {
-  for (const catalogo of ['inicio-sector:102', 'inicio-servicio:salud', 'inicio-sector:ajeno']) {
+  for (const catalogo of ['inicio-sector:102', 'inicio-servicio:salud', 'inicio-sector:ajeno', 'inicio-obras:ajeno', 'inicio-obras:casos:extra']) {
     expect(catalogContext({ catalogo }).origin).toBeUndefined();
   }
 });
 
 test.each([
+  ['obras-especialidad:software', '/software#casos-sector'],
+  ['obras-especialidad:seguridad-electronica', '/seguridad-electronica#casos-sector'],
   ['obras-servicio:103:salud', '/servicios/103#archivo-obras-salud'],
   ['obras-sector:103:salud', '/sectores/salud?sistema=103#archivo-obras-103'],
   ['obras-servicio:101:sin-clasificar', '/servicios/101#archivo-obras-sin-clasificar'],
@@ -279,7 +315,7 @@ test.each([
 });
 
 test('rejects works origins without a corresponding public service or sector route', () => {
-  for (const catalogo of ['obras-sector:103:sin-clasificar', 'obras-sector:999:salud', 'obras-sector:103:software', 'obras-servicio:103:salud:extra']) {
+  for (const catalogo of ['obras-especialidad:salud', 'obras-especialidad:software:extra', 'obras-sector:103:sin-clasificar', 'obras-sector:999:salud', 'obras-sector:103:software', 'obras-servicio:103:salud:extra']) {
     expect(catalogHref({ catalogo })).toBe('/antecedentes');
   }
 });
@@ -313,4 +349,9 @@ test('ranks only documented figures, with the editorial order as the fallback', 
   expect(catalogCardFacts(facts, 'UM-3099')).toEqual(facts.slice(0, 2));
   expect(catalogCardFacts(facts, 'entre los')).toEqual(facts.slice(0, 2));
   expect(catalogCardFacts(undefined, 'UPS')).toBeUndefined();
+});
+
+test('opens the full results from featured work while keeping the editorial selection on the archive homepage', () => {
+  expect(showCatalogHighlights({ catalogo: 'inicio-obras:obra-hospitales' }, 520)).toBe(false);
+  expect(showCatalogHighlights({}, 520)).toBe(true);
 });

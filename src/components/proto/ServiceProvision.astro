@@ -1,21 +1,25 @@
 ---
 import CatalogResultsReturn from './CatalogResultsReturn.astro';
-import { provisionSearchOrigin, provisionResultId } from './provisionSearch';
+import { provisionSearchOrigin, provisionResultId, searchedProvisionScope } from './provisionSearch';
+import { publicCaseTitle } from './casePresentation';
+import { provisionOriginParams } from './provisionSearch';
 import WorkContextActions from './WorkContextActions.astro';
 import SystemPicker from './SystemPicker.astro';
-import Parte from './Parte.astro';
+import ProvisionPartVisual from './ProvisionPartVisual.astro';
+import Termografia from './Termografia.astro';
+import OperationalIndicator from './OperationalIndicator.astro';
 import WorkScene from './WorkScene.astro';
 import { provisionDestination, sectorSystemHref, serviceWorkExamples, workScene } from '../../data/propuesta/workScenes';
 import { featuredServiceProvisions, matchesServiceReference } from './serviceReference';
 import { directoryProvisionId, directoryReturnHref, homeServiceHref, sectorFromServiceLink } from '../../data/navigation';
-import { ArrowDown, ArrowLeft } from 'lucide-astro';
+import { ArrowDown, ArrowLeft, ArrowUpRight } from 'lucide-astro';
 import JourneyAction from './JourneyAction.astro';
 import { serviceJourney } from '../../data/propuesta/recorrido';
 import { groupedProvisionParts } from '../../data/propuesta/service-provision-visuals';
 import type { Story } from './isoData';
 import { groupServiceProvision, type ServiceProvisionItem } from '../../utils/serviceProvision';
 
-type Item = ServiceProvisionItem & { reference?: Pick<Story, 'href' | 'title' | 'client'> };
+type Item = ServiceProvisionItem & { reference?: Story };
 type System = ReturnType<typeof groupServiceProvision<Item>>[number] & { integration?: boolean };
 type Props = { introduction?: string; sceneGroup?:string; code:string; stories:Story[] } & ({ items: Item[] } | { systems: System[] });
 const props = Astro.props;
@@ -30,10 +34,11 @@ const requestedGroup = systems.find(system => system.title === requested);
 const fromCatalog = Astro.url.searchParams.get('via') === 'catalogo';
 const origin = provisionSearchOrigin(Astro.url.searchParams);
 const search = origin && systems.some(system => system.title === origin.grupoBusqueda) ? origin : undefined;
+const searchedScope = search && searchedProvisionScope(search.equipo);
 const searchReturn = search && '/servicios?' + new URLSearchParams({ equipo: search.equipo }) + '#' +
   provisionResultId(props.code, provisionDestination(props.code, search.grupoBusqueda).id);
 const fromHome = Astro.url.searchParams.get('via') === 'inicio';
-const originSector = !fromCatalog && !fromHome ? sectorFromServiceLink(Astro.url.searchParams) : undefined;
+const originSector = !fromCatalog && !fromHome ? sectorFromServiceLink(Astro.url.searchParams, props.code) : undefined;
 const returnLabel = search ? 'Volver a la búsqueda de prestaciones' : fromHome ? 'Volver a Servicios de Inicio'
   : originSector ? 'Volver a ' + originSector.name : 'Volver al catálogo de Servicios';
 const serviceHref = '/servicios/' + props.code;
@@ -54,59 +59,88 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
         const catalogReturn = (featuredServiceProvisions[props.code] ?? []).some(item => item.group === system.title)
           ? '/servicios#' + directoryProvisionId(serviceHref, id)
           : directoryReturnHref('/servicios', serviceHref);
+        const backToSector = originSector && (originSector.href.startsWith('/sectores/')
+          ? sectorSystemHref(originSector.slug, props.code) : originSector.href + '#' + id);
         const originHref = searchReturn || (fromHome ? homeServiceHref(props.code)
-          : originSector ? sectorSystemHref(originSector.slug, props.code) : fromCatalog ? catalogReturn : undefined);
+          : backToSector || (fromCatalog ? catalogReturn : undefined));
         const reference = guide?.reference;
-        const story = reference && props.stories.find(item => matchesServiceReference(item, reference));
+        const topic = !enquiry && searchedScope?.code === props.code && searchedScope.group === system.title
+          && search?.grupoBusqueda === system.title ? searchedScope.topic : undefined;
+        const selectedPart = topic?.part;
+        const featuredKey = selectedPart ?? (props.code === '108' ? 'termografia' : undefined);
+        const featuredPart = system.parts.find(part => part.key === featuredKey && part.photo);
+        const componentFlow = system.title === props.sceneGroup && Boolean(featuredPart);
+        const parts = featuredPart ? system.parts.filter(part => part.key !== featuredPart.key) : system.parts;
+        const members = selectedPart ? [...system.members].sort((a, b) =>
+          Number(b.parts.some(part => part.key === selectedPart)) - Number(a.parts.some(part => part.key === selectedPart))) : system.members;
+        const story = reference && (!topic || topic.archive) ? props.stories.find(item => matchesServiceReference(item, reference)) : undefined;
         const fromWork = enquiry?.code === props.code && enquiry.group === system.title && story?.id === enquiry.id;
         const example = serviceWorkExamples[props.code]?.[system.title];
         const scene = workScene(example, story);
-        const inlineFlow = system.title === props.sceneGroup && !scene && Astro.slots.has('flow');
+        const inlineFlow = system.title === props.sceneGroup && !componentFlow && !scene && Astro.slots.has('flow');
         const accessReader = system.title === 'Control de Acceso Biométrico' && Astro.slots.has('accessReader');
         const cameraStages = system.title === 'Videovigilancia IP' && Astro.slots.has('cameraStages');
         const hasScene = Boolean(scene || inlineFlow || accessReader);
-        const hasParts = cameraStages || system.parts.length > 0;
+        const operationalIndicator = props.code === '104' && system.title === 'Business Intelligence';
+        const hasVisualBreakdown = hasScene || operationalIndicator || Boolean(featuredPart);
+        const hasParts = cameraStages || parts.length > 0;
         const scopeId = 'alcance-' + id;
+        const workOrigin = new URLSearchParams({
+          desde: 'servicio', sistema: props.code, grupo: system.title,
+          ...provisionOriginParams(Astro.url.searchParams, props.code, search ?? null),
+        });
         return <details open={system.title === initialGroup}>
         <summary>{label}</summary>
         <div id={id} data-system-body tabindex="-1" class="system-body">
           {originHref && <a class="regreso-catalogo" href={originHref}>
             <ArrowLeft size={16} aria-hidden="true" /> {returnLabel}
           </a>}
-          {fromWork && <JourneyAction code={props.code} group={system.title} search={search} story={story} fromWork />}
-          {hasScene && <div class="system-media">
-            <a class="scope-jump" href={'#' + scopeId}>Ver el desglose <ArrowDown size={15} aria-hidden="true" /></a>
-            {inlineFlow && <div class="inline-flow"><slot name="flow" /></div>}
-            {accessReader && <slot name="accessReader" />}
-            {scene && <div class="work-scene" id={system.title === props.sceneGroup ? 'flujo' : undefined}><WorkScene content={scene} /></div>}
-          </div>}
-          <div class:list={['system-detail', { 'with-parts': hasParts, 'after-scene': hasScene }]}>
-            <section id={scopeId} class="scope" tabindex={hasScene ? -1 : undefined}
-              aria-labelledby={hasScene ? scopeId + '-title' : undefined}>
-              {hasScene && <h3 id={scopeId + '-title'} class="scope-heading">Qué incluye</h3>}
-              {system.members.map(member => <div data-provision-item>
-                {system.members.length > 1 && (hasScene
-                  ? <h4>{member.group?.heading || member.title}</h4>
-                  : <h3>{member.group?.heading || member.title}</h3>)}
-                {member.summary && <p>{member.summary}</p>}
-                {member.scopeDetail && <p><strong>{member.scopeDetail.label}</strong> · {member.scopeDetail.text}</p>}
-                {member.reference && <p><strong>Trabajo documentado de cableado</strong><br />
-                  <a class="reference u" href={member.reference.href}>{member.reference.title} · {member.reference.client}</a>
-                </p>}
-              </div>)}
-              {system.integration && <a class="u" href="/servicios/107#provision">Ver el servicio de incendios →</a>}
-            </section>
-            {hasParts && <div class="system-parts">
-              {cameraStages ? <slot name="cameraStages" /> : <div class="parts" aria-label={`Componentes de ${label}`}>
-                {system.parts.map(part => <figure data-provision-part={part.key}>
-                  <Parte k={part.key} size={96} /><figcaption>{part.label}</figcaption>
-                </figure>)}
-              </div>}
+          <JourneyAction code={props.code} group={system.title} search={search} story={fromWork || !example || scene ? story : undefined} {fromWork} showThumbnail={!hasScene}>
+            {featuredPart?.key === 'termografia' ? <Termografia {scopeId} /> : featuredPart && <figure class="componente-destacado" id={componentFlow ? 'flujo' : undefined}
+              tabindex={componentFlow ? -1 : undefined} data-focus-part={featuredPart.key} data-provision-part={featuredPart.key}>
+              <ProvisionPartVisual part={featuredPart} size={160} />
+              <figcaption>
+                <h3>{featuredPart.label}</h3>
+                {featuredPart.functionText && <p>{featuredPart.functionText}</p>}
+                <a class="scope-jump" href={'#' + scopeId}>Ver el desglose <ArrowDown size={15} aria-hidden="true" /></a>
+              </figcaption>
+            </figure>}
+            {hasScene && <div class="system-media">
+              <a class="scope-jump" href={'#' + scopeId}>Ver el desglose <ArrowDown size={15} aria-hidden="true" /></a>
+              {inlineFlow && <div class="inline-flow"><slot name="flow" /></div>}
+              {accessReader && <slot name="accessReader" />}
+              {scene && <div class="work-scene" id={system.title === props.sceneGroup ? 'flujo' : undefined}><WorkScene content={scene} referenceVisible /></div>}
             </div>}
-          </div>
-          {!fromWork && <div class="work-evidence">
-            <JourneyAction code={props.code} group={system.title} search={search} story={example && !scene ? undefined : story} />
-          </div>}
+            {operationalIndicator && <OperationalIndicator {id} />}
+            <div class:list={['system-detail', { 'with-parts': hasParts, 'after-scene': hasScene }]}>
+              <section id={scopeId} class="scope" tabindex={hasVisualBreakdown ? -1 : undefined}
+                aria-labelledby={hasVisualBreakdown ? scopeId + '-title' : undefined}>
+                {hasVisualBreakdown && <h3 id={scopeId + '-title'} class="scope-heading">Qué incluye</h3>}
+                {members.map(member => <div data-provision-item>
+                  {system.members.length > 1 && (hasVisualBreakdown
+                    ? <h4>{member.group?.heading || member.title}</h4>
+                    : <h3>{member.group?.heading || member.title}</h3>)}
+                  {member.summary && <p>{member.summary}</p>}
+                  {member.scopeDetail && <p><strong>{member.scopeDetail.label}</strong> · {member.scopeDetail.text}</p>}
+                  {member.reference && <a class="reference" id={'obra-prestacion-' + member.reference.id}
+                    data-regreso-obra={'prestacion-' + member.reference.id} href={member.reference.href + '?' + workOrigin}>
+                    <span><small>Obra documentada · UM-{member.reference.id}</small>
+                      <strong>{publicCaseTitle(member.reference)}</strong>
+                      <small>{member.reference.client}{member.reference.year ? ' · ' + member.reference.year : ''}</small></span>
+                    <ArrowUpRight size={18} aria-hidden="true" />
+                  </a>}
+                </div>)}
+                {system.integration && <a class="u" href="/servicios/107#provision">Ver el servicio de incendios →</a>}
+              </section>
+              {hasParts && <div class="system-parts">
+                {cameraStages ? <slot name="cameraStages" /> : <div class:list={['parts', { 'parts--photos': system.parts.some(part => part.photo), 'parts--functions': system.parts.some(part => part.functionText) }]} aria-label={`Componentes de ${label}`}>
+                  {parts.map(part => <figure class:list={{ pictogram: !part.photo }} data-provision-part={part.key}>
+                    <ProvisionPartVisual {part} size={96} /><figcaption>{part.functionText ? <><strong>{part.label}</strong><span>{part.functionText}</span></> : part.label}</figcaption>
+                  </figure>)}
+                </div>}
+              </div>}
+            </div>
+          </JourneyAction>
         </div>
       </details>})}
     </div>
@@ -119,7 +153,15 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
   .inline-flow :global(.wrap) { width:100%;max-width:none;padding:0; }
   #provision { padding-top:var(--s4); }
   .intro { max-width:64ch; margin-top:var(--s2); color:var(--ink-2); }
-  .reference { display:inline-flex; align-items:center; min-height:44px; }
+  .reference {
+    display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:44px;
+    margin-top:10px; padding:10px 12px; border-inline-start:2px solid var(--line);
+    background:var(--bg-2); color:var(--ink); text-decoration:none;
+  }
+  .reference span { min-width:0; display:grid; gap:3px; line-height:1.35; }
+  .reference small { font-size:.875rem; color:var(--ink-2); }
+  .reference :global(svg) { flex:none; color:var(--red-text); }
+  .reference:is(:hover,:focus-visible) strong { text-decoration:underline; text-underline-offset:.2em; }
   .systems { margin-top:var(--s3); border-bottom:1px solid var(--line); }
   .systems details { border-top:1px solid var(--line); }
   summary { cursor:pointer; padding:18px 4px; font-size:1.2rem; font-weight:600; }
@@ -139,6 +181,16 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
   .system-detail { display:grid; align-items:start; gap:20px clamp(20px,3vw,48px); }
   .system-detail.after-scene { border-top:1px solid var(--line); padding-top:clamp(16px,2vw,28px); }
   .system-parts { min-width:0; }
+  .componente-destacado {
+    display:grid; grid-template-columns:minmax(116px,1fr) minmax(0,1.15fr);
+    gap:8px clamp(12px,2vw,28px); align-items:center; justify-items:stretch;
+    background:var(--bg-2); border:1px solid var(--line);
+  }
+  .componente-destacado :global(img) { display:block; width:100%; height:auto; }
+  .componente-destacado figcaption { text-align:start; padding:12px 12px 8px 0; }
+  .componente-destacado h3 { margin:0; font-size:clamp(1.1rem,2vw,1.7rem); line-height:1.16; }
+  .componente-destacado p { color:var(--ink-2); margin:.35rem 0 0; line-height:1.4; font-size:.95rem; }
+  .componente-destacado .scope-jump { margin-top:4px; }
   .scope { min-width:0; display:grid; gap:16px; max-width:68ch; scroll-margin-top:12px; }
   .scope-heading { font-size:clamp(1.2rem,1.7vw,1.55rem); }
   .scope [data-provision-item] :is(h3,h4) { font-size:1.05rem; }
@@ -149,14 +201,31 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
   }
   .regreso-catalogo :global(svg) { flex:none; color:var(--red-text); }
   .regreso-catalogo:is(:hover,:focus-visible) { color:var(--ink); text-decoration:underline; text-underline-offset:4px; }
-  .work-evidence :global(.next-step) { margin-top:0; }
   .parts {
     display:grid; grid-template-columns:repeat(auto-fit,minmax(min(108px,100%),1fr));
     gap:14px; padding:clamp(12px,1.5vw,20px); background:#e3e8e6; color:#20292b;
   }
+  .parts--photos { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; padding:0; background:transparent; color:var(--ink); }
+  .parts--photos:has(> figure:only-child) { grid-template-columns:minmax(0,min(100%,17rem)); }
+  .parts--photos figure { justify-items:start; gap:8px; }
+  .parts--photos .pictogram { display:flex; align-items:center; gap:8px; padding-top:8px; border-top:1px solid var(--line); }
+  .parts--photos .pictogram :global(.parte) { flex:none; width:clamp(44px,5vw,60px); height:auto; padding:2px; background:#e3e8e6; }
+  .parts--photos figcaption { text-align:start; }
+  .parts :global(.part-photo) { display:block; width:100%; height:auto; }
   .parts :global(.parte) { width:clamp(76px,7vw,102px); height:auto; max-width:100%; }
   figure { display:grid; justify-items:center; align-content:start; margin:0; }
   figcaption { text-align:center; font-size:.95rem; line-height:1.3; }
+  .parts--functions { grid-template-columns:minmax(0,1fr); gap:0; }
+  .parts--functions figure { grid-template-columns:minmax(88px,32%) minmax(0,1fr); align-items:center; gap:clamp(12px,2vw,20px); padding:12px 0; border-top:1px solid var(--line); }
+  .parts--functions figcaption span { display:block; color:var(--ink-2); margin-top:4px; line-height:1.4; }
+  .parts--functions:has(.pictogram) .pictogram { padding:6px 0; }
+  .parts--functions:has(.pictogram) figure:not(.pictogram) {
+    grid-template-columns:minmax(0, 46%) minmax(0, 1fr);
+    gap:clamp(10px, 1.4vw, 20px);
+  }
+  @media(max-width:380px) {
+    .parts--functions:has(.pictogram) figure:not(.pictogram) { grid-template-columns:minmax(0, 1fr); }
+  }
   @media(min-width:901px) {
     .system-detail.with-parts { grid-template-columns:repeat(2,minmax(0,1fr)); }
   }

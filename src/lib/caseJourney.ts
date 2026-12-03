@@ -1,23 +1,47 @@
 import type { APIContext } from 'astro';
 import type { Story } from '../components/proto/isoData';
+import reviewedProvision from '../data/propuesta/service-provision-copy.json';
 import { sectorSystemEvidence } from '../components/proto/sectorSystemEvidence';
-import { NAV_SECTORS, NAV_SERVICES, directoryCardId, sectorFromServiceLink } from '../data/navigation';
-import { matchesServiceReference, serviceDetailReference, serviceOverview } from '../components/proto/serviceReference';
+import { NAV_SECTORS, NAV_SERVICES, directoryCardId, sectorComparisonHref, sectorFromServiceLink } from '../data/navigation';
+import { reviewedWifiWork } from '../components/proto/wifiWorks';
+import { matchesSearchedWork, matchesServiceReference, searchedWorkScope, serviceDetailReference, serviceOverview } from '../components/proto/serviceReference';
 import { additionalCaseId, additionalCaseProjects, pageCaseCandidates, sectorReference, showcaseCaseId } from '../components/proto/caseSelection';
+import { sectorEquipment, sectorEquipmentOrigin } from '../components/proto/sectorEquipment';
 import { sectorCaseCollection } from '../components/proto/sectorCaseCollection';
 import { serviceCaseCollection, serviceCasesBySector, serviceSectorWorkId } from '../components/proto/serviceCaseCollection';
 import { sectorSystemTask } from '../data/propuesta/sector-integration';
-import { sectorJourney, serviceJourney } from '../data/propuesta/recorrido';
+import { radioLinkEnquiry, sectorJourney, serviceJourney } from '../data/propuesta/recorrido';
 import { wineryContactParams, wineryZoneForCase, wineryZones } from '../data/propuesta/wineryZones';
-import { miningRadioHref, provisionDestination, sectorSystemHref } from '../data/propuesta/workScenes';
+import { isServiceRadioExample, miningRadioHref, provisionDestination, sectorSystemHref } from '../data/propuesta/workScenes';
 import { contactLink } from './contactEntry';
 import { publicDespiecePath } from './despieceRoutes';
-import { publicCaseFor } from '../components/proto/casePresentation';
-import { namedService, quotationSubject, provisionQuery, provisionSearchOrigin } from '../components/proto/provisionSearch';
+import { publicCaseFor, publicCaseTitle, samePublicClient } from '../components/proto/casePresentation';
+import { namedService, quotationSubject, provisionQuery, provisionSearchOrigin, provisionOriginParams } from '../components/proto/provisionSearch';
 import { carriedCatalogCaseJourney } from '../components/proto/catalogCaseJourney';
 
 function isDocumentationSample(story: Story | undefined, origin: string | null) {
   return origin === 'muestra-documental' && story?.id === 3102 && Boolean(publicCaseFor(story));
+}
+
+/** The project page and its enquiry use the same documented scope. */
+export function projectEnquiryQuestion(work: Story, requestedService: string, hasContext: boolean, lang: 'es' | 'en') {
+  if (lang === 'es' && (!requestedService || requestedService === '103') && isServiceRadioExample(work)) return radioLinkEnquiry.question;
+  const selectedService = /^10[1-8]$/.test(requestedService) ? serviceJourney[requestedService] : undefined;
+  const guidedServices = selectedService ? [selectedService] : Object.values(serviceJourney);
+  const group = guidedServices.flatMap(service => Object.values(service.groups))
+    .find(({reference}) => reference?.id === work.id && (
+      samePublicClient(reference.client, work.client) ||
+      (reference.client === work.client && reference.title === publicCaseTitle(work))
+    ));
+  const supportedServices = !group && !selectedService
+    ? work.serviceCodes.filter(code => pageCaseCandidates([work], undefined, code).length > 0) : [];
+  const inferredService = supportedServices.length === 1 ? serviceJourney[supportedServices[0]!] : undefined;
+  const serviceQuestion = lang === 'en' ? inferredService?.questionEn : inferredService?.question;
+  if (group && work.id === 3104) {
+    return lang === 'en' ? 'Which entrances do you need to control and where?' : '¿Qué accesos necesitás controlar y en qué sitio?';
+  }
+  const editorial = !hasContext && lang === 'es' ? publicCaseFor(work)?.enquiryQuestion : undefined;
+  return editorial || (lang === 'es' ? group?.question : undefined) || serviceQuestion;
 }
 
 /** The caller's query identifies a journey only when the catalogue links that task to this work. */
@@ -39,6 +63,13 @@ export function caseJourney(story: Story, params: URLSearchParams, stories: Stor
       contact: new URLSearchParams({ desde: 'muestra-documental' }),
     };
   }
+  if (origin === 'radioenlace' && code === '103' && isServiceRadioExample(story)) {
+    return {
+      href: '/servicios/103#flujo',
+      label: 'Volver al radioenlace de Telecomunicaciones',
+      contact: new URLSearchParams({ desde: origin, sistema: code }),
+    };
+  }
   if (origin === 'ejemplo-mineria' && sectorSystemEvidence(stories, 'industria', '103').story?.id === id) {
     return {
       href: miningRadioHref(params.get('via') === 'inicio'),
@@ -48,11 +79,23 @@ export function caseJourney(story: Story, params: URLSearchParams, stories: Stor
   }
 
   const detailSector = params.get('sector') || '';
+  if (origin === 'equipos-sector') {
+    const sector = NAV_SECTORS.find(item => item.slug === detailSector && item.href.startsWith('/sectores/'));
+    if (!sector || story.sectorSlug !== sector.slug) return;
+    const group = sectorEquipment([story]).find(item => item.id === params.get('pieza'));
+    if (!group) return;
+    const state = new URLSearchParams({ pieza: group.id });
+    return {
+      href: sector.href + '?' + state + '#pieza-' + encodeURIComponent(group.id),
+      label: sector.name + ' · ' + group.label,
+      contact: sectorEquipmentOrigin(sector.slug, group.id),
+    };
+  }
   if (origin === 'obras-por-sector') {
     const service = NAV_SERVICES.find(entry => entry.code === code);
     if (!service || !detailSector) return;
     const { own, rankedCases } = serviceCaseCollection(stories, code);
-    const row = serviceCasesBySector(own, rankedCases).find(entry => entry.slug === detailSector);
+    const row = serviceCasesBySector(own, rankedCases, code).find(entry => entry.slug === detailSector);
     if (!row || row.reference?.id !== id) return;
     return {
       href: service.href + '#' + serviceSectorWorkId(row.slug),
@@ -98,13 +141,16 @@ export function caseJourney(story: Story, params: URLSearchParams, stories: Stor
     const entry = slug ? NAV_SECTORS.find(sector => sector.slug === slug) : NAV_SERVICES.find(service => service.code === code);
     if (!entry || (slug && code)) return;
     const technicalService = slug === 'software' ? '104' : slug === 'seguridad-electronica' ? '102' : undefined;
+    const equipo = origin === 'directorio' && !slug ? provisionQuery(params) : '';
+    const scope = equipo ? searchedWorkScope(equipo) : undefined;
+    const wifiWork = code === '101' && equipo && reviewedWifiWork(story, equipo);
+    const scopedWork = wifiWork || scope && scope.code === code && matchesSearchedWork(story, scope);
     const reference = slug ? sectorReference(slug, pageCaseCandidates([story], slug, technicalService))
-      : serviceOverview(stories, code).reference;
+      : scopedWork ? story : serviceOverview(stories, code).reference;
     if (reference?.id !== id) return;
-    const equipo = provisionQuery(params);
-    if (origin === 'directorio' && !slug && equipo && namedService(quotationSubject(equipo) ?? equipo)?.code === code) {
+    if (equipo && (scopedWork || namedService(quotationSubject(equipo) ?? equipo)?.code === code)) {
       return {
-        href: '/servicios?' + new URLSearchParams({ equipo }) + '#obra-de-la-busqueda',
+        href: '/servicios?' + new URLSearchParams({ equipo }) + (wifiWork ? '#wifi-' + id : '#obra-de-la-busqueda'),
         label: 'Volver a mi búsqueda en Servicios',
         contact: new URLSearchParams({ desde: origin, sistema: code, equipo }),
       };
@@ -130,25 +176,34 @@ export function caseJourney(story: Story, params: URLSearchParams, stories: Stor
     } else if (sectorSystemEvidence(stories, slug, code).story?.id !== id) return;
     const label = sectorJourney[slug]!.name;
     const task = sectorSystemTask(slug, code) || serviceJourney[code]!.name;
+    if (!technical && params.get('via') === 'catalogo-sistemas') return {
+      href: sectorComparisonHref(code, slug),
+      label: 'Volver a ' + serviceJourney[code]!.name + ' por sector',
+      contact: new URLSearchParams({ desde: 'sector', sector: slug, sistema: code, via: 'catalogo-sistemas' }),
+    };
     const fromWorks = technical && params.get('via') === 'obras';
+    const fromServiceWorks = !technical && params.get('via') === 'obras-por-sector';
     return {
-      href: technical ? '/' + slug + (fromWorks ? '#casos-sector' : '#provision') : sectorSystemHref(slug, code),
+      href: technical ? '/' + slug + (fromWorks ? '#casos-sector' : '#provision') : sectorSystemHref(slug, code, fromServiceWorks ? 'obras-por-sector' : undefined),
       label: fromWorks ? 'Obras realizadas · ' + label : technical ? label : label + ' · ' + task,
-      contact: new URLSearchParams({ desde: 'sector', sector: slug, sistema: code, ...(fromWorks ? { via: 'obras' } : {}) }),
+      contact: new URLSearchParams({ desde: 'sector', sector: slug, sistema: code, ...(fromWorks ? { via: 'obras' } : fromServiceWorks ? { via: 'obras-por-sector' } : {}) }),
     };
   }
   if (origin !== 'servicio') return;
   const group = params.get('grupo') || '';
   const service = serviceJourney[code];
-  if (!service || !Object.prototype.hasOwnProperty.call(service.groups, group) || service.groups[group]?.reference?.id !== id) return;
+  if (!service || !Object.prototype.hasOwnProperty.call(service.groups, group)) return;
+  const memberWork = story.documentedScope && story.serviceCodes.includes(code) && reviewedProvision.items.some(
+    item => item.serviceCode === Number(code) && item.referenceCaseId === id && item.group?.title === group
+  );
+  if (!memberWork && service.groups[group]?.reference?.id !== id) return;
   const destination = provisionDestination(code, group);
-  const via = params.get('via');
-  const originSector = sectorFromServiceLink(params);
-  const provisionOrigin: Record<string, string> | undefined = via === 'catalogo' || via === 'inicio' ? { via, ...provisionSearchOrigin(params) }
-    : originSector ? { sectorOrigen: originSector.slug } : undefined;
-  const returnQuery = provisionOrigin ? '?' + new URLSearchParams({ ...provisionOrigin, prestacion: group }) : '';
+  const provisionOrigin = provisionOriginParams(params, code);
+  const returnQuery = memberWork || Object.keys(provisionOrigin).length
+    ? '?' + new URLSearchParams({ ...provisionOrigin, prestacion: group }) : '';
+  const anchor = memberWork ? 'obra-prestacion-' + id : destination.id;
   return {
-    href: `/servicios/${code}${returnQuery}#${destination.id}`,
+    href: `/servicios/${code}${returnQuery}#${anchor}`,
     label: service.name + ' · ' + destination.label,
     contact: new URLSearchParams({ desde: 'servicio', sistema: code, grupo: group, ...provisionOrigin }),
   };
@@ -192,6 +247,15 @@ export function pageArchiveLink({ locals }: Pick<APIContext, 'locals'>) {
 /** Render the same work, task or explicitly chosen winery zone in all contact links. */
 export function pageContactLink({ url: from, locals }: Pick<APIContext, 'url' | 'locals'>, destination = '/contacto') {
   const pathname = publicDespiecePath(from.pathname);
+  if (pathname === '/sectores') {
+    const code = from.searchParams.get('servicio');
+    const target = new URL(destination, from);
+    if (code && NAV_SERVICES.some(service => service.code === code) && target.pathname === '/contacto' && !target.searchParams.has('desde')) {
+      target.searchParams.set('desde', 'catalogo-sistemas');
+      target.searchParams.set('sistema', code);
+      return contactLink(pathname, target.pathname + target.search);
+    }
+  }
   const search = pathname === '/servicios' && provisionQuery(from.searchParams);
   if (search) {
     const target = new URL(destination, from);
@@ -256,6 +320,14 @@ export function contactPanelReturn(from: string, params: URLSearchParams, work?:
   const code = params.get('sistema') || '';
   if (!/^10[1-8]$/.test(code)) return;
 
+  if (from === '/servicios/103' && code === '103' && source === 'radioenlace') {
+    return { href: from + '#flujo', label: 'Volver al radioenlace' };
+  }
+  if (from === '/sectores' && source === 'catalogo-sistemas') {
+    const service = NAV_SERVICES.find(entry => entry.code === code);
+    if (service) return { href: '/sectores?servicio=' + code + '#catalogo', label: 'Volver a ' + service.name + ' por sector' };
+  }
+
   if (from === '/sectores/bodegas' && params.get('sector') === 'bodegas' && params.get('budgetSector') === 'Bodegas') {
     const zone = wineryZones.find(item => item.service === code && item.label === params.get('budgetScope'));
     if (zone) return { href: from + '?zona=' + zone.key + '#integracion', label: 'Volver a la zona' };
@@ -277,7 +349,7 @@ export function contactPanelReturn(from: string, params: URLSearchParams, work?:
       if (relatedWork) query.set('grupo', group);
     }
     const via = params.get('via');
-    const originSector = sectorFromServiceLink(params);
+    const originSector = sectorFromServiceLink(params, code);
     if (via === 'catalogo' || via === 'inicio') {
       query.set('via', via);
       const search = provisionSearchOrigin(params);

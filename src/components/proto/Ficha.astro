@@ -1,11 +1,15 @@
 ---
 import type { CasoDestacado } from '../../data/propuesta/casos-destacados';
 import { ArrowUpRight } from 'lucide-astro';
+import { catalogCardExcerpt } from './catalogFilters';
 import { publicCaseTitle } from './casePresentation';
 import { variantes, type Story } from './isoData';
-interface Props { story: Story; href?: string; linkId?: string; eager?: boolean; showSector?: boolean; primera?: boolean; imageSizes?: string; archiveTitle?: string; facts?: CasoDestacado['evidence'] }
-const { story: c, href = c.href, linkId, eager = false, showSector = true, primera = false, imageSizes, archiveTitle, facts } = Astro.props;
+interface Props { story: Story; href?: string; linkId?: string; eager?: boolean; showSector?: boolean; primera?: boolean; imageSizes?: string; archiveTitle?: string; facts?: CasoDestacado['evidence']; scope?: string[]; archiveQuery?: string; maxVisibleFacts?: number }
+const { story: c, href = c.href, linkId, eager = false, showSector = true, primera = false, imageSizes, archiveTitle, facts, scope, archiveQuery = '', maxVisibleFacts = 1 } = Astro.props;
 const photo = variantes(c.image);
+const meta = [archiveTitle ? `UM-${c.id}` : '', showSector ? c.sector : '', c.year || ''].filter(Boolean).join(' · ');
+const excerpt = catalogCardExcerpt(scope, [archiveTitle, c.client, meta,
+  ...(facts?.slice(0, maxVisibleFacts).map(fact => fact.value + ' ' + fact.label) ?? [])].join(' '), archiveQuery);
 ---
 <li class="ficha" data-ficha data-id={String(c.id)} data-sector={c.sectorSlug} data-services={c.serviceCodes.join(' ')} data-year={String(c.year)} data-client={c.client.toLowerCase()} data-status={c.status}>
   <a href={href} id={archiveTitle ? `resultado-um-${c.id}` : linkId}>
@@ -14,7 +18,7 @@ const photo = variantes(c.image);
     </figure>
     <b>{archiveTitle || publicCaseTitle(c)}</b>
     <span class="t">{c.client}</span>
-    <span class="small">{facts?.length ? <span class="case-scope">{facts.map(fact => <span><strong>{fact.value}</strong> {fact.label}</span>)}</span> : null}{[archiveTitle ? `UM-${c.id}` : '', showSector ? c.sector : '', c.year || ''].filter(Boolean).join(' · ')}</span>
+    <span class="small">{facts?.length ? <span class="case-scope">{facts.map(fact => <span><strong>{fact.value}</strong> {fact.label}</span>)}</span> : null}{archiveTitle && <span class="case-excerpt" hidden={!excerpt}>{excerpt}</span>}<span class="case-meta">{meta}</span></span>
     {archiveTitle && <span class="case-action" aria-hidden="true"><span>Ver ficha</span> <ArrowUpRight size={16} /></span>}
   </a>
 </li>

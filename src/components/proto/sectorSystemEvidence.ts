@@ -1,6 +1,7 @@
 import { sectorWorkExamples, workScene } from '../../data/propuesta/workScenes';
 import { pageCaseCandidates } from './caseSelection';
-import type { Story } from './isoData';
+import { destacados, type Story } from './isoData';
+import { reviewedSectorWork } from './serviceCaseCollection';
 
 export function sectorSystemEvidence(stories: Story[], sector: string, code: string) {
   const relevant = stories.filter(story => story.sectorSlug === sector && story.serviceCodes.includes(code));
@@ -11,5 +12,5 @@ export function sectorSystemEvidence(stories: Story[], sector: string, code: str
     return { story: caseScene ? matched : undefined, example, caseScene };
   }
   const candidates = pageCaseCandidates(relevant, sector, code);
-  return { story: candidates.find(story => story.documentedScope) || candidates[0] };
+  return { story: reviewedSectorWork(relevant, destacados(candidates, candidates.length), code, sector) };
 }

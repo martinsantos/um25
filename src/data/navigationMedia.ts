@@ -1,27 +1,36 @@
 import { SOFTWARE_FILM } from './cine/scenes';
-import { servicePhotograph } from './photography';
+import { detailPhotographs, servicePhotograph } from './photography';
+import { approvedServiceImages } from './approvedImageAssets';
+import { photoThumbnail } from '../utils/responsivePhotos';
 
-// Miniaturas de la misma familia visual que la página de destino. Son imágenes
-// editoriales de navegación, no fotografías presentadas como evidencia de obra.
-const editorial = (name: string) => `/images/editorial/umsa-${name}-480.webp`;
-export const SERVICE_NAV_MEDIA: Record<string, string> = {
-  '101': editorial('service-redes'),
-  '102': editorial('service-seguridad-electronica'),
-  '103': editorial('service-telecomunicaciones'),
+export const SERVICE_PHOTO: Record<string, string> = {
+  '101': '/images/editorial/umsa-service-redes.webp',
+  '102': approvedServiceImages['102'],
+  '103': approvedServiceImages['103'],
   '104': `/cine/media/cine-${SOFTWARE_FILM}-poster.avif`,
-  '105': servicePhotograph('105').replace(/\.webp$/, '-480.webp') || editorial('service-soporte-247'),
-  '106': '/images/software-comunidades/comunidad-rosario-480.webp',
-  '107': editorial('service-deteccion-incendios'),
-  '108': editorial('service-electricos-it'),
+  '105': servicePhotograph('105') || '/images/editorial/umsa-service-soporte-247.webp',
+  '106': approvedServiceImages['106'],
+  '107': approvedServiceImages['107'],
+  '108': approvedServiceImages['108']
 };
-export const SECTOR_NAV_MEDIA: Record<string, string> = {
-  bodegas: editorial('sector-bodegas'),
-  aeropuertos: editorial('sector-aeropuertos'),
-  salud: editorial('sector-salud'),
-  mineria: editorial('sector-mineria'),
-  industria: editorial('sector-industria'),
-  constructoras: editorial('sector-constructoras'),
-  gobiernosectorpublico: editorial('sector-gobierno'),
-  'seguridad-electronica': editorial('sector-seguridad-electronica'),
+export const SECTOR_PHOTO: Record<string, string> = {
   software: `/cine/media/cine-${SOFTWARE_FILM}-poster.avif`,
+  'seguridad-electronica': '/images/editorial/umsa-sector-seguridad-electronica.webp',
+  bodegas: '/images/editorial/umsa-sector-bodegas.webp',
+  aeropuertos: '/images/editorial/umsa-sector-aeropuertos.webp',
+  salud: '/images/editorial/umsa-sector-salud.webp',
+  mineria: '/images/editorial/umsa-sector-mineria.webp',
+  industria: '/images/editorial/umsa-sector-industria.webp',
+  constructoras: '/images/editorial/umsa-sector-constructoras.webp',
+  gobiernosectorpublico: '/images/editorial/umsa-sector-gobierno.webp',
+  gobierno: '/images/editorial/umsa-sector-gobierno.webp'
 };
+
+function navigationThumbnails(photos: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(Object.entries(photos).map(([key, photo]) => [
+    key, photoThumbnail(detailPhotographs[key]?.src || photo),
+  ]));
+}
+
+export const SERVICE_NAV_MEDIA = navigationThumbnails(SERVICE_PHOTO);
+export const SECTOR_NAV_MEDIA = navigationThumbnails(SECTOR_PHOTO);

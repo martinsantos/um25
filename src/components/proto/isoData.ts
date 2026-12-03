@@ -1,17 +1,18 @@
-import { approvedServiceImages } from '../../data/approvedImageAssets';
 /**
  * Datos compartidos de las propuestas de portada con despieces (2026-10-30).
  * Sólo reúne lo que ya existe en el sitio: las isometrías de /cine/iso, las fotos editoriales,
  * los ocho servicios de la navegación y el catálogo de antecedentes. La curaduría cita registros existentes.
  */
 import { existsSync, readFileSync } from 'node:fs';
-import { getAntecedentes } from '../../lib/um26-directus';
+import { createHash } from 'node:crypto';
+import { serialize, deserialize } from 'node:v8';
+import { getAntecedenteById, getAntecedentes } from '../../lib/um26-directus';
 import { getAntecedenteSectorLabel } from '../../utils/antecedenteSectorPresentation';
 import { curateAntecedente } from '../../utils/antecedentesCuration';
 import { getAntecedentesCatalogCount } from '../../utils/verifiedProof';
 import { NAV_SERVICES } from '../../data/navigation';
 import { antecedentesReales } from '../../data/antecedentes_completos.js';
-import { SECTORS, SOFTWARE_FILM } from '../../data/cine/scenes';
+import { SECTORS } from '../../data/cine/scenes';
 import { descripcionDeOrigen } from './relato';
 import { addEvidenceBackedService, addEvidenceBackedSector, correctCuratedClassification, correctUnsupportedServices, CURATED_CLASSIFICATION_CORRECTIONS, curateCatalogImage, withholdUnverifiedSector } from './catalogEditorial';
 import { publicCaseFor } from './casePresentation';
@@ -20,9 +21,9 @@ import completionJson from '../../data/propuesta/catalog-completions.json';
 import { nombreCliente, tituloProyecto, desambiguarTitulos, fechaDeTitulo } from './titulos';
 import sgiJson from '../../data/sgi/fechas.json';
 import extraJson from '../../data/propuesta/antecedentes-extra.json';
-import { servicePhotograph } from '../../data/photography';
-import { variantes } from '../../utils/responsivePhotos';
-export { variantes, srcsetDe } from '../../utils/responsivePhotos';
+import { SECTOR_PHOTO } from '../../data/navigationMedia';
+export { SECTOR_PHOTO, SERVICE_PHOTO } from '../../data/navigationMedia';
+export { variantes, srcsetDe, photoThumbnail as thumbOf } from '../../utils/responsivePhotos';
 import { verifiedCaseCorrection } from '../../utils/verifiedCaseCorrection';
 
 /** Lo que SGI sabe mejor que el catálogo web: cuándo empezó y cerró cada proyecto, y en qué estado está. Por id web; sin datos internos. */
@@ -174,8 +175,6 @@ export function illustrationSiteFor(story: Pick<Story, 'sectorSlug' | 'serviceCo
     ? SITE_OF[story.sectorSlug] : undefined;
 }
 /** Fotos editoriales: la imagen a pleno de cada servicio y de cada sector. */
-export const SERVICE_PHOTO: Record<string, string> = { '101': '/images/editorial/umsa-service-redes.webp', '102': approvedServiceImages['102'], '103': approvedServiceImages['103'], '104': `/cine/media/cine-${SOFTWARE_FILM}-poster.avif`, '105': servicePhotograph('105') || '/images/editorial/umsa-service-soporte-247.webp', '106': approvedServiceImages['106'], '107': approvedServiceImages['107'], '108': approvedServiceImages['108'] };
-export const SECTOR_PHOTO: Record<string, string> = { software: `/cine/media/cine-${SOFTWARE_FILM}-poster.avif`, 'seguridad-electronica': '/images/editorial/umsa-sector-seguridad-electronica.webp', bodegas: '/images/editorial/umsa-sector-bodegas.webp', aeropuertos: '/images/editorial/umsa-sector-aeropuertos.webp', salud: '/images/editorial/umsa-sector-salud.webp', mineria: '/images/editorial/umsa-sector-mineria.webp', industria: '/images/editorial/umsa-sector-industria.webp', constructoras: '/images/editorial/umsa-sector-constructoras.webp', gobiernosectorpublico: '/images/editorial/umsa-sector-gobierno.webp', gobierno: '/images/editorial/umsa-sector-gobierno.webp' };
 // Ancho real de la imagen de apertura en las fichas de Servicios y Sectores.
 export const EDITORIAL_HERO_SIZES = '(max-width: 500px) calc(100vw - 40px), (max-width: 760px) 92vw, (max-width: 1520px) 48vw, 725px';
 /** Las fichas que mejor representan un conjunto, con la curaduría del sitio (utils/antecedentesCuration): los casos fuertes primero, las ventas de insumos y los registros con error al final; dentro de cada grupo, las más recientes. Para las ocho tarjetas de un servicio o un sector. */
@@ -185,7 +184,6 @@ export const destacados = (lista: Story[], n: number): Story[] => {
   return lista.map((c, i) => ({ c, i, r: rango(c) })).sort((a, b) => a.r - b.r || a.i - b.i).slice(0, n).map((x) => x.c);
 };
 /** La miniatura de ficha: la variante de 480 px. */
-export const thumbOf = (image: string) => variantes(image).w480;
 /** La película de Blender de la escena del sector, con su póster JPG (1920×1080). */
 export const filmOf = (sectorSlug: string) => { const scene = SCENE_OF[sectorSlug] || 'fachada'; return { film: `/cine/media/cine-${scene}.mp4`, poster: `/cine/media/cine-${scene}-poster.jpg` }; };
 export const posterOf = (sectorSlug: string, code?: string) => {
@@ -193,15 +191,39 @@ export const posterOf = (sectorSlug: string, code?: string) => {
   return `/cine/media/cine-${scene}${code && SERVICE_KEY[code] ? `-${SERVICE_KEY[code]}` : ''}-poster.avif`;
 };
 
-export async function loadStories() {
+type Catalog = Awaited<ReturnType<typeof getAntecedentes>>;
+let preparedCatalog: { revision: string; data: Buffer } | undefined;
+let readingCatalog: Promise<Buffer> | undefined;
+
+async function readStoryCatalog() {
   const catalog = await getAntecedentes({ limit: 1000 });
+  const revision = createHash('sha256').update(JSON.stringify(catalog)).digest('hex');
+  if (revision !== preparedCatalog?.revision) {
+    preparedCatalog = { revision, data: serialize(prepareStories(catalog)) };
+  }
+  return preparedCatalog.data;
+}
+
+export async function loadStories(): Promise<ReturnType<typeof prepareStories>> {
+  // Overlapping requests can share a CMS read. A later request checks the CMS again.
+  readingCatalog ??= readStoryCatalog().finally(() => { readingCatalog = undefined; });
+  // Each caller owns its arrays and records, including references shared with places.
+  return deserialize(await readingCatalog);
+}
+
+export async function loadCatalogStory(id: number) {
+  const row = await getAntecedenteById(id);
+  return row ? prepareStories([row], false).stories[0] : undefined;
+}
+
+function prepareStories(catalog: Catalog, includeExtraProjects = true) {
   // El total que ve el sitio es el de las fichas servidas: catálogo más obras en curso de SGI. Así portada, nosotros y muro dicen lo mismo.
   const totalCatalogo = getAntecedentesCatalogCount();
   const byCode = new Map(NAV_SERVICES.map((s) => [s.code, s.name]));
   // Obras de SGI que todavía no están en el catálogo web (en curso): entran con lo que SGI sabe.
   const slugDe = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90);
   type Extra = { id: number; original_id: string; Titulo: string; Cliente: string; sector: string; servicios: string[]; inicio: string; cierre: string; estado: Estado; Descripcion: string };
-  const extras = (extraJson as { proyectos: Extra[] }).proyectos.filter((e) => !catalog.some((c) => c.id === e.id));
+  const extras = includeExtraProjects ? (extraJson as { proyectos: Extra[] }).proyectos.filter((e) => !catalog.some((c) => c.id === e.id)) : [];
   const EXTRA_DE = new Map(extras.map((e) => [e.id, e]));
   const catalogoCompleto = [...catalog, ...extras.map((e) => ({ id: e.id, title: e.Titulo, slug: slugDe(e.Titulo), client: e.Cliente, sector_slug: e.sector, service_codes: e.servicios.map(Number), year: Number(e.inicio.slice(0, 4)), month: Number(e.inicio.slice(5, 7)), location: '', scope: [] as string[], status: 'operativo' as const, image: SECTOR_PHOTO[e.sector] || SECTOR_PHOTO['constructoras'], summary: e.Descripcion, tags: [] as string[] }))];
   const tituloOrigenPorId = new Map(catalogoCompleto.map((c) => [c.id, c.title]));

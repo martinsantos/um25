@@ -1,0 +1,44 @@
+---
+import { ArrowRight, ChevronDown } from 'lucide-astro';
+import { NAV_SERVICES } from '../../data/navigation';
+interface Props { code?: string }
+const { code } = Astro.props;
+const Container = code ? 'details' : 'section';
+---
+<Container id="comparar-sectores" class:list={['comparador', { 'comparador--resultados': code }]} aria-labelledby="titulo-comparador">
+  {code
+    ? <summary id="titulo-comparador">Cambiar de servicio <ChevronDown size={18} aria-hidden="true" /></summary>
+    : <h2 id="titulo-comparador">Comparar un servicio entre sectores<span class="dot">.</span></h2>}
+  <nav aria-labelledby="titulo-comparador">
+    {NAV_SERVICES.map(service =>
+      service.code === code
+        ? <span aria-current="page">{service.name}</span>
+        : <a id={'comparar-' + service.code} href={'/sectores?servicio=' + service.code + '#catalogo'}>
+            {service.name}<ArrowRight size={16} aria-hidden="true" />
+          </a>
+    )}
+  </nav>
+</Container>
+<style>
+  .comparador { margin-block:var(--s3) var(--s5); }
+  h2 { font-size:clamp(1.5rem,2.6vw,2.3rem); margin-bottom:var(--s2); }
+  nav { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); column-gap:clamp(12px,2vw,32px); }
+  nav :is(a,span) { min-width:0; display:flex; align-items:center; justify-content:space-between; gap:6px; min-height:48px; border-bottom:1px solid var(--line); padding-block:8px; font-size:1rem; font-weight:600; line-height:1.25; }
+  nav svg { flex:none; color:var(--red-text); }
+  nav [aria-current] { color:var(--ink-2); border-bottom:2px solid var(--red-text); }
+  a:hover,summary:hover { text-decoration:underline; text-underline-offset:.2em; }
+  a:focus-visible,summary:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+  .comparador--resultados { margin-block:8px 20px; }
+  summary { width:fit-content; min-height:44px; display:flex; align-items:center; gap:12px; font-weight:600; cursor:pointer; }
+  summary::-webkit-details-marker { display:none; }
+  summary svg { color:var(--red-text); }
+  [open] summary svg { transform:rotate(180deg); }
+  @media(max-width:780px) {
+    nav { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    nav :is(a,span) { font-size:.9375rem; }
+  }
+  @media(max-width:380px) {
+    nav { column-gap:12px; }
+    nav svg { display:none; }
+  }
+</style>

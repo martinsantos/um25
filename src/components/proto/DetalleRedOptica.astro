@@ -4,40 +4,24 @@ import cobre from "../../assets/redes-opticas/redes.webp?url";
 import cobreMovil from "../../assets/redes-opticas/redes-540.webp?url";
 import circuito from "../../assets/redes-opticas/redes-detalle.webp?url";
 import paquetes from "../../assets/redes-opticas/redes-movimiento.gif?url";
-import fibra from "../../assets/redes-opticas/yaguar.webp?url";
-import fibraMovil from "../../assets/redes-opticas/yaguar-540.webp?url";
-import empalme from "../../assets/redes-opticas/yaguar-detalle.webp?url";
-import inspeccion from "../../assets/redes-opticas/yaguar-movimiento.gif?url";
 import type { TechnicalContent } from "../../data/technicalScenes";
 
-interface Props { detail: "switch" | "odf"; content: TechnicalContent }
-const { detail, content } = Astro.props;
-const scenes = {
-  switch: {
-    photo: cobre, small: cobreMovil, last: circuito, motion: paquetes,
-    alt: "Frente de un switch con un cable de cobre a la izquierda y una salida de fibra dúplex a la derecha.",
-    caption: "Recorrido lógico", title: "Del cobre a la fibra",
-  },
-  odf: {
-    photo: fibra, small: fibraMovil, last: empalme, motion: inspeccion,
-    alt: "Bandeja óptica abierta. La ampliación permite distinguir la reserva de fibra y los manguitos que protegen las fusiones.",
-    caption: "Detalle de instalación", title: "Dentro del distribuidor óptico",
-  },
-};
-const scene = scenes[detail];
+interface Props { content: TechnicalContent }
+const { content } = Astro.props;
 ---
 <div class="detalle-ancho">
-<figure class="detalle" data-photo-detail={detail}>
-  <AnimatedPhoto photo={scene.photo} small={scene.small} still={scene.last} motion={scene.motion} alt={scene.alt}
-    sizes="(max-width: 700px) 100vw, (max-width: 1200px) 64vw, 800px" />
-  <figcaption>
-    <p class="tipo">{scene.caption}</p>
-    <h3>{scene.title}</h3>
-    <dl>{content.steps.map(([label, explanation]) =>
-      <div><dt>{label}</dt><dd>{explanation}</dd></div>
-    )}</dl>
-  </figcaption>
-</figure>
+  <figure class="detalle" data-photo-detail="switch">
+    <AnimatedPhoto photo={cobre} small={cobreMovil} still={circuito} motion={paquetes}
+      alt="Frente de un switch con un cable de cobre a la izquierda y una salida de fibra dúplex a la derecha."
+      sizes="(max-width: 700px) 100vw, (max-width: 1200px) 64vw, 800px" />
+    <figcaption>
+      <p class="tipo">Recorrido lógico</p>
+      <h3>Del cobre a la fibra</h3>
+      <dl>{content.steps.map(([label, explanation]) =>
+        <div><dt>{label}</dt><dd>{explanation}</dd></div>
+      )}</dl>
+    </figcaption>
+  </figure>
 </div>
 <style>
   .detalle-ancho { container-type: inline-size; }

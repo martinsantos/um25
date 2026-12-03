@@ -4,9 +4,29 @@ import { caseJourney, contactDetailReturn, contactPanelReturn, pageContactLink, 
 import { serviceWorkEnquiry } from '../src/components/proto/serviceReference';
 import { datasheetSource } from '../src/utils/datasheets';
 
-jest.mock('../src/components/proto/isoData', () => ({}));
+jest.mock('../src/components/proto/isoData', () => ({ destacados: (stories: Story[]) => stories }));
 
 describe('returning from a contextual enquiry', () => {
+  test('la consulta de radioenlace vuelve a la escena y conserva la pregunta sobre las dos sedes', () => {
+    const from = new URL('https://example.invalid/servicios/103');
+    const href = pageContactLink({ url: from, locals: {} }, '/contacto?desde=radioenlace');
+    const params = new URL(href, from).searchParams;
+    expect(journeyContext(params)?.subject).toBe('Telecomunicaciones · Enlace entre sedes');
+    expect(contactPanelReturn(from.pathname, params)?.href).toBe('/servicios/103#flujo');
+    expect(contactPanelReturn('/servicios/101', params)).toBeUndefined();
+    params.delete('desde');
+    expect(journeyContext(params)?.subject).toBe('Telecomunicaciones');
+  });
+
+  test('retiene la disciplina comparada en Sectores al consultar y regresar', () => {
+    const url = new URL('https://example.invalid/sectores?servicio=103');
+    const params = new URL(pageContactLink({ url, locals: {} }), url).searchParams;
+    expect(journeyContext(params)?.subject).toBe('Telecomunicaciones');
+    expect(contactPanelReturn('/sectores', params)?.href).toBe('/sectores?servicio=103#catalogo');
+    url.searchParams.set('servicio', '999');
+    expect(new URL(pageContactLink({ url, locals: {} }), url).searchParams.has('sistema')).toBe(false);
+  });
+
   test('carries the submitted equipment search into global contact without assuming a service', () => {
     const from = new URL('https://example.invalid/propuesta/servicios/?equipo=%20Fibra%20%26%20UPS%20&otro=privado');
     const href = pageContactLink({ url: from, locals: {} }, '/contacto?intent=presupuesto');
@@ -89,6 +109,31 @@ describe('returning to a technical sector from an actual project', () => {
     summary: 'Instalación de control de acceso para el pañol y el taller.', status: 'published',
   };
 
+  test('returns from a documented installation to the work link inside its prestation', () => {
+    const work: Story = { ...accessCase, id: 3264, serviceCodes: ['101'], documentedScope: true };
+    const params = new URLSearchParams({ desde: 'servicio', sistema: '101', grupo: 'Cableado y certificación', via: 'catalogo', equipo: 'cableado', grupoBusqueda: 'Cableado y certificación' });
+    const journey = caseJourney(work, params, [work]);
+    expect(journey?.href).toContain('#obra-prestacion-3264');
+    expect(journey?.contact.get('equipo')).toBe('cableado');
+    expect(caseJourney({ ...work, documentedScope: undefined }, params, [work])).toBeUndefined();
+    expect(caseJourney({ ...work, serviceCodes: ['103'] }, params, [work])).toBeUndefined();
+    params.set('grupo', 'Fibra óptica');
+    expect(caseJourney(work, params, [work])).toBeUndefined();
+  });
+
+  test('keeps the Services origin through a verified sector work and its enquiry', () => {
+    const repair: Story = { ...accessCase, id: 3114, client: 'Hospital A Italo Perrupato',
+      title: 'H Perrupato reparación de central de detección de incendio',
+      summary: 'Reparación de la central de detección de incendio del Hospital Perrupato',
+      sectorSlug: 'salud', sector: 'Salud', serviceCodes: ['107'] };
+    const origin = new URLSearchParams('desde=sector&sector=salud&sistema=107&via=obras-por-sector');
+    const journey = caseJourney(repair, origin, [repair]);
+    expect(journey?.href).toBe('/sectores/salud?sistema=107&desde=obras-por-sector#sistema-107');
+    expect(journey?.contact.get('via')).toBe('obras-por-sector');
+    const edited = { ...repair, title: 'Otro trabajo' };
+    expect(caseJourney(edited, origin, [edited])).toBeUndefined();
+  });
+
   test('restores the exact service search from its reference work and ignores a mismatched search', () => {
     const origin = new URLSearchParams({ desde: 'directorio', sistema: '102', equipo: 'Cotización de seguridad electrónica' });
     const journey = caseJourney(accessCase, origin, [accessCase])!;
@@ -101,6 +146,18 @@ describe('returning to a technical sector from an actual project', () => {
     const mismatch = caseJourney(accessCase, origin, [accessCase])!;
     expect(mismatch.href).not.toContain('equipo');
     expect(mismatch.contact.has('equipo')).toBe(false);
+  });
+
+  test('restores an equipment quotation only from its documented project', () => {
+    const origin = new URLSearchParams({ desde: 'directorio', sistema: '102', equipo: 'cotizar 4 cámaras IP' });
+    const cameraCase = { ...accessCase, id:3078, client:'Fundación COPROSAMEN', title:'Cámaras de CCTV IP para Fundación COPROSAMEN', summary:'' };
+    const result = caseJourney(cameraCase, origin, [accessCase, cameraCase]);
+    expect(result?.contact.toString()).toBe(origin.toString());
+    expect(new URL(result!.href,'https://example.invalid').searchParams.get('equipo')).toBe(origin.get('equipo'));
+    expect(caseJourney({ ...cameraCase, client:'Otro cliente' }, origin, [accessCase])?.contact.has('equipo')).toBeFalsy();
+    expect(caseJourney({ ...cameraCase, title:'Intervención distinta' }, origin, [accessCase])?.contact.has('equipo')).toBeFalsy();
+    origin.set('equipo', 'UPS trifásica');
+    expect(caseJourney(cameraCase, origin, [accessCase])?.contact.has('equipo')).toBeFalsy();
   });
 
   test('returns to the gallery or the provision section and retains the contact context', () => {
@@ -164,6 +221,20 @@ describe('returning to a technical sector from an actual project', () => {
 
     source.set('sectorOrigen', 'salud/otro');
     expect(contactPanelReturn('/servicios/102', source)?.href).not.toContain('sectorOrigen');
+  });
+
+  test('retains a specialty only when it offers the service of the selected group', () => {
+    const source = new URLSearchParams({
+      desde: 'servicio', sistema: '102', grupo: 'Control de Acceso Biométrico', sectorOrigen: 'seguridad-electronica',
+    });
+    expect(caseJourney(accessCase, source, [accessCase])?.contact.get('sectorOrigen')).toBe('seguridad-electronica');
+    source.set('desde', 'prestacion');
+    expect(contactPanelReturn('/servicios/102', source)?.href).toContain('sectorOrigen=seguridad-electronica');
+    source.set('sectorOrigen', 'software');
+    expect(contactPanelReturn('/servicios/102', source)?.href).not.toContain('sectorOrigen');
+    source.set('sistema', '104');
+    source.set('grupo', 'Integración y automatización');
+    expect(contactPanelReturn('/servicios/104', source)?.href).toContain('sectorOrigen=software');
   });
 
   test('preserves vetted archive filters on a service or sector detour and through contact', () => {

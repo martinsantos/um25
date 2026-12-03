@@ -1,0 +1,21 @@
+---
+import AnimatedPhoto from './AnimatedPhoto.astro';
+import intercom from '../../assets/connectivity-demos/porteria-vivienda.webp?url';
+import intercomSmall from '../../assets/connectivity-demos/porteria-vivienda-540.webp?url';
+import intercomStill from '../../assets/connectivity-demos/porteria-vivienda-traza.webp?url';
+import intercomMotion from '../../assets/connectivity-demos/porteria-vivienda.gif?url';
+import recorder from '../../assets/connectivity-demos/marques-dvr.webp?url';
+import recorderSmall from '../../assets/connectivity-demos/marques-dvr-540.webp?url';
+import recorderStill from '../../assets/connectivity-demos/marques-dvr-traza.webp?url';
+import recorderMotion from '../../assets/connectivity-demos/marques-dvr.gif?url';
+
+interface Props { part: 'entry' | 'video'; sizes?: string }
+const { part, sizes = '(max-width: 760px) 94vw, (max-width: 1100px) 68vw, 690px' } = Astro.props;
+const scenes = {
+  entry: { photo:intercom, small:intercomSmall, motion:intercomMotion, still:intercomStill,
+    alt:'El frente inicia la llamada y la estación de la vivienda avisa. Al atender, se establece la comunicación.' },
+  video: { photo:recorder, small:recorderSmall, motion:recorderMotion, still:recorderStill,
+    alt:'El monitor del DVR muestra una puerta que se abre. Después, el contador vuelve al inicio y se reproduce la misma apertura.' },
+};
+---
+<AnimatedPhoto {...scenes[part]} {sizes} />

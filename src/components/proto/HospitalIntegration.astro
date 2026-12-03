@@ -2,8 +2,9 @@
 import EquipmentDemo from "./EquipmentDemo.astro";
 import "../../styles/hospital-integration.css";
 
-interface Props { caseId: 3085 | 3102 }
-const { caseId } = Astro.props;
+interface Props { caseId: 3085 | 3102; embedded?: boolean }
+const { caseId, embedded = false } = Astro.props;
+const Heading = embedded ? 'h3' : 'h2';
 const hospital = {
   3085: {
     name: "Hospital Perrupato",
@@ -31,12 +32,12 @@ const hospital = {
 const { name, title, description, demo, steps } = hospital[caseId];
 ---
 
-<section class="sec" id="flujo" aria-labelledby="hospital-heading">
-  <div class="wrap">
+<section class={embedded ? "system-scene" : "sec"} id={embedded ? undefined : "flujo"} aria-label={embedded ? title : undefined} aria-labelledby={embedded ? undefined : "hospital-heading"}>
+  <div class={embedded ? undefined : "wrap"}>
     <header class="hospital-heading">
       <div>
         <p>{name} · UM-{caseId}</p>
-        <h2 id="hospital-heading">{title}<span class="dot">.</span></h2>
+        <Heading id={embedded ? undefined : "hospital-heading"}>{title}<span class="dot">.</span></Heading>
       </div>
       <p>{description}</p>
     </header>

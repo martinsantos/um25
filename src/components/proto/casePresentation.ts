@@ -1,3 +1,4 @@
+import { wifiApplication } from './wifiWorks';
 import type { Story } from './isoData';
 import { catalogPresentationFor } from "../../data/catalogCasePresentation";
 import { casoDestacadoDe } from "../../data/propuesta/casos-destacados";
@@ -32,6 +33,12 @@ export function publicCaseFor(story: { id: number; client: string }) {
 
 // Copy edits match the complete incoming title so later CMS edits keep precedence.
 const archiveHeadings = new Map([
+  ['Adicional · Detector de humo, incluye canalización y cableado', 'Detector de humo con canalización y cableado'],
+  ['H. Perrupato · Reparación de central de detección de incendio', 'Reparación de la central de detección de incendios del Hospital Perrupato'],
+  ['Colocación de 4 cámaras más en oficinas de ciudad, 3 dias de trabajo', 'Ampliación del CCTV con cuatro cámaras en oficinas'],
+  ['SDI · Galpones', 'Detección de incendios en galpones'],
+  ['Conexión Obradores con WIFI', 'Conexión Wi-Fi para obradores'],
+  ['Adecuación de red de datos · Estadio Malvinas', 'Adecuación de la red de datos del Estadio Malvinas'],
   ['2 Cámaras Web y 2 Lector de barra', 'Dos cámaras web y dos lectores de códigos de barras'],
   ['Reemplazo de 3 · Detectores Fotoeléctricos Notifier Modelo FSP-851R', 'Reemplazo de tres detectores fotoeléctricos Notifier FSP-851R'],
   ['Balun CCTV · Cantidad: 5', 'Cinco balunes para CCTV'],
@@ -156,6 +163,14 @@ export function publicCaseTitle(story: CaseHeading) {
     .replace(/\bdebiles\b/g, 'débiles');
 }
 
+/** The destination is present only for the reviewed DTP installation. */
+export function residentialSystemLink(story: Story, code: string) {
+  if (story.id !== 3588 || !story.serviceCodes.includes(code) || !catalogPresentationFor(story)) return;
+  if (code === '103') return { code, part: 'entry' as const, label: 'Portería IP', anchor: 'porteria-ip', title: 'Portería IP para 31 estaciones interiores en DTP Marqués' };
+  if (code === '102') return { code, part: 'video' as const, label: 'Videovigilancia', anchor: 'videovigilancia', title: 'Grabación de 13 cámaras analógicas en DTP Marqués' };
+  return undefined;
+}
+
 /** A URL without a valid reference can suggest a public record by its exact slug. */
 export function caseAlternativesBySlug<T extends CaseHeading & { slug: string }>(
   stories: readonly T[],
@@ -209,6 +224,8 @@ export function archiveIdentity(story: {
   const detail = publicCaseFor(story);
   const title = publicCaseTitle(story);
   const terms = [`UM-${story.id}`, story.client, story.title, story.sector, ...story.services, story.summary];
+  const wireless = wifiApplication(story);
+  if (wireless) terms.push('Wi-Fi', wireless.title);
   if (title !== story.title) terms.push(title);
   if (detail) {
     terms.push(detail.introduction);
@@ -217,7 +234,13 @@ export function archiveIdentity(story: {
     terms.push(...detail.parts.map(({ label }) => label));
   }
   const facts = detail?.evidence;
-  return { title, facts, reviewed: Boolean(detail), documented: Boolean(story.documentedScope || titleFromScope(story)), search: terms.join(' ') };
+  const description = caseIntroduction(story.summary, title, story.client);
+  const scope = [...new Set([
+    ...(detail?.scope.map(part => part.description) ?? []),
+    detail?.introduction,
+    description,
+  ].filter((value): value is string => Boolean(value)))];
+  return { title, facts, scope, reviewed: Boolean(detail), documented: Boolean(story.documentedScope || titleFromScope(story)), search: terms.join(' ') };
 }
 
 export function archiveRecord(story: Story) {
@@ -240,6 +263,7 @@ export function caseEquipmentFor(story: {
   if (story.id === 3128 && /correo.*carpetas compartidas/i.test(story.title)) {
     return {
       origen: "registro",
+      taskHeading: "Qué se configuró",
       partes: [
         { key: "pantalla", code: "105", label: "Cuenta de correo" },
         { key: "servidor", code: "105", label: "Carpetas y permisos" },
@@ -254,6 +278,7 @@ export function caseEquipmentFor(story: {
   ) {
     return {
       origen: "registro",
+      taskHeading: "Funciones implementadas",
       partes: [
         { key: "pantalla", code: "104", label: "Módulo de notas de pedido" },
         { key: "servidor", code: "104", label: "Integración de pagos por API" },
@@ -266,4 +291,10 @@ export function caseEquipmentFor(story: {
   return derived.origen === "registro"
     ? derived
     : { origen: "registro", partes: [] };
+}
+
+const textOnlyScopes = [3105, 3200, 3231, 3264, 3267, 3297, 3322, 3325, 3329, 3336, 3416, 3511, 3535, 3546, 3559, 3583, 3598, 3603, 3610, 3647, 3661];
+
+export function illustratesCaseEquipment(id: number, scope: Despiece) {
+  return !scope.taskHeading && !textOnlyScopes.includes(id);
 }

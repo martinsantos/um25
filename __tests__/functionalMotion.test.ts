@@ -112,6 +112,23 @@ describe("functional scenes stay quiet outside the viewport", () => {
     visibility(0.8);
     expect(scene.dataset.state).toBe("running");
   });
+  it("stops during section selection and respects reduced motion when the index closes", () => {
+    document.body.insertAdjacentHTML("afterbegin",
+      '<nav class="indice-ficha" data-compact><button class="indice-toggle" aria-expanded="false"></button></nav>');
+    const toggle = document.querySelector(".indice-toggle")!;
+    visibility(0.8);
+    toggle.setAttribute("aria-expanded", "true");
+    window.dispatchEvent(new Event("umsa:menu-visibility"));
+    expect(scene.dataset.state).toBe("complete");
+    expect(jest.getTimerCount()).toBe(0);
+    preference.matches = true;
+    toggle.setAttribute("aria-expanded", "false");
+    window.dispatchEvent(new Event("umsa:menu-visibility"));
+    expect(jest.getTimerCount()).toBe(0);
+    preference.matches = false;
+    reducedListener();
+    expect(scene.dataset.state).toBe("running");
+  });
   it("allows a longer scene while still stopping offscreen", () => {
     scene.dataset.duration = "7200";
     visibility(0.8);
@@ -204,6 +221,22 @@ describe("file-based scenes", () => {
     jest.restoreAllMocks();
   });
 
+  it('plays a GIF filling a short viewport and stops when most of the usable area is empty', () => {
+    const notify = (ratio: number) => callback([{
+      target: frames[0],
+      isIntersecting: true,
+      intersectionRatio: ratio,
+      boundingClientRect: { height: 640 },
+      rootBounds: { height: 300 },
+    } as IntersectionObserverEntry], {} as IntersectionObserver);
+    notify(0.2);
+    expect(frames[0]!.querySelector('img')).toBeNull();
+    notify(0.45);
+    expect(frames[0]!.querySelector('img')).not.toBeNull();
+    notify(0.18);
+    expect(frames[0]!.querySelector('img')).toBeNull();
+  });
+
   it('does not load when motion is reenabled after scrolling beyond a stale observation', () => {
     preference.matches = true;
     report(0.8, 0);
@@ -244,16 +277,88 @@ describe("file-based scenes", () => {
     expect(frames[0]!.querySelector('img')).not.toBe(first);
   });
 
+  describe('when the browser caches the decoded last frame', () => {
+    const originalFetch = Object.getOwnPropertyDescriptor(globalThis, 'fetch');
+    const originalCreate = Object.getOwnPropertyDescriptor(URL, 'createObjectURL');
+    const originalRevoke = Object.getOwnPropertyDescriptor(URL, 'revokeObjectURL');
+    const fetchFile = jest.fn();
+    const create = jest.fn();
+    const revoke = jest.fn();
+    const file = new Blob(['GIF89a'], { type: 'image/gif' });
+
+    beforeEach(() => {
+      fetchFile.mockReset().mockResolvedValue({ ok: true, blob: async () => file });
+      create.mockReset().mockReturnValueOnce('blob:visit-one').mockReturnValueOnce('blob:visit-two');
+      revoke.mockClear();
+      Object.defineProperty(globalThis, 'fetch', { configurable: true, value: fetchFile });
+      Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: create });
+      Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: revoke });
+    });
+
+    afterEach(() => {
+      report(0, 0);
+      for (const [target, property, descriptor] of [
+        [globalThis, 'fetch', originalFetch], [URL, 'createObjectURL', originalCreate],
+        [URL, 'revokeObjectURL', originalRevoke],
+      ] as const) {
+        if (descriptor) Object.defineProperty(target, property, descriptor);
+        else Reflect.deleteProperty(target, property);
+      }
+    });
+
+    it('starts at frame one on each visit using the same downloaded file', async () => {
+      report(0.8, 0);
+      await new Promise(resolve => setTimeout(resolve, 0));
+      expect(frames[0]!.querySelector('img')?.src).toBe('blob:visit-one');
+      report(0, 0);
+      expect(revoke).toHaveBeenCalledWith('blob:visit-one');
+      report(0.8, 0);
+      expect(frames[0]!.querySelector('img')?.src).toBe('blob:visit-two');
+      expect(fetchFile).toHaveBeenCalledTimes(1);
+      expect(create).toHaveBeenNthCalledWith(2, file);
+      report(0, 0);
+      expect(revoke).toHaveBeenCalledWith('blob:visit-two');
+    });
+
+    it('ignores a late response from a scene that left the viewport', async () => {
+      let release!: (response: { ok: boolean; blob: () => Promise<Blob> }) => void;
+      fetchFile.mockReturnValueOnce(new Promise(resolve => { release = resolve; }));
+      report(0.8, 0);
+      const signal = fetchFile.mock.calls[0]![1].signal;
+      report(0, 0);
+      expect(signal.aborted).toBe(true);
+      release({ ok: true, blob: async () => file });
+      await new Promise(resolve => setTimeout(resolve, 0));
+      expect(create).not.toHaveBeenCalled();
+      expect(frames[0]!.querySelector('img')).toBeNull();
+    });
+
+    it('keeps the static image when the server cannot deliver the GIF', async () => {
+      fetchFile.mockResolvedValueOnce({ ok: false });
+      report(0.8, 0);
+      await new Promise(resolve => setTimeout(resolve, 0));
+      expect(diagrams[0]!.hasAttribute('data-flow-error')).toBe(true);
+      expect(frames[0]!.querySelector('img')).toBeNull();
+      expect(fetchFile).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it('starts the next visible scene if the first image fails', () => {
+    const intro = document.createElement('source');
+    intro.dataset.flowIntro = '';
+    intro.media = '(prefers-reduced-motion: no-preference)';
+    frames[0]!.prepend(intro);
     report(0.8, 0.8);
     frames[0]!.querySelector('img')!.dispatchEvent(new Event('error'));
     expect(frames[0]!.querySelector('img')).toBeNull();
     expect(diagrams[0]!.hasAttribute('data-flow-error')).toBe(true);
+    expect(intro.media).toBe('not all');
     expect(frames[1]!.querySelector('img')?.getAttribute('src')).toBe('/segunda.gif');
     report(0, 0);
     report(0.8, 0);
     frames[0]!.querySelector('img')!.dispatchEvent(new Event('load'));
     expect(diagrams[0]!.hasAttribute('data-flow-error')).toBe(false);
+    expect(intro.media).toBe('(prefers-reduced-motion: no-preference)');
   });
 });
 

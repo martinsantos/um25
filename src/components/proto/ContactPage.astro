@@ -37,5 +37,8 @@ const t = (es: string, en: string) => lang === 'en' ? en : es;
     /* Keep the page title above a form opened by its public fragment. */
     .contacto > :global(#formulario) { grid-column:auto; grid-row:auto; scroll-margin-block-start:6rem; }
     header p { margin-top:8px; font-size:1rem; }
+    .contacto:has(.ctf__reference) { gap:8px; padding-block-start:14px; }
+    .contacto:has(.ctf__reference) > header h1 { font-size:1.65rem; }
+    .contacto:has(.ctf__reference) > header p { display:none; }
   }
 </style>

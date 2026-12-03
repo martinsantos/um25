@@ -2,20 +2,27 @@
 import { ArrowRight, Search } from 'lucide-astro';
 import { pageContactLink } from '../../lib/caseJourney';
 import { catalogResultsHref, normalizeSearch } from './catalogFilters';
-import { SERVICE_PHOTO, thumbOf } from './isoData';
+import { detailPhotographs } from '../../data/photography';
+import { SERVICE_PHOTO, srcsetDe, thumbOf } from './isoData';
+import type { ProvisionPart } from '../../data/propuesta/service-provision-visuals';
+import ProvisionPartVisual from './ProvisionPartVisual.astro';
 import type { NavService } from '../../data/navigation';
-import type { ProvisionResult } from './provisionSearch';
-interface Props { query: string; results: ProvisionResult[]; quotationSubject?: string; combined?: boolean; service?: NavService }
-const { query, results, quotationSubject, combined = false, service } = Astro.props;
-const archiveTerm = quotationSubject === undefined ? query
-  : results.find(result => normalizeSearch(result.label) === quotationSubject)?.label ?? quotationSubject;
+import { equipmentScope, type ProvisionResult } from './provisionSearch';
+interface Props { query: string; results: ProvisionResult[]; component?: ProvisionPart; quotationSubject?: string; combined?: boolean; service?: NavService; withExample?: boolean; wifiCount?: number; archiveWork?: { q: string; service: string } }
+const { query, results, component, quotationSubject, combined = false, service, withExample, archiveWork, wifiCount = 0 } = Astro.props;
+const serviceImage = service && (detailPhotographs[service.code]?.src ?? SERVICE_PHOTO[service.code]);
+const archiveScope = equipmentScope(quotationSubject ?? query);
+const wirelessEnquiry = !results.length && !combined && /^(?:wifi|(?:red|cobertura) wifi)(?: |$)/.test(archiveScope);
+const matchedLabel = results.find(result => normalizeSearch(result.label) === archiveScope)?.label;
+const archiveTerm = matchedLabel ?? quotationSubject ?? query;
 const archiveHref = catalogResultsHref({
-  ...(service ? { service: service.code } : { q: archiveTerm }), catalogo: 'buscador-servicios:' + query,
+  ...(wifiCount ? { q: 'Wi-Fi', service: '101' } : service ? { service: service.code } : (archiveWork ?? { q: archiveTerm })), catalogo: 'buscador-servicios:' + query,
 });
 const contactLabel = combined ? 'Cotizar este pedido' : quotationSubject !== undefined ? 'Pedir una cotización'
-  : results.length ? `Consultar por «${query}»` : 'Consultar al equipo';
+  : wifiCount || wirelessEnquiry ? 'Consultar por Wi-Fi' : results.length ? `Consultar por «${query}»` : 'Consultar al equipo';
 ---
-<div class="buscador">
+<div class:list={["buscador", {"con-obra":withExample, "varias-obras":wifiCount > 1}]}>
+  <div class="pedido">
   <form role="search" action="/servicios#buscar-prestacion" method="get" aria-label="Buscar en Servicios y por referencia de obra" id={query ? undefined : 'buscar-prestacion'} tabindex={query ? undefined : -1}>
     <label for="equipo">Buscar equipo, prestación o referencia UM</label>
     <div class="campo-equipo">
@@ -25,30 +32,47 @@ const contactLabel = combined ? 'Cotizar este pedido' : quotationSubject !== und
   </form>
   {query && <>
     {service && <a class="ficha-servicio" href={service.href} aria-label={'Ver ficha de ' + service.name}>
-      <img src={thumbOf(SERVICE_PHOTO[service.code]!)} width="96" height="80" alt="" />
+      {serviceImage && <img src={thumbOf(serviceImage)} srcset={srcsetDe(serviceImage)} sizes="96px" width="96" height="80" alt="" />}
       <span><strong>{service.name}</strong><small>{service.text}</small></span>
       <ArrowRight size={20} aria-hidden="true" />
     </a>}
-    {quotationSubject === '' ? <p class="conteo">¿Qué necesitás cotizar? Podés buscar un equipo o enviarnos el detalle de tu proyecto.</p> :
+    {wifiCount ? <p class="conteo">{wifiCount === 1 ? 'Una obra de redes inalámbricas para esta búsqueda.' : wifiCount + ' obras de redes inalámbricas.'}</p> : wirelessEnquiry ? <p class="conteo"><a class="limpiar" href="/servicios/101#alcance">Redes · Wi-Fi corporativo</a><br />Podés consultar la cobertura, los equipos y la capacidad que necesita tu instalación.</p> : quotationSubject === '' ? <p class="conteo">¿Qué necesitás cotizar? Podés buscar un equipo o enviarnos el detalle de tu proyecto.</p> :
     combined ? <p class="conteo">{results.length} prestaciones relacionadas con tu pedido.</p> :
     <p class="conteo">{results.length ? (results.length === 1 ? 'Una prestación relacionada.' : results.length + ' prestaciones relacionadas.') : 'Sin coincidencias en Servicios para «' + query + '».'}</p>}
     {results.length > 0 && <ul role="list" class="resultados">{results.map(result =>
-      <li><a id={result.id} href={result.href}>
-        <span>{result.label}{(result.service !== service?.name || result.group) && <small>{[result.service !== service?.name && result.service, result.group].filter(Boolean).join(' · ')}</small>}</span><ArrowRight size={16} aria-hidden="true" />
+      <li><a id={result.id} href={result.href} class:list={{ 'resultado-componente': component }}>
+        {component && <ProvisionPartVisual part={component} size={72} />}
+        <span>{component?.label || result.label}{(result.service !== service?.name || result.group) && <small>{[result.service !== service?.name && result.service, result.group || (component && component.label !== result.label ? result.label : undefined)].filter(Boolean).join(' · ')}</small>}
+          {component?.functionText && <small class="funcion-componente">{component.functionText}</small>}
+        </span><ArrowRight size={16} aria-hidden="true" />
       </a></li>
     )}</ul>}
     <div class="acciones-busqueda">
       <a class:list={['consultar', { cotizar: quotationSubject !== undefined }]} data-search-enquiry href={pageContactLink(Astro)}>
         <span>{contactLabel}</span><ArrowRight size={16} aria-hidden="true" />
       </a>
-      {archiveTerm && !combined && <a class="limpiar" href={archiveHref}>{service ? 'Ver obras de ' + service.name : 'Buscar obras en Antecedentes'}</a>}
     </div>
-    <a class="limpiar" href="/servicios#fichas">Ver los ocho servicios</a>
   </>}
+  </div>
+  {withExample && <div class="obra"><slot /></div>}
+  {query && <nav class="otras-rutas" aria-label="Explorar el catálogo">
+    {archiveTerm && !combined && <a class="limpiar" href={archiveHref}>{wifiCount ? 'Ver obras de Wi-Fi en Antecedentes' : service ? 'Ver obras de ' + service.name : 'Buscar obras en Antecedentes'}</a>}
+    <a class="limpiar" href="/servicios#fichas">Ver los ocho servicios</a>
+  </nav>}
 </div>
 
 <style>
   .buscador { margin-block:8px 14px; min-width:0; }
+  .otras-rutas { display:flex; flex-wrap:wrap; gap:0 20px; margin-top:6px; }
+  .obra { margin-block:16px 8px; }
+  @media(min-width:961px) {
+    .con-obra { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); grid-template-rows:auto 1fr; column-gap:clamp(32px,5vw,80px); align-items:start; }
+    .con-obra .obra { grid-column:2; grid-row:1/3; margin:0; }
+    .varias-obras { display:block; }
+    .varias-obras .pedido { max-width:44rem; }
+    .varias-obras .obra { margin:20px 0 8px; }
+    .con-obra .otras-rutas { grid-column:1; }
+  }
   .buscador label,.conteo { display:block; color:var(--ink-2); font-size:.9rem; line-height:1.4; }
   .campo-equipo { display:flex; margin-top:5px; border:1px solid var(--line); background:var(--bg-2); }
   .campo-equipo:focus-within { outline:2px solid var(--ink); outline-offset:1px; }
@@ -67,6 +91,13 @@ const contactLabel = combined ? 'Cotizar este pedido' : quotationSubject !== und
   .resultados { list-style:none; margin:0; padding:0; }
   .resultados a { display:flex; gap:8px; align-items:center; justify-content:space-between; min-height:44px; border-bottom:1px solid var(--line); padding-block:7px; line-height:1.25; font-weight:600; }
   .resultados small { display:block; color:var(--ink-2); font-weight:400; margin-top:2px; }
+  .resultados .resultado-componente {
+    display:grid; grid-template-columns:clamp(74px,20vw,146px) minmax(0,1fr) auto;
+    gap:clamp(8px,1.6vw,18px); padding:10px; border:1px solid var(--line); background:var(--bg-2);
+  }
+  .resultado-componente :global(.part-photo) { display:block; width:100%; height:auto; }
+  .funcion-componente { line-height:1.35; }
+  .resultado-componente:hover > span { text-decoration:underline; text-underline-offset:3px; }
   .resultados svg { color:var(--red-text); flex:none; }
   .acciones-busqueda { display:flex; flex-wrap:wrap; align-items:center; gap:4px 18px; margin-top:12px; }
   .consultar { display:inline-flex; align-items:center; gap:6px; min-height:44px; font-weight:600; }

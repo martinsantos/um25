@@ -20,7 +20,7 @@ export type ParteKey =
   | 'movil' | 'solar' | 'capacitores' | 'termografia' | 'vesda';
 
 export type Parte = { key: ParteKey; code: string; label: string; qty?: number };
-export type Despiece = { partes: Parte[]; origen: 'registro' | 'servicio' };
+export type Despiece = { partes: Parte[]; origen: 'registro' | 'servicio'; taskHeading?: string };
 
 type Regla = { key: ParteKey; code: string; re: RegExp; label: string | ((m: string) => string) };
 
@@ -139,13 +139,14 @@ const aggregateLabels: Partial<Record<ParteKey, string>> = {
   plano: 'Ingeniería y documentación', maletin: 'Soporte y mantenimiento',
 };
 
-export function despieceAgregado<T extends { title: string; summary: string; serviceCodes: string[] }>(registros: T[], resolve: (registro: T) => Despiece = r => despieceDe(r.title, r.summary, r.serviceCodes)): { key: ParteKey; code: string; label: string; proyectos: number; unidades: number }[] {
+export function despieceAgregado<T extends { title: string; summary: string; serviceCodes: string[] }>(registros: T[], resolve: (registro: T) => Despiece = r => despieceDe(r.title, r.summary, r.serviceCodes), code?: string): { key: ParteKey; code: string; label: string; proyectos: number; unidades: number }[] {
   const acc = new Map<string, { key: ParteKey; code: string; label: string; proyectos: number; unidades: number }>();
   for (const r of registros) {
     const d = resolve(r);
     if (d.origen !== 'registro') continue;
     const vistos = new Set<string>();
     for (const p of d.partes) {
+      if (code && p.code !== code) continue;
       const e = acc.get(p.key) || { key: p.key, code: p.code, label: aggregateLabels[p.key] || p.label, proyectos: 0, unidades: 0 };
       if (!vistos.has(p.key)) e.proyectos++;
       vistos.add(p.key);

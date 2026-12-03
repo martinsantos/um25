@@ -14,7 +14,10 @@ export interface CasoDestacado {
   imageKind: 'illustration' | 'documented-photo';
   outcome?: string;
   enquiryQuestion?: string;
+  enquiryByService?: Partial<Record<string, string>>;
 }
+
+const preguntaBalizamiento = '¿Qué sectores necesitás cubrir y ya tienen alguna central de incendios?';
 
 export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
   {
@@ -23,9 +26,10 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
     kicker: 'Aeropuertos · detección de incendios',
     title: 'Detección de incendios en el balizamiento del aeropuerto',
     introduction: 'La detección de incendios se instaló y montó en el balizamiento principal, los sectores norte y sur y el área de Mantenimiento Central del aeropuerto.',
-    enquiryQuestion: '¿Qué sectores necesitás cubrir y ya tienen alguna central de incendios?',
+    enquiryQuestion: preguntaBalizamiento,
+    enquiryByService: { '107': preguntaBalizamiento },
     scope: [
-      { label: 'Detección', description: 'Instalamos y montamos el sistema con centrales, placas de red y detectores Notifier.' },
+      { label: 'Detección', description: 'El montaje incluyó centrales, placas de red y detectores Notifier.' },
       { label: 'Cobertura operativa', description: 'La intervención abarcó el balizamiento principal, los sectores norte y sur y Mantenimiento Central.' },
     ],
     evidence: [
@@ -48,6 +52,10 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
     title: 'Cableado estructurado para la Casa de la Salud de la Mujer',
     introduction: 'El nuevo edificio de la Casa de la Salud de la Mujer contempla cableado Cat. 6 LSZH para datos y telefonía, racks murales y fibra monomodo.',
     enquiryQuestion: '¿Qué áreas necesitan puestos de datos o telefonía y cuántos puestos estimás por área?',
+    enquiryByService: {
+      '101': '¿Cuántos puestos de datos necesitás por área y dónde están los racks?',
+      '103': '¿En qué áreas necesitás puestos de telefonía y cuántos por área?',
+    },
     scope: [
       { label: 'Puestos de datos y telefonía', description: 'Se especificó cableado Cat. 6 LSZH y puestos diferenciados para cada uso en el edificio nuevo.' },
       { label: 'Distribución y fibra', description: 'El alcance incluye racks murales de 9U y tendido de fibra monomodo.' },
@@ -97,6 +105,10 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
     title: 'Portería IP y CCTV para el complejo DTP Marqués',
     introduction: 'En DTP Marqués integramos la portería de los departamentos y la videovigilancia del complejo, con grabación y respaldo eléctrico.',
     enquiryQuestion: '¿Qué ingresos necesitan portería y desde dónde querés ver las cámaras?',
+    enquiryByService: {
+      '102': '¿Qué áreas necesitás vigilar y cuánto tiempo querés conservar las grabaciones?',
+      '103': '¿Cuántos ingresos y cuántas viviendas necesitás comunicar?',
+    },
     scope: [
       { label: 'Portería IP', description: 'Conectamos el frente de portería con las estaciones interiores del complejo.' },
       { label: 'Videovigilancia', description: 'Instalamos cámaras analógicas y grabación en un DVR de 16 canales.' },
@@ -129,7 +141,7 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
     enquiryQuestion: '¿En qué áreas necesitás puestos de red y cuántos estimás por área?',
     scope: [
       { label: 'Puestos de trabajo', description: 'El cableado de datos Cat. 6 LSZH distingue puestos simples y dobles.' },
-      { label: 'Distribución', description: 'El alcance combina un rack de piso de 40U con racks murales de 15U.' },
+      { label: 'Distribución', description: 'Un rack de piso de 40U y cuatro racks murales de 15U concentran las conexiones.' },
     ],
     evidence: [
       { value: '45', label: 'puestos simples de datos Cat. 6 LSZH' },
@@ -184,7 +196,7 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
     enquiryQuestion: '¿En qué salas faltan tomas de red y qué equipos querés conectar?',
     scope: [
       { label: 'Puestos de trabajo', description: 'El cableado Cat. 6 LSZH llega a los puestos simples de datos por la canalización prevista.' },
-      { label: 'Distribución', description: 'La instalación reúne el cableado en un rack mural de 15U.' },
+      { label: 'Distribución', description: 'Un rack mural de 15U concentra el cableado de los puestos.' },
     ],
     evidence: [
       { value: '33', label: 'puestos de datos Cat. 6 LSZH' },
@@ -205,9 +217,13 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
     title: 'Redes de datos y tableros para el Hospital Perrupato',
     introduction: 'El proyecto del Hospital Perrupato reúne redes de datos y tableros eléctricos. El alcance de datos documenta puestos Cat. 6 LSZH simples y dobles.',
     enquiryQuestion: '¿Qué sectores necesitan nuevos puestos de red y qué tableros los alimentan hoy?',
+    enquiryByService: {
+      '101': '¿Qué áreas necesitan puestos de red simples o dobles?',
+      '108': '¿Qué tableros alimentan los equipos de informática y qué circuitos necesitás ampliar?',
+    },
     scope: [
       { label: 'Red de datos', description: 'El cableado estructurado Cat. 6 LSZH distingue puestos simples y dobles e incluye racks murales.' },
-      { label: 'Infraestructura eléctrica', description: 'El alcance relevado incluye tableros eléctricos para el hospital.' },
+      { label: 'Infraestructura eléctrica', description: 'La obra también incluyó tableros eléctricos para el hospital.' },
     ],
     evidence: [
       { value: '56', label: 'puestos simples Cat. 6 LSZH' },

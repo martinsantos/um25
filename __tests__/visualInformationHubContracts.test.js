@@ -194,22 +194,15 @@ describe('Information hub visual contracts', () => {
     expect(markup).toContain('!isSoftware && !isSecurity && <SiteDespiece');
     expect(markup).toContain('class="sector26-evidence-card"');
     expect(markup).not.toMatch(/sector26-case-row"[^>]*>\s*<span>\{String/);
-    expect(sectorUM26).toMatch(/\.sector26-case-list \.sector26-case-row\s*\{[\s\S]*display:\s*grid;/);
-    expect(sectorUM26).toMatch(/\.sector26-case-list a:hover b,[\s\S]*text-decoration-color:\s*#dc2626;/);
-    expect(markup).toContain('const contactHref = pageContactLink(Astro, assessmentHref');
-    expect(markup).toContain('<a class="sector26-closing__cta" href={contactHref}>Pedir un relevamiento</a>');
+    expect(markup).toContain("const contactHref = pageContactLink(Astro, '/contacto?' + contactParams)");
+    expect(markup).toContain('<a class="sector26-closing__cta" href={contactHref}>{contactLabel}</a>');
   });
 
-  test('sector dark surfaces keep body text readable over images and black panels', () => {
-    expect(sectorUM26).toMatch(/\.sector26-hero-frame > img\s*\{[\s\S]*filter:\s*contrast\(1\.1\) saturate\(0\.9\) brightness\(0\.54\);/);
-    expect(sectorUM26).toMatch(/\.sector26-hero-frame__body > p:not\(\.sector26-kicker\)\s*\{[\s\S]*color:\s*rgba\(255,255,255,0\.88\);/);
-    expect(sectorUM26).toMatch(/\.sector26-hero__copy > p:not\(\.sector26-kicker\)\s*\{[\s\S]*color:\s*rgba\(255,255,255,0\.86\);/);
-    expect(sectorUM26).toMatch(/\.sector26-service-card p,[\s\S]*\.sector26-criteria-grid p\s*\{[\s\S]*color:\s*rgba\(255,255,255,0\.76\);/);
-    expect(sectorUM26).toMatch(/\.sector26-feature-case p:not\(:first-child\)\s*\{[\s\S]*color:\s*rgba\(255,255,255,0\.86\);/);
-    expect(sectorUM26).toMatch(/\.sector26-case-row em\s*\{[\s\S]*color:\s*rgba\(255,255,255,0\.74\);/);
-    expect(sectorUM26).not.toMatch(/\.sector26-hero-frame__body > p:not\(\.sector26-kicker\)\s*\{[\s\S]*color:\s*rgba\(255,255,255,0\.72\);/);
-    expect(sectorUM26).not.toMatch(/\.sector26-service-card p,[\s\S]*\.sector26-criteria-grid p\s*\{[\s\S]*color:\s*rgba\(255,255,255,0\.62\);/);
-    expect(sectorUM26).not.toMatch(/\.sector26-case-row em\s*\{[\s\S]*color:\s*rgba\(255,255,255,0\.58\);/);
+  test('current sector evidence keeps links readable and visible on keyboard focus', () => {
+    expect(sectorUM26).toMatch(/\.sector26-evidence-card\s*\{[^}]*color:\s*#f4f4f5/);
+    expect(sectorUM26).toMatch(/\.sector26-evidence-card span\s*\{[^}]*color:\s*#c4c7cc/);
+    expect(sectorUM26).toMatch(/\.sector26-evidence-card:focus-visible h3\s*\{[^}]*text-decoration:\s*underline/);
+    expect(sectorUM26).not.toContain('.sector26-hero-frame');
   });
 
   test('global skin overrides cannot flatten UM26 sector dark contrast', () => {

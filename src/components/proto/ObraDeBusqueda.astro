@@ -1,38 +1,52 @@
 ---
 import { ArrowUpRight } from 'lucide-astro';
+import EquipmentDemo from './EquipmentDemo.astro';
+import type { ComponentProps } from 'astro/types';
 import { directoryReference } from './casePresentation';
 import { srcsetDe, type Story } from './isoData';
 
-interface Props { story: Story; code: string; query: string }
-const { story, code, query } = Astro.props;
+interface Props { story: Story; code: string; query: string; title?: string; anchor?: string; demo?: ComponentProps<typeof EquipmentDemo>['demo'] }
+const { story, code, query, demo, anchor = "obra-de-la-busqueda" } = Astro.props;
 const { href, client, title, measure } = directoryReference(story);
 const params = new URLSearchParams({ desde: 'directorio', sistema: code, equipo: query });
 ---
-<aside class="ejemplo" aria-label="Obra de referencia">
-  <a id="obra-de-la-busqueda" href={href + '?' + params} aria-labelledby="titulo-obra cliente-obra">
-    {story.image && <img src={story.image} srcset={srcsetDe(story.image)} sizes="(min-width:961px) 36vw, (min-width:640px) 34vw, 100vw" width="960" height="540" alt="" loading="lazy" decoding="async" />}
-    <div>
-      <p id="cliente-obra">{client}</p>
-      <h2 id="titulo-obra">{title}</h2>
+<aside class:list={['ejemplo', { aplicacion: Astro.props.anchor }]} aria-label="Obra de referencia">
+  <a class:list={{ 'con-escena': demo }} id={anchor} href={href + '?' + params} aria-labelledby={anchor + '-titulo ' + anchor + '-cliente'}>
+    {demo ? <EquipmentDemo {demo} caseSteps={[]} /> : story.image && <img src={story.image} srcset={srcsetDe(story.image)} sizes="(min-width:961px) 36vw, (min-width:640px) 34vw, 100vw" width="960" height="540" alt="" loading="lazy" decoding="async" />}
+    <div class="resumen">
+      <p class="registro">Obra UM-{story.id}{story.year > 0 && <> · {story.year}</>}</p>
+      <p id={anchor + '-cliente'}>{client}</p>
+      <h2 id={anchor + '-titulo'}>{Astro.props.title ?? title}</h2>
       {measure && <p class="medida"><strong>{measure.value}</strong> {measure.label}</p>}
       <span>Ver la obra <ArrowUpRight size={17} aria-hidden="true" /></span>
     </div>
   </a>
 </aside>
 <style>
-  .ejemplo { margin-block:12px 0; }
+  .ejemplo { margin:0; }
   a { display:block; scroll-margin-top:calc(var(--top-h) + 12px); background:#e8eae5; color:#151818; }
   img { display:block; width:100%; height:auto; aspect-ratio:2.15; object-fit:cover; }
-  div { padding:clamp(16px,2.3vw,32px); }
+  .resumen { padding:clamp(16px,2.3vw,32px); }
+  .con-escena { display:flex; flex-direction:column; }
+  .con-escena .resumen { order:-1; padding:clamp(14px,1.8vw,24px); display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:12px; }
+  .con-escena .registro,.con-escena h2 { grid-column:1/-1; }
+  .con-escena h2 { margin-bottom:0; }
+  .con-escena .resumen > span { grid-column:2; grid-row:2; align-self:center; min-height:0; font-size:.9rem; }
   p { margin:0; }
+  .registro { font-size:.82rem; color:#43514c; margin-bottom:7px; }
   h2 { font-size:clamp(1.35rem,2.1vw,2.1rem); line-height:1.12; letter-spacing:-.035em; text-wrap:pretty; margin:6px 0 12px; }
   .medida { padding-top:12px; border-top:1px solid #a8afab; }
   .medida strong { font-size:1.45rem; }
   span { display:inline-flex; align-items:center; gap:6px; min-height:44px; font-weight:600; }
   a:hover span { text-decoration:underline; text-underline-offset:3px; }
   a:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
+  @media(min-width:961px) {
+    .aplicacion a { display:flex; flex-direction:column; height:100%; }
+    .aplicacion div { display:flex; flex:1; flex-direction:column; align-items:start; }
+    .aplicacion span { margin-top:auto; }
+  }
   @media(min-width:640px) and (max-width:960px) {
-    a:has(img) { display:grid; grid-template-columns:1fr 2fr; }
+    a:not(.con-escena):has(img) { display:grid; grid-template-columns:1fr 2fr; }
     img { height:100%; }
   }
 </style>

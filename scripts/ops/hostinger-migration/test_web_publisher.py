@@ -1,6 +1,8 @@
 import importlib.util
 import io
+import os
 from pathlib import Path
+import struct
 import subprocess
 import tarfile
 import tempfile
@@ -82,6 +84,44 @@ class PublisherGuards(unittest.TestCase):
                 (stage / 'production.active').touch()
                 with self.assertRaisesRegex(RuntimeError,'pre-cutover only'):
                     module.main('rehearse','a'*40,'123','1','b'*64)
+
+
+class PublisherStaticSharing(unittest.TestCase):
+    def test_only_equal_files_in_the_same_relative_location_are_shared(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            source, target = root / 'active', root / 'candidate'
+            source.mkdir()
+            target.mkdir()
+            for folder in (source, target):
+                (folder / 'equal.webp').write_bytes(b'a' * 65536)
+                (folder / 'different.webp').write_bytes(b'b' * 65536)
+            (target / 'different.webp').write_bytes(b'c' * 65536)
+            (target / 'linked.webp').symlink_to(source / 'equal.webp')
+            (source / 'linked.webp').write_bytes(b'a' * 65536)
+            inode_before = (target / 'equal.webp').stat().st_ino
+            def verify(source_fd, target_fd, size):
+                self.assertEqual(os.fstat(source_fd).st_ino, (source / 'equal.webp').stat().st_ino)
+                self.assertEqual(os.fstat(target_fd).st_ino, inode_before)
+                self.assertEqual(size, 65536)
+                with self.assertRaises(OSError):
+                    os.write(source_fd, b'unchanged')
+            with patch.object(module, 'share_static_ranges', side_effect=verify) as share:
+                result = module.share_candidate_static(source, target)
+            self.assertEqual(share.call_count, 1)
+            self.assertEqual(result['identical_files'], 1)
+            self.assertEqual(result['logical_bytes'], 65536)
+            self.assertEqual((target / 'equal.webp').stat().st_ino, inode_before)
+            self.assertEqual((source / 'equal.webp').read_bytes(), b'a' * 65536)
+            self.assertEqual((target / 'different.webp').read_bytes(), b'c' * 65536)
+            self.assertTrue((target / 'linked.webp').is_symlink())
+
+    def test_kernel_must_confirm_every_range(self):
+        def different(_fd, _opcode, buf, _mutate):
+            struct.pack_into('=qQQiI', buf, 24, 17, 0, 0, 1, 0)
+        with patch.object(module.fcntl, 'ioctl', side_effect=different):
+            with self.assertRaisesRegex(RuntimeError, 'did not confirm'):
+                module.share_static_ranges(16, 17, 65536)
 
 
 class PublisherReadiness(unittest.TestCase):

@@ -1,9 +1,9 @@
 ---
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-astro";
 import { catalogCaseJourney } from '../../../../components/proto/catalogCaseJourney';
-import { caseJourney, pageContactLink, sectorWorkLink } from '../../../../lib/caseJourney';
-import { featuredProjectJourney } from '../../../../components/proto/portadaCases';
-import { serviceJourney } from "../../../../data/propuesta/recorrido";
+import { caseJourney, projectEnquiryQuestion, pageContactLink, sectorWorkLink } from '../../../../lib/caseJourney';
+import { directWorkComparison, featuredProjectJourney } from '../../../../components/proto/portadaCases';
+import { journeyContext, serviceJourney } from "../../../../data/propuesta/recorrido";
 import { provisionDestination } from "../../../../data/propuesta/workScenes";
 import { getServicios } from "../../../../lib/um26-directus";
 import { serviceProvisionItems, groupServiceProvision, securityProvisionGroups } from "../../../../utils/serviceProvision";
@@ -20,6 +20,7 @@ import Top from "../../../../components/proto/Top.astro";
 import { isNamedClient } from "../../../../components/proto/catalogEditorial";
 import { catalogHref, catalogResultsHref, clientKey } from "../../../../components/proto/catalogFilters";
 import { relatedCaseGroups, relatedCaseJourney, relatedCaseQuery } from "../../../../components/proto/relatedCaseGroups";
+import WorkComparison from "../../../../components/proto/WorkComparison.astro";
 import RelatedCases from "../../../../components/proto/RelatedCases.astro";
 import FichaIso from "../../../../components/proto/FichaIso.astro";
 import Cierre from "../../../../components/proto/Cierre.astro";
@@ -145,7 +146,9 @@ const returnLabel = returnDestination ? '← ' + returnDestination.label : undef
 const neighborQuery = selection?.query || '';
 const prev = selection?.prev;
 const next = selection?.next;
-const related = relatedCaseGroups(c, stories);
+const comparison = featuredJourney?.comparison ?? directWorkComparison(Astro.url, stories, c.id);
+const comparedPaths = new Set(comparison?.items.map(item => item.workPath));
+const related = relatedCaseGroups(c, comparison ? stories.filter(story => !comparedPaths.has(story.href)) : stories);
 const relatedQuery = relatedJourney?.nextQuery || relatedCaseQuery(
   c,
   selection ? { id: c.id, ...selection } : undefined,
@@ -178,8 +181,8 @@ const catalogScene =
     : catalogSceneForCase(c);
 const accessProject = c.id === 3104;
 const showEquipment = scope.partes.length > 0 && !interventionScene && !equipmentScene && !hospitalScene;
-const compactInventory = showEquipment && c.id !== 3082 && scope.partes.length === 1;
-const inventoryLabel = c.id === 3082 ? "Fibra óptica" : compactInventory ? "Componente registrado" : "Componentes del proyecto";
+const compactInventory = showEquipment && c.id !== 3082 && (scope.partes.length === 1 || Boolean(scope.taskHeading));
+const inventoryLabel = scope.taskHeading || (c.id === 3082 ? "Fibra óptica" : compactInventory ? "Componente registrado" : "Componentes del proyecto");
 const sceneDescription = equipmentScene ?? interventionScene ?? connectionScene ?? operationsScene;
 const sceneLabel = accessProject ? "Lectura de credencial"
   : residentialScene ? "Portería y videovigilancia"
@@ -187,8 +190,9 @@ const sceneLabel = accessProject ? "Lectura de credencial"
   : reviewedTitle ?? sceneDescription?.kicker.replace(/ · UM-\d+$/, '') ?? technicalScene?.title ?? catalogScene?.subject;
 const leadingMeasure = caseDetail?.evidence[0];
 const sections = [
+  { show: Boolean(comparison), id: "obras-del-cliente", label: comparison?.shortcut },
   { show: Boolean(caseDetail && !leadingMeasure), id: "alcance-del-proyecto", label: "Qué se hizo" },
-  { show: showEquipment, id: "alcance", label: c.id === 3082 ? inventoryLabel : compactInventory ? "Componente" : "Componentes" },
+  { show: showEquipment, id: "alcance", label: scope.taskHeading || c.id === 3082 ? inventoryLabel : compactInventory ? "Componente" : "Componentes" },
   { show: Boolean(sceneLabel), id: "flujo", label: sceneLabel },
   { show: related.length > 0, id: "obras-relacionadas", label: "Obras relacionadas" },
 ].filter(section => section.show);
@@ -198,6 +202,16 @@ const browseHref = catalogResultsHref(recordedService ? { service: recordedServi
 const contactLabel = accessProject ? "Consultar por un acceso similar" :
   briefRecord ? "Consultar por este trabajo" : "Consultar por una obra similar";
 const ref = `UM-${c.id}`;
+const chosenTask = sourceJourney?.contact;
+const taskContext = chosenTask && journeyContext(chosenTask);
+const homeWorkQuestion = chosenTask?.get('desde') === 'inicio'
+  ? caseDetail?.enquiryByService?.[chosenTask.get('sistema') || '']
+  : undefined;
+const closingQuestion = featuredJourney ? caseDetail?.enquiryQuestion
+  : chosenTask?.has('zona') ? taskContext?.question
+  : homeWorkQuestion || (!journey || chosenTask?.has('grupo') || chosenTask?.get('desde') === 'radioenlace'
+    ? projectEnquiryQuestion(c, chosenTask?.get('sistema') || '', Boolean(taskContext), 'es') || taskContext?.question
+    : undefined);
 const contactHref = pageContactLink(Astro, `/contacto?antecedente=${c.id}#formulario`);
 const introduction = caseDetail?.introduction || caseIntroduction(c.summary, pageTitle, c.client);
 const caseSeo = buildCaseSeoMeta({
@@ -547,6 +561,7 @@ const seoTitle = caseSeo.title.includes(ref)
 
         </div>
       </div>
+      {comparison && <div class="wrap"><WorkComparison group={comparison} /></div>}
       <>
         {caseDetail && <CasoEnDetalle caso={caseDetail} original={c.summary} />}
         {showEquipment && (
@@ -555,7 +570,7 @@ const seoTitle = caseSeo.title.includes(ref)
               {compactInventory
                 ? <h2 id="titulo-equipos">{inventoryLabel}<span class="dot">.</span></h2>
                 : <div class="sec__head"><h2 id="titulo-equipos">{inventoryLabel}<span class="dot">.</span></h2></div>}
-              <FichaIso story={c} />
+              <FichaIso story={c} {scope} />
             </div>
           </section>
         )}
@@ -577,7 +592,7 @@ const seoTitle = caseSeo.title.includes(ref)
         ) : reviewedScene ? (
           <section class="sec" id="flujo">
             <div class="wrap">
-              <WorkScene content={reviewedScene} />
+              <WorkScene content={reviewedScene} standalone />
             </div>
           </section>
         ) : operationsScene ? (
@@ -586,13 +601,11 @@ const seoTitle = caseSeo.title.includes(ref)
           !accessProject && catalogScene && <CatalogScene content={catalogScene} />
         )
       }
-      <RelatedCases cover={c.image} groups={related} query={relatedQuery} serviceCodes={scope.partes.map(part => part.code)} />
-      <div class="wrap">
-        {!briefRecord && (
+      {!briefRecord && <div class="wrap">
           <section id="contacto" class:list={["project-close", { "project-close--single": !svcs.length }]} aria-labelledby="consulta-obra">
             <div>
-              <h2 id="consulta-obra">¿Tenés un proyecto similar?</h2>
-              <p>Contanos qué necesitás resolver. La consulta lleva la referencia <strong>{ref}</strong>.</p>
+              <h2 id="consulta-obra">{closingQuestion || "¿Tenés un proyecto similar?"}</h2>
+              <p>Referencia de la consulta · <strong>{ref}</strong></p>
               <a class="btn" href={contactHref}>Iniciar consulta <ArrowRight size={17} aria-hidden="true" /></a>
             </div>
             {svcs.length > 0 && (
@@ -610,7 +623,9 @@ const seoTitle = caseSeo.title.includes(ref)
               </nav>
             )}
           </section>
-        )}
+      </div>}
+      <RelatedCases cover={c.image} groups={related} query={relatedQuery} serviceCodes={scope.partes.map(part => part.code)} />
+      <div class="wrap">
         {selection && (!briefRecord || selection.total > 1) && (
           <nav class="case-return" aria-label="Navegar los resultados">
             <div class="case-return__head">

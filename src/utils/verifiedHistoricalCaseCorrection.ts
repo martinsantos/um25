@@ -8,7 +8,7 @@ type Rule = {
   id: number;
   match: { client: string; title: string; summary: string; year: number };
   alternativeSummaries: string[];
-  source: { recordId: number; start: string; client: string; description: string };
+  source: { recordId: number; start: string; client: string; webClient?: string; description: string };
   value: HistoricalCorrection;
 };
 type Original = { id: number; Cliente?: string; Fecha?: string; Descripcion?: string };
@@ -25,7 +25,7 @@ export function verifiedHistoricalCaseCorrection(current: HistoricalSource): His
   if (![rule.match.summary, ...rule.alternativeSummaries].some((summary) => clean(summary) === clean(current.summary))) return undefined;
   const origin = originals.get(rule.source.recordId);
   if (!origin || origin.Fecha !== rule.source.start || starts[String(current.id)]?.inicio !== rule.source.start) return undefined;
-  if (identity(origin.Cliente) !== identity(rule.source.client) || identity(origin.Cliente) !== identity(current.client)) return undefined;
+  if (identity(origin.Cliente) !== identity(rule.source.client) || identity(rule.source.webClient ?? origin.Cliente) !== identity(current.client)) return undefined;
   if (clean(origin.Descripcion) !== clean(rule.source.description)) return undefined;
   return rule.value;
 }

@@ -18,7 +18,7 @@
   --res-ink: #20292b;
   --res-muted: #53615e;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1px;
   background: var(--line);
   border: 1px solid var(--line);
@@ -59,139 +59,6 @@
   mix-blend-mode: multiply;
   object-fit: contain;
   filter: brightness(1.12);
-}
-.residential__entry > img {
-  position: absolute;
-  width: 64%;
-  height: 205px;
-  left: -8%;
-  top: 25px;
-}
-.residential__device-label {
-  position: absolute;
-  left: 20px;
-  bottom: 16px;
-  font-size: 0.875rem;
-}
-.residential__destinations {
-  position: absolute;
-  width: 43%;
-  right: 20px;
-  top: 18px;
-}
-.residential__destinations strong {
-  display: block;
-  font-size: 2.8rem;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.05em;
-}
-.residential__destinations > span {
-  display: block;
-  font-size: 0.875rem;
-  margin: 6px 0 18px;
-  line-height: 1.3;
-}
-.residential__station-grid {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 7px;
-}
-.residential__station-grid i {
-  height: 13px;
-  border: 1px solid #9ca9a3;
-  background: #dee5df;
-}
-.residential__station-grid .is-destination {
-  background: #a52e32;
-  border-color: #a52e32;
-}
-.residential__connection {
-  position: absolute;
-  left: 36%;
-  top: 178px;
-  width: 15%;
-}
-.residential__connection span,
-.residential__capture span {
-  font-size: 0.75rem;
-}
-.residential__connection i,
-.residential__capture i {
-  display: block;
-  background: #a52e32;
-  height: 2px;
-  transform-origin: left;
-  margin-top: 5px;
-}
-.residential__connection i::after,
-.residential__capture i::after {
-  content: "";
-  display: block;
-  width: 6px;
-  height: 6px;
-  border-top: 2px solid #a52e32;
-  border-right: 2px solid #a52e32;
-  transform: rotate(45deg);
-  position: absolute;
-  right: 0;
-  bottom: -2px;
-}
-.residential__camera {
-  position: absolute;
-  width: 59%;
-  left: 0;
-  top: 0;
-}
-.residential__camera img {
-  width: 100%;
-  height: 130px;
-}
-.residential__camera span,
-.residential__recorder span {
-  display: block;
-  text-align: center;
-  font-size: 0.875rem;
-}
-.residential__capture {
-  position: absolute;
-  left: 59%;
-  top: 123px;
-  width: 18%;
-  transform: rotate(45deg);
-  transform-origin: left;
-}
-.residential__recorder {
-  position: absolute;
-  width: 57%;
-  right: 0;
-  top: 111px;
-}
-.residential__recorder img {
-  width: 100%;
-  height: 100px;
-}
-.residential__record {
-  position: absolute;
-  left: 24px;
-  right: 24px;
-  bottom: 13px;
-  display: flex;
-  gap: 7px;
-  align-items: center;
-  font-size: 0.8125rem;
-}
-.residential__record > i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #a52e32;
-}
-.residential__record > b {
-  height: 2px;
-  background: #a52e32;
-  flex: 1;
-  transform-origin: left;
 }
 .residential__switch {
   position: absolute;
@@ -238,50 +105,6 @@
 }
 .residential__result > span:last-child {
   font-weight: 600;
-}
-.residential__system[data-state="running"] .residential__connection i {
-  animation: res-connect 4.8s ease both;
-}
-.residential__system[data-state="running"] .is-destination {
-  animation: res-answer 4.8s ease both;
-}
-.residential__system[data-state="running"] .residential__capture i {
-  animation: res-connect 4.8s ease both;
-}
-.residential__system[data-state="running"] .residential__record > b {
-  animation: res-record 4.8s linear both;
-}
-@keyframes res-connect {
-  0%,
-  12% {
-    transform: scaleX(0);
-  }
-  34%,
-  100% {
-    transform: scaleX(1);
-  }
-}
-@keyframes res-answer {
-  0%,
-  26% {
-    background: #dee5df;
-    border-color: #9ca9a3;
-  }
-  44%,
-  100% {
-    background: #a52e32;
-    border-color: #a52e32;
-  }
-}
-@keyframes res-record {
-  0%,
-  30% {
-    transform: scaleX(0);
-  }
-  85%,
-  100% {
-    transform: scaleX(1);
-  }
 }
 @media (max-width: 1000px) {
   .residential {
@@ -333,9 +156,6 @@
   .residential__result {
     padding: 15px 20px;
   }
-  .residential__connection {
-    left: 35%;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .residential__system * {
@@ -343,3 +163,38 @@
     transition: none !important;
   }
 }
+
+.residential--single { grid-template-columns: minmax(0, 1fr); }
+:is(.residential__system--entry, .residential__system--video) {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+  align-items: center;
+}
+:is(.residential__system--entry, .residential__system--video) figcaption { min-height: 0; padding: clamp(18px, 3vw, 40px); }
+:is(.residential__system--entry, .residential__system--video) h3 { margin-top: 0; }
+.residential__counts { display: flex; flex-wrap: wrap; gap: 14px 24px; margin: 20px 0 0; }
+.residential__counts div { display: grid; align-content: start; gap: 4px; }
+.residential__counts dt { font-size: .875rem; color: var(--res-muted); }
+.residential__counts dd { order: -1; margin: 0; font-size: 1.65rem; font-weight: 620; line-height: 1; }
+@media (max-width: 760px) {
+  :is(.residential__system--entry, .residential__system--video) { display: flex; flex-direction: column; align-items: stretch; }
+  :is(.residential__system--entry, .residential__system--video) figcaption { padding: 18px; }
+  .residential__counts { margin-top: 12px; }
+}
+
+.residential__system[id] { scroll-margin-top:calc(var(--top-h, 66px) + 16px); }
+.residential__system:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+.residential__system--support { grid-column:1/-1; }
+@media(min-width:601px) {
+  .residential__system--support { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.55fr); align-items:center; }
+  .residential__system--support figcaption { min-height:0; padding:clamp(18px,3vw,40px); }
+  .residential__system--support .residential__result { grid-column:1/-1; }
+}
+
+.residential__enquiry {
+  display:inline-flex; align-items:center; gap:.5em; min-height:44px; margin-block-start:8px;
+  color:var(--res-ink); font-weight:600; text-underline-offset:.22em;
+}
+.residential__enquiry:is(:hover,:focus-visible) { text-decoration:underline; }
+.residential__enquiry:focus-visible { outline:2px solid currentColor; outline-offset:2px; }

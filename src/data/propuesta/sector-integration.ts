@@ -21,9 +21,9 @@ const scope: Record<string, Record<string, string>> = {
   constructoras: {
     '101': 'Coordinamos canalizaciones, cableado, racks y puntos de red con el avance de la obra.',
     '102': 'Integramos cámaras y accesos para obra, garajes y espacios comunes del edificio.',
-    '103': 'Preparamos los enlaces y la telefonía que necesita el edificio al entrar en operación.',
+    '103': 'Integramos la portería IP del edificio con las estaciones interiores de las viviendas.',
     '104': 'Integramos herramientas de gestión y aplicaciones según los procesos del proyecto.',
-    '105': 'Acompañamos la puesta en marcha y el mantenimiento de los sistemas entregados.',
+    '105': 'Atendemos las incidencias de los puestos de trabajo y acompañamos la puesta en marcha de los sistemas de la obra.',
     '107': 'Coordinamos centrales, detectores y avisos con el proyecto y las etapas de construcción.',
     '108': 'Integramos tableros, alimentación y puesta a tierra para la infraestructura tecnológica.',
   },
@@ -87,17 +87,17 @@ const tasks: Record<string, Record<string, string>> = {
     '105':'Sostener los sistemas durante la cosecha', '106':'Planificar la infraestructura de la bodega', '107':'Recibir una alerta en la nave',
   },
   constructoras: {
-    '101':'Preparar las redes del edificio', '102':'Controlar accesos de obra y espacios comunes', '103':'Poner en marcha la telefonía',
-    '104':'Integrar la gestión de obra', '105':'Acompañar la puesta en marcha', '107':'Coordinar la detección por planta', '108':'Alimentar las salas técnicas',
+    '101':'Conectar el obrador a la red', '102':'Controlar accesos de obra y espacios comunes', '103':'Comunicar el ingreso con las viviendas',
+    '104':'Integrar la gestión de obra', '105':'Dar soporte a los puestos de oficina', '107':'Coordinar la detección por planta', '108':'Alimentar las salas técnicas',
   },
   gobiernosectorpublico: {
-    '101':'Conectar dependencias', '102':'Supervisar edificios públicos', '103':'Comunicar oficinas y sedes',
+    '101':'Conectar dependencias', '102':'Supervisar edificios públicos', '103':'Comunicar sedes y predios',
     '104':'Seguir el historial de un registro', '105':'Sostener los puestos de atención', '106':'Evaluar la infraestructura',
     '107':'Coordinar avisos de incendio', '108':'Alimentar los equipos de informática',
   },
   industria: {
     '101':'Llevar datos a planta', '102':'Supervisar accesos industriales', '103':'Enlazar dos sitios de planta',
-    '104':'Integrar datos de producción', '105':'Atender fallas en planta', '107':'Detectar un evento en planta', '108':'Respaldar equipos críticos',
+    '104':'Integrar datos de producción', '105':'Atender fallas en planta', '107':'Detectar un evento en planta', '108':'Mantener la alimentación de planta',
   },
   mineria: {
     '101':'Llevar la red al campamento', '102':'Supervisar instalaciones remotas', '103':'Enlazar la base y el campamento',

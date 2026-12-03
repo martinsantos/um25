@@ -27,11 +27,11 @@ export const serviceJourney: Record<string, Service> = {
     'Aplicaciones a medida': { question: '¿Qué proceso querés digitalizar y qué cambios necesitás poder consultar después?', reference: { id: 3064, client: "Gobierno de Mendoza" } },
     'Sistemas ERP/CRM': { question: '¿Qué áreas necesitan compartir información de clientes u operaciones?' },
     'Integración y automatización': { question: '¿Qué datos pasan hoy de un sistema al otro y cómo se cargan?', reference: { id: 3348, client: "Fundación Santa María" } },
-    'Business Intelligence': { question: '¿Qué decisión necesita el tablero y de qué fuentes salen los datos?' },
+    'Business Intelligence': { label: 'Tableros e indicadores', question: '¿Qué decisión necesita el tablero y de qué fuentes salen los datos?' },
   }},
   '105': { name: 'Soporte 24/7', question: '¿Qué sedes o equipos necesitan soporte y en qué horarios?', questionEn: 'Which sites or systems need support, and during which hours?', groups: {
-    'Atención y gestión de incidentes': { question: '¿Qué servicio necesita atención, en qué sede y en qué horario?', reference: { id: 3079, client: "Municipalidad de Guaymallén" } },
-    'Mantenimiento y monitoreo': { question: '¿Qué infraestructura necesitás mantener y qué interrupciones afectan la operación?', reference: { id: 3220, client: "Mendoza Fiduciaria S.A." } },
+    'Atención y gestión de incidentes': { question: '¿Qué falla estás viendo, desde cuándo y a quiénes afecta?', reference: { id: 3079, client: "Municipalidad de Guaymallén" } },
+    'Mantenimiento y monitoreo': { question: '¿Qué equipos necesitás monitorear y en qué horarios se pueden revisar?', reference: { id: 3220, client: "Mendoza Fiduciaria S.A." } },
     'Backup y Recuperación': { question: '¿Qué información necesitás recuperar y en cuánto tiempo?', reference: { id: 3238, client: "José Nucete e Hijos S.A." } },
   }},
   '106': { name: 'Consultoría IT', question: '¿Qué decisión tecnológica necesitás tomar y qué infraestructura tenés hoy?', questionEn: 'What technology decision do you need to make, and what infrastructure do you have today?', groups: {
@@ -65,6 +65,11 @@ export const sectorJourney: Record<string, {name:string; site:string; question:s
 };
 
 const sectorSystemContacts: Record<string, { subject:string; question:string }> = {
+  'constructoras/103': { subject: 'Constructoras · Portería IP', question: '¿Cuántos ingresos y departamentos hay que comunicar con la portería?' },
+  'constructoras/101': { subject: 'Constructoras · Red de obra', question: '¿Dónde está el obrador y qué puestos necesitan conexión?' },
+  'constructoras/105': { subject: 'Constructoras · Soporte a oficinas', question: '¿Cuántos puestos de oficina necesitan soporte y en qué horarios se usan?' },
+  'industria/108': { subject: 'Industria · Alimentación de planta', question: '¿Qué equipo o circuito de planta requiere intervención y en qué horario se puede trabajar?' },
+  'gobiernosectorpublico/103': { subject: 'Gobierno y Sector Público · Enlaces entre sitios', question: '¿Qué sedes o predios necesitan comunicarse y qué distancia hay entre ellos?' },
   'mineria/103': { subject: 'Minería · Enlace entre base y campamento', question: '¿Qué distancia hay entre la base y el campamento y qué necesitás transmitir entre ambos?' },
   'aeropuertos/103': { subject: 'Aeropuertos · Voceo en la terminal', question: '¿En qué zonas de la terminal deben oírse los avisos y desde qué puesto se emiten?' },
   'gobiernosectorpublico/108': { subject: 'Gobierno y Sector Público · Circuitos de informática', question: '¿En qué dependencia están los tableros y qué equipos de informática alimentan?' },
@@ -79,6 +84,11 @@ const sectorSystemContacts: Record<string, { subject:string; question:string }> 
   'gobiernosectorpublico/106': { subject: 'Gobierno y Sector Público · Evaluación de infraestructura', question: '¿Qué sistemas o dependencias necesitás relevar y qué decisión tiene que respaldar el diagnóstico?' },
   'gobiernosectorpublico/107': { subject: 'Gobierno y Sector Público · Detección por edificio', question: '¿En qué edificios necesitás detección y en qué puesto se gestionan los avisos de alarma?' },
   'industria/103': { subject: 'Industria · Enlace punto a punto', question: '¿Qué dos sitios necesitás enlazar y qué hay entre ellos?' },
+};
+
+export const radioLinkEnquiry = {
+  subject: 'Telecomunicaciones · Enlace entre sedes',
+  question: '¿Qué dos sedes necesitás conectar y qué distancia aproximada hay entre ellas?',
 };
 
 export function journeyContext(params: URLSearchParams, lang: ShellLang = 'es') {
@@ -112,6 +122,9 @@ export function journeyContext(params: URLSearchParams, lang: ShellLang = 'es') 
       '108': `¿Qué equipos de ${site} necesitan respaldo y durante cuánto tiempo?`,
     };
     return { subject: sector.name + ' · ' + service.name, question: (questions[code] || sector.question).replace('de el ', 'del ') };
+  }
+  if (code === '103' && params.get('desde') === 'radioenlace' && params.get('origen') === '/servicios/103') {
+    return radioLinkEnquiry;
   }
   const title = params.get('grupo') || '';
   const group = service.groups[title];

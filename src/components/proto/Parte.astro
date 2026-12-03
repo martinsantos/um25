@@ -1,17 +1,20 @@
 ---
 /** Una parte del despiece: un símbolo del sprite /cine/iso/partes.svg (31 equipos dibujados en isometría). */
 import type { ParteKey } from './despiece';
-interface Props { k: ParteKey; label?: string; size?: number; class?: string }
-const { k, label, size = 64, class: cls } = Astro.props;
+interface Props { k: ParteKey; label?: string; size?: number; individual?: boolean; class?: string }
+const { k, label, size = 64, individual = false, class: cls } = Astro.props;
 const symbolHref = `/cine/iso/partes.svg#p-${k}`;
 const classes = ['parte', cls];
 const semantics = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' };
 ---
+{individual ? <img class:list={classes} src={`/cine/iso/equipos/${k}.svg`} width={size} height={size} loading="lazy" decoding="async" alt={label || ''} /> : <>
 <svg class:list={classes} viewBox="0 0 64 64" width={size} height={size} data-part-symbol={symbolHref} {...semantics}>
   <use />
 </svg><noscript class="parte-alternativa"><svg class:list={classes} viewBox="0 0 64 64" width={size} height={size} {...semantics}>
   <use href={symbolHref} />
 </svg></noscript>
+</>}
+
 
 <script>
   const parts = document.querySelectorAll<SVGSVGElement>('svg[data-part-symbol]');
