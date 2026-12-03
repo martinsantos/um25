@@ -1,0 +1,69 @@
+---
+import type { TechnicalContent } from "../../data/technicalScenes";
+import sala from "../../assets/equipment-demos/balizamiento.webp?url";
+import salaMovil from "../../assets/equipment-demos/balizamiento-540.webp?url";
+import placa from "../../assets/equipment-demos/balizamiento-placa.webp?url";
+import placaMovil from "../../assets/equipment-demos/balizamiento-placa-540.webp?url";
+
+interface Props { steps: TechnicalContent["steps"]; compact?: boolean }
+const { steps, compact = false } = Astro.props;
+const views = [
+  { photo: sala, small: salaMovil, width: 1080, alt: "Detector en el techo y central de incendios en la pared." },
+  { photo: placa, small: placaMovil, width: 900, alt: "Detalle de la placa de comunicaciones y de su conexión de fibra dentro del gabinete." }
+];
+---
+<div class:list={["balizamiento", { compact }]}>
+  {views.map((view, i) => (!compact || i === 1) && (
+    <figure data-functional-scene data-duration={i === 0 ? 4200 : 6000}>
+      <div class="foto" data-functional-stage>
+        <img src={view.photo} srcset={view.small + " 540w, " + view.photo + " " + view.width + "w"}
+          sizes={compact ? "(max-width:650px) 100vw, (max-width:980px) 50vw, 38vw" : "(max-width:700px) 100vw, (max-width:1500px) 47vw, 700px"}
+          width={view.width} height={view.width * 2 / 3} alt={view.alt} loading="lazy" decoding="async"/>
+        <svg viewBox="0 0 540 360" aria-hidden="true">
+          {i === 0 ? <>
+            <path class="trayecto" pathLength="1" d="M121 56 L359 78 V174 Q359 182 350 187 L323 205"/>
+            <circle class="origen" cx="121" cy="56" r="7"/>
+            <circle class="destino" cx="323" cy="205" r="9"/>
+          </> : <>
+            <path class="trayecto" pathLength="1" d="M135 184 C114 194 91 218 81 237 S56 314 51 357"/>
+            <circle class="actividad" cx="197" cy="163" r="6"/>
+            <rect class="origen" x="98" y="150" width="70" height="57" rx="6"/>
+          </>}
+        </svg>
+      </div>
+      <figcaption>{compact ? "Enlace entre centrales" : <><h3>{steps[i]?.[0]}</h3><p>{steps[i]?.[1]}</p></>}</figcaption>
+    </figure>
+  ))}
+</div>
+<script>
+  import { initFunctionalScenes } from "./functional-motion";
+  initFunctionalScenes(document);
+</script>
+<style>
+  .balizamiento { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr)); gap:clamp(.85rem,2vw,2rem); }
+  .compact figure { position:relative; }
+  .compact figcaption { position:absolute; bottom:.65rem; left:.75rem; background:#171b1def; color:#fff; padding:.25rem .55rem; font-size:.875rem; line-height:1.3; }
+  figure { min-width:0; margin:0; }
+  .foto { position:relative; aspect-ratio:3/2; overflow:hidden; background:#252928; }
+  img,svg { display:block; width:100%; height:100%; }
+  svg { position:absolute; inset:0; pointer-events:none; fill:none; stroke:#ffde88; stroke-width:2; stroke-linejoin:round; filter:drop-shadow(0 1px 1px #151917); }
+  .trayecto { stroke-width:2.5; stroke-dasharray:1; }
+  .actividad { fill:#ffde88; opacity:0; }
+  .origen,.destino { stroke-width:2.2; }
+  figcaption { padding-block:.85rem .35rem; }
+  h3 { margin:0; font-size:clamp(1.15rem,2vw,1.65rem); line-height:1.16; letter-spacing:-.025em; }
+  p { margin:.35rem 0 0; max-width:48ch; line-height:1.45; color:var(--ink-2); }
+  @media (prefers-reduced-motion:no-preference) {
+    [data-state="running"] .trayecto { animation:transmitir 2.1s .45s ease-in-out both; }
+    [data-state="running"] .destino { animation:recibir .6s 2.55s ease-out both; }
+    [data-state="running"] .actividad { animation:actividad .95s .2s ease-in-out; }
+  }
+  @media (min-width:701px) and (prefers-reduced-motion:no-preference) {
+    figure:nth-child(2)[data-state="running"] .trayecto { animation-delay:2.9s; }
+    figure:nth-child(2)[data-state="running"] .actividad { animation-delay:2.65s; }
+  }
+  @keyframes actividad { 0%,100% { opacity:0; } 50% { opacity:.8; } }
+  @keyframes transmitir { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+  @keyframes recibir { from { opacity:0; } to { opacity:1; } }
+  @media (max-width:700px) { .balizamiento { grid-template-columns:minmax(0,1fr); gap:1.4rem; } }
+</style>

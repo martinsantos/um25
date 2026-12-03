@@ -36,6 +36,15 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+export function hasProjectImage(story: Story): boolean {
+  return Boolean(story.image && (/^\/images\/(?:antecedentes|photography)\//.test(story.image) || story.image === approvedCaseImages[story.id]));
+}
+
+/** The archive photo for UM-3415 depicts server hardware, not the fire system in the work. */
+export function hasReferenceThumbnail(story: Story): boolean {
+  return hasProjectImage(story) && projectMediaKey(story.image) !== '/images/antecedentes/generated/lote_036/3415-editorial-20261104-principal';
+}
+
 /** One identity and one image per page; no service-cover fallback for a project. */
 export function selectCaseProjects(casos: Caso[], stories: Story[], candidates?: Story[], max = 4, preferredId?: number): SelectedCase[] {
   const selected: SelectedCase[] = [];
@@ -43,8 +52,7 @@ export function selectCaseProjects(casos: Caso[], stories: Story[], candidates?:
   const ids = new Set<number>(), images = new Set<string>();
   const add = (caso: Caso, pub?: Story) => {
     if (!pub || (candidates !== undefined && !eligibleIds.has(pub.id)) || !isShowcaseProject(pub) || !isNamedClient(pub.client)) return;
-    const projectImage = /^\/images\/(?:antecedentes|photography)\//.test(pub.image) || pub.image === approvedCaseImages[pub.id];
-    if (!projectImage || ids.has(pub.id) || images.has(projectMediaKey(pub.image)) || selected.length >= max) return;
+    if (!hasProjectImage(pub) || ids.has(pub.id) || images.has(projectMediaKey(pub.image)) || selected.length >= max) return;
     selected.push({ caso, pub }); ids.add(pub.id); images.add(projectMediaKey(pub.image));
   };
   const curated = casos.filter(caso => caso.publicado).map(caso => ({ caso, pub: stories.find(s => s.id === caso.publicado) }));
@@ -122,11 +130,11 @@ export function pageCaseCandidates(stories: Story[], sector?: string, service?: 
     '101': /cableado|fibra|red(es)?|switch|racks?|conectividad|wifi|wi-fi|punto(s)? de acceso/i,
     '102': /cctv|c[aá]mara|vigilancia|control de acceso|porter[ií]a|portero|alarma|seguridad electr[oó]nica/i,
     '103': /telefon|telecom|radioenlace|enlace|internet|voz|voceo|comunicacion|comunicaci[oó]n|portero|porter[ií]a/i,
-    '104': /software|digitaliza|(?:desarroll(?:o|a|ar)|implementaci[oó]n|programaci[oó]n|mantenimiento)\s+(?:de\s+)?aplicaci[oó]n|aplicaci[oó]n(?:es)?\s+(?:web|m[oó]vil|para\s+(?:la\s+)?gesti[oó]n|de\s+gesti[oó]n)|trazabilidad|\bweb\b|\berp\b|\bapi\b|sistema de gesti[oó]n|sistema de ventas/i,
+    '104': /software|digitaliza|(?:desarroll(?:o|a|ar)|implementaci[oó]n|programaci[oó]n|mantenimiento)\s+(?:de\s+)?aplicaci[oó]n|aplicaci[oó]n(?:es)?\s+(?:web|m[oó]vil|para\s+(?:la\s+)?gesti[oó]n|de\s+gesti[oó]n)|trazabilidad|\be-?commerce\b|comercio electr[oó]nico|\bweb\b|\berp\b|\bapi\b|sistema de gesti[oó]n|sistema de ventas/i,
     '105': /soporte|mantenimiento|guardia|mesa de ayuda|reparaci[oó]n|asistencia|monitoreo/i,
     '106': /consultor[ií]a|ingenier[ií]a|asesoramiento|auditor[ií]a|relevamiento|proyecto ejecutivo/i,
     '107': /incendio|\bsdi\b|(?:detector(?:es)?|detecci[oó]n)\s+(?:de\s+)?(?:humo|fuego)/i,
-    '108': /el[eé]ctric|energ[ií]a|\bups\b|tablero|tierra|bater[ií]a|generador|circuito/i,
+    '108': /el[eé]ctric|energ[ií]a|\bups\b|tablero|tierra|bater[ií]a|generador|circuito|\btransformador(?:es)?\b/i,
   };
   const unprovenPlacement: Record<string, number[]> = { industria: [3099,3113,3213,3224], constructoras: [3119,3082], gobiernosectorpublico: [3078] };
   // Some imported airport tags belong to retailers. A related work needs evidence of the airport itself.

@@ -165,11 +165,12 @@ const { id, label, back, change, fromQuery = false } = Astro.props;
       if (!reveal(el, el === focusTarget) && (!el || el === picker.closest('section'))) select(initial);
       focusTarget = undefined;
     });
-    picker.addEventListener('click', event => {
+    document.addEventListener('click', event => {
       if (!(event instanceof MouseEvent) || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       const link = event.target instanceof Element ? event.target.closest('a') : null;
       if (!(link instanceof HTMLAnchorElement)) return;
-      const destination = entries.find(entry => entry.link === link);
+      const destination = entries.find(entry => entry.link === link ||
+        (link.hasAttribute('data-system-choice') && link.hash === '#' + entry.body.id));
       if (!destination) return;
       if (location.hash === link.hash) {
         event.preventDefault();

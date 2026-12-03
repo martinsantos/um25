@@ -1,5 +1,6 @@
 import { sectorDeclaredServices, sectorSystemTask } from '../../data/propuesta/sector-integration';
 import { miningRadioHref, sectorSystemAnchor } from '../../data/propuesta/workScenes';
+import { detailPhotographs } from '../../data/photography';
 import { NAV_SECTORS } from '../../data/navigation';
 import { catalogResultsHref, matchesCatalogSector } from './catalogFilters';
 import { pageCaseCandidates, sectorReference } from './caseSelection';
@@ -36,7 +37,7 @@ export function sectorDirectory(stories: Story[]) {
       name: sector.name,
       reference: reference && directoryReference(reference),
       summary: sector.text,
-      photo: SECTOR_PHOTO[sector.slug] || SECTOR_PHOTO.constructoras,
+      photo: detailPhotographs[sector.slug]?.src || SECTOR_PHOTO[sector.slug] || SECTOR_PHOTO.constructoras,
       href: sector.href,
       detailHref: integration?.href || sector.href + (service ? '#provision' : '#integracion'),
       detailLabel: integration?.label || (service ? 'Qué proveemos' : 'Ver integración'),

@@ -4,19 +4,16 @@ import { carriedCatalogCaseJourney } from './catalogCaseJourney';
 import { publicCaseFor, samePublicClient } from './casePresentation';
 import { pageCaseCandidates } from './caseSelection';
 import { destacados, type Story } from './isoData';
+import type { searchedWorkScope } from './provisionSearch';
+export { featuredServiceProvisions, searchedWorkScope } from './provisionSearch';
+import { catalogPresentationFor } from '../../data/catalogCasePresentation';
 
 type ServiceReference = { id: number; client: string; title?: string };
 
-export const featuredServiceProvisions: Record<string, { group: string; label?: string; searchTerms?: string[] }[]> = {
-  '101': [{ group: 'Cableado y certificación', searchTerms: ['Certificar cableado'] }, { group: 'Fibra óptica' }],
-  '102': [{ group: 'Videovigilancia IP', label: 'Cámaras IP', searchTerms: ['CCTV'] }, { group: 'Control de Acceso Biométrico', searchTerms: ['Biometría'] }],
-  '103': [{ group: 'Telefonía IP' }, { group: 'Sistema de Voceo y PA', label: 'Voceo y avisos' }],
-  '104': [{ group: 'Aplicaciones a medida' }, { group: 'Integración y automatización' }],
-  '105': [{ group: 'Atención y gestión de incidentes', label: 'Mesa de ayuda' }, { group: 'Backup y Recuperación', label: 'Recuperación de datos', searchTerms: ['Copias de seguridad'] }],
-  '106': [{ group: 'Diagnóstico y evaluación', label: 'Diagnóstico IT' }, { group: 'Planificación y arquitectura' }],
-  '107': [{ group: 'Detectores según el ambiente', label: 'Detectores' }, { group: 'Activación manual y aviso de alarma', label: 'Pulsadores y avisos' }],
-  '108': [{ group: 'Respaldo de energía' }, { group: 'Distribución y puesta a tierra', label: 'Tableros y puesta a tierra' }],
-};
+export function matchesSearchedWork(story: Story, scope: NonNullable<ReturnType<typeof searchedWorkScope>>) {
+  return story.serviceCodes.includes(scope.code) && isNamedClient(story.client) &&
+    matchesServiceReference(story, scope.reference) && Boolean(catalogPresentationFor(story));
+}
 
 export function matchesServiceReference(story: Story, reference: ServiceReference) {
   return story.id === reference.id && (samePublicClient(story.client, reference.client)

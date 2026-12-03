@@ -3,9 +3,9 @@ import { tituloProyecto } from './titulos';
 
 export const titulosArchivo = {
   10737: 'Detección de incendios en la remodelación de El Plumerillo',
-  10740: 'Red y telefonía para prensa y transmisión en el Estadio Malvinas Argentinas',
-  10742: 'Fibra aérea entre el municipio y el centro de congresos',
-  10762: 'Equipamiento embarcado en locomotoras',
+  10740: 'Red y telefonía para prensa y transmisión',
+  10742: 'Fibra del municipio al Centro de Congresos y Exposiciones',
+  10762: 'Instalación de telecomunicaciones a bordo',
   10768: 'Voz y datos para las plantas compresoras de Córdoba',
   10770: 'Radioenlaces para la red Wi-Fi Mendoza',
   10771: 'Centro de datos para Domaine Bousquet',

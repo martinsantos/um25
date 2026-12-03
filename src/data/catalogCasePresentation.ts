@@ -97,8 +97,8 @@ export type CatalogContent = {
   subject: string;
   title: string;
   kicker: string;
-  description?: string;
   steps: readonly (readonly [string, string])[];
+  description?: string;
   caseDemo?: CatalogCaseDemo;
 };
 const labels: Record<CatalogAsset, string> = {
@@ -342,17 +342,14 @@ const sipConnection = {
     ["Conversación", "Al atender el interno, comienza la conversación."],
   ],
 } as const;
-const monitoringCases = new Set([3093, 3095, 3137, 3177, 3180, 3212, 3340, 3414, 3514, 3631]);
+const monitoringCases = new Set([3093, 3095, 3137, 3177, 3180, 3212, 3340, 3414, 3514]);
 const conduitCases = new Set([3235, 3295, 3407, 3527]);
 const cameraMonitoring = {
   kind: "capture", asset: "camera",
   caseDemo: "camera-monitoring",
-  title: "Cómo se supervisan varias vistas de video.",
-  steps: [
-    ["Vista general", "El puesto reúne las vistas disponibles del sistema de video."],
-    ["Selección", "Una vista puede ampliarse para observar mejor un sector."],
-    ["Seguimiento", "El operador puede volver al conjunto para continuar la supervisión."],
-  ],
+  title: "Del mosaico al detalle de una cámara.",
+  description: "Desde el puesto se ven varias cámaras a la vez. En el ejemplo, el operador amplía el área de carga y vuelve al mosaico para seguir el ingreso y el pasillo.",
+  steps: [],
 } as const;
 const alarmConduit = {
   kind: "detection", asset: "fire-panel",
@@ -527,6 +524,17 @@ const caseExamples = {
     description: "En este banco de prueba se guarda una referencia y se mide la potencia que llega por la fibra. La diferencia da la pérdida del enlace.",
     steps: [],
   },
+  3088: {
+    kind: "product", asset: "cctv-termination", caseDemo: "balun-bayoneta",
+    subject: "Cableado de CCTV",
+    title: "Cómo se conecta el balun de video.",
+    description: "La obra incluyó el cableado de cinco cámaras y la provisión del adaptador. El detalle muestra la unión entre el par trenzado y la toma de video.",
+    steps: [
+      ["Par trenzado", "Los dos hilos del par se fijan en los bornes del balun."],
+      ["Alineación", "Las ranuras del conector BNC se alinean con las guías de la toma."],
+      ["Cierre", "Se inserta el conector y se gira el collar un cuarto de vuelta para trabarlo."],
+    ],
+  },
   3282: sipConnection,
   3577: {
     kind: "inspection", asset: "capacitor-bank", caseDemo: "capacitor-maintenance",
@@ -569,6 +577,11 @@ const caseExamples = {
   3278: cctvLiveCheck,
   3578: cctvLiveCheck,
   3350: { ...cameraMonitoring, kind: "inspection" },
+  3631: {
+    ...cameraMonitoring,
+    title: "Un puesto para ver las cámaras del club.",
+    description: "La provisión incluyó una computadora para visualizar las cámaras. La escena muestra cómo se pasa de varias vistas en vivo al detalle de una sola.",
+  },
   3365: {
     kind: "replacement", asset: "recorder", caseDemo: "cctv-recorder-change",
     title: "Cómo se comprueban las entradas al reemplazar un DVR.",
@@ -666,6 +679,14 @@ const caseExamples = {
       ["Sala técnica", "La distribución lleva la energía a los equipos de la sala."],
     ],
   },
+  3178: {
+    kind: "detection", asset: "fire-panel",
+    subject: "Energía y detección",
+    caseDemo: "ups-y-zonas",
+    title: "Cómo leer la UPS y la central de incendios.",
+    description: "La obra de San Martín incluyó energía ininterrumpida y detección de incendios. En esta demostración, la UPS indica cuándo pasa a batería y la central señala qué zona está en alarma.",
+    steps: [],
+  },
   3205: {
     kind: "energy", asset: "ups",
     caseDemo: "fire-panel-backup",
@@ -679,8 +700,8 @@ const caseExamples = {
   3213: {
     kind: "coverage", asset: "wifi",
     caseDemo: "wifi-event-kit",
-    title: "Cómo se prepara el Wi‑Fi de Empretón.",
-    description: "La Cámara de Comercio, Industria y Agricultura de San Martín contrató el Wi‑Fi para Empretón 2022. En el ejemplo se ve cómo comprobar el enlace antes de abrir el salón.",
+    title: "¿Hay conexión desde el salón?",
+    description: "La Cámara de Comercio de San Martín contrató el Wi‑Fi de Empretón 2022. En este ejemplo conectamos el punto de acceso y probamos desde una notebook si responde la puerta de enlace.",
     steps: [],
   },
   3422: {
@@ -741,7 +762,8 @@ export function catalogSceneForCase(
   const kind = entry.kind as CatalogMotion;
   const call = kind === "call" ? callDetails[entry.asset] : undefined;
   const subject = kind === "phone-wiring" ? "Cableado telefónico"
-    : monitoringCases.has(story.id) ? "Monitoreo de video"
+    : story.id === 3631 ? "Puesto de visualización"
+    : monitoringCases.has(story.id) || story.id === 3350 ? "Monitoreo de video"
     : conduitCases.has(story.id) ? "Canalización de detección" : labels[entry.asset];
   const networkExample = kind === "inspection" &&
     (entry.asset === "optical" || entry.asset === "network-termination")

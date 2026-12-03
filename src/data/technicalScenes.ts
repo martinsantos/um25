@@ -83,13 +83,12 @@ export function technicalSceneForCase(story: {
       ...fire,
       visual: "airfield-fire",
       kicker: "Detección · balizamiento aeroportuario",
-      title: "Del detector a la central",
+      title: "El recorrido de un aviso de incendio",
       description:
-        "El proyecto incluye detectores, centrales y placas de red para el balizamiento principal, norte, sur y Mantenimiento Central.",
+        "En El Plumerillo instalamos detección de incendios en el balizamiento principal, norte y sur, y en Mantenimiento Central.",
       steps: [
-        ["Detector", "El detector comunica un evento a la central."],
-        ["Central", "La central identifica el punto que generó el aviso."],
-        ["Red del sistema", "Las placas de red conectan los equipos del sistema de detección."],
+        ["Del detector a la central", "Cuando el detector da aviso, la central identifica el punto de origen."],
+        ["Entre centrales", "La placa de red comunica el evento a las demás centrales del sistema."],
       ],
     };
   if (![3099, 3144].includes(story.id) || !story.serviceCodes.includes("101"))
@@ -98,30 +97,30 @@ export function technicalSceneForCase(story: {
   return {
     kind: "cabling",
     visual: yaguar ? "odf" : "health-cabling",
-    kicker: "Cableado estructurado",
+    kicker: yaguar ? "Yaguar · Mendoza y San Juan" : "Cableado estructurado",
     title: yaguar
-      ? "Del puesto al distribuidor óptico"
+      ? "Cobre en los puestos, fibra entre racks"
       : "Datos y telefonía, con un recorrido ordenado",
     description: yaguar
-      ? "Los puestos Cat. 6 llegan al rack. El ODF organiza las terminaciones de la fibra monomodo entre racks."
+      ? ""
       : "El cableado de los puestos se concentra en racks murales. La fibra monomodo completa el alcance de la infraestructura del edificio.",
     steps: [
       [
-        "Puestos",
+        yaguar ? "16 puestos Cat. 6" : "Puestos",
         yaguar
-          ? "16 puestos Cat. 6: 6 estándar y 10 para AP."
+          ? "Seis puestos estándar y diez para puntos de acceso Wi-Fi."
           : "43 puestos de datos y 18 de telefonía.",
       ],
       [
         "Concentración",
         yaguar
-          ? "Rack mural de 12U y cañería secundaria."
+          ? "El cableado llega al rack mural de 12U."
           : "Cuatro racks murales de 9U.",
       ],
       [
-        "Fibra",
+        yaguar ? "12 hilos de fibra monomodo" : "Fibra",
         yaguar
-          ? "ODF, fusiones y fibra monomodo de 12 hilos."
+          ? "En el distribuidor óptico (ODF), la bandeja guarda la reserva de fibra y protege las fusiones."
           : "Tendido de cuatro fibras monomodo.",
       ],
     ],

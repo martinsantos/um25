@@ -8,7 +8,7 @@ export type OperationsKind =
 export type OperationsDemo =
   | "support-diagnostics" | "support-workstation" | "support-event"
   | "workflow-record" | "public-website" | "web-hosting" | "irrigation-records"
-  | "irrigation-notice" | "sales-discount" | "environmental-trace" | "citizen-services";
+  | "irrigation-notice" | "sales-discount" | "environmental-trace" | "citizen-services" | "payment-exchange";
 export type OperationsContent = {
   kind: OperationsKind;
   demo?: OperationsDemo;
@@ -234,16 +234,15 @@ export function operationsSceneForCase(story: {
   )
     return {
       kind: "payments",
+      demo: "payment-exchange",
       kicker: "Integración de pagos · UM-3529",
-      title: "El pedido se comunica con el servicio de pago.",
-      description:
-        "La integración conecta el módulo de notas de pedido con la API de Mercado Pago. El recorrido distingue el pedido, la comunicación entre sistemas y la respuesta.",
-      accessible:
-        "Recorrido conceptual entre una nota de pedido y la API del servicio de pago. El pedido y el servicio de pago intercambian información.",
+      title: "Del pedido a Mercado Pago y de vuelta.",
+      description: "Integramos la API de Mercado Pago al módulo que usa el cliente para crear sus notas de pedido.",
+      accessible: "La solicitud sale del pedido hacia la API y la respuesta vuelve al módulo de origen.",
       steps: [
-        ["Pedido", "Módulo de creación de notas de pedido."],
-        ["API", "Integración con Mercado Pago."],
-        ["Intercambio", "Comunicación entre ambos sistemas."],
+        ["Origen", "La solicitud sale del módulo de pedidos."],
+        ["Destino", "La API de Mercado Pago recibe la solicitud."],
+        ["Retorno", "El módulo recibe la respuesta del servicio."],
       ],
     };
   if (

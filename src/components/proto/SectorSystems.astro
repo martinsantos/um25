@@ -7,6 +7,8 @@ import SystemPicker from './SystemPicker.astro';
 import { ArrowLeft, ArrowUpRight, ChevronDown, Network, Cctv, RadioTower, CodeXml, Headset, Workflow, Flame, Zap } from 'lucide-astro';
 import WorkScene from './WorkScene.astro';
 import ServiceScene from './ServiceScene.astro';
+import SectorCaseScene from './SectorCaseScene.astro';
+import JourneyProject from './JourneyProject.astro';
 import JourneyAction from './JourneyAction.astro';
 import DeliveryDocuments from './DeliveryDocuments.astro';
 import { SERVICE_SPECS } from '../../data/serviceSpecs';
@@ -59,6 +61,10 @@ const intro=intros[slug] || ['Integración por sistema',`Tecnología para ${name
     const task = sectorSystemTask(slug,item.code);
     const miningRadio = slug === 'mineria' && item.code === '103';
     const wineryFire = slug === 'bodegas' && item.code === '107';
+    const measurementGroup = slug === 'industria' && item.code === '108' ? 'Medición y calidad de energía' : undefined;
+    const thermalLink = measurementGroup && `/servicios/${item.code}?${new URLSearchParams({
+      sectorOrigen: slug, prestacion: measurementGroup,
+    })}#${provisionDestination(item.code, measurementGroup).id}`;
     return <details name={`sector-system-${slug}`} open={item === initialItem}>
     <summary data-title={task || item.name}><span class="system-name"><Icon size={22} stroke-width={1.6} aria-hidden="true"/><span class="task">{task || item.name}{task && <small>{item.name}</small>}</span></span><ChevronDown size={20} aria-hidden="true"/></summary>
     <div class="system-body" id={sectorSystemAnchor(slug, item.code)} data-system-body tabindex="-1">
@@ -70,10 +76,13 @@ const intro=intros[slug] || ['Integración por sistema',`Tecnología para ${name
         {miningRadio && miningFromHome && <a class="system-origin" href="/#obra-sector-mineria">← Volver a Minería en Inicio</a>}
         <p class="system-description">{sectorIntegrationScope(slug, item.code, item.text)}</p>
         {wineryFire && <a class="zone-shortcut" href="?zona=nave#integracion">Ver la detección en la nave de producción →</a>}
+        {thermalLink && <a class="zone-shortcut" href={thermalLink}>Ver cómo se inspecciona un tablero con termografía →</a>}
       </div>
-      {!wineryFire && (!example || caseScene) && <div class="system-scene">
-        {caseScene ? <WorkScene content={caseScene} /> : <ServiceScene code={item.code} sector={slug} />}
-      </div>}
+      {story && <JourneyProject {story} href={story.href + '?' + new URLSearchParams({ sistema:item.code, sector:slug, desde:'sector', ...(item === sourceService ? { via:'obras-por-sector' } : {}) })}
+        returnGroup={`sistema-${item.code}-${slug}`} />}
+      {!wineryFire && (caseScene ? <div class="system-scene"><WorkScene content={caseScene} /></div>
+        : story ? <SectorCaseScene {story} code={item.code} />
+        : !example && <div class="system-scene"><ServiceScene code={item.code} sector={slug} /></div>)}
       {miningRadio && <section class="radio-assessment" aria-labelledby="radio-assessment-title">
         <div>
           <h3 id="radio-assessment-title">Qué relevar entre la base y el campamento</h3>
@@ -91,7 +100,7 @@ const intro=intros[slug] || ['Integración por sistema',`Tecnología para ${name
       </section>}
       <div class:list={['system-next', { 'has-docs': SERVICE_SPECS[item.code] }]}>
         <div class="system-evidence">
-          <JourneyAction code={item.code} sector={slug} story={story} fromServiceWorks={item === sourceService} />
+          <JourneyAction code={item.code} sector={slug} fromServiceWorks={item === sourceService} />
           <nav class="system-links" aria-label={`Más sobre ${item.name}`}>
             <a href={serviceLink}>{serviceDestination?.label || 'Desglose del servicio'} →</a>
             {item.count > 0 && <a id={archive.anchor} href={catalogResultsHref({ sector: slug, service: item.code, catalogo: archive.key })}>{item.count} {item.count === 1 ? 'antecedente' : 'antecedentes'} en {name.toLowerCase()} →</a>}

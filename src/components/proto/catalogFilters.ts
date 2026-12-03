@@ -79,6 +79,8 @@ export function toggleCatalogHref(state: CatalogState, key: 'sector' | 'service'
 }
 
 export function showCatalogHighlights(state: CatalogState, count: number): boolean {
+  // A visitor leaving the home selection has explicitly asked for the full list.
+  if (state.catalogo?.startsWith('inicio-obras:')) return false;
   return count >= 12 && (!state.orden || state.orden === 'recent') && catalogCriteria.every((key) => !state[key]);
 }
 
@@ -107,8 +109,8 @@ export function catalogState(params: URLSearchParams): Record<(typeof filterKeys
   if (!['recent', 'year-desc', 'year-asc', 'client'].includes(state.orden)) state.orden = 'recent';
   return { ...state, catalogo: catalogArchiveOrigin(params.get('catalogo'))?.key || '' };
 }
-const searchText = (value: string) => normalizeLegalSuffixes(normalizeSearch(value))
-  .replace(/\bwi[\s\p{Dash_Punctuation}]*fi\b/gu, 'wifi')
+export const normalizeWifi = (value: string) => value.replace(/\bwi[\s\p{Dash_Punctuation}]*fi\b/gu, 'wifi');
+const searchText = (value: string) => normalizeWifi(normalizeLegalSuffixes(normalizeSearch(value)))
   .replace(/[^\p{L}\p{N}+#]+/gu, ' ')
   .replace(/\bum\s*(\d{1,8})\b/gu, 'um-$1')
   .trim();
@@ -128,19 +130,25 @@ function searchableText(item: CatalogItem) {
 export const equipmentSingular: ReadonlyMap<string, string> = new Map([
   ['servidores', 'servidor'], ['detectores', 'detector'], ['sensores', 'sensor'],
   ['camaras', 'camara'], ['sirenas', 'sirena'], ['tableros', 'tablero'],
-  ['antenas', 'antena'], ['lectores', 'lector'], ['paneles', 'panel'],
-  ['racks', 'rack'], ['routers', 'router'], ['switches', 'switch'],
+  ['antenas', 'antena'], ['lectores', 'lector'], ['internos', 'interno'], ['telefonos', 'telefono'], ['extensiones', 'extension'], ['pulsadores', 'pulsador'], ['balizas', 'baliza'], ['paneles', 'panel'],
+  ['baterias', 'bateria'], ['grupos', 'grupo'], ['racks', 'rack'], ['routers', 'router'], ['switches', 'switch'],
 ]);
 
 type CaseFact = { value: string; label: string };
 
+const queryTerms = (query: string) => new Set(searchText(query).split(' ').filter(term =>
+  /\d/.test(term) || ['ip', 'ap', 'fo'].includes(term) ||
+  (term.length > 2 && !['las', 'los', 'del', 'con', 'por', 'para', 'una', 'entre'].includes(term))
+));
+
+const wordStart = (text: string, term: string) =>
+  text.includes(' ' + term) ||
+  (equipmentSingular.has(term) && text.includes(' ' + equipmentSingular.get(term) + ' '));
+
 /** Keep the editorial order on ties and only promote documented figures. */
 export function catalogCardFacts(facts: CaseFact[] | undefined, query = '') {
   if (!facts?.length || !query.trim()) return facts?.slice(0, 2);
-  const terms = new Set(searchText(query).split(' ').filter(term =>
-    /\d/.test(term) || ['ip', 'ap', 'fo'].includes(term) ||
-    (term.length > 2 && !['las', 'los', 'del', 'con', 'por', 'para', 'una', 'entre'].includes(term))
-  ));
+  const terms = queryTerms(query);
   return facts.map(fact => {
     const words = new Set(searchText(fact.value + ' ' + fact.label).split(' '));
     let score = 0;
@@ -149,20 +157,46 @@ export function catalogCardFacts(facts: CaseFact[] | undefined, query = '') {
   }).sort((a, b) => b.score - a.score).slice(0, 2).map(entry => entry.fact);
 }
 
+/** Choose a short passage from the public scope only when the visible card omits a search term. */
+export function catalogCardExcerpt(scope: readonly string[] | undefined, visible: string, query: string) {
+  if (!scope?.length || !query.trim() || catalogReferenceId(query) !== undefined) return '';
+  const visibleText = ' ' + searchText(visible) + ' ';
+  const missing = [...queryTerms(query)].filter(term => !wordStart(visibleText, term));
+  if (!missing.length) return '';
+
+  let selected = '';
+  let best = 0;
+  for (const description of scope) {
+    const passages = description.trim().split(/(?<=[.!?;])\s+|\n+/u);
+    for (const passage of passages) {
+      const full = passage.replace(/\s+/g, ' ');
+      const excerpt = full.length > 165 ? full.slice(0, 164).replace(/\s+\S*$/, '') + '…' : full;
+      if (excerpt.length < 20) continue;
+      const normal = ' ' + searchText(excerpt) + ' ';
+      const score = missing.filter(term => wordStart(normal, term)).length;
+      if (score > best) {
+        selected = excerpt;
+        best = score;
+      }
+    }
+  }
+  return selected;
+}
+
 function compileSearch(query: string): (item: CatalogItem) => boolean {
   const reference = catalogReferenceId(query);
   if (reference !== undefined) return item => item.id === reference;
   const text = searchText(query);
   if (!text) return () => false;
-  const terms = text.split(' ').map(term => ({ term, singular: equipmentSingular.get(term) }));
+  const terms = text.split(' ');
   return item => {
     const haystack = searchableText(item);
-    return terms.every(({ term, singular }) => {
+    return terms.every(term => {
       if (term.startsWith('um-')) return item.id === Number(term.slice(3));
+      if (term === String(item.id)) return true;
       if (term === 'sa') return /\bsa\b/.test(haystack);
       if (term === 'srl') return /\bsrl\b/.test(haystack);
-      if (term === 'ups') return haystack.includes(' ups');
-      return haystack.includes(term) || (singular !== undefined && haystack.includes(' ' + singular + ' '));
+      return wordStart(haystack, term);
     });
   };
 }
@@ -180,11 +214,24 @@ export function catalogMatcher({ sector, service, year, cliente, q, periodo, est
   return (it: CatalogItem, skip?: string): boolean =>
     (skip === 'sector' || matchesCatalogSector(it.sector, it.services, sector)) &&
     (skip === 'service' || !service || (service === 'sin-clasificar' ? it.services.length === 0 : it.services.includes(service))) &&
-    (!year || it.year === year) &&
-    (client === undefined || clientKey(it.client) === client) &&
-    (!periodo || periodOf(it.year) === periodo) &&
+    (skip === 'year' || !year || it.year === year) &&
+    (skip === 'cliente' || client === undefined || clientKey(it.client) === client) &&
+    (skip === 'periodo' || !periodo || periodOf(it.year) === periodo) &&
     (!estado || it.status === estado) &&
     (!search || search(it));
+}
+
+/** Each choice replaces its own field while retaining the visitor's other filters. */
+export function catalogFieldChoices(items: CatalogItem[], match: ReturnType<typeof catalogMatcher>) {
+  const years = new Set<string>();
+  const clients = new Set<string>();
+  const periods = new Set<string>();
+  for (const item of items) {
+    if (match(item, 'year')) years.add(item.year);
+    if (match(item, 'cliente')) clients.add(clientKey(item.client));
+    if (match(item, 'periodo')) periods.add(periodOf(item.year));
+  }
+  return { years, clients, periods };
 }
 
 export function matchesCatalog(it: CatalogItem, state: CatalogState, skip?: string): boolean {

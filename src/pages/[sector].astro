@@ -57,7 +57,6 @@ const {
   seo_description,
   seo_keywords,
   stats,
-  value_props,
   servicios: serviciosRelacionados,
 } = sectorData || {};
 
@@ -146,8 +145,6 @@ const sectorStructuredData = geoHub ? [] : [
   <SectorTemplateUM26
     sector={templateSector}
     antecedentes={antecedentes}
-    valueProps={value_props || []}
-    serviciosRelacionados={templateServiciosRelacionados}
   />
 </LayoutV4>
 )}

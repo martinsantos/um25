@@ -1,30 +1,81 @@
 ---
-import { ArrowRight } from 'lucide-astro';
+import { ArrowRight, ChevronRight } from 'lucide-astro';
+import prensa from '../../assets/archivo-dimension/prensa.webp?url';
+import fibra from '../../assets/archivo-dimension/fibra.webp?url';
+import locomotora from '../../assets/archivo-dimension/locomotora.webp?url';
+import WorkComparison from './WorkComparison.astro';
+import type { WorkComparison as Comparison } from './portadaCases';
+import AnimatedPhoto from './AnimatedPhoto.astro';
+import bodegaRack from '../../assets/archivo-dimension/bousquet-rack.webp?url';
+import bodegaRackSmall from '../../assets/archivo-dimension/bousquet-rack-360.webp?url';
+import lotPhoto from '../../assets/trazabilidad/lote.webp?url';
+import lotSmall from '../../assets/trazabilidad/lote-540.webp?url';
+import lotStill from '../../assets/trazabilidad/lote-final.webp?url';
+import lotMotion from '../../assets/trazabilidad/lote.gif?url';
 import { contactLink } from '../../lib/contactEntry';
-import { featuredWorkContext } from './portadaCases';
+import { bousquetWorks, featuredWorkContext, featuredWorkLink } from './portadaCases';
 import { anioObraArchivo, tituloObraArchivo } from './titulosArchivo';
 import { archiveScopeFor } from './alcancesArchivo';
 import PruebaProyecto from './PruebaProyecto.astro';
 import type { Caso } from './relato';
 
-interface Props { obra: Caso; returnTo?: { href: string; label: string } }
-const { obra, returnTo } = Astro.props;
-const title = tituloObraArchivo(obra);
+interface Props { obra: Caso; directComparison?: Comparison; returnTo?: { href: string; label: string; comparison?: Comparison } }
+const { obra, returnTo, directComparison } = Astro.props;
+const comparison = returnTo?.comparison ?? directComparison;
 const year = anioObraArchivo(obra);
 const { description, functions, evidence } = archiveScopeFor(obra);
+const visuals: Partial<Record<number, { image: string; scopeInHeading: boolean }>> = {
+  10740: { image: prensa, scopeInHeading: false },
+  10742: { image: fibra, scopeInHeading: true },
+  10762: { image: locomotora, scopeInHeading: true },
+};
+const visual = visuals[obra.id];
+const title = tituloObraArchivo(obra);
 const origin = returnTo ? featuredWorkContext(Astro.url.searchParams) : undefined;
+const isBousquet = bousquetWorks.some(work => work.id === obra.id);
+const showLot = isBousquet && obra.id === 10813;
+const showRack = isBousquet && obra.id === 10771;
 const contact = new URLSearchParams({ archivo: String(obra.id), ...origin });
 ---
-<article class="obra-archivo" id={'archivo-' + obra.id} tabindex="-1">
+<article class:list={["obra-archivo", { "obra-ilustrada": visual, "obra-lote": showLot, "obra-rack": showRack, "obra-bousquet": isBousquet }]} id={'archivo-' + obra.id} tabindex="-1">
   <header>
     <p class="meta">{[obra.cliente, year].filter(Boolean).join(' · ')}</p>
-    <h3>{title}</h3>
+    <h3>{visual || isBousquet || comparison
+      ? <a class="titulo-obra" href={`#archivo-${obra.id}`}>{title} <ChevronRight size={16} aria-hidden="true" /></a>
+      : title}</h3>
   </header>
-  {description && <p class="alcance-archivo">{description}</p>}
+  {description && !(visual?.scopeInHeading && evidence?.length) && <p class="alcance-archivo">{description}</p>}
   {functions && <ul class="funciones" aria-label="Funciones del sistema">
     {functions.map(item => <li>{item}</li>)}
   </ul>}
-  {evidence && <PruebaProyecto items={evidence} compact />}
+  {evidence && (visual
+    ? <div class="dimension">
+        <img src={visual.image} width="1050" height="300" loading="lazy" decoding="async" alt="" />
+        <PruebaProyecto items={evidence} compact />
+      </div>
+    : <PruebaProyecto items={evidence} compact />)}
+  {comparison && <div class="comparacion-archivo"><WorkComparison group={comparison} embedded /></div>}
+  {isBousquet && <nav class="obras-bodega" aria-label="Trabajos para Domaine Bousquet">
+    {bousquetWorks.map(work => {
+      const href = origin ? featuredWorkLink(work.href, 'bodega', origin.desde).href : work.href;
+      const Item = work.id === obra.id ? 'span' : 'a';
+      return <Item href={Item === 'a' ? href : undefined} aria-current={work.id === obra.id ? 'location' : undefined}>
+        {work.year && <time datetime={String(work.year)}>{work.year}</time>}{work.label}
+      </Item>;
+    })}
+  </nav>}
+  {showRack && <figure class="centro-datos-archivo">
+    <img src={bodegaRackSmall} srcset={bodegaRackSmall + ' 360w, ' + bodegaRack + ' 960w'}
+      sizes="(max-width:799px) calc(100vw - 60px), (max-width:1250px) 44vw, 550px" width="960" height="640"
+      alt="Rack de comunicaciones con panel de conexiones, servidor y UPS." loading="lazy" decoding="async" />
+    <figcaption>Ejemplo de un rack de comunicaciones en un centro de datos.</figcaption>
+  </figure>}
+  {showLot && <figure class="consulta-lote">
+    <AnimatedPhoto photo={lotPhoto} small={lotSmall} still={lotStill} motion={lotMotion}
+      sizes="(max-width:799px) 94vw, (max-width:1440px) 49vw, 715px"
+      alt="La muestra y el registro comparten el identificador M-17. La consulta recupera los movimientos de ingreso y elaboración de ese lote." />
+    <figcaption>La consulta de ejemplo muestra el ingreso y la elaboración del lote <strong>M‑17</strong>.</figcaption>
+  </figure>}
   <div class="acciones">
     <a class="consulta-archivo" data-archive-enquiry href={contactLink(Astro.url.pathname, `/contacto?${contact}`)}
       aria-label={`Consultar por una obra similar a ${title}`}>
@@ -63,4 +114,87 @@ const contact = new URLSearchParams({ archivo: String(obra.id), ...origin });
   .volver-portada { color:var(--ink-2); font-size:.94rem; text-decoration:underline; text-underline-offset:4px; }
   .volver-portada:hover { color:var(--ink); }
   .consulta-archivo:hover,.consulta-archivo:focus-visible { text-decoration:underline; text-underline-offset:4px; }
+  .titulo-obra { text-decoration:underline; text-decoration-color:var(--line); text-underline-offset:.2em; }
+  .titulo-obra :global(svg) { display:inline; vertical-align:middle; color:var(--red-text); }
+  .titulo-obra:hover,.titulo-obra:focus-visible { text-decoration-color:currentColor; }
+  .obra-archivo:target .titulo-obra:not(:focus-visible) { text-decoration:none; }
+  .obra-archivo:target .titulo-obra :global(svg) { display:none; }
+  .dimension img { display:none; }
+  .obra-ilustrada:target { grid-column:1 / -1; }
+  .obra-ilustrada:target .dimension {
+    background:#e8eae5; color:#171b1d; overflow:hidden;
+  }
+  .obra-ilustrada:target .dimension img {
+    display:block; width:100%; height:auto; aspect-ratio:7 / 2; object-fit:cover;
+  }
+  .obra-ilustrada:target .dimension :global(.prueba-proyecto) {
+    margin-inline:clamp(14px,2vw,28px); padding-block:12px 16px;
+    border-color:#adb5b3; column-gap:16px;
+  }
+  .obra-ilustrada:target .dimension :global(.prueba-proyecto div) { gap:3px; }
+  .obra-ilustrada:target .dimension :global(dt) { color:#344141; font-size:.9375rem; }
+  .obra-ilustrada:target .dimension :global(dd) { font-size:clamp(1.65rem,3vw,2.6rem); }
+  @media (min-width:800px) {
+    .obra-ilustrada:target {
+      display:grid; grid-template-columns:minmax(0, .92fr) minmax(0, 1.2fr);
+      grid-template-areas:"title visual" "description visual" "actions visual";
+      align-content:center; align-items:start;
+      padding:clamp(20px,3vw,42px); column-gap:clamp(24px,4vw,68px);
+    }
+    .obra-ilustrada:target:not(:has(.alcance-archivo)) { grid-template-areas:"title visual" "actions visual"; }
+    .obra-ilustrada:target header { grid-area:title; align-self:end; }
+    .obra-ilustrada:target .alcance-archivo { grid-area:description; }
+    .obra-ilustrada:target .dimension { grid-area:visual; align-self:center; }
+    .obra-ilustrada:target .acciones { grid-area:actions; margin:0; }
+  }
+  .comparacion-archivo { display:none; }
+  .obra-archivo:target .comparacion-archivo { display:block; }
+  .obra-archivo:target:has(.comparacion-archivo) { grid-column:1 / -1; }
+  .obras-bodega,.consulta-lote,.obra-bousquet:target .meta { display:none; }
+  .obra-archivo:target .obras-bodega {
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 8px;
+    margin-block:4px; border-top:1px solid var(--line);
+  }
+  .obras-bodega > * {
+    display:block; min-height:44px; padding:9px 0 4px;
+    font-size:.9375rem; line-height:1.3; text-wrap:pretty; overflow-wrap:anywhere;
+  }
+  .obras-bodega a { text-decoration:underline; text-decoration-color:var(--line); text-underline-offset:.2em; }
+  .obras-bodega a:is(:hover,:focus-visible) { text-decoration-color:currentColor; }
+  .obras-bodega [aria-current] { box-shadow:inset 0 2px var(--red-text); font-weight:650; }
+  .obras-bodega time { display:block; color:var(--ink-2); font-size:.86rem; margin-bottom:3px; }
+  .centro-datos-archivo { display:none; margin:0; max-width:550px; }
+  .obra-rack:target { grid-column:1 / -1; }
+  .obra-rack:target .centro-datos-archivo { display:block; }
+  .centro-datos-archivo img { display:block; width:100%; height:auto; }
+  .centro-datos-archivo figcaption { margin-top:8px; color:var(--ink-2); font-size:.94rem; }
+  @media (min-width:800px) {
+    .obra-rack:target {
+      display:grid; grid-template-columns:minmax(0,1fr) minmax(0,min(46%,550px));
+      grid-template-areas:"title photo" "scope photo" "works photo" "actions photo";
+      align-content:center; align-items:start; column-gap:clamp(20px,3vw,44px);
+    }
+    .obra-rack:target header { grid-area:title; }
+    .obra-rack:target .alcance-archivo { grid-area:scope; }
+    .obra-rack:target .obras-bodega { grid-area:works; }
+    .obra-rack:target .centro-datos-archivo { grid-area:photo; align-self:center; }
+    .obra-rack:target .acciones { grid-area:actions; }
+  }
+  .obra-lote:target { grid-column:1 / -1; }
+  .obra-lote:target .consulta-lote { display:block; margin:0; }
+  .consulta-lote figcaption { color:var(--ink-2); font-size:.94rem; line-height:1.45; padding-top:8px; }
+  .consulta-lote figcaption strong { color:var(--ink); white-space:nowrap; }
+  @media (min-width:800px) {
+    .obra-lote:target {
+      display:grid; grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);
+      grid-template-areas:". visual" "title visual" "description visual" "related visual" "actions visual" ". visual";
+      grid-template-rows:1fr repeat(4,auto) 1fr; row-gap:10px;
+      align-content:center; align-items:start; padding:clamp(20px,3vw,42px); column-gap:clamp(24px,4vw,68px);
+    }
+    .obra-lote:target header { grid-area:title; align-self:end; }
+    .obra-lote:target .alcance-archivo { grid-area:description; }
+    .obra-lote:target .consulta-lote { grid-area:visual; align-self:center; }
+    .obra-lote:target .acciones { grid-area:actions; margin:0; }
+    .obra-lote:target .obras-bodega { grid-area:related; }
+  }
 </style>

@@ -101,14 +101,14 @@ const photo = variantes(image);
   .service-editorial__metrics a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 </style>
 <script>
-  import { sceneViewport } from './motion-visibility';
+  import { pageMotionSuspended, sceneViewport } from './motion-visibility';
 
   for (const video of document.querySelectorAll<HTMLVideoElement>('video[data-service-film]')) {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const mobile = matchMedia('(max-width: 600px)');
     let visible = false;
     const sync = () => {
-      if (!visible || document.hidden || reduced.matches || video.closest('[inert]')) {
+      if (!visible || pageMotionSuspended(document, reduced) || video.closest('[inert]')) {
         video.pause();
         return;
       }

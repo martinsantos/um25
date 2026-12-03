@@ -60,7 +60,8 @@
     const bounds = sectorPanel && homeSectors?.getBoundingClientRect();
     const sectorEnquiry = bounds && bounds.bottom > 0 && bounds.top < innerHeight
       ? sectorPanel?.querySelector<HTMLAnchorElement>('a[data-sector-enquiry]') : undefined;
-    const action = archive || sectorEnquiry || panel?.querySelector<HTMLAnchorElement>('a[data-contact-question]');
+    const sceneEnquiry = fragment?.closest('#flujo')?.querySelector<HTMLAnchorElement>('a[data-scene-enquiry]');
+    const action = archive || sectorEnquiry || sceneEnquiry || panel?.querySelector<HTMLAnchorElement>('a[data-contact-question]');
     for (const { link, base, fromWork } of destinations) {
       // El servidor ya verificó la obra de origen. El panel tiene su propia
       // acción para consultar por la tarea o prestación que se está viendo.

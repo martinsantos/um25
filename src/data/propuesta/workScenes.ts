@@ -5,16 +5,27 @@ import { catalogPresentationFor, catalogSceneForCase, type CatalogContent } from
 import { sectorSystemTask } from './sector-integration';
 
 type StoryIdentity = Parameters<typeof connectionSceneForCase>[0];
-type EquipmentExample = Pick<CatalogContent, 'asset' | 'kind'> & Partial<Pick<CatalogContent, 'title' | 'steps'>> & { id: number; anchor: string; signalRoute?: 'radio-link' | 'fire-loop'; equipmentDemo?: 'power-panel' | 'parking-camera' | 'suite-wifi' | 'wall-data' | 'camera-installation' | 'wifi-phone' | 'pa-speaker' | 'plant-data' };
+type EquipmentExample = Pick<CatalogContent, 'asset' | 'kind'> & Partial<Pick<CatalogContent, 'title' | 'steps'>> & { id: number; anchor: string; signalRoute?: 'radio-link' | 'fire-loop'; equipmentDemo?: 'power-panel' | 'parking-camera' | 'suite-wifi' | 'uspallata-rack' | 'camera-installation' | 'wifi-phone' | 'pa-speaker' | 'plant-data' | 'ups-y-zonas' };
 type ProcessExample = {
-  id: number; anchor: string; format: 'software' | 'consulting';
-  illustration?: 'exchange' | 'trace-history'; project: string; title: string; steps: readonly (readonly [string, string])[];
-};
+  id: number; anchor: string; project: string; title: string; steps: readonly (readonly [string, string])[];
+} & ({ format: 'software'; illustration: 'exchange' | 'trace-history' } | { format: 'splicing'; illustration: 'splice' } | { format: 'consulting' });
 type ConnectionExample = { id: number; anchor: string; format: 'connection' };
 type Example = EquipmentExample | ProcessExample | ConnectionExample;
 
+export const processSceneDemos = { exchange: 'billing-exchange', 'trace-history': 'environmental-trace', splice: 'fiber-splice' } as const;
+
 const rack: ConnectionExample = {id: 3072, anchor: 'rack-y-patch-panel', format: 'connection'};
 const fiber: ConnectionExample = {id: 3080, anchor: 'terminacion-de-fibra', format: 'connection'};
+const splicing: ProcessExample = {
+  id: 3099, anchor: 'prestacion-fibra-optica', format: 'splicing', illustration: 'splice',
+  project: 'Red entre racks de Yaguar',
+  title: 'Cómo se unen dos fibras por fusión',
+  steps: [
+    ['Extremos', 'La cámara de la fusionadora amplía los extremos de las fibras ya cortadas.'],
+    ['Alineación', 'El equipo desplaza las fibras hasta que sus ejes coinciden.'],
+    ['Fusión', 'Un arco eléctrico calienta el vidrio y une los extremos. En Yaguar, el trabajo incluyó las fusiones y el distribuidor óptico de un enlace monomodo de 12 hilos.'],
+  ],
+};
 const tracking: ProcessExample = {
   id: 3064, anchor: 'trazabilidad-ambiental', format: 'software', illustration: 'trace-history',
   project: 'Secretaría de Ambiente de Mendoza',
@@ -27,16 +38,16 @@ const tracking: ProcessExample = {
 };
 const engineering: ProcessExample = {
   id: 3477, anchor: 'ingenieria-de-corrientes-debiles', format: 'consulting', project: 'Ingeniería de corrientes débiles del hospital',
-  title: 'Cómo se coordina un recorrido en el proyecto',
+  title: 'Cómo se resuelve un cruce de instalaciones',
   steps: [
-    ['Puntos', 'Se ubican los extremos de la instalación.'],
-    ['Recorrido', 'Se estudia por dónde unirlos y qué espacios atraviesa el tendido.'],
-    ['Coordinación', 'Se revisan los cruces con otras instalaciones antes de ejecutar la obra.'],
+    ['En planta', 'Se identifican los dos recorridos y el punto donde se cruzan.'],
+    ['En corte', 'Se comparan sus alturas. En la maqueta, la bandeja de datos pasa por debajo del conducto.'],
+    ['Antes del montaje', 'Se revisa el espacio disponible para colocar los soportes y acceder al cableado.'],
   ],
 };
 const hospitalPhone: EquipmentExample = {
   id: 3094, anchor: 'telefonia-del-schestakow', asset: 'phone-ip', kind: 'call', equipmentDemo: 'wifi-phone',
-  title: 'Telefonía IP por Wi-Fi en el Hospital Schestakow',
+  title: 'Cómo viaja la llamada entre dos internos',
   steps: [
     ['Interno', 'La llamada se inicia desde un interno.'],
     ['Red', 'La red del establecimiento transporta la voz.'],
@@ -63,12 +74,12 @@ const wineryWifi: EquipmentExample = {
   ],
 };
 const uspallataData: EquipmentExample = {
-  id: 3103, anchor: 'puestos-de-datos-de-uspallata', asset: 'network-termination', kind: 'inspection', equipmentDemo: 'wall-data',
-  title: 'De la canalización al puesto de datos',
+  id: 3103, anchor: 'puestos-de-datos-de-uspallata', asset: 'network-termination', kind: 'inspection', equipmentDemo: 'uspallata-rack',
+  title: 'Del puesto de datos al rack mural',
   steps: [
     ['Canalización', 'El recorrido protegido lleva el cable hasta el puesto de trabajo.'],
-    ['Toma de red', 'El alcance documenta 33 puestos simples de datos Cat. 6 LSZH.'],
-    ['Distribución', 'Las conexiones se concentran en un rack mural de 15U.'],
+    ['Toma de red', 'Cada uno de los 33 puestos tiene una toma simple de datos con cable Cat. 6 LSZH.'],
+    ['Distribución', 'El cableado llega al rack mural de 15U y 500 mm de profundidad.'],
   ],
 };
 const parkingCameras: EquipmentExample = {
@@ -118,6 +129,14 @@ const distribution: Example = {
     ['Salidas', 'Los circuitos distribuyen energía hacia los equipos de informática.'],
   ],
 };
+const powerContinuity: EquipmentExample = {
+  id: 3178, anchor: 'prestacion-respaldo-de-energia', asset: 'fire-panel', kind: 'detection', equipmentDemo: 'ups-y-zonas',
+  title: 'Qué indica la UPS y qué indica la central de incendios',
+  steps: [
+    ['Alimentación', 'El visor de la UPS muestra si los equipos reciben energía de la red o de las baterías.'],
+    ['Detección', 'La central informa por separado en qué zona se registró una alarma.'],
+  ],
+};
 const backup: EquipmentExample = {
   id: 3238, anchor: 'recuperacion-desde-una-copia', asset: 'server', kind: 'backup',
 };
@@ -135,23 +154,22 @@ const productionNetwork: Example = {
   equipmentDemo: 'plant-data',
   title: 'Cuatro puestos de datos en las selectoras',
   steps: [
-    ['Canalización', 'El tendido protegido llega hasta el puesto de datos.'],
-    ['Toma RJ45', 'El conector vincula la selectora con el cableado fijo.'],
-    ['Puestos de planta', 'La obra documenta cuatro puestos de datos para las selectoras.'],
+    ['Toma fija', 'El tendido de planta termina en esta toma de red.'],
+    ['Conexión al puesto', 'La ficha RJ45 del latiguillo encaja en la toma para conectar el equipo.'],
   ],
 };
 
 export const serviceWorkExamples: Record<string, Record<string, Example>> = {
-  '101': { 'Cableado y certificación': productionNetwork, 'Racks, switches y salas técnicas': rack },
+  '101': { 'Cableado y certificación': productionNetwork, 'Racks, switches y salas técnicas': rack, 'Fibra óptica': splicing },
   '103': { 'Sistema de Voceo y PA': paging, 'Telefonía IP': hospitalPhone },
   '104': { 'Aplicaciones a medida': tracking, 'Integración y automatización': invoicing },
   '105': { 'Backup y Recuperación': backup },
   '106': { 'Planificación y arquitectura': engineering },
   '107': { 'Detectores según el ambiente': smokeDetector },
-  '108': { 'Distribución y puesta a tierra': distribution },
+  '108': { 'Distribución y puesta a tierra': distribution, 'Respaldo de energía': powerContinuity },
 };
 export const sectorWorkExamples: Record<string, Record<string, Example>> = {
-  bodegas: { '101': wineryWifi },
+  bodegas: { '101': wineryWifi, '107': { ...smokeDetector, anchor: 'sistema-107' } },
   aeropuertos: { '101': fiber, '102': parkingCameras, '103': paging },
   salud: { '101': rack, '103': hospitalPhone, '106': engineering },
   gobiernosectorpublico: { '104': tracking, '108': distribution },
@@ -167,7 +185,9 @@ export function workScene(example: Example | undefined, story: StoryIdentity | u
       const connection = connectionSceneForCase(story);
       return connection ? { format: 'connection' as const, connection } : undefined;
     }
-    if (reviewed?.kind !== example.format) return;
+    if (example.format === 'splicing') {
+      if (!story.serviceCodes.includes('101') || !reviewed?.parts.some(part => part.code === '101' && part.key === 'fibra' && /fusionado/i.test(part.label))) return;
+    } else if (reviewed?.kind !== example.format) return;
     return {format: 'process' as const, process: example};
   }
   const scene = catalogSceneForCase(story);
@@ -175,8 +195,12 @@ export function workScene(example: Example | undefined, story: StoryIdentity | u
   return { ...scene, format: 'equipment' as const, kind: example.kind, equipmentDemo: example.equipmentDemo, signalRoute: example.signalRoute, title: example.title ?? scene.title, steps: example.steps ?? scene.steps };
 }
 
+export function isServiceRadioExample(story: StoryIdentity) {
+  return story.id === radioLink.id && story.serviceCodes.includes('103') && Boolean(workScene(radioLink, story));
+}
+
 export function reviewedWorkSceneForCase(story: StoryIdentity) {
-  const example = [radioLink, smokeDetector, parkingCameras, distribution, wineryWifi, uspallataData, quilmesCameras, hospitalPhone, invoicing, paging, productionNetwork].find(({ id }) => id === story.id);
+  const example = [engineering, radioLink, smokeDetector, parkingCameras, distribution, wineryWifi, uspallataData, quilmesCameras, hospitalPhone, invoicing, paging, productionNetwork].find(({ id }) => id === story.id);
   return workScene(example, story);
 }
 

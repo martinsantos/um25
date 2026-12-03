@@ -1,4 +1,4 @@
-import { sceneHasLeft, sceneHeightCoverage, sceneInView, sceneThresholds, sceneViewport } from "./motion-visibility";
+import { pageMotionSuspended, sceneHasLeft, sceneInView, sceneViewport } from "./motion-visibility";
 
 /** One meaningful sequence per visit to the scene; no work while hidden. */
 export function initFunctionalScenes(root: Document) {
@@ -18,8 +18,9 @@ export function initFunctionalScenes(root: Document) {
     scene.dataset["phase"] = "2";
   }
   function update() {
+    const suspended = pageMotionSuspended(root, reduced);
     for (const scene of scenes) {
-      if (!visible.has(scene) || root.hidden || reduced.matches || scene.closest("[inert]")) {
+      if (!visible.has(scene) || suspended || scene.closest("[inert]")) {
         if (timers.has(scene)) seen.delete(scene);
         finish(scene);
         continue;
@@ -53,16 +54,12 @@ export function initFunctionalScenes(root: Document) {
       for (const entry of entries) {
         const scene = stages.get(entry.target);
         if (!scene) continue;
-        const coverage = sceneHeightCoverage(entry.boundingClientRect?.height ?? 0, entry.rootBounds?.height ?? 0);
-        if (sceneInView(entry, visible.has(scene), coverage)) visible.add(scene);
+        if (sceneInView(entry, visible.has(scene))) visible.add(scene);
         else visible.delete(scene);
         if (sceneHasLeft(entry)) seen.delete(scene);
       }
       update();
     },
-    (height) => [...new Set([...stages.keys()].flatMap((stage) => (
-      sceneThresholds(sceneHeightCoverage(stage.getBoundingClientRect().height, height))
-    )))],
   );
   observer.connect();
   root.addEventListener("visibilitychange", update);

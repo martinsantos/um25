@@ -1,36 +1,14 @@
 ---
-import AnimatedPhoto from './AnimatedPhoto.astro';
-import nucetePhoto from '../../assets/signal-routes/nucete-radio.webp?url';
-import nuceteSmall from '../../assets/signal-routes/nucete-radio-540.webp?url';
-import nuceteStill from '../../assets/signal-routes/nucete-radio-traza.webp?url';
-import nuceteMotion from '../../assets/signal-routes/nucete-radio.gif?url';
-import detectorPhoto from '../../assets/signal-routes/esmeralda-detector.webp?url';
-import detectorSmall from '../../assets/signal-routes/esmeralda-detector-540.webp?url';
-import detectorStill from '../../assets/signal-routes/esmeralda-detector-traza.webp?url';
-import detectorMotion from '../../assets/signal-routes/esmeralda-detector.gif?url';
+import cableSmall from '../../assets/signal-routes/radio-entrada-360.webp?url';
+import cableLarge from '../../assets/signal-routes/radio-entrada-720.webp?url';
+import SignalRoutePhoto from './SignalRoutePhoto.astro';
 import type { CatalogContent } from '../../data/catalogCasePresentation';
-import SequenceSteps from './SequenceSteps.astro';
 
 interface Props {
-  content: Pick<CatalogContent, 'title' | 'steps' | 'kicker'>;
+  content: Pick<CatalogContent, 'title' | 'kicker'>;
   route: 'radio-link' | 'fire-loop';
 }
 const { content, route } = Astro.props;
-const scenes = {
-  'radio-link': {
-    photo: nucetePhoto, small: nuceteSmall, still: nuceteStill, motion: nuceteMotion,
-    alt: 'Vista de un radioenlace con una antena direccional en cada extremo y despeje entre las cubiertas.',
-    endpoints: ['Nucete', 'Chalet'],
-    connection: 'Línea de vista',
-  },
-  'fire-loop': {
-    photo: detectorPhoto, small: detectorSmall, still: detectorStill, motion: detectorMotion,
-    alt: 'Detector de humo instalado en el techo y unido por una canalización a la central de incendios.',
-    endpoints: ['Detector de humo', 'Central de incendios'],
-    connection: 'Señal por cable',
-  },
-};
-const { endpoints, connection, ...photo } = scenes[route];
 ---
 <section aria-label={content.title}>
   <header>
@@ -38,15 +16,19 @@ const { endpoints, connection, ...photo } = scenes[route];
     <h3>{content.title}</h3>
   </header>
   <figure data-signal-route={route}>
-    <AnimatedPhoto {...photo} sizes="(max-width: 760px) 94vw, (max-width: 1000px) 80vw, 55vw" />
-    <figcaption>
-      <div class="route-labels">
-        <strong>{endpoints[0]}</strong>
-        <span>{connection}</span>
-        <strong>{endpoints[1]}</strong>
+    <SignalRoutePhoto {route} sizes="(max-width: 760px) 94vw, (max-width: 1000px) 80vw, 55vw" />
+    {route === 'radio-link' ? <figcaption class="conexion-radio">
+      <img src={cableSmall} srcset={`${cableSmall} 360w, ${cableLarge} 720w`}
+        sizes="auto, (max-width:600px) 34vw, 360px" width="720" height="480" loading="lazy" decoding="async"
+        alt="El cable entra por debajo del radio exterior y forma una curva junto al mástil." />
+      <div>
+        <strong>Del cable al aire</strong>
+        <p>El cable une el radio con la red local. Los dos radios envían y reciben datos a través de sus antenas.</p>
       </div>
-      <SequenceSteps steps={content.steps} label="Etapas del recorrido" tone="dark" />
-    </figcaption>
+    </figcaption> : <figcaption class="aviso-por-cable">
+      <strong>El aviso llega por cable</strong>
+      <p>La obra en Bodega La Esmeralda incluyó el detector de humo, la canalización y el cableado. Cuando la central recibe la señal, se enciende el indicador de alarma.</p>
+    </figcaption>}
   </figure>
 </section>
 
@@ -56,22 +38,18 @@ const { endpoints, connection, ...photo } = scenes[route];
   header p { margin: 0 0 6px; color: var(--ink-2); }
   h3 { font-size: clamp(1.35rem, 3.8cqi, 1.85rem); line-height: 1.14; text-wrap: balance; }
   figure { margin: 0; background: #171b1d; color: #f5f5f3; }
-  .route-labels {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    align-items: center;
-    gap: clamp(6px, 2cqi, 16px);
-    padding: 12px clamp(12px, 3cqi, 26px);
-    text-align: center;
-    line-height: 1.25;
-  }
-  .route-labels strong { font-size: clamp(.85rem, 2.5cqi, 1rem); }
-  .route-labels span { color: #c2cacc; font-size: .81rem; }
+  .conexion-radio { display:grid; align-items:center; grid-template-columns:minmax(96px,.8fr) minmax(0,1.55fr); gap:clamp(12px,2cqi,24px); padding:clamp(12px,2cqi,24px); }
+  .conexion-radio img { display:block; width:100%; height:auto; }
+  figcaption strong { display:block; font-size:clamp(1rem,2cqi,1.3rem); line-height:1.2; }
+  figcaption p { margin:6px 0 0; color:var(--ink-2); font-size:1rem; line-height:1.45; max-width:44ch; }
+  .aviso-por-cable { padding:clamp(14px,2.6cqi,28px); }
   @container (min-width: 850px) {
+    .conexion-radio { grid-template-columns:minmax(0,1fr); align-self:center; }
     figure { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: center; }
   }
-  @container (max-width: 340px) {
-    .route-labels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .route-labels span { grid-column: 1 / -1; grid-row: 1; }
+  @container (max-width: 420px) {
+    .conexion-radio { grid-template-columns:minmax(98px,.85fr) minmax(0,1fr); align-items:center; gap:12px; }
+    .conexion-radio img { aspect-ratio:1; object-fit:cover; }
+    figcaption p { font-size:.9375rem; }
   }
 </style>

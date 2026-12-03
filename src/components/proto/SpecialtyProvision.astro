@@ -1,0 +1,84 @@
+---
+import { Activity, ArrowRight, ArrowUpRight, Blocks, ChartNoAxesCombined, Cctv, CodeXml, Flame, ScanLine, Workflow } from 'lucide-astro';
+import { serviceJourney } from '../../data/propuesta/recorrido';
+import { provisionDestination, serviceWorkExamples, workScene } from '../../data/propuesta/workScenes';
+import { matchesServiceReference } from './serviceReference';
+import { publicCaseTitle } from './casePresentation';
+import type { Story } from './isoData';
+import CredentialSequence from './CredentialSequence.astro';
+import EquipmentDemo from './EquipmentDemo.astro';
+import JourneyAction from './JourneyAction.astro';
+
+interface Props { code: '102' | '104'; sector: string; story?: Story }
+const { code, sector, story } = Astro.props;
+const security = code === '102';
+const options = security ? [
+  { group: 'Control de Acceso Biométrico', task: 'Controlar quién ingresa', Icon: ScanLine },
+  { group: 'Videovigilancia IP', task: 'Ver y recuperar grabaciones', Icon: Cctv },
+  { group: 'Detección de Intrusos PIR', task: 'Detectar movimiento fuera de horario', Icon: Activity },
+  { group: 'Integración con detección de incendios', task: 'Recibir avisos de incendio', Icon: Flame },
+] : [
+  { group: 'Integración y automatización', task: 'Conectar dos sistemas', Icon: Workflow },
+  { group: 'Aplicaciones a medida', task: 'Digitalizar un proceso', Icon: CodeXml },
+  { group: 'Sistemas ERP/CRM', task: 'Unificar datos de gestión', Icon: Blocks },
+  { group: 'Business Intelligence', task: 'Construir un tablero de indicadores', Icon: ChartNoAxesCombined },
+];
+const featureGroup = options[0]!.group;
+const identity = serviceJourney[code]!.groups[featureGroup]?.reference;
+const example = story && identity && matchesServiceReference(story, identity) ? story : undefined;
+const billing = !security && workScene(serviceWorkExamples[code]?.[featureGroup], example);
+const caseHref = example && example.href + '?' + new URLSearchParams({ sistema: code, sector, desde: 'sector' });
+---
+<div class="specialty">
+  <div>
+    <h2 id="sector26-provision-title">Qué proveemos<span>.</span></h2>
+    <ul aria-label="Prestaciones">
+      {options.map(({ group, task, Icon }) => {
+        const { id, label } = provisionDestination(code, group);
+        const query = new URLSearchParams({ sectorOrigen: sector, prestacion: group });
+        return <li><a class="task" id={id} href={'/servicios/' + code + '?' + query + '#' + id}>
+          <Icon size={22} aria-hidden="true" />
+          <span><strong>{task}</strong><small>{label}</small></span>
+          <ArrowRight size={18} aria-hidden="true" />
+        </a></li>;
+      })}
+    </ul>
+    <JourneyAction {code} {sector} />
+  </div>
+  {example && caseHref && (security || billing) && <article class="example">
+    <a class="example-link" href={caseHref} data-regreso-obra={'sistema-' + code + '-' + sector}>
+      <small>{example.client} · UM-{example.id}</small>
+      <h3>{publicCaseTitle(example)}</h3>
+      <span>Ver obra <ArrowUpRight size={16} aria-hidden="true" /></span>
+    </a>
+    {security ? <CredentialSequence embedded /> : <EquipmentDemo demo="billing-exchange" />}
+  </article>}
+</div>
+<style>
+  .specialty { --ink:#f4f5f5; --ink-2:#c3c9c9; --line:#41474a; display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:clamp(24px,5vw,80px); align-items:start; }
+  h2 { margin:0 0 18px; font-size:clamp(1.85rem,3.2vw,2.8rem); line-height:1.08; letter-spacing:-.03em; }
+  h2 span { color:var(--um-red,#dc2626); }
+  ul { list-style:none; padding:0; margin:0; }
+  li { border-top:1px solid var(--line); }
+  .task { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:14px; align-items:center; min-height:54px; padding:12px 0; scroll-margin-block-start:calc(var(--top-h,66px) + 56px); }
+  .task > span { display:grid; gap:3px; }
+  .task strong { font-size:1.0625rem; font-weight:600; line-height:1.3; }
+  .task :global(svg) { color:var(--ink-2); }
+  small { color:var(--ink-2); font-size:.875rem; line-height:1.35; }
+  .example { min-width:0; border-top:2px solid var(--line); }
+  .example-link { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 16px; padding:12px 0 16px; align-items:center; }
+  h3 { margin:0; font-size:clamp(1.15rem,1.65vw,1.5rem); line-height:1.21; letter-spacing:-.012em; }
+  .example-link small { grid-column:1/-1; }
+  .example-link span { display:inline-flex; align-items:center; gap:4px; font-size:.9375rem; }
+  a { color:var(--ink); text-decoration:none; }
+  a:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+  .task:is(:hover,:focus-visible) strong,.example-link:is(:hover,:focus-visible) h3 { text-decoration:underline; text-underline-offset:3px; }
+  .specialty :global(.next-step) { margin:0; }
+  @media(max-width:800px) {
+    .specialty { grid-template-columns:minmax(0,1fr); gap:20px; }
+    .task { padding:10px 0; }
+  }
+  @media(max-width:480px) {
+    .example-link { grid-template-columns:minmax(0,1fr); gap:6px; }
+  }
+</style>

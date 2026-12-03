@@ -1,0 +1,22 @@
+---
+import type { ProvisionPart } from '../../data/propuesta/service-provision-visuals';
+import copperTester from '../../assets/provision-parts/certificador-cobre.webp?url';
+import odf from '../../assets/provision-parts/odf.webp?url';
+import otdr from '../../assets/provision-parts/otdr.webp?url';
+import pulsador from '../../assets/provision-parts/pulsador.webp?url';
+import sirenaBaliza from '../../assets/provision-parts/sirena-baliza.webp?url';
+import pbx from '../../assets/provision-parts/pbx.webp?url';
+import phoneIp from '../../assets/provision-parts/phone-ip.webp?url';
+import ups from '../../assets/provision-parts/ups.webp?url';
+import battery from '../../assets/provision-parts/bateria-ups.webp?url';
+import generator from '../../assets/provision-parts/grupo-electrogeno.webp?url';
+import thermal from '../../assets/provision-parts/termografia-tablero.webp?url';
+import Parte from './Parte.astro';
+
+interface Props { part: ProvisionPart; size: number }
+const { part, size } = Astro.props;
+const photos = { 'certificador-cobre': copperTester, odf, otdr, pulsador, 'sirena-baliza': sirenaBaliza, pbx, 'phone-ip': phoneIp, ups, 'bateria-ups': battery, 'grupo-electrogeno': generator, termografia: thermal };
+---
+{part.photo
+  ? <img class="part-photo" src={photos[part.photo]} alt="" width="540" height="360" loading="lazy" decoding="async" />
+  : <Parte k={part.key} {size} individual />}

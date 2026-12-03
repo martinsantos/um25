@@ -6,15 +6,17 @@ interface Props {
   motion: string;
   alt: string;
   sizes: string;
+  photoWidth?: number;
+  preview?: string;
 }
-const { photo, small, still, motion, alt, sizes } = Astro.props;
+const { photo, small, still, motion, alt, sizes, preview, photoWidth = 1080 } = Astro.props;
 ---
 <div class="animated-photo" data-flow-gif={motion}>
-  <div class="photo-stage" data-flow-art role="img" aria-label={alt}>
+  <div class="photo-stage" style={preview ? { backgroundImage: `url("${preview}")` } : undefined} data-flow-art role="img" aria-label={alt}>
     <picture>
       <source data-flow-intro
         media="(scripting: enabled) and (prefers-reduced-motion: no-preference)"
-        srcset={`${small} 540w, ${photo} 1080w`} {sizes} />
+        srcset={`${small} 540w, ${photo} ${photoWidth}w`} {sizes} />
       <img src={still} width="810" height="540" loading="lazy" decoding="async" alt="" />
     </picture>
     <slot />
@@ -31,7 +33,7 @@ const { photo, small, still, motion, alt, sizes } = Astro.props;
     position: relative;
     aspect-ratio: 3 / 2;
     overflow: hidden;
-    background: #292c2e;
+    background: #292c2e center / contain no-repeat;
   }
   img, .photo-stage :global(.flow-gif) {
     position: absolute;

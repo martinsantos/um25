@@ -10,6 +10,7 @@ const { content } = Astro.props;
 <section
   class="sec technical-section"
   id="flujo"
+  tabindex="-1"
   aria-labelledby="technical-heading"
 >
   <div class="wrap">
@@ -21,9 +22,10 @@ const { content } = Astro.props;
           {content.title.replace(/\.$/, "")}<span class="dot">.</span>
         </h2>
       </div>
-      <p>{content.description}</p>
+      {content.description && <p>{content.description}</p>}
     </div>
     <TechnicalScene {content} />
+    <slot />
   </div>
 </section>
 <style>

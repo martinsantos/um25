@@ -4,6 +4,9 @@ import '../../../styles/proto-despiece.css';
 import Head from '../../../components/proto/Head.astro';
 import Top from '../../../components/proto/Top.astro';
 import Cierre from '../../../components/proto/Cierre.astro';
+import FiltroSistema from '../../../components/proto/FiltroSistema.astro';
+import SectoresPorSistema from '../../../components/proto/SectoresPorSistema.astro';
+import { NAV_SERVICES } from '../../../data/navigation';
 import CatalogoEditorial from '../../../components/proto/CatalogoEditorial.astro';
 import { sectorDirectory } from '../../../components/proto/sectorDirectory';
 import { loadStories } from '../../../components/proto/isoData';
@@ -14,23 +17,25 @@ import { portadaCases } from '../../../components/proto/portadaCases';
 export const prerender = false;
 const { stories } = await loadStories();
 const [feature, ...obras] = portadaCases(stories, 'sectores');
-const items = sectorDirectory(stories);
+const system = NAV_SERVICES.find(item => item.code === Astro.url.searchParams.get('servicio'));
+const items = system ? [] : sectorDirectory(stories);
 ---
 <!doctype html>
 <html lang="es">
   <head>
-    <Head title="Sectores · ULTIMA MILLA" description="Aeropuertos, bodegas, constructoras, gobierno, industria, minería, salud, seguridad electrónica y software: los lugares donde ULTIMA MILLA trabaja, con los proyectos documentados en cada uno." image="/images/editorial/umsa-sector-aeropuertos.webp" />
+    <Head noindex={Boolean(system)} title={system ? system.name + ' por sector · ULTIMA MILLA' : 'Sectores · ULTIMA MILLA'} description="Aeropuertos, bodegas, constructoras, gobierno, industria, minería, salud, seguridad electrónica y software: los lugares donde ULTIMA MILLA trabaja, con los proyectos documentados en cada uno." image="/images/editorial/umsa-sector-aeropuertos.webp" />
   </head>
   <body>
     <Top current="sectores" />
     <main id="contenido" tabindex="-1" class="wrap">
-      <CatalogoEditorial sector
+      {system ? <SectoresPorSistema {system} {stories} /> : <CatalogoEditorial sector
         title="Soluciones para cada sector"
-        intro="Accesos en bodegas, redes en hospitales y radioenlaces en minería. Explorá las obras de tu actividad."
+        intro="Explorá el cableado del Hospital Uspallata, la portería IP de DTP Marqués y otras obras por actividad."
         items={items} feature={feature} hasWorks={obras.length > 0}
       >
-        <ObrasPortada directory="obras-sectores" deferFeaturedImage inset obras={obras} title="Obras por actividad" />
-      </CatalogoEditorial>
+        <FiltroSistema slot="comparador" />
+        <ObrasPortada source="obras-sectores" deferFeaturedImage inset obras={obras} title="Obras por actividad" />
+      </CatalogoEditorial>}
     </main>
     <Cierre />
   </body>
