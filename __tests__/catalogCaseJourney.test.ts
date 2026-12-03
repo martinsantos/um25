@@ -2,8 +2,12 @@ import { caseContextQuery } from '../src/components/proto/catalogFilters';
 import type { Story } from '../src/components/proto/isoData';
 import { catalogCaseJourney } from '../src/components/proto/catalogCaseJourney';
 import { relatedCaseGroups, relatedCaseJourney, relatedCaseQuery, sharedRecordedSystem } from '../src/components/proto/relatedCaseGroups';
+import { directWorkComparison } from '../src/components/proto/portadaCases';
+import { CASOS_DESTACADOS } from '../src/data/propuesta/casos-destacados';
+import { caseJourney, projectEnquiryQuestion } from '../src/lib/caseJourney';
+import productionIdentities from './fixtures/catalog-production-identities.json';
 
-jest.mock('../src/components/proto/isoData', () => ({ services: [] }));
+jest.mock('../src/components/proto/isoData', () => ({ services: [], SECTOR_PHOTO: {} }));
 
 const work = (id: number, year = 2024): Story => ({
   id,
@@ -137,12 +141,46 @@ test('a technical comparison uses reviewed scope from both works and excludes du
   const inferredOnly = { ...access, id: 4109, year: 2026 };
   const entries = [current, parking, inferredOnly, access];
   const groups = relatedCaseGroups(current, entries);
-  expect(groups[0]).toMatchObject({ kind: 'tecnologia', name: 'Control de accesos', works: [access] });
+  expect(groups[0]).toMatchObject({
+    kind: 'tecnologia', name: 'Control de accesos', works: [access],
+    evidence: {
+      current: [{ key: 'acceso', label: 'Control de acceso perimetral a activos de obra' }],
+      related: [{ key: 'acceso', label: 'Control de acceso' }],
+    },
+  });
   expect(groups.flatMap(group => group.works).map(story => story.id)).toEqual([3149, 3140]);
   expect(relatedCaseJourney(access, new URLSearchParams(relatedCaseQuery(current)), entries)?.href)
     .toBe(current.href + '#obra-relacionada-3149');
   expect(relatedCaseGroups(current, [parking, inferredOnly, { ...access, summary: 'Alcance cambiado' }])
     .some(group => group.kind === 'tecnologia')).toBe(false);
+});
+
+test('a recommendation promoted after the hospital comparison preserves its return anchor', () => {
+  const hospitals = [3085, 3102, 3103].map(id => {
+    const detail = CASOS_DESTACADOS.find(record => record.id === id)!;
+    return {
+      ...work(id), client: detail.client, title: detail.title, summary: detail.introduction,
+      serviceCodes: ['101'], sectorSlug: 'salud', sector: 'Salud', documentedScope: true,
+    };
+  });
+  const origin = hospitals[0]!;
+  const nearby = [work(4106, 2025), work(4107, 2024)].map(story => ({
+    ...story, client: origin.client, title: 'Instalación de cableado de datos', serviceCodes: ['101'],
+    sectorSlug: 'salud', sector: 'Salud',
+  }));
+  const entries = [...hospitals, ...nearby];
+  const curated = directWorkComparison(new URL(origin.href, 'https://example.invalid'), entries, origin.id)!;
+  expect(curated.items).toHaveLength(3);
+  const unfiltered = relatedCaseGroups(origin, entries).flatMap(group => group.works).map(story => story.id);
+  const shown = relatedCaseGroups(origin, entries, curated).flatMap(group => group.works);
+  const promoted = shown.find(story => !unfiltered.includes(story.id))!;
+  expect(promoted?.id).toBe(4107);
+  expect(relatedCaseJourney(promoted, new URLSearchParams(relatedCaseQuery(origin)), entries)?.href)
+    .toBe(origin.href + '#obra-relacionada-4107');
+  const fromHome = new URLSearchParams('desde=obras-inicio&obra=hospitales');
+  const journey = relatedCaseJourney(promoted, new URLSearchParams(relatedCaseQuery(origin, undefined, fromHome)), entries)!;
+  expect(journey.href).toBe(origin.href + '?desde=obras-inicio&obra=hospitales#obra-relacionada-4107');
+  expect(relatedCaseJourney(promoted, journey.contact, entries)).toEqual(journey);
 });
 
 test('retains the directory search through contact while preserving the archive link', () => {
@@ -157,4 +195,18 @@ test('retains the directory search through contact while preserving the archive 
   expect(catalogCaseJourney(story, carried, [story])?.directory).toEqual(journey.directory);
   filters.delete('busquedaCliente');
   expect(catalogCaseJourney(story, filters, [story])?.directory).toBeUndefined();
+});
+
+test('the documented fiber installation returns to its provision link and carries the installation question', () => {
+  const fiber = { ...work(3127), ...productionIdentities.find(story => story.id === 3127)!, serviceCodes: ['101'] };
+  const params = new URLSearchParams('desde=servicio&sistema=101&grupo=Fibra+%C3%B3ptica');
+  const changed = { ...fiber, summary: 'Provisión de adaptadores.' };
+  const question = '¿Qué puntos necesitás conectar con fibra y cómo es el recorrido entre ellos?';
+
+  expect(caseJourney(fiber, params, [fiber])?.href)
+    .toBe('/servicios/101?prestacion=Fibra+%C3%B3ptica#obra-prestacion-3127');
+  expect(projectEnquiryQuestion(fiber, '101', true, 'es')).toBe(question);
+  expect(projectEnquiryQuestion(fiber, '103', true, 'es')).not.toBe(question);
+  expect(projectEnquiryQuestion(changed, '', false, 'es')).not.toBe(question);
+  expect(caseJourney(changed, params, [changed])).toBeUndefined();
 });

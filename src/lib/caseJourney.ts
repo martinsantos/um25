@@ -4,7 +4,7 @@ import reviewedProvision from '../data/propuesta/service-provision-copy.json';
 import { sectorSystemEvidence } from '../components/proto/sectorSystemEvidence';
 import { NAV_SECTORS, NAV_SERVICES, directoryCardId, sectorComparisonHref, sectorFromServiceLink } from '../data/navigation';
 import { reviewedWifiWork } from '../components/proto/wifiWorks';
-import { matchesSearchedWork, matchesServiceReference, searchedWorkScope, serviceDetailReference, serviceOverview } from '../components/proto/serviceReference';
+import { matchesProvisionMember, matchesSearchedWork, matchesServiceReference, searchedWorkScope, serviceDetailReference, serviceOverview } from '../components/proto/serviceReference';
 import { additionalCaseId, additionalCaseProjects, pageCaseCandidates, sectorReference, showcaseCaseId } from '../components/proto/caseSelection';
 import { sectorEquipment, sectorEquipmentOrigin } from '../components/proto/sectorEquipment';
 import { sectorCaseCollection } from '../components/proto/sectorCaseCollection';
@@ -19,6 +19,7 @@ import { publicCaseFor, publicCaseTitle, samePublicClient } from '../components/
 import { namedService, quotationSubject, provisionQuery, provisionSearchOrigin, provisionOriginParams } from '../components/proto/provisionSearch';
 import { carriedCatalogCaseJourney } from '../components/proto/catalogCaseJourney';
 import { interventionSceneForCase } from '../data/interventionScenes';
+import { catalogSceneForCase } from '../data/catalogCasePresentation';
 
 function isDocumentationSample(story: Story | undefined, origin: string | null) {
   return origin === 'muestra-documental' && story?.id === 3102 && Boolean(publicCaseFor(story));
@@ -27,9 +28,10 @@ function isDocumentationSample(story: Story | undefined, origin: string | null) 
 /** The project page and its enquiry use the same documented scope. */
 export function projectEnquiryQuestion(work: Story, requestedService: string, hasContext: boolean, lang: 'es' | 'en') {
   if (lang === 'es' && (!requestedService || requestedService === '103') && isServiceRadioExample(work)) return radioLinkEnquiry.question;
-  if (lang === 'es' && (!requestedService || requestedService === '107') && interventionSceneForCase(work)?.kind === 'pipe-repair') {
-    return '¿En qué tramo de la red aparece la pérdida y qué área debe seguir operativa?';
-  }
+  const scopedEnquiry = lang === 'es'
+    ? interventionSceneForCase(work)?.enquiry ?? catalogSceneForCase(work)?.enquiry
+    : undefined;
+  if (scopedEnquiry && (!requestedService || requestedService === scopedEnquiry.serviceCode)) return scopedEnquiry.question;
   const selectedService = /^10[1-8]$/.test(requestedService) ? serviceJourney[requestedService] : undefined;
   const guidedServices = selectedService ? [selectedService] : Object.values(serviceJourney);
   const group = guidedServices.flatMap(service => Object.values(service.groups))
@@ -197,8 +199,8 @@ export function caseJourney(story: Story, params: URLSearchParams, stories: Stor
   const group = params.get('grupo') || '';
   const service = serviceJourney[code];
   if (!service || !Object.prototype.hasOwnProperty.call(service.groups, group)) return;
-  const memberWork = story.documentedScope && story.serviceCodes.includes(code) && reviewedProvision.items.some(
-    item => item.serviceCode === Number(code) && item.referenceCaseId === id && item.group?.title === group
+  const memberWork = reviewedProvision.items.some(
+    item => item.serviceCode === Number(code) && item.group?.title === group && matchesProvisionMember(story, code, item.referenceCaseId)
   );
   if (!memberWork && service.groups[group]?.reference?.id !== id) return;
   const destination = provisionDestination(code, group);

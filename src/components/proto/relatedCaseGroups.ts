@@ -6,11 +6,12 @@ import { pageCaseCandidates } from './caseSelection';
 import { caseEquipmentFor, publicCaseFor } from './casePresentation';
 import { catalogCaseJourney } from './catalogCaseJourney';
 import { caseJourney } from '../../lib/caseJourney';
-import { featuredProjectJourney } from './portadaCases';
+import { directWorkComparison, featuredProjectJourney, type WorkComparison } from './portadaCases';
 import { catalogPresentationFor } from '../../data/catalogCasePresentation';
+import type { Parte } from './despiece';
 
 export type RelatedGroup = { name: string; works: Story[] } & (
-  | { kind: 'tecnologia'; href?: never; all?: never }
+  | { kind: 'tecnologia'; works: [Story]; evidence: { current: Parte[]; related: Parte[] }; href?: never; all?: never }
   | { kind: 'cliente' | 'sector' | 'servicio'; href: string; all: string }
 );
 
@@ -36,13 +37,18 @@ const technologies: Partial<Record<string, { name: string; label?: RegExp }>> = 
   '108:ups': { name: 'Alimentación ininterrumpida', label: /\bUPS\b/i },
 };
 
-function reviewedTechnologies(story: Story): string[] {
+function reviewedTechnologies(story: Story) {
   const parts = publicCaseFor(story)?.parts || catalogPresentationFor(story)?.parts || [];
-  return [...new Set(parts.flatMap(part => {
+  const documented = new Map<string, Parte[]>();
+  for (const part of parts) {
     const key = part.code + ':' + part.key;
     const technology = technologies[key];
-    return technology && (!technology.label || technology.label.test(part.label)) ? [key] : [];
-  }))];
+    if (!technology || (technology.label && !technology.label.test(part.label))) continue;
+    const matches = documented.get(key);
+    if (matches) matches.push(part);
+    else documented.set(key, [part]);
+  }
+  return documented;
 }
 
 /** Prefer distinct clients without discarding additional works in short lists. */
@@ -67,8 +73,9 @@ export function sharedRecordedSystem(codes: readonly string[], story: Story) {
   return codes.find(code => documented.some(part => part.code === code));
 }
 
-export function relatedCaseGroups(current: Story, stories: Story[]): RelatedGroup[] {
-  const other = stories.filter(s => s.id !== current.id);
+export function relatedCaseGroups(current: Story, stories: Story[], curated?: WorkComparison): RelatedGroup[] {
+  const compared = new Set(curated?.items.map(item => item.workPath));
+  const other = stories.filter(s => s.id !== current.id && !compared.has(s.href));
   const key = clientKey(current.client);
   const isClient = (s: Story) => isNamedClient(current.client) && isNamedClient(s.client) && clientKey(s.client) === key;
   const codes = caseEquipmentFor(current).partes.map(part => part.code);
@@ -97,14 +104,15 @@ export function relatedCaseGroups(current: Story, stories: Story[]): RelatedGrou
     const position = current.serviceCodes.indexOf(technology.split(':')[0]!);
     return position < 0 ? current.serviceCodes.length : position;
   };
-  const technology = reviewedTechnologies(current)
+  const documented = reviewedTechnologies(current);
+  const technology = [...documented.keys()]
     .sort((a, b) => servicePriority(a) - servicePriority(b));
   const crossSector = technology.length && current.sectorSlug
     ? pageCaseCandidates(eligible.filter(work => work.sectorSlug && work.sectorSlug !== current.sectorSlug
       && !isClient(work) && isNamedClient(work.client) && !sectorWorks.includes(work)))
       .map(work => {
         const reviewed = reviewedTechnologies(work);
-        return { work, shared: technology.filter(key => reviewed.includes(key)) };
+        return { work, reviewed, shared: technology.filter(key => reviewed.has(key)) };
       })
       .filter(match => match.shared.length)
       .sort((a, b) => servicePriority(a.shared[0]!) - servicePriority(b.shared[0]!)
@@ -113,9 +121,13 @@ export function relatedCaseGroups(current: Story, stories: Story[]): RelatedGrou
         || Number(Boolean(b.work.documentedScope)) - Number(Boolean(a.work.documentedScope))
         || b.work.year - a.work.year || b.work.month - a.work.month)[0]
     : undefined;
-  const comparison = crossSector ? technologies[crossSector.shared[0]!] : undefined;
+  const sharedKey = crossSector?.shared[0] ?? '';
+  const comparison = technologies[sharedKey];
   const comparable: RelatedGroup[] = crossSector && comparison
-    ? [{ kind: 'tecnologia', name: comparison.name, works: [crossSector.work] }]
+    ? [{
+      kind: 'tecnologia', name: comparison.name, works: [crossSector.work],
+      evidence: { current: documented.get(sharedKey)!, related: crossSector.reviewed.get(sharedKey)! },
+    }]
     : [];
   if (groups.length > 0) return [...comparable, ...groups];
   for (const code of current.serviceCodes) {
@@ -153,7 +165,7 @@ export function relatedCaseJourney(current: Story, params: URLSearchParams, stor
   const originId = params.get('obraOrigen') || '';
   if (!/^\d{1,8}$/.test(originId) || Number(originId) === current.id) return;
   const origin = stories.find(story => String(story.id) === originId);
-  if (!origin || !relatedCaseGroups(origin, stories).some(group => group.works.some(story => story.id === current.id))) return;
+  if (!origin) return;
 
   const trail = params.get('obrasPrevias') || '';
   // Keep shareable URLs bounded. Each back link validates the connection it restores.
@@ -180,6 +192,11 @@ export function relatedCaseJourney(current: Story, params: URLSearchParams, stor
   const previous = earlier.at(-1);
   const originQuery = previous ? relatedCaseQuery(previous, archive, source, earlier.slice(0, -1))
     : archive?.id === origin.id ? archive.query : source ? '?' + source.toString() : '';
+  const originUrl = new URL(origin.href + originQuery, 'https://example.invalid');
+  const curated = featuredProjectJourney(origin, originUrl.searchParams, stories)?.comparison
+    ?? directWorkComparison(originUrl, stories, origin.id);
+  if (!relatedCaseGroups(origin, stories, curated).some(group => group.works.some(story => story.id === current.id))) return;
+
   const nextTrail = [...earlier, origin].slice(-maxEarlierWorks);
   return {
     href: origin.href + originQuery + '#' + relatedCaseAnchor(current.id),
