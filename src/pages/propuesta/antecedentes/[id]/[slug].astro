@@ -209,7 +209,7 @@ const homeWorkQuestion = chosenTask?.get('desde') === 'inicio'
   : undefined;
 const closingQuestion = featuredJourney ? caseDetail?.enquiryQuestion
   : chosenTask?.has('zona') ? taskContext?.question
-  : homeWorkQuestion || (!journey || chosenTask?.has('grupo') || chosenTask?.get('desde') === 'radioenlace'
+  : homeWorkQuestion || (!journey || interventionScene?.kind === 'pipe-repair' || chosenTask?.has('grupo') || chosenTask?.get('desde') === 'radioenlace'
     ? projectEnquiryQuestion(c, chosenTask?.get('sistema') || '', Boolean(taskContext), 'es') || taskContext?.question
     : undefined);
 const contactHref = pageContactLink(Astro, `/contacto?antecedente=${c.id}#formulario`);
