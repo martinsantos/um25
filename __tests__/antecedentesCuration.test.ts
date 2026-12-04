@@ -56,17 +56,26 @@ describe('antecedentes curation', () => {
     expect(formatAntecedenteYear('')).toBe('sin fecha');
   });
 
-  test('GEO cases prefer curated strong evidence over weak inventory records', () => {
-    const payload = buildGeoCasesResource(buildGeoCaseResourcesFromAntecedentes(antecedentes as any)) as {
-      cases: Array<{ id: number; quality: string; title: string; client: string | null }>;
-    };
+  test('includes the two reviewed references with the published case URLs', () => {
+    const cases = buildGeoCaseResourcesFromAntecedentes([
+      { ...byId(3094), id: 3094, Titulo: 'Telefonía IP por Wi-Fi', canonicalPath: '/antecedentes/3094/telefonia-ip-wifi' },
+      { ...byId(3238), id: 3238, Titulo: 'Servidor de backup', canonicalPath: '/antecedentes/3238/aeropuertos-telecomunicaciones-servidor-de-backup-jose-nucete-e-hijos-sa' },
+    ]);
 
-    const ids = new Set(payload.cases.map((item) => Number(item.id)));
+    expect(cases.map((item) => [item.id, item.url])).toEqual([
+      [3094, 'https://www.ultimamilla.com.ar/antecedentes/3094/telefonia-ip-wifi'],
+      [3238, 'https://www.ultimamilla.com.ar/antecedentes/3238/aeropuertos-telecomunicaciones-servidor-de-backup-jose-nucete-e-hijos-sa'],
+    ]);
+  });
 
-    expect(payload.cases.length).toBeGreaterThanOrEqual(100);
-    expect(ids.has(3064)).toBe(true);
-    expect(ids.has(3623)).toBe(false);
-    expect(ids.has(3591)).toBe(false);
-    expect(payload.cases.every((item) => item.title && item.quality !== 'low-value-candidate')).toBe(true);
+  test('exports the complete public catalog while preserving evidence quality and priority', () => {
+    const cases = buildGeoCasesResource(buildGeoCaseResourcesFromAntecedentes(antecedentes as any)).cases;
+
+    expect(cases).toHaveLength(antecedentes.length);
+    expect(new Set(cases.map((item) => item.id))).toEqual(new Set(antecedentes.map((item) => item.id)));
+    expect(cases.every((item) => item.title && item.url.startsWith('https://www.ultimamilla.com.ar/antecedentes/'))).toBe(true);
+    expect(cases.find((item) => item.id === 3064)?.quality).toBe('strong-case');
+    expect(cases.find((item) => item.id === 3623)).toMatchObject({ quality: 'low-value-candidate', priority: 'supporting' });
+    expect(cases.find((item) => item.id === 3591)?.priority).toBe('supporting');
   });
 });

@@ -1,10 +1,8 @@
 import { PUBLIC_CONTENT_REVIEWED } from '../config/publicFacts';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '../config/seo';
-import { generateSlug } from '../utils/slugUtils.js';
 import { canonicalUrl } from '../utils/seoUrl';
 import {
   curateAntecedente,
-  isPromotableAntecedente,
   sortAntecedentesForPublicList,
 } from '../utils/antecedentesCuration';
 import { geoCommercialHubs } from './geoCommercialHubs';
@@ -48,6 +46,22 @@ const snapshotData = <T>(snapshot: Snapshot<T>): T[] => (
 );
 
 export const geoVersion = PUBLIC_CONTENT_REVIEWED;
+export const geoCasesReviewed = '2026-12-04';
+
+export const geoCaseReferences = [
+  {
+    id: 3094,
+    title: 'UM-3094 · Telefonía IP por Wi-Fi',
+    url: canonicalUrl('/antecedentes/3094/telefonia-ip-wifi'),
+    summary: 'Provisión de un teléfono IP por Wi-Fi para la Cooperadora del Hospital Schestakow. La escena muestra el recorrido de una llamada entre dos internos.',
+  },
+  {
+    id: 3238,
+    title: 'UM-3238 · Servidor de backup',
+    url: canonicalUrl('/antecedentes/3238/aeropuertos-telecomunicaciones-servidor-de-backup-jose-nucete-e-hijos-sa'),
+    summary: 'Servidor de copias de seguridad para José Nucete e Hijos S.A. La escena muestra un ejemplo de recuperación de un archivo en un destino de prueba.',
+  },
+];
 
 export const geoHubRoutes = Object.values(geoCommercialHubs).map((hub) => ({
   slug: hub.slug,
@@ -105,28 +119,32 @@ const prioritizedCaseIds = new Set<number>(
 );
 
 export function buildGeoCaseResourcesFromAntecedentes(items: GeoCaseInput[]) {
-  return sortAntecedentesForPublicList(items.map((item) => curateAntecedente(item)))
-    .filter((item) => prioritizedCaseIds.has(item.id) || isPromotableAntecedente(item))
-    .map((item) => ({
+  const curatedCases = items.map((item) => {
+    const curated = curateAntecedente(item);
+    return { ...curated, canonicalPath: item.canonicalPath || curated.canonicalPath };
+  });
+
+  return sortAntecedentesForPublicList(curatedCases).map((item) => ({
     id: item.id,
     title: item.displayTitle,
     client: item.Cliente || null,
     sector: item.Area || 'Servicios IT',
-    url: canonicalUrl(items.find(source => source.id === item.id)?.canonicalPath || item.canonicalPath || `/antecedentes/${item.id}/${generateSlug(item.Titulo)}`),
+    url: canonicalUrl(item.canonicalPath),
     summary: item.displayDescription || '',
     date: item.Fecha || null,
     quality: item.curation.quality,
     issues: item.curation.issues,
     priority: prioritizedCaseIds.has(item.id) ? 'high' : 'supporting',
-    }));
+  }));
 }
 
 export async function getGeoCaseResources() {
   const { loadStories } = await import('../components/proto/isoData');
+  // Use the same public stories and canonical paths as sitemap-antecedentes.xml.
   const { stories } = await loadStories();
   return buildGeoCaseResourcesFromAntecedentes(stories.map(story => ({
     id: story.id, Titulo: story.title, Descripcion: story.summary, Cliente: story.client,
-    Area: story.sector || '', Fecha: story.inicio || `${story.year}-01-01`, canonicalPath: story.href,
+    Area: story.sector || '', Fecha: story.inicio || (story.year ? String(story.year) : undefined), canonicalPath: story.href,
   })));
 }
 
@@ -142,7 +160,7 @@ function buildCommonGeoResource() {
 }
 
 export function buildGeoCasesResource(cases: ReturnType<typeof buildGeoCaseResourcesFromAntecedentes>) {
-  return { ...buildCommonGeoResource(), cases };
+  return { ...buildCommonGeoResource(), version: geoCasesReviewed, cases };
 }
 
 export function buildGeoImageEvidenceResource(
