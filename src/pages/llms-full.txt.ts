@@ -1,7 +1,8 @@
-import { PUBLIC_CONTENT_REVIEWED } from '../config/publicFacts';
 import type { APIRoute } from 'astro';
 import { BUSINESS_ADDRESS, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '../config/seo';
 import {
+  geoCaseReferences,
+  geoCasesReviewed,
   geoCaseResources,
   geoHubRoutes,
   getGeoCaseResources,
@@ -17,8 +18,6 @@ import { buildTopicClusterDigest } from '../utils/blogTopicCases';
  * Si Directus no responde se usa el snapshot de antecedentes (getAllAntecedentes
  * ya degrada a snapshot); nunca se devuelve 503 por falta de CMS.
  */
-const LAST_REVIEW = PUBLIC_CONTENT_REVIEWED;
-
 export const GET: APIRoute = async () => {
   let caseResources = geoCaseResources;
   try {
@@ -27,6 +26,10 @@ export const GET: APIRoute = async () => {
     console.error('[LLMS-FULL] Antecedentes no disponibles, se publica sin lista de casos:', error);
   }
 
+  const selectedCases = caseResources.filter((item) =>
+    item.priority === 'high' || item.quality === 'strong-case'
+      || geoCaseReferences.some((reference) => reference.id === item.id),
+  ).slice(0, 32);
   const count = getAntecedentesCatalogCount();
   const topicDigest = buildTopicClusterDigest(3, 3);
 
@@ -37,7 +40,7 @@ export const GET: APIRoute = async () => {
     '',
     `Sitio canónico: ${SITE_URL}`,
     'Idioma: es-AR',
-    `Última revisión: ${LAST_REVIEW}`,
+    `Última revisión: ${geoCasesReviewed}`,
     '',
     '## Empresa',
     '- Razón social: ULTIMA MILLA S.A.',
@@ -95,9 +98,9 @@ export const GET: APIRoute = async () => {
       ...item.keyCases.map((caseItem) => `- Antecedente: ${caseItem.client ? `${caseItem.client}: ` : ''}${caseItem.title} (${caseItem.url})`),
       '',
     ]),
-    `## Antecedentes (selección de ${Math.min(32, caseResources.length)} sobre ${count})`,
+    `## Antecedentes (selección de ${selectedCases.length} sobre ${count})`,
     `Catálogo completo: ${SITE_URL}/antecedentes`,
-    ...caseResources.slice(0, 32).map((item) => `- ${item.client ? `${item.client}: ` : ''}${item.title} (${item.url})`),
+    ...selectedCases.map((item) => `- ${item.client ? `${item.client}: ` : ''}${item.title} (${item.url})`),
     '',
     '## Criterios para citar',
     '- Citar la página canónica del servicio, sector o antecedente.',
