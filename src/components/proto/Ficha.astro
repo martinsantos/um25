@@ -4,9 +4,13 @@ import { ArrowUpRight } from 'lucide-astro';
 import { catalogCardExcerpt } from './catalogFilters';
 import { publicCaseTitle } from './casePresentation';
 import { variantes, type Story } from './isoData';
+import { initialAvifSrcset } from './initialPhotoVariants';
+import ResponsiveInitialPhoto from './ResponsiveInitialPhoto.astro';
 interface Props { story: Story; href?: string; linkId?: string; eager?: boolean; showSector?: boolean; primera?: boolean; imageSizes?: string; archiveTitle?: string; facts?: CasoDestacado['evidence']; scope?: string[]; archiveQuery?: string; maxVisibleFacts?: number }
 const { story: c, href = c.href, linkId, eager = false, showSector = true, primera = false, imageSizes, archiveTitle, facts, scope, archiveQuery = '', maxVisibleFacts = 1 } = Astro.props;
 const photo = variantes(c.image);
+const avif = archiveTitle && c.image ? initialAvifSrcset(c.image) : undefined;
+const sizes = (eager ? '' : 'auto, ') + (imageSizes || '(max-width: 600px) 94vw, (max-width: 900px) 46vw, (max-width: 1100px) 32vw, 22vw');
 const meta = [archiveTitle ? `UM-${c.id}` : '', showSector ? c.sector : '', c.year || ''].filter(Boolean).join(' · ');
 const excerpt = catalogCardExcerpt(scope, [archiveTitle, c.client, meta,
   ...(facts?.slice(0, maxVisibleFacts).map(fact => fact.value + ' ' + fact.label) ?? [])].join(' '), archiveQuery);
@@ -14,7 +18,9 @@ const excerpt = catalogCardExcerpt(scope, [archiveTitle, c.client, meta,
 <li class="ficha" data-ficha data-id={String(c.id)} data-sector={c.sectorSlug} data-services={c.serviceCodes.join(' ')} data-year={String(c.year)} data-client={c.client.toLowerCase()} data-status={c.status}>
   <a href={href} id={archiveTitle ? `resultado-um-${c.id}` : linkId}>
     <figure>
-      {c.image && <img src={photo.w480} srcset={photo.ancho ? `${photo.w480} 480w, ${photo.w960} 960w` : undefined} sizes={(eager ? "" : "auto, ") + (imageSizes || "(max-width: 600px) 94vw, (max-width: 900px) 46vw, (max-width: 1100px) 32vw, 22vw")} alt="" width="480" height="300" loading={eager ? 'eager' : 'lazy'} fetchpriority={primera ? 'high' : undefined} decoding="async" />}
+      {c.image && <ResponsiveInitialPhoto avifSrcset={avif} src={photo.w480}
+        srcset={photo.ancho ? `${photo.w480} 480w, ${photo.w960} 960w` : undefined} sizes={sizes}
+        alt="" width="480" height="300" loading={eager ? 'eager' : 'lazy'} fetchpriority={primera ? 'high' : undefined} decoding="async" />}
     </figure>
     <b>{archiveTitle || publicCaseTitle(c)}</b>
     <span class="t">{c.client}</span>

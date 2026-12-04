@@ -28,7 +28,7 @@ INITIAL = {'port': 4321, 'unit': 'umsa-clean-astro-ultimamilla.service',
 ROUTES = ('/', '/servicios', '/antecedentes', '/estilo/fuentes/plantilla', '/status/')
 PROC = Path('/proc')
 TRANSIENT_CURL_ERRORS = frozenset((7, 18, 28, 52, 55, 56, 92))
-REVIEWED_STATIC_SOURCE = 'ac982d336b2d943d95d8e3ea5f6ccdec900735a7-47316494291-1'
+REVIEWED_STATIC_SOURCE = '82b722d812475ae7dea5681053fbf57b1ed9a135-47328657710-1'
 BACKUP_RESERVE = 10 * 1024**3
 DEDUPE_RANGE = 0xC0189436
 DEDUPE_CHUNK = 8 * 1024**2
@@ -206,6 +206,43 @@ def validate_archive(archive):
 def transform_config(text, previous, root, assets, port):
     return (text.replace(previous['config'], str(root)).replace(previous['assets'], str(assets))
         .replace('http://127.0.0.1:' + str(previous['port']) + ';', 'http://127.0.0.1:' + str(port) + ';'))
+
+
+VERSIONED_ASSET_CACHE = r'''map "$request_method:$uri:$upstream_status:$upstream_http_cache_control" $umsa_revalidate {
+    default "no-cache, no-store, must-revalidate";
+    "~^(?:GET|HEAD):/_astro/[^/]+\.[A-Za-z0-9_-]{8}\.[A-Za-z0-9]+:(?:200|206|304):public,\s*max-age=31536000,\s*immutable$" "";
+}
+map $umsa_revalidate $umsa_revalidate_pragma {
+    default "no-cache";
+    "" "";
+}
+map $umsa_revalidate $umsa_revalidate_expires {
+    default "0";
+    "" "";
+}
+'''
+
+
+def keep_versioned_asset_cache(text):
+    # Only suppress the proxy's anti-cache headers on successful,
+    # content-addressed assets that Astro already marked immutable.
+    headers = {
+        "add_header Cache-Control 'no-cache, no-store, must-revalidate' always;":
+            'add_header Cache-Control $umsa_revalidate always;',
+        "add_header Pragma 'no-cache' always;":
+            'add_header Pragma $umsa_revalidate_pragma always;',
+        "add_header Expires '0' always;":
+            'add_header Expires $umsa_revalidate_expires always;',
+    }
+    if text.startswith(VERSIONED_ASSET_CACHE):
+        if any(text.count(new) != 1 or old in text for old, new in headers.items()):
+            raise RuntimeError('Unexpected UMSA versioned asset cache policy')
+        return text
+    for old, new in headers.items():
+        if text.count(old) != 1:
+            raise RuntimeError('Unexpected UMSA anti-cache header: ' + old)
+        text = text.replace(old, new, 1)
+    return VERSIONED_ASSET_CACHE + '\n' + text
 
 
 def public_listeners(text):
@@ -405,7 +442,10 @@ def main(mode, revision, run_id, attempt, expected, share_static='0'):
                 if not path.is_file(): continue
                 text = path.read_text()
                 changes += text.count('http://127.0.0.1:' + str(previous['port']) + ';')
-                path.write_text(transform_config(text, previous, config, assets, port))
+                text = transform_config(text, previous, config, assets, port)
+                if path == config / 'sites-enabled/ultimamilla.com.ar':
+                    text = keep_versioned_asset_cache(text)
+                path.write_text(text)
             if changes < 1: raise RuntimeError('UMSA upstream missing from active config')
             run(['/usr/sbin/nginx', '-t', '-c', str(config / 'nginx.conf')])
             if mode == 'rehearse':

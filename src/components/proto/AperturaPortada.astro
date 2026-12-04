@@ -6,7 +6,7 @@ import { contactLink } from '../../lib/contactEntry';
 
 import { homeReferenceKeys, featuredWorkLink, type Project } from './portadaCases';
 interface Props {
-  cover: { large: string; small: string; smallMedia: string; srcset: string };
+  cover: { large: string; small: string; smallMedia: string; srcset: string; avifSmall: string; avifSrcset: string };
   obrasHref: string;
   obras: Project[];
 }
@@ -21,7 +21,9 @@ const referentes = homeReferenceKeys.flatMap(key => {
 ---
 <section class="opening" data-cover="planta" aria-labelledby="portada-titulo">
   <picture class="opening-art">
+    <source media={cover.smallMedia} type="image/avif" srcset={cover.avifSmall} />
     <source media={cover.smallMedia} srcset={cover.small} />
+    <source type="image/avif" srcset={cover.avifSrcset} sizes="100vw" />
     <img class="opening-image" src={cover.large} srcset={cover.srcset} sizes="100vw" width="1440" height="960" alt="" fetchpriority="high" />
   </picture>
   <div class="wrap opening-grid">
