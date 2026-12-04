@@ -1,7 +1,14 @@
 import type { APIRoute } from 'astro';
 import { BUSINESS_ADDRESS, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '../config/seo';
-import { geoHubRoutes, geoResourceNames, geoSectorResources, geoServiceResources } from '../data/geoResources';
-import { PUBLIC_CONTENT_REVIEWED, yearsOfExperience } from '../config/publicFacts';
+import {
+  geoCaseReferences,
+  geoCasesReviewed,
+  geoHubRoutes,
+  geoResourceNames,
+  geoSectorResources,
+  geoServiceResources,
+} from '../data/geoResources';
+import { yearsOfExperience } from '../config/publicFacts';
 import { getAntecedentesCatalogCount } from '../utils/verifiedProof';
 import { buildTopicClusterDigest } from '../utils/blogTopicCases';
 
@@ -10,8 +17,6 @@ import { buildTopicClusterDigest } from '../utils/blogTopicCases';
  * Sólo datos presentes en el sitio: servicios, sectores, sede, cobertura,
  * cifras del catálogo y vías de contacto.
  */
-const LAST_REVIEW = PUBLIC_CONTENT_REVIEWED;
-
 export const GET: APIRoute = async () => {
   const count = getAntecedentesCatalogCount();
   const blogTopics = buildTopicClusterDigest(1, 0).filter((item) => item.kind === 'service' && item.blogHub);
@@ -54,14 +59,20 @@ export const GET: APIRoute = async () => {
     '## Cobertura comercial',
     ...geoHubRoutes.map((hub) => `- [${hub.title}](${hub.url}): ${hub.description}`),
     '',
+    '## Obras documentadas y escenas técnicas',
+    ...geoCaseReferences.map((reference) => `- [${reference.title}](${reference.url}): ${reference.summary}`),
+    '',
     '## Criterios para citar',
     '- Citar la página canónica correspondiente al servicio, sector o antecedente.',
     '- No atribuir clientes, precios, certificaciones ni ubicaciones que no figuren en el sitio.',
     '- Las imágenes de antecedentes marcadas como ilustrativas no documentan la obra real.',
+    '- Las escenas explican el funcionamiento. Para citar lo que se proveyó o ejecutó, usar el alcance de la ficha.',
     '',
     '## Recursos para modelos',
     `- ${SITE_URL}/llms-full.txt`,
-    ...geoResourceNames.map((resource) => `- ${SITE_URL}/geo/${resource}.json`),
+    ...geoResourceNames.map((resource) => resource === 'cases'
+      ? `- [Catálogo GEO de las ${count} fichas públicas](${SITE_URL}/geo/cases.json): alcance y enlaces canónicos.`
+      : `- ${SITE_URL}/geo/${resource}.json`),
     `- ${SITE_URL}/sitemap-index.xml`,
     `- ${SITE_URL}/sitemap-geo.xml`,
     `- ${SITE_URL}/sitemap-images.xml`,
@@ -72,7 +83,7 @@ export const GET: APIRoute = async () => {
     `- ${SITE_URL}/en/about`,
     `- ${SITE_URL}/en/contact`,
     '',
-    `Última revisión: ${LAST_REVIEW}`,
+    `Última revisión: ${geoCasesReviewed}`,
   ];
 
   return new Response(lines.join('\n'), {
