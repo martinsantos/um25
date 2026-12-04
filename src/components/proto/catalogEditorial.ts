@@ -127,6 +127,12 @@ const UNSUPPORTED_SERVICE_TAGS: Readonly<Record<number, ServiceCorrection>> = {
     summary: "2 Camaras Web y 2 Lector de barra Cliente: Municipalidad de Gral San Martín. Sector: Video Vigilancia & Seguridad.",
     remove: ['102'],
   },
+  3390: {
+    client: 'Diego',
+    title: 'Desarrollo de Software y Digitalización de Procesos - Diego',
+    summary: 'Desarrollo de Software y Digitalización de Procesos - Diego Cliente: Diego. Sector: Detección de Incendios & Seguridad.',
+    remove: ['107'],
+  },
   3608: {
     client: "Obras SRL",
     title: "Computadora completa",
@@ -188,7 +194,10 @@ export type SectorEvidence = {
  * Their source does not substantiate the displayed vertical. Keep the projects,
  * images and services, but withhold that badge instead of inventing another place.
  */
-const UNVERIFIED_SECTOR_TAGS: Readonly<Record<number, { client: string; evidence: string; sector: string }>> = {
+const UNVERIFIED_SECTOR_TAGS: Readonly<Record<number, { client: string; evidence: string; sector: string | readonly string[] }>> = {
+  3331: { client: 'La casa del Aroma SA', evidence: 'Soporte de Infraestructura IT de Alta Disponibilidad', sector: 'aeropuertos' },
+  3426: { client: 'Triunfo Cooperativa de Seguros Limitada', evidence: 'Provisión de Camara de seguridad', sector: ['constructoras', 'gobiernosectorpublico'] },
+  3634: { client: 'Cliente Confidencial', evidence: 'Implementación de Redes de Datos y Fibra Óptica', sector: 'constructoras' },
   3628: { client: 'CERVECERIA Y MALTERIA QUILMES', evidence: 'Expansor de señal Hikvision', sector: 'aeropuertos' },
   3646: { client: 'CERVECERIA Y MALTERIA QUILMES', evidence: 'cotizar tres días de trabajo', sector: 'aeropuertos' },
   3655: { client: 'CERVECERIA Y MALTERIA QUILMES', evidence: 'En Quilmes hay que cotizar el tendido', sector: 'aeropuertos' },
@@ -199,8 +208,9 @@ const UNVERIFIED_SECTOR_TAGS: Readonly<Record<number, { client: string; evidence
 
 export function withholdUnverifiedSector(id: number, client: string, text: string, sector: string): string {
   const entry = UNVERIFIED_SECTOR_TAGS[id];
-  return entry && normalize(client) === normalize(entry.client)
-    && normalize(text).includes(normalize(entry.evidence)) && sector === entry.sector ? '' : sector;
+  if (!entry || normalize(client) !== normalize(entry.client) || !normalize(text).includes(normalize(entry.evidence))) return sector;
+  const inferred = typeof entry.sector === 'string' ? entry.sector === sector : entry.sector.includes(sector);
+  return inferred ? '' : sector;
 }
 
 export type ClassificationCorrection = {

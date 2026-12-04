@@ -1,0 +1,81 @@
+---
+import { ArrowLeft } from 'lucide-astro';
+import '../../styles/proto-despiece.css';
+import Head from '../../components/proto/Head.astro';
+import Top from '../../components/proto/Top.astro';
+import Cierre from '../../components/proto/Cierre.astro';
+import { publicCaseTitle } from '../../components/proto/casePresentation';
+import { isNamedClient } from '../../components/proto/catalogEditorial';
+import { loadStories, type Story } from '../../components/proto/isoData';
+
+export const prerender = false;
+const { stories } = await loadStories();
+const byYear = new Map<number, Story[]>();
+for (const work of stories) {
+  const group = byYear.get(work.year);
+  if (group) group.push(work);
+  else byYear.set(work.year, [work]);
+}
+const years = [...byYear].sort(([a], [b]) => b - a);
+const yearLabel = (year: number) => year ? String(year) : 'Sin año registrado';
+const sectionId = (year: number) => year ? `anio-${year}` : 'sin-anio';
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <Head title="Índice de antecedentes por año · ULTIMA MILLA"
+      description={`Las ${stories.length} fichas de ULTIMA MILLA ordenadas por año, con acceso directo a cada antecedente.`} />
+    <style>
+      .year-index { padding-block: var(--s5); }
+      .year-index header { display: grid; gap: var(--s2); }
+      .year-index header p { color: var(--ink-2); }
+      .archive-link { min-height: 44px; display: inline-flex; align-items: center; gap: 9px; justify-self: start; text-decoration: underline; text-underline-offset: .22em; }
+      .year-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--s1); }
+      .year-nav a { display: grid; place-items: center; min-height: 44px; padding: 0 11px; border: 1px solid var(--line); }
+      .year-nav a:is(:hover,:focus-visible) { background: var(--bg-2); border-color: var(--ink-2); }
+      .year-group { display: grid; grid-template-columns: minmax(120px, .55fr) minmax(0, 3fr); gap: var(--s3); margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--line); }
+      .year-group ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 315px), 1fr)); gap: 0 var(--s3); padding: 0; margin: 0; list-style: none; }
+      .year-group li { display: grid; border-bottom: 1px solid var(--line-2); }
+      .year-work { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; gap: 4px 10px; padding: 12px 0; line-height: 1.35; }
+      .year-work strong { font-weight: 600; overflow-wrap: anywhere; }
+      .year-work small { grid-column: 1; font-size: .875rem; color: var(--ink-2); overflow-wrap: anywhere; }
+      .year-work > span { grid-column: 2; grid-row: 1; margin-top: .15rem; color: var(--ink-2); }
+      .year-work:is(:hover,:focus-visible) strong { text-decoration: underline; text-underline-offset: .18em; }
+      @media (max-width: 680px) {
+        .year-index { padding-block: var(--s3) var(--s4); }
+        .year-group { grid-template-columns: minmax(0, 1fr); gap: var(--s1); margin-top: var(--s3); }
+      }
+    </style>
+  </head>
+  <body>
+    <Top current="antecedentes" />
+    <main class="wrap year-index" id="contenido" tabindex="-1">
+      <header>
+        <a class="archive-link" href="/antecedentes"><ArrowLeft size={16} aria-hidden="true" /> Buscar y filtrar antecedentes</a>
+        <h1>Antecedentes por año<span class="dot">.</span></h1>
+        <p>{stories.length} fichas del archivo de ULTIMA MILLA.</p>
+        <nav class="year-nav" aria-label="Ir a un año">
+          {years.map(([year]) => <a href={`#${sectionId(year)}`}>{yearLabel(year)}</a>)}
+        </nav>
+      </header>
+
+      {years.map(([year, works]) =>
+        <section class="year-group" id={sectionId(year)} aria-labelledby={`titulo-${sectionId(year)}`}>
+          <h2 id={`titulo-${sectionId(year)}`}>{yearLabel(year)}</h2>
+          <ul role="list">
+            {works.sort((a, b) => b.month - a.month || b.id - a.id).map(work =>
+              <li>
+                <a class="year-work" href={work.href}>
+                  <strong>{publicCaseTitle(work)}</strong>
+                  <small>UM-{work.id}{isNamedClient(work.client) && ` · ${work.client}`}</small>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </li>
+            )}
+          </ul>
+        </section>
+      )}
+    </main>
+    <Cierre withContact={false} />
+  </body>
+</html>

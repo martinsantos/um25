@@ -124,7 +124,7 @@ function projectPeriod() {
   if (!end) return start;
   if (enCurso) return [start, `cierre previsto en ${end}`].filter(Boolean).join(" · ");
   if (!start) return `Cierre en ${end}`;
-  if (start === end) return start;
+  if (start === end || (c.inicio && c.cierre && c.cierre < c.inicio)) return start;
   const from = c.year === endYear && months[c.month] && months[endMonth] ? months[c.month] : start;
   return `${from} a ${end}`;
 }
