@@ -1,0 +1,17 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'img'> {
+  avifSrcset?: string;
+}
+
+const { avifSrcset, ...image } = Astro.props;
+---
+{avifSrcset ? (
+  <picture>
+    <source type="image/avif" srcset={avifSrcset} sizes={image.sizes} />
+    <img {...image} />
+  </picture>
+) : (
+  <img {...image} />
+)}

@@ -20,6 +20,7 @@ import { loadStories, services, posterOf, SCENE_OF, type Story } from '../../../
 import { SECTORS } from '../../../data/cine/scenes';
 import { sectorChoiceGroups } from '../../../data/sectorDirectoryRows';
 import { catalogImageSizes } from '../../../components/proto/catalogImageSizes';
+import { initialAvifSrcset } from '../../../components/proto/initialPhotoVariants';
 import { catalogContext } from '../../../components/proto/catalogContext';
 import { catalogFieldChoices, catalogCardFacts, caseContextQuery, catalogBatch, catalogWindow, catalogNavigationHref, catalogNextHref, toggleCatalogHref, clientKey, catalogCount, catalogResultAction, catalogPeriods, catalogPeriodLabel, catalogEmptyMessage, catalogRecoveryOptions, catalogCriteria, catalogRefinements, catalogRefinementLabel, catalogHref, catalogState, catalogMatcher, orderCatalog, showCatalogHighlights } from '../../../components/proto/catalogFilters';
 
@@ -440,7 +441,10 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
           {piezas.map((p, index) => p.rec ? (
             <li class="ficha ficha--rec" data-rec data-at={String(p.at)} data-sector={p.rec} hidden={p.oculto}>
               <a href={`/sectores/${p.rec}`}>
-                <figure><img src={posterOf(p.rec)} alt="" width="1920" height="1080" loading={index === 0 ? 'eager' : 'lazy'} fetchpriority={index === 0 ? 'high' : undefined} decoding="async" /></figure>
+                <figure><img src={posterOf(p.rec)} srcset={initialAvifSrcset(posterOf(p.rec))}
+                  sizes={index === 0 ? catalogImageSizes(mostrarVisitas, true, n) : 'auto, ' + catalogImageSizes(mostrarVisitas, false, n)}
+                  alt="" width="1920" height="1080" loading={index === 0 ? 'eager' : 'lazy'}
+                  fetchpriority={index === 0 ? 'high' : undefined} decoding="async" /></figure>
                 <b>{sceneTitle[SCENE_OF[p.rec]]} por dentro</b>
                 <span class="small">{SECTORS.find((s) => s.slug === p.rec)?.name}</span>
               </a>

@@ -57,6 +57,23 @@ class PublisherGuards(unittest.TestCase):
         self.assertIn('http://127.0.0.1:18191;',new)
         self.assertIn('http://127.0.0.1:3000;',new)
 
+    def test_keeps_immutable_asset_policy_without_removing_the_safe_default(self):
+        original = """server {
+            location / {
+                add_header Cache-Control 'no-cache, no-store, must-revalidate' always;
+                add_header Pragma 'no-cache' always;
+                add_header Expires '0' always;
+            }
+        }"""
+        configured = module.keep_versioned_asset_cache(original)
+        self.assertIn('default "no-cache, no-store, must-revalidate";', configured)
+        self.assertIn('add_header Cache-Control $umsa_revalidate always;', configured)
+        self.assertIn('add_header Pragma $umsa_revalidate_pragma always;', configured)
+        self.assertIn('add_header Expires $umsa_revalidate_expires always;', configured)
+        self.assertEqual(module.keep_versioned_asset_cache(configured), configured)
+        with self.assertRaises(RuntimeError):
+            module.keep_versioned_asset_cache(original.replace('add_header Expires', 'add_header Other'))
+
     def test_public_config_tracks_the_same_new_web_port_without_changing_dge(self):
         original = 'server {\n listen 127.0.0.1:443 ssl;\n listen [::1]:443 ssl;\n proxy_pass http://127.0.0.1:4321;\n proxy_pass http://127.0.0.1:18191;\n}\n'
         private = module.transform_config(original, module.INITIAL, Path('/srv/new/nginx'), Path('/srv/new/assets'), 4322)
