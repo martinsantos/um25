@@ -1,4 +1,4 @@
-import { archiveIdentity, caseAlternativesBySlug, caseEquipmentFor, publicCaseFor, samePublicClient } from '../src/components/proto/casePresentation';
+import { archiveIdentity, caseAlternativesBySlug, caseEquipmentFor, caseIntroduction, publicCaseFor, samePublicClient } from '../src/components/proto/casePresentation';
 import { CASOS_DESTACADOS } from '../src/data/propuesta/casos-destacados';
 
 describe('public identity in editorial cases', () => {
@@ -48,4 +48,14 @@ test('suggests exact public title matches without guessing between projects with
   expect(caseAlternativesBySlug(stories, 'obra-cliente-a')).toEqual([project]);
   expect(caseAlternativesBySlug(stories, 'fibra-optica')).toEqual([]);
   expect(caseAlternativesBySlug(stories, 'item')).toEqual([]);
+});
+
+
+test('suppresses dated customer placeholders without deleting descriptions of the work', () => {
+  const title = 'Soporte de infraestructura IT';
+  const client = 'La Casa del Aroma S.A.';
+  expect(caseIntroduction('La casa del Aroma SA - Enero 2021', title, client)).toBe('');
+  expect(caseIntroduction('La casa del Aroma SA - Enero 2021 para La casa del Aroma SA.', title, client)).toBe('');
+  const scope = 'Soporte de servidores para La Casa del Aroma S.A.';
+  expect(caseIntroduction(scope, title, client)).toBe(scope);
 });

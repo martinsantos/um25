@@ -45,6 +45,9 @@ const archiveHeadings = new Map([
   ['Tendido de FO', 'Tendido de fibra óptica'],
   ['Baterias y UPS para central de detección de incendio', 'Baterías y UPS para central de detección de incendio'],
   ['Telefonía IP WIFI', 'Telefonía IP por Wi-Fi'],
+  ['Traslado de Central de Detección de Incendio', 'Traslado de una central de detección de incendios'],
+  ['Provisión de Cámara de seguridad', 'Provisión de una cámara de seguridad'],
+  ['Provisión de equipamiento para periodo 2016', 'Provisión de equipamiento para el período 2016'],
   ['Alquiler Telefonos IP', 'Alquiler de teléfonos IP'],
   ['Obrador Carcel Federal', 'Obrador de la cárcel federal'],
   ['Tablero Banco de capacitores · Sala de Maquina', 'Tablero del banco de capacitores en la sala de máquinas'],
@@ -203,7 +206,15 @@ export function caseIntroduction(summary: string, title: string, client: string)
   // The live CMS can append the customer twice, after a classification and the job title.
   const job = identity(title);
   const subject = identity(body.includes(':') ? body.slice(body.indexOf(':') + 1) : body);
-  if (customer && [`para ${customer}`, `${job} para ${customer}`, `${job} ${customer} para ${customer}`].includes(subject)) return '';
+  const [prefix, suffix, extra] = subject.split(' para ');
+  const dated = /^(.*) (?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre) (?:19|20)\d{2}$/
+    .exec(prefix || '');
+  const customerKey = customer.replace(/ /g, '');
+  const datedCustomer = dated?.[1]?.replace(/ /g, '') === customerKey
+    && (suffix === undefined || suffix.replace(/ /g, '') === customerKey) && extra === undefined;
+  if (customer && (datedCustomer || [
+    `para ${customer}`, `${job} para ${customer}`, `${job} ${customer} para ${customer}`,
+  ].includes(subject))) return '';
   return body;
 }
 
