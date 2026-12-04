@@ -98,6 +98,7 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
       .catalog-jump { display:inline-flex; align-items:center; gap:7px; min-height:44px; justify-self:start; color:var(--ink-2); text-decoration:underline; text-underline-offset:.22em; }
       .salto-cantidad { display:none; }
       .catalog-jump[hidden] { display:none; }
+      .catalog-year-index { margin-top:var(--s1); }
       #resultados { scroll-margin-top:8px; }
       #resultados:focus-visible { outline:none; }
       #resultados:focus-visible > :first-child { outline:2px solid var(--red-text); outline-offset:4px; }
@@ -400,6 +401,7 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
           <button class="btn" type="submit">Aplicar filtros</button>
         </noscript>
         </form>
+        <a class="catalog-jump catalog-year-index" href="/antecedentes/indice">Índice por año <span aria-hidden="true">→</span></a>
       </aside>
 
       <section id="obras-filtradas" tabindex="-1" aria-label="Antecedentes" data-client-scope={Boolean(context.client) || undefined}>
