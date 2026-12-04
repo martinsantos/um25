@@ -7,6 +7,8 @@ import Head from '../../components/proto/Head.astro';
 import Top from '../../components/proto/Top.astro';
 import planta from '../../media/home/planta-1440.webp?url';
 import plantaSmall from '../../media/home/planta-720.webp?url';
+import plantaAvif from '../../media/initial-load/planta-1440.avif?url';
+import plantaSmallAvif from '../../media/initial-load/planta-720.avif?url';
 import AperturaPortada from '../../components/proto/AperturaPortada.astro';
 import EmpresaPortada from '../../components/proto/EmpresaPortada.astro';
 import ExploradorServicios from '../../components/proto/ExploradorServicios.astro';
@@ -28,6 +30,8 @@ const cover = {
   small: plantaSmall,
   smallMedia: '(max-width: 440px)',
   srcset: `${plantaSmall} 720w, ${planta} 1440w`,
+  avifSmall: plantaSmallAvif,
+  avifSrcset: `${plantaSmallAvif} 720w, ${plantaAvif} 1440w`,
 };
 export const prerender = false;
 const [{ total, stories }, catalog] = await Promise.all([loadStories(), getServicios()]);
@@ -48,8 +52,8 @@ const anios = yearsOfExperience();
 <html lang="es">
   <head>
     <Head title="Infraestructura IT, redes y seguridad electrónica en Mendoza · ULTIMA MILLA" description={`Redes, seguridad electrónica, telecomunicaciones, software a medida, soporte 24/7 y energía IT. ${anios} años y ${total} antecedentes registrados desde Mendoza.`} image={planta} />
-    <link rel="preload" as="image" type="image/webp" href={cover.small} media={cover.smallMedia} />
-    <link rel="preload" as="image" type="image/webp" href={cover.large} media="(width > 440px)" imagesrcset={cover.srcset} imagesizes="100vw" />
+    <link rel="preload" as="image" type="image/avif" href={cover.avifSmall} media={cover.smallMedia} fetchpriority="high" />
+    <link rel="preload" as="image" type="image/avif" href={plantaAvif} media="(width > 440px)" imagesrcset={cover.avifSrcset} imagesizes="100vw" fetchpriority="high" />
     <style>
       /* The works section already has padding above its heading. */
       :global(html:has(#casos.showcase:target)) { scroll-padding-top:max(var(--top-h),var(--um-ops-header-h,0px)); }
@@ -64,7 +68,7 @@ const anios = yearsOfExperience();
 
     <AperturaPortada cover={cover} obras={obrasPortada} obrasHref={principales.length ? "#casos" : "/antecedentes"} />
 
-    {principales.length ? <ObrasPortada home obras={principales} jump={enlaceMasObras}
+    {principales.length ? <ObrasPortada home deferFeaturedImage obras={principales} jump={enlaceMasObras}
       archiveJump={enlaceMasObras ? { label:'Ver todos los antecedentes', href:catalogResultsHref({ catalogo:'inicio-obras:casos' }) } : undefined} /> :
       <Casos casos={[]} stories={stories} candidates={stories} title="Obras de ULTIMA MILLA" max={3} portada />}
 

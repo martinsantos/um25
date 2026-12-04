@@ -3,6 +3,8 @@ import { ArrowDown, ArrowUpRight, ChevronDown, Hospital, Plane, Wine } from 'luc
 import { featuredProjectLinks, type DirectoryWorkSource, type Project } from './portadaCases';
 import { catalogResultsHref } from './catalogFilters';
 import { srcsetDe } from './isoData';
+import { initialAvifSrcset } from './initialPhotoVariants';
+import ResponsiveInitialPhoto from './ResponsiveInitialPhoto.astro';
 import IntervencionesObra from './IntervencionesObra.astro';
 import ProjectEvidence from './ProjectEvidence.astro';
 import bodegaRack from '../../assets/archivo-dimension/bousquet-rack-360.webp?url';
@@ -138,10 +140,11 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
               ? '(max-width:640px) 94vw, (max-width:850px) 37vw, 15vw'
               : kind === 'principal' ? '(max-width:700px) 94vw, 53vw'
               : kind === 'breve' ? '(max-width:700px) 24vw, 130px' : '(max-width:700px) 50vw, 32vw';
+            const avif = image && (home || source === 'obras-antecedentes') ? initialAvifSrcset(image) : undefined;
             return <article tabindex={showcase ? -1 : undefined} id={'obra-'+obra.key} data-obra={obra.key} class:list={[kind,{'por-intervencion':byIntervention,ilustrada:Boolean(image), directa:obra.links.length === 1, narrada:Boolean(caseScope)}]}>
-              {image && <figure><img src={image} srcset={srcsetDe(image)}
-                sizes={sizes}
-                width="960" height="540" loading={kind === 'principal' && !deferFeaturedImage ? 'eager' : 'lazy'} decoding="async" alt="" /></figure>}
+              {image && <figure><ResponsiveInitialPhoto avifSrcset={avif} src={image} srcset={srcsetDe(image)}
+                sizes={sizes} width="960" height="540" loading={kind === 'principal' && !deferFeaturedImage ? 'eager' : 'lazy'}
+                decoding="async" alt="" /></figure>}
               <div class="detalle">
                 <div class="identidad">
                   <p class="cliente">{obra.client}</p>
