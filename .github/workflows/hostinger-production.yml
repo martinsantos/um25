@@ -360,11 +360,11 @@ jobs:
             backup_floor=$((10 * 1024**3 + size + 64 * 1024**2))
             if (( backup_floor > required )); then required=$backup_floor; fi
           fi
-          if [[ "$GITHUB_EVENT_NAME" == push && "$PREVIOUS_MASTER" == 498e32f75c519b19e8108baacdcd57b0736b0239 ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == push && "$PREVIOUS_MASTER" == b3ed33a178804c4f2776ae9d6ed4c7c944d4a179 ]]; then
             backup_floor=$((10 * 1024**3 + size + 64 * 1024**2))
             if (( backup_floor > required )); then required=$backup_floor; fi
             if (( available < required )); then
-              ssh "${opts[@]}" root@179.198.115.115 "python3 -IBu - $required" < scripts/ops/hostinger-migration/archive-rehearsal-aa2000.py
+              ssh "${opts[@]}" root@179.198.115.115 "python3 -IBu - $required" < scripts/ops/hostinger-migration/archive-reviewed-rehearsal.py
               available=$(ssh "${opts[@]}" root@179.198.115.115 "df -B1 --output=avail /srv | tail -n 1" | tr -d '[:space:]')
               [[ "$available" =~ ^[0-9]+$ ]]
             fi
@@ -380,7 +380,7 @@ jobs:
           PREVIOUS_MASTER: ${{ github.event.before }}
         run: |
           set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$PREVIOUS_MASTER" == 498e32f75c519b19e8108baacdcd57b0736b0239 ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == push && "$PREVIOUS_MASTER" == b3ed33a178804c4f2776ae9d6ed4c7c944d4a179 ]]; then
             export UMSA_SHARE_NEW_ASSETS=1
           fi
           bash scripts/ops/hostinger-migration/ship-web-build.sh publish

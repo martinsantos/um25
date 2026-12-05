@@ -28,7 +28,7 @@ import { sectorCaseCollection } from '../../../components/proto/sectorCaseCollec
 import Cierre from '../../../components/proto/Cierre.astro';
 import SectorEquipment from '../../../components/proto/SectorEquipment.astro';
 import { sectorEquipment } from '../../../components/proto/sectorEquipment';
-import { publicCaseTitle } from '../../../components/proto/casePresentation';
+import { openingWorkFact, publicCaseTitle } from '../../../components/proto/casePresentation';
 import { sectorDeclaredServices } from '../../../data/propuesta/sector-integration';
 import { getSectorBySlug } from '../../../lib/um26-directus';
 import { EDITORIAL_HERO_SIZES, loadStories, services, SITE_OF, SECTOR_PHOTO } from '../../../components/proto/isoData';
@@ -101,6 +101,7 @@ if (desde) cifras.push([String(desde), 'primer registro']);
       {reference && <ReferenciaFicha actionLabel="Ver obra" reference={{
         href: reference.href + '?' + new URLSearchParams({ desde: 'referencia-ficha', sector: slug }),
         title: publicCaseTitle(reference), client: reference.client, year: reference.year,
+        fact: openingWorkFact(reference),
       }} />}
       <div class="editorial-actions">
         {(isWinery || displayedServices.length > 0) && (

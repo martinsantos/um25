@@ -228,6 +228,15 @@ export function directoryReference(story: Story) {
   };
 }
 
+/** Only feature a figure when the reviewed case supports the scope of this page. */
+export function openingWorkFact(story: Pick<Story, "id" | "client">, service?: string) {
+  const detail = publicCaseFor(story);
+  if (!detail) return;
+  if (service && (!detail.parts.length || detail.parts.some(part => part.code !== service))) return;
+  const measure = detail.evidence[0];
+  return measure ? `${measure.value} ${measure.label}` : detail.scope.at(-1)?.description;
+}
+
 /** Public archive titles remain searchable under their original CMS wording. */
 export function archiveIdentity(story: {
   id: number; client: string; title: string; sector: string; services: string[]; summary: string; documentedScope?: boolean;

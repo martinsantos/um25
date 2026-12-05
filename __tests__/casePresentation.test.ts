@@ -1,4 +1,4 @@
-import { archiveIdentity, caseAlternativesBySlug, caseEquipmentFor, caseIntroduction, publicCaseFor, samePublicClient } from '../src/components/proto/casePresentation';
+import { archiveIdentity, caseAlternativesBySlug, caseEquipmentFor, caseIntroduction, openingWorkFact, publicCaseFor, samePublicClient } from '../src/components/proto/casePresentation';
 import { CASOS_DESTACADOS } from '../src/data/propuesta/casos-destacados';
 
 describe('public identity in editorial cases', () => {
@@ -10,6 +10,14 @@ describe('public identity in editorial cases', () => {
   });
   test('every curated case can render for its verified public client', () => {
     for (const record of CASOS_DESTACADOS) expect(publicCaseFor(record)).toBe(record);
+  });
+  test('the opening reference uses a reviewed fact for this customer and scope', () => {
+    const airport = { id: 3126, client: 'Aeropuertos Argentina 2000' };
+    expect(openingWorkFact(airport, '107')).toBe('3 centrales Notifier NFS-320-SP');
+    expect(openingWorkFact({ ...airport, client: 'Otro cliente' }, '107')).toBeUndefined();
+    const intercomAndVideo = { id: 3588, client: 'Kristich Desarrollos' };
+    expect(openingWorkFact(intercomAndVideo)).toBe('31 estaciones interiores');
+    expect(openingWorkFact(intercomAndVideo, '102')).toBeUndefined();
   });
   test('a later CMS anonymization or reassignment disables the historical override', () => {
     const record = CASOS_DESTACADOS[0];
