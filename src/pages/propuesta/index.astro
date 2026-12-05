@@ -10,6 +10,7 @@ import plantaSmall from '../../media/home/planta-720.webp?url';
 import plantaAvif from '../../media/initial-load/planta-1440.avif?url';
 import plantaSmallAvif from '../../media/initial-load/planta-720.avif?url';
 import AperturaPortada from '../../components/proto/AperturaPortada.astro';
+import ReferenciasInicio from '../../components/proto/ReferenciasInicio.astro';
 import EmpresaPortada from '../../components/proto/EmpresaPortada.astro';
 import ExploradorServicios from '../../components/proto/ExploradorServicios.astro';
 import ObrasPortada from '../../components/proto/ObrasPortada.astro';
@@ -66,11 +67,13 @@ const anios = yearsOfExperience();
     <Top />
     <main id="contenido" tabindex="-1">
 
-    <AperturaPortada cover={cover} obras={obrasPortada} obrasHref={principales.length ? "#casos" : "/antecedentes"} />
+    <AperturaPortada cover={cover} obrasHref={principales.length ? "#casos" : "/antecedentes"} />
 
     {principales.length ? <ObrasPortada home deferFeaturedImage obras={principales} jump={enlaceMasObras}
       archiveJump={enlaceMasObras ? { label:'Ver todos los antecedentes', href:catalogResultsHref({ catalogo:'inicio-obras:casos' }) } : undefined} /> :
       <Casos casos={[]} stories={stories} candidates={stories} title="Obras de ULTIMA MILLA" max={3} portada />}
+
+    <ReferenciasInicio obras={obrasPortada} />
 
     <section class="sec" id="servicios" tabindex="-1" aria-labelledby="explorador-titulo">
       <div class="wrap">

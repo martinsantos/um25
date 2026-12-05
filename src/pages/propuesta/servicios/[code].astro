@@ -47,6 +47,7 @@ import { englishServiceOverviewHref } from '../../../data/navigation';
 
 import ClientDirectory from '../../../components/proto/ClientDirectory.astro';
 import ServiceSectorWorks from '../../../components/proto/ServiceSectorWorks.astro';
+import { primerAnioDocumentado } from '../../../components/proto/titulosArchivo';
 import { clientsForStories } from '../../../components/proto/clientDirectory';
 
 export const prerender = false;
@@ -99,9 +100,9 @@ const additionalCaseQuery = '?' + new URLSearchParams({ desde: 'mas-proyectos', 
 const lower = servicio.name.toLowerCase().replace(/\bit\b/g, 'IT');
 const bySector = serviceCasesBySector(own, rankedCases, code);
 const clientes = clientsForStories(own);
-const anios = own.map((c) => c.year).filter(Boolean);
-const desde = anios.length ? Math.min(...anios) : 0;
-const cifras: [string, string, string?][] = own.length ? [[String(own.length), 'antecedentes registrados', archiveHref], [String(clientes.length), clientes.length === 1 ? 'cliente identificado' : 'clientes identificados', clientes.length ? '#clientes' : undefined], [String(bySector.length), bySector.length === 1 ? 'sector' : 'sectores', bySector.length ? '#obras-por-sector' : undefined], [String(desde), 'primer registro']] : [];
+const desde = primerAnioDocumentado(own, casos);
+const cifras: [string, string, string?][] = own.length ? [[String(own.length), 'antecedentes registrados', archiveHref], [String(clientes.length), clientes.length === 1 ? 'cliente identificado' : 'clientes identificados', clientes.length ? '#clientes' : undefined], [String(bySector.length), bySector.length === 1 ? 'sector' : 'sectores', bySector.length ? '#obras-por-sector' : undefined]] : [];
+if (desde) cifras.push([String(desde), 'primer registro']);
 const meta = Object.fromEntries(servicio.metadata.map((m) => [m.label, m.value]));
 const condiciones = ['Implementación', 'Garantía', 'Cobertura'].filter((k) => meta[k]).map((k) => `${k}: ${meta[k]}`).join('. ');
 const provision = serviceProvisionItems(servicio.products, Number(code)).map((item) => ({

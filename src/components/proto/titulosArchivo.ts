@@ -25,3 +25,12 @@ export function anioObraArchivo(caso: Caso) {
   // En el registro del estadio, el año del título y el campo Fecha difieren.
   return caso.id === 10740 || caso.year <= 0 ? undefined : caso.year;
 }
+
+/** Combine dated catalog entries with the historical works documented on the same page. */
+export function primerAnioDocumentado(antecedentes: ReadonlyArray<{ year: number }>, casos: readonly Caso[]) {
+  const years = [
+    ...antecedentes.map(obra => obra.year),
+    ...casos.filter(caso => !caso.publicado).map(anioObraArchivo),
+  ].filter((year): year is number => typeof year === 'number' && Number.isInteger(year) && year > 0);
+  return years.length ? Math.min(...years) : undefined;
+}
