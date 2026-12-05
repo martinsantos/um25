@@ -243,7 +243,7 @@ export function portadaCases(stories: Story[], surface: 'inicio' | 'servicios' |
       links:[{label:'Ver alcance',href:page+'#archivo-'+id}]});
   }
   const order = {
-    inicio:['bodega','aeropuerto','hospitales','estadio','compresoras','ferrocarril','fibra-municipal','justicia','wifi-mendoza','marques','yaguar','pasip','gobierno','energia'],
+    inicio:['aeropuerto','bodega','hospitales','estadio','compresoras','ferrocarril','fibra-municipal','justicia','wifi-mendoza','marques','yaguar','pasip','gobierno','energia'],
     servicios:['estadio','fibra-municipal','wifi-mendoza','energia','justicia','compresoras','campo-vuelo','aeropuerto','yaguar','pasip','marques'],
     sectores:['aeropuerto','hospitales','compresoras','bodega','ferrocarril','torre-cordoba','quilmes','yaguar','marques','civit'],
     antecedentes:['hospitales','estadio','bodega','fibra-municipal','ferrocarril','torre-cordoba','energia','salud-mujer','marques'],

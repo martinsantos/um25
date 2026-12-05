@@ -36,6 +36,7 @@ import { sectorRelato, EMPRESA } from '../../../components/proto/relato';
 import { SECTORS } from '../../../data/cine/scenes';
 
 import ClientDirectory from '../../../components/proto/ClientDirectory.astro';
+import { primerAnioDocumentado } from '../../../components/proto/titulosArchivo';
 import { clientsForStories } from '../../../components/proto/clientDirectory';
 
 export const prerender = false;
@@ -81,9 +82,9 @@ const sectionLinks = [
   ...(hasMoreCases && worksHref !== '#mas-proyectos' ? [{ href: '#mas-proyectos', label: 'Más proyectos' }] : []),
   { href: '#metodo-sector', label: 'Cómo trabajamos' },
 ];
-const anios = own.map((c) => c.year).filter(Boolean);
-const desde = anios.length ? Math.min(...anios) : 0;
-const cifras: [string, string, string?][] = own.length ? [[String(own.length), own.length === 1 ? 'antecedente' : 'antecedentes', `/antecedentes?sector=${slug}#obras-filtradas`], [String(clientes.length), clientes.length === 1 ? 'cliente identificado' : 'clientes identificados', clientes.length ? '#clientes' : undefined], [String(byService.filter((s) => s.count > 0).length), 'servicios con obras'], [String(desde), 'primer registro']] : [];
+const desde = primerAnioDocumentado(own, casos);
+const cifras: [string, string, string?][] = own.length ? [[String(own.length), own.length === 1 ? 'antecedente' : 'antecedentes', `/antecedentes?sector=${slug}#obras-filtradas`], [String(clientes.length), clientes.length === 1 ? 'cliente identificado' : 'clientes identificados', clientes.length ? '#clientes' : undefined], [String(byService.filter((s) => s.count > 0).length), 'servicios con obras']] : [];
+if (desde) cifras.push([String(desde), 'primer registro']);
 ---
 <!doctype html>
 <html lang="es">
