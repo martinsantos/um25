@@ -73,7 +73,7 @@ const mobileCatalogs = {
                   <>
                     <div class="um-ops-mega__intro">
                       <p class="um-ops-mega__kicker">{t.megaServices.kicker}</p>
-                      <p class="um-ops-mega__lead">{t.megaServices.lead}</p>
+
                       <a class="um-ops-mega__all" href={directoryReturnHref(routes.services, currentPath)}>{t.megaServices.all} <span aria-hidden="true">→</span></a>
                     </div>
                     <ul class="um-ops-mega__grid um-ops-mega__grid--services">
@@ -93,7 +93,7 @@ const mobileCatalogs = {
                   <>
                     <div class="um-ops-mega__intro">
                       <p class="um-ops-mega__kicker">{t.megaSectors.kicker}</p>
-                      <p class="um-ops-mega__lead">{t.megaSectors.lead}</p>
+
                       <a class="um-ops-mega__all" href={directoryReturnHref(routes.sectors, currentPath)}>{lang === 'en' ? t.destinationLabel(t.megaSectors.all) : t.megaSectors.all} <span aria-hidden="true">→</span></a>
                     </div>
                     <ul class="um-ops-mega__grid um-ops-mega__grid--sectors">
@@ -230,15 +230,21 @@ const mobileCatalogs = {
 </div>
 
 <style>
+  .um-ops-header, .um-ops-mobile {
+    --menu-paper: #eef0ed;
+    --menu-ink: #191e20;
+    --menu-muted: #485357;
+    --menu-rule: #b7bdbb;
+  }
+
   .um-ops-header {
     position: sticky;
     top: 0;
     z-index: var(--um-z-header);
     isolation: isolate;
-    background: rgba(10,10,11,0.92);
+    background: #25292c;
     color: #fff;
-    border-bottom: 1px solid rgba(255,255,255,0.1);
-    backdrop-filter: blur(14px);
+    border-bottom: 1px solid #676e72;
   }
 
   .um-ops-container {
@@ -250,7 +256,6 @@ const mobileCatalogs = {
   .um-ops-header__main {
     position: relative;
     z-index: 2;
-    border-bottom: 1px solid rgba(255,255,255,0.08);
   }
 
   .um-ops-header__row {
@@ -348,7 +353,7 @@ const mobileCatalogs = {
     gap: 7px;
     border: 0;
     background: transparent;
-    color: #a1a1aa;
+    color: #d4d8d8;
     padding: 0 15px;
     font-family: var(--um-font-body);
     font-size: 1rem;
@@ -404,7 +409,7 @@ const mobileCatalogs = {
     margin-right: 0;
     border: 0;
     background: transparent;
-    color: #a1a1aa;
+    color: #d4d8d8;
     cursor: pointer;
   }
 
@@ -458,9 +463,11 @@ const mobileCatalogs = {
     max-height: calc(100dvh - 66px);
     overflow-y: auto;
     overscroll-behavior: contain;
-    background: #0b0b0c;
-    border-top: 1px solid rgba(220,38,38,0.42);
-    border-bottom: 1px solid rgba(255,255,255,0.1);
+    background: var(--menu-paper);
+    color: var(--menu-ink);
+    box-shadow: 0 12px 24px rgb(0 0 0 / 22%);
+    border-top: 1px solid var(--menu-rule);
+    border-bottom: 1px solid var(--menu-rule);
     opacity: 0;
     visibility: hidden;
     transform: translateY(-4px);
@@ -483,14 +490,14 @@ const mobileCatalogs = {
   }
 
   .um-ops-mega__intro { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 32px; align-items: start; }
-  .um-ops-mega__intro .um-ops-mega__all { grid-column: 2; grid-row: 1 / 3; margin-top: 0; align-self: center; }
+  .um-ops-mega__intro .um-ops-mega__all { grid-column: 2; grid-row: 1; margin-top: 0; align-self: center; }
 
   .um-ops-mega__kicker {
     display: flex;
     align-items: center;
     gap: 10px;
     margin: 0;
-    color: #fff;
+    color: var(--menu-ink);
     font-weight: 600;
     letter-spacing: 0;
     font-size: 1.375rem;
@@ -503,21 +510,13 @@ const mobileCatalogs = {
     background: #dc2626;
   }
 
-  .um-ops-mega__lead {
-    margin: 0;
-    color: #c4c7cc;
-    font-size: 1rem;
-    line-height: 1.55;
-    max-width: 78ch;
-  }
-
   .um-ops-mega__all {
     display: inline-flex;
     align-items: center;
     gap: 8px;
     margin-top: 18px;
     min-height: 44px;
-    color: #fff;
+    color: var(--menu-ink);
     font-size: 1rem;
     font-weight: 600;
     text-decoration: none;
@@ -526,12 +525,12 @@ const mobileCatalogs = {
 
   .um-ops-mega__all:hover,
   .um-ops-mega__all:focus-visible {
-    color: #fff;
-    border-bottom-color: #fff;
+    color: var(--menu-ink);
+    border-bottom-color: var(--menu-ink);
   }
 
   .um-ops-mega__all:focus-visible {
-    outline: 2px solid #fff;
+    outline: 2px solid var(--menu-ink);
     outline-offset: 2px;
   }
 
@@ -541,7 +540,7 @@ const mobileCatalogs = {
     padding: 0;
     display: grid;
     gap: 4px 12px;
-    border-top: 1px solid rgba(255,255,255,0.1);
+    border-top: 1px solid var(--menu-rule);
   }
 
   .um-ops-mega__grid--services {
@@ -567,8 +566,8 @@ const mobileCatalogs = {
     padding: 12px;
     border: 1px solid transparent;
     border-left-width: 3px;
-    border-bottom-color: rgba(255,255,255,0.14);
-    color: #fff;
+    border-bottom-color: var(--menu-rule);
+    color: var(--menu-ink);
     text-decoration: none;
     transition: background-color 0.15s ease, border-color 0.15s ease;
   }
@@ -589,14 +588,14 @@ const mobileCatalogs = {
 
   .um-ops-mega__grid a:hover,
   .um-ops-mega__grid a:focus-visible {
-    background: #303034;
-    border-color: #74747e;
+    background: #fff;
+    border-color: var(--menu-rule);
     border-left-color: #dc2626;
   }
 
   .um-ops-mega__grid a.is-active {
-    background: #f4f4f5;
-    border-color: #f4f4f5;
+    background: #fff;
+    border-color: var(--menu-rule);
     border-left-color: #dc2626;
     color: #111;
   }
@@ -606,7 +605,7 @@ const mobileCatalogs = {
   }
 
   .um-ops-mega__grid a:focus-visible {
-    outline: 2px solid #fff;
+    outline: 2px solid var(--menu-ink);
     outline-offset: -4px;
   }
 
@@ -618,12 +617,12 @@ const mobileCatalogs = {
     font-size: 1rem;
     font-weight: 600;
     line-height: 1.3;
-    color: #c4c7cc;
+    color: var(--menu-muted);
     font-variant-numeric: tabular-nums;
   }
 
   .um-ops-mega__grid a:hover:not(.is-active) .um-ops-mega__code {
-    color: #fff;
+    color: var(--menu-ink);
   }
 
   .um-ops-mega__name {
@@ -636,7 +635,7 @@ const mobileCatalogs = {
   .um-ops-mega__text {
     grid-area: text;
     margin-top: 4px;
-    color: #d4d4d8;
+    color: var(--menu-muted);
     font-size: 1rem;
     line-height: 1.45;
   }
@@ -645,8 +644,6 @@ const mobileCatalogs = {
     .um-ops-mega__panel { padding-block: 12px 16px; }
     .um-ops-mega__inner { gap: 8px; }
     .um-ops-mega__intro { align-items: center; }
-    .um-ops-mega__intro .um-ops-mega__all { grid-row: 1; }
-    .um-ops-mega__lead,
     .um-ops-mega__thumb,
     .um-ops-mega__text { display: none; }
     .um-ops-mega__grid--services { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -950,8 +947,9 @@ const mobileCatalogs = {
     z-index: var(--um-z-header);
     display: flex;
     flex-direction: column;
-    background: #0a0a0b;
-    border-top: 1px solid rgba(255,255,255,0.1);
+    color: var(--menu-ink);
+    background: var(--menu-paper);
+    border-top: 1px solid var(--menu-rule);
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -987,8 +985,8 @@ const mobileCatalogs = {
     min-height: 56px;
     align-items: center;
     justify-content: space-between;
-    border-bottom: 1px solid rgba(255,255,255,0.08);
-    color: #fafafa;
+    border-bottom: 1px solid var(--menu-rule);
+    color: var(--menu-ink);
     font-family: var(--um-font-editorial, var(--um-font-body));
     font-size: 1.625rem;
     font-weight: 600;
@@ -1009,7 +1007,7 @@ const mobileCatalogs = {
   .um-ops-mobile__split {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    border-bottom: 1px solid rgba(255,255,255,.08);
+    border-bottom: 1px solid var(--menu-rule);
   }
 
   .um-ops-mobile__split .um-ops-mobile__row { border-bottom: 0; }
@@ -1031,16 +1029,16 @@ const mobileCatalogs = {
     padding-inline: 12px 4px;
     min-height: 48px;
     border: 0;
-    border-inline-start: 1px solid rgba(255,255,255,.12);
+    border-inline-start: 1px solid var(--menu-rule);
     background: transparent;
-    color: #d4d4d8;
+    color: var(--menu-muted);
     font-size: .9375rem;
     font-weight: 600;
     cursor: pointer;
   }
 
-  .um-ops-mobile__browse:hover { color: #fff; }
-  .um-ops-mobile__browse:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+  .um-ops-mobile__browse:hover { color: var(--menu-ink); }
+  .um-ops-mobile__browse:focus-visible { outline: 2px solid var(--menu-ink); outline-offset: -3px; }
 
   .um-ops-mobile__chevron {
     flex: none;
@@ -1056,7 +1054,7 @@ const mobileCatalogs = {
     align-items: center;
     gap: 12px;
     margin: 28px 0 4px;
-    color: #a1a1aa;
+    color: var(--menu-muted);
     font-family: var(--um-font-editorial, var(--um-font-body));
     font-size: var(--x-fs-kicker);
     font-weight: 600;
@@ -1076,22 +1074,22 @@ const mobileCatalogs = {
     display: flex;
     min-height: 44px;
     align-items: center;
-    color: #d4d4d8;
+    color: var(--menu-muted);
     font-size: 1.0625rem;
     font-weight: 500;
     text-decoration: none;
   }
 
   .um-ops-mobile__secondary a:hover,
-  .um-ops-mobile__row:not(.is-active):hover { color: #fff; }
+  .um-ops-mobile__row:not(.is-active):hover { color: var(--menu-ink); }
 
   .um-ops-mobile__row.is-active,
   .um-ops-mobile__secondary a.is-active,
-  .um-ops-mobile__destinations a[aria-current] { background: #f4f4f5; color: #111; border-inline-start: 3px solid #dc2626; padding-inline: 12px; }
+  .um-ops-mobile__destinations a[aria-current] { background: #fff; color: #111; border-inline-start: 3px solid #dc2626; padding-inline: 12px; }
   .um-ops-mobile__row:focus-visible,
   .um-ops-mobile__secondary a:focus-visible,
   .um-ops-mobile__all:focus-visible,
-  .um-ops-mobile__destinations a:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+  .um-ops-mobile__destinations a:focus-visible { outline: 2px solid var(--menu-ink); outline-offset: -3px; }
   .um-ops-mobile__row.is-active:focus-visible,
   .um-ops-mobile__secondary a.is-active:focus-visible,
   .um-ops-mobile__destinations a[aria-current]:focus-visible { outline-color: #111; }
@@ -1101,10 +1099,10 @@ const mobileCatalogs = {
     align-items: center;
     gap: 8px;
     min-height: 44px;
-    color: #fff;
+    color: var(--menu-ink);
     font-weight: 600;
     text-decoration: none;
-    border-bottom: 1px solid rgba(255,255,255,.12);
+    border-bottom: 1px solid var(--menu-rule);
   }
 
   .um-ops-mobile__destinations a {
@@ -1113,30 +1111,30 @@ const mobileCatalogs = {
     align-items: center;
     gap: 12px;
     padding-block: 9px;
-    border-bottom: 1px solid rgba(255,255,255,.08);
-    color: #fafafa;
+    border-bottom: 1px solid var(--menu-rule);
+    color: var(--menu-ink);
     text-decoration: none;
     line-height: 1.3;
   }
 
   .um-ops-mobile__destinations img { width: 46px; height: 46px; object-fit: cover; }
   .um-ops-mobile__destinations strong { display: block; font-size: 1rem; font-weight: 600; }
-  .um-ops-mobile__destinations strong + span { display: block; margin-top: 3px; color: #c4c7cc; font-size: .9375rem; }
+  .um-ops-mobile__destinations strong + span { display: block; margin-top: 3px; color: var(--menu-muted); font-size: .9375rem; }
   .um-ops-mobile__destinations a[aria-current] strong + span { color: #303035; }
 
   .um-ops-mobile__switch[hidden] { display: none; }
   .um-ops-mobile__switch {
     position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 6px; padding-block: 6px; background: #0a0a0b; border-bottom: 1px solid #414145;
+    gap: 6px; padding-block: 6px; background: var(--menu-paper); border-bottom: 1px solid var(--menu-rule);
   }
   .um-ops-mobile__switch div { display: flex; flex-wrap: wrap; min-width: 0; }
   .um-ops-mobile__switch button {
     min-height: 44px; max-width: 100%; padding-inline: 10px; background: transparent; border: 0;
-    color: #d4d4d8; font: inherit; font-weight: 600; overflow-wrap: anywhere; cursor: pointer;
+    color: var(--menu-muted); font: inherit; font-weight: 600; overflow-wrap: anywhere; cursor: pointer;
   }
   .um-ops-mobile__switch button[data-menu-index] { padding-left: 0; }
-  .um-ops-mobile__switch button[aria-pressed="true"] { color: #fff; border-bottom: 2px solid #dc2626; }
-  .um-ops-mobile__switch button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+  .um-ops-mobile__switch button[aria-pressed="true"] { color: var(--menu-ink); border-bottom: 2px solid #dc2626; }
+  .um-ops-mobile__switch button:focus-visible { outline: 2px solid var(--menu-ink); outline-offset: -2px; }
   /* Los enlaces dejan sitio para el selector fijo cuando reciben foco. */
   .um-ops-mobile__all,
   .um-ops-mobile__destinations a { scroll-margin-block-start: calc(var(--um-mobile-switch-height, 56px) + 8px); }
@@ -1151,19 +1149,19 @@ const mobileCatalogs = {
   .um-ops-mobile__foot {
     margin-top: 24px;
     padding-top: 4px;
-    border-top: 1px solid rgba(255,255,255,.12);
+    border-top: 1px solid var(--menu-rule);
   }
 
   .um-ops-mobile__foot p {
     margin: 12px 0 0;
-    color: #a1a1aa;
+    color: var(--menu-muted);
     font-size: var(--x-fs-meta);
     line-height: 1.45;
     text-align: start;
   }
 
   .um-ops-mobile__foot p a {
-    color: #fff;
+    color: var(--menu-ink);
     text-decoration: underline;
     text-decoration-color: #dc2626;
     text-underline-offset: 4px;
@@ -1189,10 +1187,10 @@ const mobileCatalogs = {
   .um-ops-nojs summary { padding:12px; font-weight:600; cursor:pointer; min-height:44px; }
   .um-ops-nojs nav {
     position:absolute; top:100%; inset-inline:0; max-height:calc(100dvh - 70px); overflow:auto;
-    background:#0c0d0e; color:#f5f5f5; border-block:1px solid #36383b;
+    background:var(--menu-paper); color:var(--menu-ink); border-block:1px solid var(--menu-rule);
   }
   .um-ops-nojs ul { margin:0 auto; padding:8px var(--um-page-gutter,20px) max(22px,env(safe-area-inset-bottom)); list-style:none; max-width:var(--um-container-wide); }
-  .um-ops-nojs a { display:flex; align-items:center; padding:10px; min-height:44px; border-bottom:1px solid #36383b; color:inherit; }
+  .um-ops-nojs a { display:flex; align-items:center; padding:10px; min-height:44px; border-bottom:1px solid var(--menu-rule); color:inherit; }
   .um-ops-nojs a[aria-current] { border-inline-start:2px solid #e5272a; font-weight:650; }
   @media (max-width:1110px) { .um-ops-nojs { display:block; } }
 

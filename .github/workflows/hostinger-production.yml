@@ -350,6 +350,16 @@ jobs:
             available=$(ssh "${opts[@]}" root@179.198.115.115 "df -B1 --output=avail /srv | tail -n 1" | tr -d '[:space:]')
             [[ "$available" =~ ^[0-9]+$ ]]
           fi
+          if [[ "$GITHUB_EVENT_NAME" == push && "$PREVIOUS_MASTER" == 7c295c24ab0a2ef9cb5d20de5195332fa3bc8ecb ]]; then
+            program=scripts/ops/hostinger-migration/share-reviewed-blocks-20261130.py
+            remote_command=$(python3 "$program" command menu-20261205)
+            ssh "${opts[@]}" -o ServerAliveInterval=30 root@179.198.115.115 "$remote_command" < "$program" | tee "$RUNNER_TEMP/menu-blocks.jsonl"
+            python3 "$program" verify menu-20261205 < "$RUNNER_TEMP/menu-blocks.jsonl"
+            available=$(ssh "${opts[@]}" root@179.198.115.115 "df -B1 --output=avail /srv | tail -n 1" | tr -d '[:space:]')
+            [[ "$available" =~ ^[0-9]+$ ]]
+            backup_floor=$((10 * 1024**3 + size + 64 * 1024**2))
+            if (( backup_floor > required )); then required=$backup_floor; fi
+          fi
           if (( available < required )); then
             echo "Available disk $available bytes is below the existing publisher requirement of $required bytes before transfer." >&2
             exit 1
@@ -361,7 +371,7 @@ jobs:
           PREVIOUS_MASTER: ${{ github.event.before }}
         run: |
           set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$PREVIOUS_MASTER" == 82b722d812475ae7dea5681053fbf57b1ed9a135 ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == push && "$PREVIOUS_MASTER" == 7c295c24ab0a2ef9cb5d20de5195332fa3bc8ecb ]]; then
             export UMSA_SHARE_NEW_ASSETS=1
           fi
           bash scripts/ops/hostinger-migration/ship-web-build.sh publish
