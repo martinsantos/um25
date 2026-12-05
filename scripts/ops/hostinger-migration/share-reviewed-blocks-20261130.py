@@ -140,7 +140,7 @@ def release(name, scope, reference, active, apply):
     guard()
     print(json.dumps(dict(target=name, scope=scope, mode='apply' if apply else 'inspect', pairs=count, exclusive_before=before, exclusive_after=after, recovered=before-after, free_before=initial, free_after=free(), checked_entries=len(entries))), flush=True)
 
-def command():
+def command(profile=()):
     writable = ' '.join(str(ROOT / name / 'application' / scope) for name, scope in TARGETS)
     properties = [
         'ProtectSystem=strict', 'ReadWritePaths=' + writable,
@@ -152,7 +152,7 @@ def command():
     return shlex.join([
         'systemd-run', '--quiet', '--wait', '--pipe', '--collect', '--service-type=exec',
         '--unit=' + UNIT, *['--property=' + value for value in properties],
-        '/usr/bin/python3', '-IBu', '-', 'apply',
+        '/usr/bin/python3', '-IBu', '-', 'apply', *profile,
     ])
 
 
@@ -188,11 +188,24 @@ def verify(stream):
 
 
 if __name__ == '__main__':
-    if sys.argv[1:] == ['command']:
-        print(command())
-    elif sys.argv[1:] == ['verify']:
+    args = sys.argv[1:]
+    profile = args[1:]
+    if profile == ['menu-20261205']:
+        UNIT = 'umsa-share-menu-20261205.service'
+        ACTIVE = '7c295c24ab0a2ef9cb5d20de5195332fa3bc8ecb-47410390702-1'
+        RETURNS = ('82b722d812475ae7dea5681053fbf57b1ed9a135-47328657710-1', 'ac982d336b2d943d95d8e3ea5f6ccdec900735a7-47316494291-1')
+        TARGETS = (
+            ('0ed8cf04ff71339eda0daca1c8741944f5f55553-46729193245-2', 'node_modules'),
+            ('0ed8cf04ff71339eda0daca1c8741944f5f55553-46729193245-2', 'dist/client'),
+            ('9e21d0dfbe4293a9948cc25fe14716cd1eee8bbf-46863146985-1', 'dist/client'),
+        )
+    elif profile:
+        raise SystemExit('Unknown maintenance profile')
+    if args[:1] == ['command']:
+        print(command(profile))
+    elif args[:1] == ['verify']:
         verify(sys.stdin)
-    elif sys.argv[1:] in (['inspect'], ['apply']):
-        run(sys.argv[1] == 'apply')
+    elif args[:1] in (['inspect'], ['apply']):
+        run(args[0] == 'apply')
     else:
         raise SystemExit('Expected command, inspect, apply or verify')
