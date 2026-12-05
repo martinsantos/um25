@@ -33,7 +33,7 @@ import Cierre from '../../../components/proto/Cierre.astro';
 import { getServicioByCode } from '../../../lib/um26-directus';
 import { EDITORIAL_HERO_SIZES, loadStories, services, SERVICE_PHOTO } from '../../../components/proto/isoData';
 import { despieceAgregado, KIT_DE_SERVICIO } from '../../../components/proto/despiece';
-import { caseEquipmentFor, publicCaseTitle } from '../../../components/proto/casePresentation';
+import { caseEquipmentFor, openingWorkFact, publicCaseTitle } from '../../../components/proto/casePresentation';
 import Partes from '../../../components/proto/Partes.astro';
 import { serviceCaseCollection, serviceCasesBySector } from '../../../components/proto/serviceCaseCollection';
 import DeliveryDocuments from '../../../components/proto/DeliveryDocuments.astro';
@@ -92,6 +92,7 @@ const openingWork = judicialPortal ? {
   title: publicCaseTitle(heroReference),
   client: heroReference.client,
   year: heroReference.year,
+  fact: openingWorkFact(heroReference, code),
 };
 const otherCases = casos.filter(c => !softwareArchive.some(s => s.id === c.id));
 const { documentedCases, moreCases } = additionalCaseProjects(own, rankedCases, selectedCases);
