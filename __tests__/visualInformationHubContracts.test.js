@@ -135,7 +135,8 @@ describe('Information hub visual contracts', () => {
     expect(cssBlock(trustStrip, '.um-trust-strip__docs article')).toMatch(/background:\s*transparent;/);
     expect(proofParagraph).not.toMatch(/max-width:\s*2[0-4]ch/);
     expect(trustStrip).toMatch(/@media \(max-width:\s*760px\)\s*\{[\s\S]*\.um-trust-strip__proof p\s*\{[\s\S]*max-width:\s*none;/);
-    expect(trustStrip).toMatch(/\.um-trust-strip__client:nth-of-type\(n\+4\)\s*\{[\s\S]*display:\s*none;/);
+    expect(trustStrip).not.toMatch(/\.um-trust-strip__client:nth-of-type\(n\+4\)/);
+    expect(trustStrip).toMatch(/@media \(max-width:\s*760px\)[\s\S]*\.um-trust-strip__area\s*\{\s*grid-column:\s*2 \/ -1;/);
   });
 
   test('home service index avoids floating red dash markers in each service unit', () => {

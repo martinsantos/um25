@@ -74,6 +74,21 @@ describe('privacidad del catálogo público', () => {
 
   test('los rótulos confidenciales no se presentan como nombres de clientes destacados', () => {
     expect(getTopClienteNames(518).some((name) => /confidencial|reservad[oa]/i.test(name))).toBe(false);
-    expect(getTopClienteRecords(518).some(({ name }) => /confidencial|reservad[oa]/i.test(name))).toBe(false);
+    const stories = snapshot.data.map(({ Cliente }) => ({ client: Cliente || '', sectorSlug: '' }));
+    expect(getTopClienteRecords(stories, 518).some(({ name }) => /confidencial|reservad[oa]/i.test(name))).toBe(false);
+  });
+
+  test('el sector principal usa las obras clasificadas del archivo y cuenta las no asignadas', () => {
+    const works = (client, sectors) => sectors.map(sectorSlug => ({ client, sectorSlug }));
+    expect(getTopClienteRecords([
+      ...works('José Nucete S.A.', ['industria', 'industria']),
+      ...works('Jose Nucete SA', ['']),
+      ...works('Dos rubros', ['salud', 'constructoras']),
+      ...works('Archivo parcial', ['', '', 'gobiernosectorpublico']),
+    ])).toEqual([
+      { name: 'Archivo parcial', count: 3, sectorSlug: undefined },
+      { name: 'José Nucete S.A.', count: 3, sectorSlug: 'industria' },
+      { name: 'Dos rubros', count: 2, sectorSlug: undefined },
+    ]);
   });
 });

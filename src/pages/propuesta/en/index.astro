@@ -10,7 +10,7 @@ import { loadStories, filmOf } from '../../../components/proto/isoData';
 import { yearsOfExperience } from '../../../config/publicFacts';
 import { contactLink } from '../../../lib/contactEntry';
 export const prerender = false;
-const { total } = await loadStories();
+const { total, stories } = await loadStories();
 const image = filmOf('constructoras').poster;
 ---
 <!doctype html>
@@ -33,7 +33,7 @@ const image = filmOf('constructoras').poster;
         <p>Detailed service and project pages are available in Spanish. <a class="u" href="/">Versión en español</a></p>
       </div>
     </div></section>
-    <TrustStrip locale="en" dark />
+    <TrustStrip locale="en" dark stories={stories} />
     </main>
     <Cierre lang="en" />
   </body>
