@@ -23,6 +23,21 @@ export type Project = {
 };
 
 // Cada titular se apoya en el alcance documentado por las fichas enlazadas.
+const homeFeatures: Partial<Record<string, { title: string; scope: string }>> = {
+  aeropuerto: {
+    title: 'Cómo se localiza una alarma de incendio en El Plumerillo',
+    scope: 'En balizamiento y Mantenimiento Central conectamos tres centrales Notifier en red. Cuando un detector da aviso, el personal puede identificar el punto de origen.',
+  },
+  bodega: {
+    title: 'Del centro de datos al registro de alimentos orgánicos',
+    scope: 'Pusimos en marcha el centro de datos y desarrollamos el software con el que la bodega puede documentar el recorrido de sus alimentos. En las oficinas integramos la red, la telefonía y la seguridad.',
+  },
+  hospitales: {
+    title: 'Puestos de red conectados en tres hospitales de Mendoza',
+    scope: 'Adaptamos la red a cada edificio. En Uspallata concentramos las conexiones en un rack mural. En General Las Heras las distribuimos entre uno de piso y cuatro de pared. Perrupato recibió también tableros eléctricos.',
+  },
+};
+
 const editorialCopy: Record<string, { title: string; scope: string; client?: string; evidence?: readonly Evidence[]; evidenceLink?: number; links: string[] }> = {
   yaguar: {
     title: 'Red de datos para los puestos y el Wi-Fi de Yaguar',
@@ -263,11 +278,12 @@ export function portadaCases(stories: Story[], surface: 'inicio' | 'servicios' |
   return selected.map(project => {
     const copy = editorialCopy[project.key];
     if (!copy) return project;
+    const narrative = surface === 'inicio' ? homeFeatures[project.key] ?? copy : copy;
     return {
       ...project,
-      title: copy.title,
+      title: narrative.title,
       client: copy.client || project.client,
-      editorialScope: copy.scope,
+      editorialScope: narrative.scope,
       editorialEvidence: copy.evidence,
       links: project.links.map((link, index) => ({
         ...link,
