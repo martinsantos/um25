@@ -4,6 +4,8 @@ import { wineryZones } from './wineryZones';
 type Group = { label?: string; question: string; reference?: { id:number; client:string; title?:string } };
 type Service = { name: string; question: string; questionEn: string; groups: Record<string, Group> };
 
+export const preguntaTableros = '¿Qué equipos de informática necesitás alimentar y desde qué tablero?';
+
 export const serviceJourney: Record<string, Service> = {
   '101': { name: 'Redes', question: '¿Qué sectores necesitás conectar y cuántos puntos de red hay que cubrir?', questionEn: 'Which areas need network access, and how many outlets do you need?', groups: {
     'Fibra óptica': { question: '¿Qué puntos necesitás unir con fibra y a qué distancia están?', reference: { id: 3099, client: "Headcomm S.A." } },
@@ -14,7 +16,7 @@ export const serviceJourney: Record<string, Service> = {
   '102': { name: 'Seguridad electrónica', question: '¿Qué zonas necesitás proteger y qué cámaras o controles de acceso tenés instalados?', questionEn: 'Which areas do you need to protect, and what cameras or access controls are already installed?', groups: {
     'Videovigilancia IP': { question: '¿Qué zonas necesitás observar y durante cuánto tiempo necesitás conservar las grabaciones?', reference: { id: 3078, client: "Fundación COPROSAMEN" } },
     'Control de Acceso Biométrico': { label: 'Control de accesos', question: '¿Qué accesos querés controlar y quién debe poder ingresar?', reference: { id: 3104, client: "Aeropuertos Argentina 2000" } },
-    'Detección de Intrusos PIR': { question: '¿Qué espacios quedan desocupados y quién debería recibir la alerta?' },
+    'Detección de Intrusos PIR': { label: 'Detección de intrusión', question: '¿Qué puertas o ambientes necesitás proteger y quién debería recibir el aviso?' },
     'Integración con detección de incendios': { question: '¿Qué central está instalada y desde dónde se reciben sus avisos?' },
   }},
   '103': { name: 'Telecomunicaciones', question: '¿Qué sedes necesitás conectar y qué conectividad tienen hoy?', questionEn: 'Which sites do you need to connect, and what connectivity do they have today?', groups: {
@@ -45,7 +47,7 @@ export const serviceJourney: Record<string, Service> = {
     'Activación manual y aviso de alarma': { question: '¿En qué sectores se debe activar o percibir el aviso de alarma?', reference: { id: 3660, client: "Cliente Confidencial", title:"Provisión de detectores, sirena y pulsadores" } },
   }},
   '108': { name: 'Eléctricos IT', question: '¿Qué equipos tienen que seguir funcionando ante un corte y por cuánto tiempo?', questionEn: 'Which equipment needs to keep running during a power outage, and for how long?', groups: {
-    'Distribución y puesta a tierra': { question: '¿Qué circuitos o tableros alimentan hoy los equipos de informática?', reference: { id: 3119, client: "Poder Judicial Mendoza" } },
+    'Distribución y puesta a tierra': { question: preguntaTableros, reference: { id: 3119, client: "Poder Judicial Mendoza" } },
     'Respaldo de energía': { question: '¿Qué equipos tienen que seguir funcionando ante un corte y por cuánto tiempo?', reference: { id: 3178, client: "Municipalidad de Gral San Martín" } },
     'Instalaciones Fotovoltaicas': { question: '¿Dónde está el sitio y qué consumo se necesita abastecer?' },
     'Medición y calidad de energía': { question: '¿Qué problemas eléctricos observás y en qué circuitos?' },

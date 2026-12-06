@@ -49,8 +49,19 @@ const { id, label, back, change, fromQuery = false } = Astro.props;
       return { group, body, link, heading, title };
     });
 
+    function sizeOptions() {
+      if (!compact.matches || button.getAttribute('aria-expanded') !== 'true') return;
+      const bottomBar = document.querySelector<HTMLElement>('.um-tabbar');
+      const bottom = bottomBar?.offsetHeight ? Math.min(innerHeight, bottomBar.getBoundingClientRect().top) : innerHeight;
+      const available = bottom - button.getBoundingClientRect().bottom - 8;
+      list.style.setProperty('--options-space', Math.max(48, Math.floor(available)) + 'px');
+    }
     function expand(open: boolean) {
       button.setAttribute('aria-expanded', String(open));
+      if (open) {
+        sizeOptions();
+        keepActiveVisible();
+      }
     }
     // Native fragment navigation may position a panel after the script has run.
     // Reserve exactly the height of its selector, including wrapped mobile titles.
@@ -58,13 +69,14 @@ const { id, label, back, change, fromQuery = false } = Astro.props;
       if (compact.matches) picker.style.setProperty('--chooser-height', button.offsetHeight + 'px');
     }
     function keepActiveVisible() {
-      if (compact.matches || nav.scrollHeight <= nav.clientHeight) return;
+      const scroller = compact.matches ? list : nav;
+      if (!scroller.clientHeight || scroller.scrollHeight <= scroller.clientHeight) return;
       const active = list.querySelector('a[aria-current]');
       if (!active) return;
-      const bounds = nav.getBoundingClientRect();
+      const bounds = scroller.getBoundingClientRect();
       const row = active.getBoundingClientRect();
-      if (row.top < bounds.top) nav.scrollTop += row.top - bounds.top;
-      else if (row.bottom > bounds.bottom) nav.scrollTop += row.bottom - bounds.bottom;
+      if (row.top < bounds.top) scroller.scrollTop += row.top - bounds.top;
+      else if (row.bottom > bounds.bottom) scroller.scrollTop += row.bottom - bounds.bottom;
     }
     function select(group: HTMLDetailsElement) {
       for (const entry of entries) {
@@ -83,12 +95,11 @@ const { id, label, back, change, fromQuery = false } = Astro.props;
     }
     function reveal(target: HTMLElement | null, focus = false) {
       if (target === nav) {
-        expand(compact.matches);
         nav.scrollIntoView({ block: 'start', behavior: 'instant' });
+        expand(compact.matches);
         if (focus) {
           const current = list.querySelector<HTMLAnchorElement>('a[aria-current]');
           current?.focus({ preventScroll: true });
-          current?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
         }
         return true;
       }
@@ -139,14 +150,15 @@ const { id, label, back, change, fromQuery = false } = Astro.props;
 
     button.addEventListener('click', () => {
       const opening = button.getAttribute('aria-expanded') !== 'true';
+      if (opening) nav.scrollIntoView({ block: 'start', behavior: 'instant' });
       expand(opening);
-      if (!opening || !compact.matches) return;
-      const bottomBar = document.querySelector<HTMLElement>('.um-tabbar');
-      const usableBottom = bottomBar?.offsetHeight ? bottomBar.getBoundingClientRect().top : innerHeight;
-      if (list.getBoundingClientRect().bottom > usableBottom) {
-        nav.scrollIntoView({ block: 'start', behavior: 'instant' });
-      }
     });
+    function dismissOutside(event: Event) {
+      if (button.getAttribute('aria-expanded') === 'true' && event.target instanceof Node && !nav.contains(event.target)) expand(false);
+    }
+    document.addEventListener('pointerdown', dismissOutside);
+    document.addEventListener('focusin', dismissOutside);
+    window.addEventListener('resize', sizeOptions);
     nav.addEventListener('keydown', event => {
       if (event.key !== 'Escape' || !compact.matches || button.getAttribute('aria-expanded') !== 'true') return;
       event.preventDefault();
@@ -220,7 +232,13 @@ const { id, label, back, change, fromQuery = false } = Astro.props;
     .chooser::after { content:'';grid-column:2;grid-row:1 / span 2;width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-inline:3px; }
     .chooser[aria-expanded=true]::after { transform:rotate(225deg); }
     .chooser[aria-expanded=false] + ul { display:none; }
-    nav ul { border-top:0; }
+    .enhanced > nav { position:relative; }
+    nav ul {
+      position:absolute;inset-inline:0;inset-block-start:100%;z-index:3;
+      max-block-size:var(--options-space,50dvh);overflow-y:auto;overscroll-behavior-y:contain;
+      background:var(--bg-2);border:1px solid var(--line);border-block-start:0;
+      box-shadow:0 8px 20px rgb(0 0 0 / 22%);
+    }
     nav :global(a) { padding:10px 14px;min-height:48px; }
     nav :global(.system-name) { display:flex;align-items:center;gap:12px; }
     nav :global(.system-name svg) { flex:none;width:19px; }

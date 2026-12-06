@@ -8,16 +8,18 @@ interface Props {
   sizes: string;
   photoWidth?: number;
   preview?: string;
+  crop?: "panel";
+  wide?: boolean;
 }
-const { photo, small, still, motion, alt, sizes, preview, photoWidth = 1080 } = Astro.props;
+const { photo, small, still, motion, alt, sizes, preview, crop, wide = false, photoWidth = 1080 } = Astro.props;
 ---
-<div class="animated-photo" data-flow-gif={motion}>
+<div class="animated-photo" data-flow-gif={motion} data-crop={crop} data-wide={wide || undefined}>
   <div class="photo-stage" style={preview ? { backgroundImage: `url("${preview}")` } : undefined} data-flow-art role="img" aria-label={alt}>
     <picture>
       <source data-flow-intro
         media="(scripting: enabled) and (prefers-reduced-motion: no-preference)"
         srcset={`${small} 540w, ${photo} ${photoWidth}w`} {sizes} />
-      <img src={still} width="810" height="540" loading="lazy" decoding="async" alt="" />
+      <img data-flow-photo src={still} width="810" height={wide ? 405 : 540} loading="lazy" decoding="async" alt="" />
     </picture>
     <slot />
   </div>
@@ -43,6 +45,13 @@ const { photo, small, still, motion, alt, sizes, preview, photoWidth = 1080 } = 
     height: 100%;
     object-fit: contain;
     pointer-events: none;
+  }
+  [data-wide] .photo-stage { aspect-ratio: 2 / 1; }
+  /* Keep the source and its trace registered while cropping out the door labels. */
+  [data-crop="panel"] .photo-stage { aspect-ratio: 1.06; }
+  [data-crop="panel"] .photo-stage img,
+  [data-crop="panel"] .photo-stage :global(.flow-gif) {
+    inset: -7% auto auto -8%; width: 165%; max-width: none; height: auto; aspect-ratio: 3 / 2;
   }
   .photo-stage :global(.flow-gif) { visibility: hidden; }
   [data-flow-running] .photo-stage :global(.flow-gif) { visibility: visible; }

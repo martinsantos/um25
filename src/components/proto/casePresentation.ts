@@ -197,7 +197,7 @@ export function caseIntroduction(summary: string, title: string, client: string)
     body = summary.slice(0, footer.index).trim();
   }
   const words = identity(body);
-  if (!words || words === identity(title) || words === customer ||
+  if (!words || words.replace(/\bremplazo\b/g, 'reemplazo') === identity(title).replace(/\bremplazo\b/g, 'reemplazo') || words === customer ||
       (customer && identity(body.replace(/\s*\(\d+\)$/, '')) === customer)) return '';
   if (body !== summary.trim() && body.includes(':')) {
     const subject = identity(body.slice(body.indexOf(':') + 1));
@@ -243,6 +243,9 @@ export function archiveIdentity(story: {
 }) {
   const detail = publicCaseFor(story);
   const title = publicCaseTitle(story);
+  const facts = detail?.evidence.flatMap(({ value, label, breakdown }) => [
+    { value, label }, ...(breakdown ?? []),
+  ]);
   const terms = [`UM-${story.id}`, story.client, story.title, story.sector, ...story.services, story.summary];
   const wireless = wifiApplication(story);
   if (wireless) terms.push('Wi-Fi', wireless.title);
@@ -250,10 +253,9 @@ export function archiveIdentity(story: {
   if (detail) {
     terms.push(detail.introduction);
     for (const { label, description } of detail.scope) terms.push(label, description);
-    terms.push(...detail.evidence.map(({ value, label }) => value + ' ' + label));
+    for (const fact of facts ?? []) terms.push(fact.value + ' ' + fact.label);
     terms.push(...detail.parts.map(({ label }) => label));
   }
-  const facts = detail?.evidence;
   const description = caseIntroduction(story.summary, title, story.client);
   const scope = [...new Set([
     ...(detail?.scope.map(part => part.description) ?? []),

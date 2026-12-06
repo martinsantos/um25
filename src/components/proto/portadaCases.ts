@@ -1,4 +1,4 @@
-import { titulosArchivo } from './titulosArchivo';
+import { anioObraArchivo, titulosArchivo } from './titulosArchivo';
 import { isNamedClient } from './catalogEditorial';
 import { publicCaseFor, samePublicClient } from './casePresentation';
 import { isShowcaseProject } from './caseSelection';
@@ -10,7 +10,10 @@ type Link = { label: string; href: string; detail?: string; image?: string; year
 export interface WorkComparison {
   title: string;
   shortcut: string;
-  items: { label: string; detail: string; href: string; workPath: string; counts?: { value: number; label: string }[]; selected: boolean }[];
+  items: {
+    label: string; detail: string; href: string; workPath: string; selected: boolean;
+    year?: number; evidence?: readonly Evidence[]; counts?: { value: number; label: string }[];
+  }[];
 }
 
 type Evidence = readonly [value: string, label: string];
@@ -35,7 +38,7 @@ const editorialCopy: Record<string, { title: string; scope: string; client?: str
     links: ['Perrupato', 'General Las Heras', 'Uspallata'],
   },
   bodega: {
-    title: 'Del centro de datos a la trazabilidad de alimentos',
+    title: 'Redes, seguridad y trazabilidad para la bodega',
     scope: 'Pusimos en marcha el centro de datos, integramos telefonía, accesos y detección en oficinas, y desarrollamos software de trazabilidad para respaldar la certificación orgánica.',
     links: [],
   },
@@ -60,11 +63,11 @@ const editorialCopy: Record<string, { title: string; scope: string; client?: str
     links: ['Ver el tendido'],
   },
   aeropuerto: {
-    title: 'Detección de incendios para zonas operativas de El Plumerillo',
+    title: 'Detección de incendios en dos intervenciones de El Plumerillo',
     scope: 'En la remodelación instalamos detección en el estacionamiento y los edificios externos. Otra intervención cubrió balizamiento y Mantenimiento Central.',
-    evidence: [['3', 'centrales Notifier en balizamiento']],
+    evidence: [['3', 'centrales Notifier']],
     evidenceLink: 1,
-    links: ['Remodelación del aeropuerto', 'Detección en balizamiento'],
+    links: ['Remodelación · etapa IV', 'Balizamiento y mantenimiento'],
   },
   justicia: {
     title: 'Validación de usuarios y documentos en el portal judicial',
@@ -188,14 +191,20 @@ export function portadaCases(stories: Story[], surface: 'inicio' | 'servicios' |
     client:'Suprema Corte de Justicia de Mendoza', scope:'El desarrollo integró validación de usuarios, certificación de documentos con sello de tiempo y un chatbot conectado a los servicios web internos.',
     image:SECTOR_PHOTO.software, links:[{ label:'Ver el desarrollo del portal', href:'/servicios/104#archivo-10817' }] });
   if (bousquetWorks.length === 3) projects.push({key:'bodega',sector:'Industria vitivinícola',
-    title:'Del data center a la trazabilidad de alimentos',client:'Bodega Domaine Bousquet',
+    title:'Redes, seguridad y trazabilidad para la bodega',client:'Bodega Domaine Bousquet',
     scope:'Proyectamos e implementamos el data center de la bodega. En las oficinas integramos datos, telefonía, accesos y detección de incendios. Para la producción desarrollamos el sistema de trazabilidad de alimentos.',
     image:SECTOR_PHOTO.bodegas, links:bousquetWorks });
   const runway=current(3126);
   const airportArchive = archived(10737);
   if (airportArchive && runway && samePublicClient(airportArchive.cliente, runway.client)) projects.push({ key:'aeropuerto',measure:['3','centrales de detección'],sector:'Infraestructura aeroportuaria',title:'Detección de incendios en El Plumerillo',
     client:runway.client,scope:'En la etapa IV de El Plumerillo, el alcance incluyó el estacionamiento y las edificaciones externas. Otra ficha documenta la instalación en balizamiento y Mantenimiento Central.',
-    fact:'Balizamiento · 3 centrales de detección', contextImage:SECTOR_PHOTO.aeropuertos, image:runway.image,links:[{label:'Remodelación de El Plumerillo',href:'/sectores/aeropuertos#archivo-10737',detail:'Detección de incendios en el estacionamiento y los edificios externos.'},{label:'Balizamiento',href:runway.href,image:runway.image,detail:'Cobertura de los sectores norte y sur y de Mantenimiento Central.'}]});
+    fact:'Balizamiento · 3 centrales de detección', contextImage:SECTOR_PHOTO.aeropuertos, image:runway.image,
+    links:[
+      {label:'Remodelación de El Plumerillo',href:'/sectores/aeropuertos#archivo-10737',
+        year:anioObraArchivo(airportArchive),detail:'Detección de incendios en el estacionamiento y los edificios externos.'},
+      {label:'Balizamiento',href:runway.href,image:runway.image,
+        year:runway.year || undefined,detail:'Cobertura del balizamiento principal, norte y sur, y de Mantenimiento Central.'},
+    ]});
   if (archived(10778)) projects.push({ key:'gobierno',sector:'Servicios digitales',title:'Un portal para los trámites y servicios de Mendoza',
     client:'Gobierno de Mendoza', scope:'El trabajo sobre mendoza.gov.ar reunió sitios de ministerios, buscador, directorio y API de trámites. También incluyó capacitación a usuarios y mantenimiento.',
     image:SECTOR_PHOTO.gobierno, links:[{label:'Ver el proyecto del Gobierno',href:'/servicios/104#archivo-10778'}]});
@@ -325,7 +334,7 @@ function comparisonFor(project: Project, position: number, stories: Story[], sou
       const distribution = record?.scope.find(part => part.label === 'Distribución' || part.label === 'Infraestructura eléctrica');
       return {
         label: link.label, detail: (counts?.length && distribution ? distribution.description : link.detail) || '',
-        workPath: link.href, counts, selected: index === position,
+        workPath: link.href, year: link.year, evidence: link.evidence, counts, selected: index === position,
         href: source ? featuredWorkLink(link.href, project.key, source, index).href : link.href,
       };
     }),

@@ -26,7 +26,13 @@ function isDocumentationSample(story: Story | undefined, origin: string | null) 
 }
 
 /** The project page and its enquiry use the same documented scope. */
-export function projectEnquiryQuestion(work: Story, requestedService: string, hasContext: boolean, lang: 'es' | 'en') {
+export function projectEnquiryQuestion(work: Story, requestedService: string, hasContext: boolean, lang: 'es' | 'en', origin?: string | null) {
+  if (origin === 'referencia-ficha' && lang === 'es') {
+    const detail = publicCaseFor(work);
+    const question = detail?.enquiryByService?.[requestedService];
+    if (question) return question;
+    if (detail?.enquiryQuestion && (!requestedService || detail.parts.every(part => part.code === requestedService))) return detail.enquiryQuestion;
+  }
   if (lang === 'es' && (!requestedService || requestedService === '103') && isServiceRadioExample(work)) return radioLinkEnquiry.question;
   const scopedEnquiry = lang === 'es'
     ? interventionSceneForCase(work)?.enquiry ?? catalogSceneForCase(work)?.enquiry

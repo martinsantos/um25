@@ -82,6 +82,17 @@ describe('evidence-backed catalog enrichments', () => {
     expect(correctUnsupportedServices(3334, disks.Cliente, disks.Titulo + ' y desarrollo de software', ['104'])).toEqual(['104']);
   });
 
+  test('removes the inherited fire tag for both published forms of the software record', () => {
+    const source = rows.get(3390);
+    const codes = ['107', '104'];
+    const liveSummary = 'Ejecución integral de Desarrollo de Software y Digitalización de Procesos - Diego para Diego, asegurando continuidad operativa y cumplimiento de estándares técnicos de calidad. Solución implementada por el equipo de ingeniería de Última Milla.';
+    for (const summary of [source.Descripcion, liveSummary]) {
+      expect(correctUnsupportedServices(3390, source.Cliente, source.Titulo, codes, summary)).toEqual(['104']);
+    }
+    expect(correctUnsupportedServices(3390, source.Cliente, source.Titulo, codes,
+      'Integración de una central de detección de incendios con el software.')).toEqual(codes);
+  });
+
   test('keeps non-security codes for reviewed imports and respects new scope from Directus', () => {
     const corrected = [
       [3143, ['102', '101'], ['101']],

@@ -1,6 +1,13 @@
 /** Curaduría local respaldada por el catálogo vivo, SGI y registros existentes. */
 import type { Parte } from '../../components/proto/despiece';
 
+import { preguntaTableros } from './recorrido';
+
+type Measure = { value: string; label: string };
+export interface ProjectMeasure extends Measure {
+  breakdown?: readonly [Measure, Measure];
+}
+
 export interface CasoDestacado {
   id: number;
   client: string;
@@ -8,7 +15,7 @@ export interface CasoDestacado {
   title: string;
   introduction: string;
   scope: Array<{ label: string; description: string }>;
-  evidence: Array<{ value: string; label: string }>;
+  evidence: ProjectMeasure[];
   parts: Parte[];
   sourceRefs: string[];
   imageKind: 'illustration' | 'documented-photo';
@@ -80,7 +87,9 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
     client: 'Poder Judicial Mendoza',
     kicker: 'Gobierno · infraestructura eléctrica IT',
     title: 'Tableros eléctricos para circuitos de informática',
-    introduction: 'La remodelación de tableros eléctricos para informática en el Edificio II del Poder Judicial en San Martín incluye gabinetes IP65 y unidades auxiliares.',
+    introduction: 'Armamos ocho tableros para los circuitos de informática del Edificio II del Poder Judicial en San Martín. Cada tablero combina un gabinete principal IP65 con un gabinete auxiliar.',
+    enquiryQuestion: preguntaTableros,
+    enquiryByService: { '108': preguntaTableros },
     scope: [
       { label: 'Alimentación de informática', description: 'Se armaron los tableros para los circuitos de informática del Edificio II en San Martín.' },
       { label: 'Gabinetes auxiliares', description: 'La remodelación incluyó unidades secundarias para funciones auxiliares y un gabinete principal IP65.' },
@@ -171,9 +180,13 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
       { label: 'Canalización y montaje', description: 'Instalamos la cañería secundaria y el rack mural con canal de tensión.' },
     ],
     evidence: [
-      { value: '16', label: 'puestos de datos Cat. 6' },
-      { value: '6', label: 'puestos estándar' },
-      { value: '10', label: 'puestos para puntos de acceso Wi-Fi' },
+      {
+        value: '16', label: 'puestos de datos Cat. 6',
+        breakdown: [
+          { value: '6', label: 'puestos estándar' },
+          { value: '10', label: 'puestos para puntos de acceso Wi-Fi' },
+        ],
+      },
       { value: '12 hilos', label: 'de fibra monomodo entre racks' },
       { value: '12U', label: 'rack mural' },
     ],
@@ -283,7 +296,7 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
     client: 'Aeropuertos Argentina 2000',
     kicker: 'Aeropuertos · CCTV',
     title: 'CCTV para los mostradores de cobro del parking del aeropuerto',
-    introduction: 'En los mostradores de cobro del parking del aeropuerto de Mendoza se instaló y puso en marcha un sistema CCTV para Aeropuertos Argentina 2000.',
+    introduction: 'Para Aeropuertos Argentina 2000, instalamos y pusimos en marcha el sistema de videovigilancia de los mostradores de cobro del estacionamiento del aeropuerto de Mendoza.',
     scope: [
       { label: 'Videovigilancia en los puestos de cobro', description: 'La provisión, el montaje y la puesta en marcha cubrieron los mostradores del estacionamiento.' },
     ],

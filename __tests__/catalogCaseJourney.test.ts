@@ -210,3 +210,14 @@ test('the documented fiber installation returns to its provision link and carrie
   expect(projectEnquiryQuestion(changed, '', false, 'es')).not.toBe(question);
   expect(caseJourney(changed, params, [changed])).toBeUndefined();
 });
+
+test('reference enquiries use the reviewed scope of the work and respect service and client identity', () => {
+  const detail = CASOS_DESTACADOS.find(item => item.id === 3588)!;
+  const story = { ...work(detail.id), client: detail.client, serviceCodes: ['102', '103'] };
+  const question = (item: Story, code: string) => projectEnquiryQuestion(item, code, true, 'es', 'referencia-ficha');
+
+  expect(question(story, '')).toBe(detail.enquiryQuestion);
+  expect(question(story, '103')).toBe(detail.enquiryByService?.['103']);
+  expect(question(story, '108')).not.toBe(detail.enquiryQuestion);
+  expect(question({ ...story, client: 'Otro cliente' }, '')).not.toBe(detail.enquiryQuestion);
+});

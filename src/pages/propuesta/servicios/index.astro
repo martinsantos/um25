@@ -93,6 +93,7 @@ const items = services.map(service => {
     href: service.href,
     detailHref: service.href + '?via=catalogo#provision',
     detailLabel: 'Qué proveemos',
+    comparisonHref: '/sectores?servicio=' + service.code + '#catalogo',
     archiveHref: catalogResultsHref({ service: service.code }),
     count,
     reference: reference && directoryReference(reference),
@@ -120,7 +121,7 @@ const archiveWork = scopedResult && scope?.topic?.archive ? { q: scope.topic.arc
 <!doctype html>
 <html lang="es">
   <head>
-    <Head noindex={Boolean(query)} title={query ? `Prestaciones para «${query}» · ULTIMA MILLA` : "Ocho frentes de servicio · ULTIMA MILLA"} description="Redes, seguridad electrónica, telecomunicaciones, software a medida, soporte 24/7, consultoría, detección de incendios y eléctricos IT. Un mismo equipo releva, instala, documenta y sostiene cada sistema." image="/images/editorial/umsa-service-redes.webp" />
+    <Head noindex={Boolean(query)} title={query ? `Prestaciones para «${query}» · ULTIMA MILLA` : "Servicios IT para empresas · ULTIMA MILLA"} description="Redes, seguridad electrónica, telecomunicaciones, software a medida, soporte 24/7, consultoría, detección de incendios y eléctricos IT. Un mismo equipo releva, instala, documenta y sostiene cada sistema." image="/images/editorial/umsa-service-redes.webp" />
   </head>
   <body>
     <Top current="servicios" />
@@ -137,8 +138,8 @@ const archiveWork = scopedResult && scope?.topic?.archive ? { q: scope.topic.arc
         </section>
       ) : (
         <CatalogoEditorial
-          title="Ocho frentes de servicio"
-          intro="Un mismo equipo para el relevamiento, la instalación y el soporte. Cada obra queda documentada."
+          title="Servicios IT para empresas"
+          intro="Del cableado al software, relevamos el sitio, implementamos la solución y documentamos lo que entregamos."
           items={items} feature={feature} hasWorks={obras.length > 0}
         >
           <BuscadorPrestaciones slot="buscador" {query} {results} />
