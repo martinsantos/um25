@@ -1,5 +1,6 @@
 ---
 import { ArrowUpRight } from 'lucide-astro';
+import ProjectEvidence from './ProjectEvidence.astro';
 import type { WorkComparison } from './portadaCases';
 interface Props { group: WorkComparison; embedded?: boolean }
 const { group, embedded = false } = Astro.props;
@@ -12,11 +13,12 @@ const Heading = embedded ? 'h4' : 'h2';
     {group.items.map(item => {
       const Item = item.selected ? 'span' : 'a';
       return <li><Item href={item.selected ? undefined : item.href} aria-current={item.selected ? 'page' : undefined}>
-        <strong>{item.label}</strong>
+        <strong>{item.year && <time datetime={String(item.year)}>{item.year}</time>}{item.label}</strong>
         {item.counts && item.counts.length > 0 && <span class="puestos">
           {item.counts.map(count => <span><b>{count.value}</b> puestos {count.label}</span>)}
         </span>}
         <small>{item.detail}</small>
+        {item.evidence && <div class="medicion"><ProjectEvidence evidence={item.evidence} compact /></div>}
         {!item.selected && <ArrowUpRight size={16} aria-hidden="true" />}
       </Item></li>;
     })}
@@ -37,6 +39,8 @@ const Heading = embedded ? 'h4' : 'h2';
   }
   strong { font-weight:625; line-height:1.25; }
   small { grid-column:1; color:var(--ink-2); font-size:.94rem; line-height:1.4; }
+  time { margin-inline-end:.65em; color:var(--ink-2); font-weight:450; font-variant-numeric:tabular-nums; }
+  .medicion { grid-column:1 / -1; }
   .puestos { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:2px 16px; color:var(--ink-2); font-size:.92rem; }
   .puestos span { white-space:nowrap; }
   .puestos b { font-size:1.19rem; font-weight:650; color:var(--ink); font-variant-numeric:tabular-nums; }

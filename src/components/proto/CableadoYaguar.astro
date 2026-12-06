@@ -5,6 +5,7 @@ import placaChica from "../../assets/redes-opticas/yaguar-toma-360.webp?url";
 import panel from "../../assets/redes-opticas/yaguar-panel-680.webp?url";
 import panelChico from "../../assets/redes-opticas/yaguar-panel-360.webp?url";
 import fibra from "../../assets/redes-opticas/yaguar.webp?url";
+import previa from "../../assets/redes-opticas/yaguar-previa.webp?inline";
 import fibraChica from "../../assets/redes-opticas/yaguar-540.webp?url";
 import empalme from "../../assets/redes-opticas/yaguar-recorrido.webp?url";
 import inspeccion from "../../assets/redes-opticas/yaguar-recorrido.gif?url";
@@ -37,7 +38,7 @@ const [puestos, rack, enlace] = content.steps;
       <h3>{enlace[0]}</h3>
       <p>{enlace[1]}</p>
     </figcaption>
-    <AnimatedPhoto photo={fibra} small={fibraChica} still={empalme} motion={inspeccion}
+    <AnimatedPhoto photo={fibra} small={fibraChica} preview={previa} still={empalme} motion={inspeccion}
       alt="Bandeja del distribuidor óptico. La fibra de reserva se enrolla en los laterales y los empalmes protegidos se alojan en el centro."
       sizes="(max-width: 760px) 100vw, (max-width: 1500px) 46vw, 680px" />
   </figure>

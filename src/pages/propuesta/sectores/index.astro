@@ -29,8 +29,8 @@ const items = system ? [] : sectorDirectory(stories);
     <Top current="sectores" />
     <main id="contenido" tabindex="-1" class="wrap">
       {system ? <SectoresPorSistema {system} {stories} /> : <CatalogoEditorial sector
-        title="Soluciones para cada sector"
-        intro="Explorá el cableado del Hospital Uspallata, la portería IP de DTP Marqués y otras obras por actividad."
+        title="Servicios IT por sector"
+        intro="Portería en bodegas, telefonía en hospitales y enlaces para minería. Explorá las obras de tu actividad."
         items={items} feature={feature} hasWorks={obras.length > 0}
       >
         <FiltroSistema slot="comparador" />

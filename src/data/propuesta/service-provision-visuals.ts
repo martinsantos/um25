@@ -24,7 +24,7 @@ const entries: VisualEntry[] = [
   [102, 'Estaciones Manuales de Alarma', [['pulsador', 'Pulsadores manuales']]],
   [102, 'Control de Acceso Biométrico', [['acceso', 'Lectores biométricos y RFID'], ['pantalla', 'Gestión de accesos']]],
   [102, 'Grabación y Almacenamiento de Video', [['nvr', 'Grabadores NVR'], ['disco', 'Almacenamiento'], ['pantalla', 'Acceso remoto']]],
-  [102, 'Detección de Intrusos PIR', [['alarma', 'Sensores PIR'], ['sirena', 'Sirenas'], ['pantalla', 'Monitoreo central']]],
+  [102, 'Detección de Intrusos PIR', [['alarma', 'Sensores PIR', undefined, 'Detectan movimiento dentro del ambiente por cambios en la radiación infrarroja.'], ['sirena', 'Sirenas', undefined, 'Dan el aviso sonoro cuando la central activa la alarma.'], ['pantalla', 'Monitoreo central', undefined, 'Permite identificar la zona que originó el aviso.']]],
   [103, 'Central Telefónica IP', [['central-ip', 'Central IP'], ['telefono', 'Telefonía IP']]],
   [103, 'Telefonía Cloud', [['servidor', 'Telefonía en la nube'], ['telefono', 'Internos y numeración']]],
   [103, 'Sistema de Voceo y PA', [['parlante', 'Parlantes'], ['central-ip', 'Amplificación y control']]],

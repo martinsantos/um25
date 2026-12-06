@@ -8,6 +8,8 @@ import SystemPicker from './SystemPicker.astro';
 import ProvisionPartVisual from './ProvisionPartVisual.astro';
 import Termografia from './Termografia.astro';
 import OperationalIndicator from './OperationalIndicator.astro';
+import ContactoMagnetico from './ContactoMagnetico.astro';
+import RadioDispatch from './RadioDispatch.astro';
 import WorkScene from './WorkScene.astro';
 import { provisionDestination, sectorSystemHref, serviceWorkExamples, workScene } from '../../data/propuesta/workScenes';
 import { featuredServiceProvisions, matchesServiceReference } from './serviceReference';
@@ -82,6 +84,9 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
         const cameraStages = system.title === 'Videovigilancia IP' && Astro.slots.has('cameraStages');
         const hasScene = Boolean(scene || inlineFlow || accessReader);
         const operationalIndicator = props.code === '104' && system.title === 'Business Intelligence';
+        const openingContact = props.code === '102' && system.title === 'Detección de Intrusos PIR'
+          && parts.some(part => part.key === 'alarma');
+        const radioDispatch = props.code === '103' && system.title === 'Radiotroncalizado Digital';
         const hasVisualBreakdown = hasScene || operationalIndicator || Boolean(featuredPart);
         const hasParts = cameraStages || parts.length > 0;
         const scopeId = 'alcance-' + id;
@@ -112,7 +117,7 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
               {scene && <div class="work-scene" id={system.title === props.sceneGroup ? 'flujo' : undefined}><WorkScene content={scene} referenceVisible /></div>}
             </div>}
             {operationalIndicator && <OperationalIndicator {id} />}
-            <div class:list={['system-detail', { 'with-parts': hasParts, 'after-scene': hasScene }]}>
+            <div class:list={['system-detail', { 'with-parts': hasParts && !radioDispatch, 'with-contact': openingContact, 'after-scene': hasScene }]}>
               <section id={scopeId} class="scope" tabindex={hasVisualBreakdown ? -1 : undefined}
                 aria-labelledby={hasVisualBreakdown ? scopeId + '-title' : undefined}>
                 {hasVisualBreakdown && <h3 id={scopeId + '-title'} class="scope-heading">Qué incluye</h3>}
@@ -133,12 +138,18 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
                 {system.integration && <a class="u" href="/servicios/107#provision">Ver el servicio de incendios →</a>}
               </section>
               {hasParts && <div class="system-parts">
-                {cameraStages ? <slot name="cameraStages" /> : <div class:list={['parts', { 'parts--photos': system.parts.some(part => part.photo), 'parts--functions': system.parts.some(part => part.functionText) }]} aria-label={`Componentes de ${label}`}>
+                {openingContact ? <ContactoMagnetico /> : radioDispatch ? <RadioDispatch /> : cameraStages ? <slot name="cameraStages" /> : <div class:list={['parts', { 'parts--photos': system.parts.some(part => part.photo), 'parts--functions': system.parts.some(part => part.functionText) }]} aria-label={`Componentes de ${label}`}>
                   {parts.map(part => <figure class:list={{ pictogram: !part.photo }} data-provision-part={part.key}>
                     <ProvisionPartVisual {part} size={96} /><figcaption>{part.functionText ? <><strong>{part.label}</strong><span>{part.functionText}</span></> : part.label}</figcaption>
                   </figure>)}
                 </div>}
               </div>}
+              {openingContact && <dl class="intrusion-parts">
+                {parts.map(part => <div data-provision-part={part.key}>
+                  <dt>{part.label}</dt>
+                  {part.functionText && <dd>{part.functionText}</dd>}
+                </div>)}
+              </dl>}
             </div>
           </JourneyAction>
         </div>
@@ -202,6 +213,16 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
   }
   .regreso-catalogo :global(svg) { flex:none; color:var(--red-text); }
   .regreso-catalogo:is(:hover,:focus-visible) { color:var(--ink); text-decoration:underline; text-underline-offset:4px; }
+  .intrusion-parts { display:grid; gap:0; margin:0; }
+  .intrusion-parts div { border-top:1px solid var(--line); padding:8px 0; }
+  .intrusion-parts dt { font-weight:600; }
+  .intrusion-parts dd { margin:2px 0 0; color:var(--ink-2); line-height:1.45; }
+  @media(min-width:901px) {
+    .system-detail.with-contact { grid-template-areas:"scope visual" "parts visual"; grid-template-rows:auto 1fr; align-items:start; }
+    .with-contact .scope { grid-area:scope; }
+    .with-contact .system-parts { grid-area:visual; }
+    .with-contact .intrusion-parts { grid-area:parts; }
+  }
   .parts {
     display:grid; grid-template-columns:repeat(auto-fit,minmax(min(108px,100%),1fr));
     gap:14px; padding:clamp(12px,1.5vw,20px); background:#e3e8e6; color:#20292b;

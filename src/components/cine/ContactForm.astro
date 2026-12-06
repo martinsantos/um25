@@ -14,7 +14,7 @@ import { casoDeConsulta } from '../proto/relato';
 import { anioObraArchivo, tituloObraArchivo } from '../proto/titulosArchivo';
 import { archiveScopeFor } from '../proto/alcancesArchivo';
 import ContactScope from '../proto/ContactScope.astro';
-import { searchedProvisionScope, namedService, provisionQuery, provisionSearchOrigin, provisionRequest } from '../proto/provisionSearch';
+import { searchedProvisionScope, namedService, provisionQuery, provisionEnquiryTerm, provisionRequest } from '../proto/provisionSearch';
 import ContactOffice from '../proto/ContactOffice.astro';
 import { isNamedClient } from '../proto/catalogEditorial';
 import { publicCaseTitle, residentialSystemLink, publicCaseFor } from '../proto/casePresentation';
@@ -51,10 +51,11 @@ const isBudgetHub = commercialHub?.slug === 'presupuesto-servicios-it-empresas';
 const cctvDiagnosis = lang === 'es' && from === '/cctvai';
 const context = journeyContext(params, lang);
 const intent = params.get('intent') || (isBudgetHub || budget.length ? 'presupuesto' : commercialHub || cctvDiagnosis ? 'relevamiento' : '');
-if (catalogSearch) budget.push({ label: catalogRequest ? 'Tu pedido de cotización' : 'Tu búsqueda en Servicios', value: catalogSearch });
 const dossier = intent === 'documentacion';
 const assessment = intent === 'relevamiento';
 const homeQuote = lang === 'es' && from === '/' && intent === 'presupuesto' && params.get('desde') === 'inicio-cotizacion';
+const catalogQuote = lang === 'es' && intent === 'presupuesto' && params.get('desde') === 'catalogo-cotizacion'
+  && (from === '/servicios' || from === '/sectores');
 const sourceTitle = from ? incoming.get('tituloOrigen')?.trim().slice(0, 160) : '';
 const sourceAction = from ? incoming.get('accion')?.trim().slice(0, 100) : '';
 const college = from === '/software/gestion-de-comunidades-profesionales';
@@ -105,19 +106,17 @@ const sceneParts = scene && reviewedWork?.parts.filter(part => part.code === sce
 // A visitor can explore another group after searching. Only attach the term
 // to an enquiry for the original result, including its verified reference work.
 const selectedResult = params.get('desde') === 'prestacion' && from === '/servicios/' + params.get('sistema')
-  ? params : workJourney?.contact.get('desde') === 'servicio' ? workJourney.contact : undefined;
-const resultOrigin = selectedResult && provisionSearchOrigin(selectedResult);
-const matchingSearch = lang === 'es' && resultOrigin?.grupoBusqueda === selectedResult?.get('grupo') ? resultOrigin : undefined;
-const provisionFromSearch = searchedProvisionScope(catalogSearch || matchingSearch?.equipo || '');
-const sameProvision = matchingSearch && provisionFromSearch?.group === matchingSearch.grupoBusqueda
+  ? params : workJourney?.contact;
+const matchingSearch = lang === 'es' ? provisionEnquiryTerm(selectedResult) : '';
+const enquirySearch = catalogSearch || matchingSearch;
+const provisionFromSearch = searchedProvisionScope(enquirySearch);
+const sameProvision = matchingSearch && provisionFromSearch && provisionFromSearch.group === selectedResult?.get('grupo')
   && provisionFromSearch.code === selectedResult?.get('sistema');
 const searchQuestion = catalogSearch || (!work && sameProvision)
   ? provisionFromSearch?.topic?.question : undefined;
-if (matchingSearch) {
-  budget.push({ label: 'Tu búsqueda en Servicios', value: matchingSearch.equipo });
-}
-const directorySearch = workJourney?.contact.get('desde') === 'directorio' ? provisionQuery(workJourney.contact) : '';
-if (directorySearch) budget.push({ label: 'Tu búsqueda en Servicios', value: directorySearch });
+const searchRequest = catalogSearch ? catalogRequest : provisionRequest(enquirySearch);
+const searchQuote = Boolean(searchRequest) && (!intent || intent === 'presupuesto');
+if (enquirySearch) budget.push({ label: searchQuote ? 'Tu pedido de cotización' : 'Tu búsqueda en Servicios', value: enquirySearch });
 const carriedSelection = lang === 'es' && work ? carriedCatalogCaseJourney(work, incoming, stories) : undefined;
 const resultsJourney = linkedWork ? carriedSelection : undefined;
 const returnToResults = carriedSelection?.directory || carriedSelection || relatedJourney?.archive;
@@ -163,6 +162,7 @@ const returnHref = scene && returnToWork ? returnToWork.split('#')[0] + '#' + sc
   : homeSector ? '/#consulta-sector-' + homeSector.slug
   : fromHomeService ? homeServiceHref(requestedService)
   : fromEnglishService ? englishServiceOverviewHref(requestedService)
+  : catalogQuote ? from + '#cotizar-proyecto'
   : homeQuote ? '/#cotizar-proyecto'
   : assessmentReturn ? from + '#consulta-principal' : commercialReturn || detailReturn?.href);
 const returnLabel = scene ? (scene.part === 'entry' ? 'Volver al frente de portería' : 'Volver a la grabación') : panelReturn?.label || (returnToWork ? t('Volver a la obra', 'Return to the project')
@@ -171,6 +171,7 @@ const returnLabel = scene ? (scene.part === 'entry' ? 'Volver al frente de porte
   : documentationReturn ? t('Volver a Documentación técnica', 'Return to technical documentation')
   : homeSector ? 'Volver a ' + homeSector.name + ' en Inicio'
   : fromHomeService ? t('Volver a Servicios de Inicio', 'Return to services on the home page')
+  : catalogQuote ? (from === '/sectores' ? 'Volver a Sectores' : 'Volver a Servicios')
   : fromEnglishService ? 'Back to this service'
   : commercialHub ? (briefParams.size ? 'Editar el alcance de la cotización' : 'Volver a la página de origen')
   : from === '/' || from === '/en' ? t('Volver a Inicio', 'Return to the home page')
@@ -178,12 +179,13 @@ const returnLabel = scene ? (scene.part === 'entry' ? 'Volver al frente de porte
 const photo = scene ? (scene.part === 'entry' ? intercomPhoto : recorderPhoto) : work && /^\/images\/(?:photography|antecedentes)\//.test(work.image) ? thumbOf(work.image) : '';
 const dossierSubject = [t('Solicitud de dossier', 'Dossier request'), context?.subject].filter(Boolean).join(' · ');
 const subject = sampleDossier ? [dossierSubject, project].join(' · ')
-  : work ? `${t('Proyecto', 'Project')} ${project} · ${enquiryTitle}`
+  : work ? `${searchQuote ? 'Solicitud de cotización ·' : t('Proyecto', 'Project')} ${project} · ${enquiryTitle}`
   : archivo ? [referenceLabel + ' · ' + archiveTitle, archivo.cliente].filter(Boolean).join(' · ')
   : college ? 'Software para colegios profesionales'
   : sheetCode || fromInlineSheet ? [t('Consulta sobre la ficha técnica', 'Technical sheet enquiry'), context?.subject].filter(Boolean).join(' · ')
   : dossier ? dossierSubject
-  : homeQuote ? 'Solicitud de cotización'
+  : searchQuote ? ['Solicitud de cotización', context?.subject].filter(Boolean).join(' · ')
+  : homeQuote || catalogQuote ? 'Solicitud de cotización'
   : commercialHub ? commercialHub.h1
   : cctvDiagnosis ? 'Diagnóstico de UMSA CCTV AI'
   : assessment ? [assessmentTitle, context?.subject].filter(Boolean).join(' · ')
@@ -194,14 +196,22 @@ if (work && context && !scene) {
   const value = directoryService ? [work.sector, directoryService.name].filter(Boolean).join(' · ') : context.subject;
   budget.push({ label: t('Alcance', 'Scope'), value });
 }
+const quoteHeading = withOffice && (homeQuote || catalogQuote || searchQuote);
+const assessmentHeading = withOffice && assessment && !commercialHub && !cctvDiagnosis;
+const pageHeading = quoteHeading ? t('Cotizar un proyecto', 'Request a quote')
+  : assessmentHeading ? assessmentTitle : t('Contacto', 'Contact');
+const contextualPage = Boolean(quoteHeading || assessmentHeading || subject || budget.length);
+const visibleSubject = quoteHeading && subject === 'Solicitud de cotización' ? undefined
+  : assessmentHeading && !referenceHref && !college ? context?.subject
+  : enquiryTitle || subject;
 const showScope = Boolean(subject && lang === 'es' && !dossier && !college);
 const workScope = showScope && work && context && budget.length === 1 ? budget[0] : undefined;
-const workQuestion = work && projectEnquiryQuestion(work, requestedService, Boolean(context), lang);
+const workQuestion = work && projectEnquiryQuestion(work, requestedService, Boolean(context), lang, workJourney?.contact.get('desde'));
 const zoneQuestion = lang === 'es' && work ? wineryZoneForCase(work.id, params.get('zona'))?.question : undefined;
 const taskQuestion = workJourney?.contact.get('desde') === 'sector' ? context?.question : undefined;
 const systemQuestion = lang === 'es' && chosenService ? reviewedWork?.enquiryByService?.[chosenService] : undefined;
 const question = zoneQuestion || systemQuestion || taskQuestion || workQuestion || context?.question;
-const tender = catalogRequest?.tender || (matchingSearch && provisionRequest(matchingSearch.equipo)?.tender)
+const tender = searchRequest?.tender
   || (isBudgetHub && params.get('budgetScope') === 'licitacion');
 const messageQuestion = archivo
   ? archiveQuestion || t('¿Qué necesitás resolver y dónde se haría el trabajo?', 'What do you need to address, and where would the work take place?')
@@ -212,6 +222,9 @@ const messageQuestion = archivo
   : dossier && !project && !college
   ? t('¿Para qué proyecto o licitación necesitás el dossier?', 'Which project or tender needs the dossier?')
   : tender ? '¿Qué ítem del pliego querés cotizar y para cuándo necesitás la propuesta?'
+  : catalogQuote ? (from === '/sectores'
+    ? '¿En qué instalación se haría el trabajo y qué necesitás resolver allí?'
+    : '¿Qué servicio necesitás cotizar y en qué sede se haría el trabajo?')
   : homeQuote ? '¿Qué necesitás cotizar y cuándo querés recibir la propuesta?'
   : searchQuestion ? searchQuestion
   : catalogRequest ? '¿Dónde se haría el trabajo y para cuándo necesitás el presupuesto?'
@@ -243,6 +256,11 @@ for (const serviceCode of chosenService ? [chosenService] : [code, ...(work?.ser
   if (/^10[1-8]$/.test(serviceCode)) selectedServices.add(services[Number(serviceCode) - 101]!.toLowerCase());
 }
 const optionalHint = t('Empresa, sede, servicios y urgencia', 'Company, site, services and urgency');
+const carriedServices = services.filter(name => selectedServices.has(name.toLowerCase()));
+const carriedSummary = carriedServices.length > 1
+  ? t(`${carriedServices.length} servicios seleccionados`, `${carriedServices.length} selected services`)
+  : carriedServices[0] && !visibleSubject?.toLocaleLowerCase().includes(carriedServices[0].toLocaleLowerCase())
+  ? carriedServices[0] : '';
 const hasDraftDetails = Boolean(draftField('institution', 120) || draftField('site', 180));
 const initialTopic = params.get('tema') || '';
 const defaultMessageHint = sampleDossier
@@ -251,10 +269,14 @@ const defaultMessageHint = sampleDossier
 const initialMessageHint = topics.find(topic => topic.id === initialTopic)?.hint || defaultMessageHint;
 const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'), t('Hoy: hay una falla en curso', 'Today: an incident is in progress'), t('Tengo fecha de pliego', 'I have a tender deadline')];
 ---
-<div class="ctf" id={withOffice ? 'formulario' : undefined} data-ctf data-lang={lang} data-archivo={archivo ? archivo.id : undefined} data-subject={subject} data-college={college ? (draft ? 'quiz' : 'form') : undefined} data-origin-path={originPath} data-origin-title={(referenceHref || homeSector ? subject : sourceTitle) || subject || originPath} data-origin-label={sourceAction} data-origin-intent={assessment ? assessmentTitle : intent?.slice(0, 80)}>
+{withOffice && <header class:list={['ctf__page-heading', { 'ctf__page-heading--guiado': contextualPage }]}>
+  <h1>{pageHeading}<span class="dot">.</span></h1>
+  {!contextualPage && <p>{t('Un técnico revisa tu consulta.', 'A technician reviews your enquiry.')}</p>}
+</header>}
+<div class="ctf" id={withOffice ? 'formulario' : undefined} data-ctf data-lang={lang} data-archivo={archivo ? archivo.id : undefined} data-subject={subject} data-college={college ? (draft ? 'quiz' : 'form') : undefined} data-origin-path={originPath} data-origin-title={(referenceHref || homeSector ? subject : sourceTitle) || subject || originPath} data-origin-label={sourceAction} data-origin-intent={assessment ? assessmentTitle : searchQuote ? 'presupuesto' : intent?.slice(0, 80)}>
   <noscript>
     <style is:inline>[data-ctf] .ctf__form { display:none; }</style>
-    {subject && <h2 class="ctf__subject">{subject}</h2>}
+    {visibleSubject && <h2 class="ctf__subject">{visibleSubject}</h2>}
     <p>{t('Enviá tu consulta por email a', 'Email your enquiry to')} <a class="ctf__email" href={emailLink}>{emailRecipient}</a>.</p>
     {budget.length > 0 && <dl class="ctf__brief">{budget.map(item => <div><dt>{item.label}</dt><dd>{item.value}</dd></div>)}</dl>}
   </noscript>
@@ -263,11 +285,11 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
     {returnToResults && <a class="ctf__return" href={returnToResults.href}>{returnToResults.label}</a>}
   </nav>}
   <form class="ctf__form" id="contactForm" method="post" action="/api/contact" novalidate>
-    {(subject || budget.length > 0) && <div class="ctf__reference">
-      {subject && <header class="ctf__context">
+    {(visibleSubject || budget.length > 0) && <div class="ctf__reference">
+      {visibleSubject && <header class="ctf__context">
         <div>
           {referenceHref && <small>{sampleDossier ? `${t('Solicitud de dossier', 'Dossier request')} · ${project}` : sourceLabel}</small>}
-          <h2 class="ctf__subject">{enquiryTitle || subject}</h2>
+          <h2 class="ctf__subject">{visibleSubject}</h2>
           {workClient && isNamedClient(workClient) && <p>{workClient}</p>}
         </div>
         {photo && <img src={photo} width="160" height="112" alt="" loading="lazy" decoding="async" />}
@@ -298,8 +320,8 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
           <small class="ctf__error" data-error-for="name" id="error-name"></small>
         </div>
         <div class="ctf__field">
-          <label for="email">{t('Email de trabajo', 'Work email')}&nbsp;<em aria-hidden="true">*</em></label>
-          <input type="email" id="email" aria-describedby="error-email" name="email" maxlength="120" required autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" enterkeyhint="next" placeholder={t('mail@empresa.com', 'you@company.com')} />
+          <label for="email">{t('Email para recibir la respuesta', 'Reply email')}&nbsp;<em aria-hidden="true">*</em></label>
+          <input type="email" id="email" aria-describedby="error-email" name="email" maxlength="120" required autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" enterkeyhint="next" placeholder={t('nombre@ejemplo.com', 'you@example.com')} />
           <small class="ctf__error" data-error-for="email" id="error-email"></small>
         </div>
       </div>
@@ -308,7 +330,7 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
         <summary>
           <span>
             <strong>{t('Detalles opcionales', 'Optional details')}</strong>
-            <small data-detail-summary data-default={optionalHint}>{optionalHint}</small>
+            <small data-detail-summary data-default={optionalHint} data-carried={carriedSummary || undefined}>{carriedSummary || optionalHint}</small>
           </span>
           <span class="ctf__more-icon" aria-hidden="true"></span>
         </summary>
@@ -448,7 +470,7 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
       const summary = [
         field('site')!.value.trim(),
         urgencySelect.selectedIndex > 0 ? urgencySelect.value : '',
-        serviceSummary,
+        serviceSummary || (!changedServices ? detailSummary.dataset.carried : ''),
         field('company')!.value.trim(),
       ].filter(Boolean).join(' · ');
       detailSummary.textContent = summary || detailSummary.dataset.default!;

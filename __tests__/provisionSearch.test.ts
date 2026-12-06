@@ -1,7 +1,17 @@
 import { wifiWorksFor, wifiApplication } from '../src/components/proto/wifiWorks';
-import { searchedProvisionScope, searchedWorkScope, namedService, matchesProvision, provisionQuery, provisionRequest, quotationSubject, provisionResults } from '../src/components/proto/provisionSearch';
+import { searchedProvisionScope, searchedWorkScope, namedService, matchesProvision, provisionEnquiryTerm, provisionQuery, provisionRequest, quotationSubject, provisionResults } from '../src/components/proto/provisionSearch';
 
 describe('búsqueda de prestaciones', () => {
+  it('lleva el pedido al formulario sólo para el grupo seleccionado o la obra del directorio', () => {
+    const search = 'cotizar fibra óptica';
+    const result = new URLSearchParams({ desde: 'servicio', via: 'catalogo', grupo: 'Fibra óptica', grupoBusqueda: 'Fibra óptica', equipo: search });
+    expect(provisionEnquiryTerm(result)).toBe(search);
+    result.set('grupo', 'Redes inalámbricas');
+    expect(provisionEnquiryTerm(result)).toBe('');
+    expect(provisionEnquiryTerm(new URLSearchParams({ desde: 'directorio', equipo: search }))).toBe(search);
+    expect(provisionEnquiryTerm(new URLSearchParams({ desde: 'sector', equipo: search }))).toBe('');
+  });
+
   it('identifica obras inalámbricas según el ambiente y la ortografía del pedido', () => {
     expect(wifiWorksFor('Wi Fi').map(work => work.id)).toEqual([3116, 3213, 3592]);
     expect(wifiWorksFor('cotizar Wi‑Fi para un evento').map(work => work.id)).toEqual([3213]);

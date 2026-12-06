@@ -62,7 +62,7 @@ export const alcancesArchivo: Readonly<Partial<Record<number, ArchiveScope>>> = 
     question: '¿Qué productos necesitás rastrear y en qué etapas del proceso?',
   },
   10817: {
-    description: 'Integramos un asistente de consultas con los servicios web internos de la Suprema Corte.',
+    description: 'Desarrollamos el portal de la Suprema Corte de Mendoza e integramos un asistente de consultas con sus servicios web internos.',
     functions: ['Validación de usuarios', 'Certificación de documentos con sello de tiempo mediante blockchain'],
     question: '¿Qué documentos necesitás certificar y con qué sistemas debe integrarse el portal?',
   },

@@ -1,0 +1,57 @@
+---
+import { ArrowLeft, ArrowRight } from 'lucide-astro';
+import portable from '../../assets/provision-parts/radio-portatil.webp?url';
+import dispatch from '../../assets/provision-parts/despacho-radio.webp?url';
+---
+<figure class="dispatch" data-functional-scene="radio-dispatch" data-duration="6200">
+  <div class="stations" data-functional-stage>
+    <div class="station" data-provision-part="antena">
+      <img src={portable} alt="" width="540" height="360" loading="lazy" decoding="async" />
+      <strong>Radio de campo</strong>
+    </div>
+    <div class="station" data-provision-part="puesto">
+      <img src={dispatch} alt="" width="540" height="360" loading="lazy" decoding="async" />
+      <strong>Puesto de despacho</strong>
+    </div>
+    <div class="direction" aria-hidden="true">
+      <ArrowRight class="outbound" size={23} />
+      <ArrowLeft class="inbound" size={23} />
+    </div>
+  </div>
+  <figcaption>
+    <strong class="sequence-title">Una conversación por turnos</strong>
+    <strong class="phase phase-field" aria-hidden="true">Campo transmite al grupo</strong>
+    <strong class="phase phase-change" aria-hidden="true">Campo suelta el botón</strong>
+    <strong class="phase phase-dispatch" aria-hidden="true">Despacho responde al grupo</strong>
+    <span>Desde campo, el operador pulsa para hablar con su grupo. Al soltar el botón, el puesto de despacho puede responder por el mismo grupo.</span>
+  </figcaption>
+</figure>
+<script>
+  import { initFunctionalScenes } from './functional-motion';
+  initFunctionalScenes(document);
+</script>
+<style>
+  .dispatch { margin:0; min-width:0; border:1px solid var(--line); }
+  .stations { display:grid; position:relative; grid-template-columns:repeat(2,minmax(0,1fr)); background:var(--line); gap:1px; }
+  .station { display:grid; background:var(--bg-2); }
+  .station img { display:block; width:100%; height:auto; aspect-ratio:3/2; object-fit:cover; }
+  .station strong { padding:9px 12px; font-size:.95rem; line-height:1.25; }
+  .direction { position:absolute; top:40%; left:50%; transform:translate(-50%,-50%); display:grid; padding:4px 6px; background:#202729; color:#fff; border-radius:3px; }
+  .direction :global(svg) { height:15px; }
+  figcaption { display:grid; gap:4px; padding:12px; border-top:1px solid var(--line); }
+  figcaption span { max-width:65ch; color:var(--ink-2); line-height:1.5; }
+  .phase { display:none; }
+  @media(prefers-reduced-motion:no-preference) {
+    [data-state="running"] .sequence-title { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
+    [data-state="running"][data-phase="0"] .phase-field,
+    [data-state="running"][data-phase="1"] .phase-change,
+    [data-state="running"][data-phase="2"] .phase-dispatch { display:block; }
+    [data-state="running"][data-phase="0"] :global(.inbound),
+    [data-state="running"][data-phase="2"] :global(.outbound),
+    [data-state="running"][data-phase="1"] .direction :global(svg) { opacity:.2; }
+    [data-state="running"][data-phase="0"] :global(.outbound) { animation:send-right 1.55s ease-out both; }
+    [data-state="running"][data-phase="2"] :global(.inbound) { animation:send-left 1.55s ease-out both; }
+    @keyframes send-right { from { transform:translateX(-4px); } to { transform:translateX(4px); } }
+    @keyframes send-left { from { transform:translateX(4px); } to { transform:translateX(-4px); } }
+  }
+</style>

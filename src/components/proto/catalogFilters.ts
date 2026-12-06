@@ -44,6 +44,10 @@ export const catalogPeriods = [
 ] as const;
 export const catalogPeriodLabel = (period: string) => catalogPeriods.find(([value]) => value === period)?.[1] ?? period;
 
+export function catalogDateLabel({ year, periodo }: CatalogState) {
+  return [year, periodo && catalogPeriodLabel(periodo)].filter(Boolean).join(' · ') || 'Todas';
+}
+
 export const catalogBatch = 36;
 export function catalogWindow(value: string | null, total: number) {
   const requested = Number(value);

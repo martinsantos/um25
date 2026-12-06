@@ -1,5 +1,6 @@
 ---
 import EquipmentDemo from "./EquipmentDemo.astro";
+import PaymentExchange from "./PaymentExchange.astro";
 import SequenceSteps from "./SequenceSteps.astro";
 import software from "../../assets/operations-scenes/software-terminal.webp?url";
 import support from "../../assets/operations-scenes/soporte-servidor.webp?url";
@@ -13,23 +14,15 @@ interface Props {
 }
 const { content, compact = false } = Astro.props;
 const { kind } = content;
-const screen = ["software", "payments", "workspace"].includes(kind);
+const screen = ["software", "workspace"].includes(kind);
 const server = kind === "hosting";
 const art = screen ? software : server ? support : consulting;
-const title =
-  kind === "payments"
-    ? "Nota de pedido"
-    : kind === "workspace"
-      ? "Espacio de trabajo"
-      : "Operación";
-const labels =
-  kind === "payments"
-    ? ["Pedido", "API de pago", "Respuesta"]
-    : kind === "hosting"
-      ? ["Consulta web", "Alojamiento", "Sitio disponible"]
-      : ["Solicitud", "Lógica + API", "Respuesta"];
+const title = kind === "workspace" ? "Espacio de trabajo" : "Operación";
+const labels = kind === "hosting"
+  ? ["Consulta web", "Alojamiento", "Sitio disponible"]
+  : ["Solicitud", "Lógica + API", "Respuesta"];
 ---
-{content.demo ? (
+{kind === "payments" ? <PaymentExchange /> : content.demo ? (
     <EquipmentDemo demo={content.demo} caseSteps={content.steps} />
   ) : (
     <figure
@@ -86,7 +79,7 @@ const labels =
                   </div>
                 ) : (
                   <div class="ops__transaction">
-                    <span>{kind === "payments" ? "PEDIDO" : "SOLICITUD"}</span>
+                    <span>SOLICITUD</span>
                     <div class="ops__document-lines">
                       <i />
                       <i />

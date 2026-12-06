@@ -19,13 +19,30 @@ export function initFlowMotion(root: Document) {
     request?: AbortController;
     objectUrl?: string;
   };
+  const photos = new Map<HTMLElement, HTMLImageElement>();
+  const staticPhotos = new WeakSet<HTMLImageElement>();
   const files = new Map<string, Blob>();
   const introMedia = new WeakMap<HTMLSourceElement, string>();
   let active: Playback | undefined;
 
   // A new image element can inherit a completed GIF's decoder from the browser
   // cache. Share the file bytes, but give each visible visit its own decoder.
-  async function loadImage(run: Playback, source: string) {
+  async function loadImage(run: Playback, source: string, frame: Element) {
+    const photo = photos.get(run.diagram);
+    if (photo?.decode) {
+      try {
+        await photo.decode();
+      } catch {
+        unavailable(run);
+        return;
+      }
+      if (active !== run) return;
+      if (!eligible(run.diagram)) {
+        update();
+        return;
+      }
+    }
+    frame.append(run.image);
     if (typeof URL.createObjectURL !== 'function' || typeof fetch !== 'function' ||
         new URL(source, root.baseURI).origin !== window.location.origin) {
       run.image.src = source;
@@ -55,6 +72,9 @@ export function initFlowMotion(root: Document) {
     if (!visible.has(diagram) || pageMotionSuspended(root, reduced) ||
         diagram.closest("[inert]") ||
         diagram.closest('[data-flow-preview]')?.querySelector('.detalle-control:checked')) return false;
+
+    const photo = photos.get(diagram);
+    if (photo && (!photo.complete || !photo.naturalWidth || staticPhotos.has(photo))) return false;
 
     // Motion preferences and menu events can run before the next observer update.
     const frame = diagram.querySelector('[data-flow-art]');
@@ -126,8 +146,7 @@ export function initFlowMotion(root: Document) {
       }
       unavailable(run);
     });
-    frame.append(image);
-    void loadImage(run, source);
+    void loadImage(run, source, frame);
   }
 
   const observer = sceneViewport(root, frames.keys(), (entries) => {
@@ -141,7 +160,24 @@ export function initFlowMotion(root: Document) {
     update();
   });
 
-  diagrams.forEach(diagram => diagram.setAttribute('data-flow-ready', ''));
+  for (const [frame, diagram] of frames) {
+    diagram.setAttribute('data-flow-ready', '');
+    const photo = diagram.querySelector<HTMLImageElement>('img[data-flow-photo]');
+    if (!photo) continue;
+    photos.set(diagram, photo);
+    const intro = diagram.querySelector<HTMLSourceElement>('source[data-flow-intro]');
+    photo.addEventListener('load', () => observer.remeasure(frame));
+    const photoFailed = () => {
+      if (intro && intro.media !== 'not all' && window.matchMedia(intro.media).matches) {
+        // Keep the composited still if the underlying photo cannot be displayed.
+        staticPhotos.add(photo);
+        intro.media = 'not all';
+      }
+      update();
+    };
+    photo.addEventListener('error', photoFailed);
+    if (photo.currentSrc && photo.complete && !photo.naturalWidth) photoFailed();
+  }
   observer.connect();
   root.addEventListener('change', (event) => {
     if (event.target instanceof HTMLInputElement && event.target.matches('.selector,.detalle-control')) update();

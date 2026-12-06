@@ -221,6 +221,46 @@ describe("file-based scenes", () => {
     jest.restoreAllMocks();
   });
 
+  it('waits for the responsive photo to decode and rechecks visibility before starting its overlay', async () => {
+    const diagram = document.createElement('figure');
+    diagram.dataset.flowGif = '/overlay.gif';
+    diagram.innerHTML = '<div data-flow-art><img data-flow-photo /></div>';
+    document.body.append(diagram);
+    const frame = diagram.firstElementChild!;
+    const photo = frame.querySelector('img')!;
+    let finish!: () => void;
+    const pending = new Promise<void>(resolve => { finish = resolve; });
+    Object.defineProperties(photo, {
+      currentSrc: { value: 'https://example.test/photo.webp' },
+      complete: { value: true },
+      naturalWidth: { value: 540 },
+      decode: { value: () => pending },
+    });
+    jest.spyOn(frame, 'getBoundingClientRect').mockReturnValue(rect(200));
+    const observe = jest.fn(), unobserve = jest.fn();
+    window.IntersectionObserver = jest.fn((cb: IntersectionObserverCallback) => {
+      callback = cb;
+      return { observe, unobserve, disconnect: jest.fn() };
+    }) as unknown as typeof IntersectionObserver;
+    initFlowMotion(document);
+    photo.dispatchEvent(new Event('load'));
+    expect(unobserve).toHaveBeenCalledWith(frame);
+    expect(observe).toHaveBeenLastCalledWith(frame);
+    const reportPhoto = (ratio: number) => callback([{
+      target: frame, isIntersecting: ratio > 0, intersectionRatio: ratio,
+    } as IntersectionObserverEntry], {} as IntersectionObserver);
+
+    reportPhoto(0.8);
+    expect(frame.querySelector('.flow-gif')).toBeNull();
+    reportPhoto(0);
+    finish();
+    await pending;
+    expect(frame.querySelector('.flow-gif')).toBeNull();
+    reportPhoto(0.8);
+    await pending;
+    expect(frame.querySelector('.flow-gif')).not.toBeNull();
+  });
+
   it('plays a GIF filling a short viewport and stops when most of the usable area is empty', () => {
     const notify = (ratio: number) => callback([{
       target: frames[0],

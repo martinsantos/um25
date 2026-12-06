@@ -1,0 +1,119 @@
+---
+import { ArrowLeft, ArrowRight, Braces, FileText } from "lucide-astro";
+---
+<figure
+  class="exchange"
+  data-functional-scene="payment-exchange"
+  data-duration="5300"
+  data-state="complete"
+  data-phase="2"
+  aria-label="El módulo de pedidos envía una solicitud a la API de Mercado Pago y recibe su respuesta"
+>
+  <div class="exchange-stage" data-functional-stage>
+    <div class="endpoint endpoint-order">
+      <FileText size={27} aria-hidden="true" />
+      <strong>Módulo de pedidos</strong>
+    </div>
+
+    <div class="routes">
+      <div class="route route-request">
+        <span>Solicitud</span>
+        <div class="rail" aria-hidden="true"><ArrowRight size={17} /><i></i></div>
+      </div>
+      <div class="route route-response">
+        <span>Respuesta</span>
+        <div class="rail" aria-hidden="true"><ArrowLeft size={17} /><i></i></div>
+      </div>
+    </div>
+
+    <div class="endpoint endpoint-api">
+      <Braces size={27} aria-hidden="true" />
+      <strong>API de Mercado Pago</strong>
+    </div>
+  </div>
+</figure>
+
+<script>
+  import { initFunctionalScenes } from "./functional-motion";
+  initFunctionalScenes(document);
+</script>
+
+<style>
+  .exchange {
+    container-type: inline-size;
+    border: 1px solid var(--line, #373b3b);
+    background: #13181a;
+    margin: 0;
+  }
+  .exchange-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(65px, 1.35fr) minmax(0, 1fr);
+    align-items: center;
+    max-width: 60rem;
+    margin-inline: auto;
+    padding: clamp(12px, 4cqi, 44px);
+  }
+  .endpoint {
+    align-content: center;
+    justify-items: start;
+    display: grid;
+    gap: 10px;
+    align-self: stretch;
+    padding: clamp(8px, 2.8cqi, 28px);
+    min-width: 0;
+    min-height: clamp(118px, 17cqi, 166px);
+    border: 1px solid #4a5558;
+    background: #1b2225;
+  }
+  .endpoint :global(svg) { color: #e1e9e7; }
+  .endpoint strong {
+    color: var(--ink, #f3f4f4);
+    font-size: clamp(.86rem, 2.2cqi, 1.4rem);
+    font-weight: 620;
+    line-height: 1.2;
+    max-width: 13ch;
+  }
+  .routes { display: grid; gap: 22px; }
+  .route {
+    --signal: #ffc17d;
+    position: relative;
+    color: var(--signal);
+    min-width: 0;
+    text-align: center;
+    font-size: clamp(.8125rem, 1.6cqi, .95rem);
+    font-weight: 620;
+  }
+  .route-response { --signal: #b3e8da; }
+  .rail {
+    position: relative;
+    height: 1px;
+    margin-top: 8px;
+    background: var(--signal);
+  }
+  .rail :global(svg) { position: absolute; top: 50%; transform: translateY(-50%); }
+  .route-request :global(svg) { right: 0; }
+  .route-response :global(svg) { left: 0; }
+  .rail i {
+    position: absolute;
+    top: -4px;
+    display: none;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--signal);
+    box-shadow: 0 0 0 2px #13181a;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-state="running"][data-phase="0"] .route-request i {
+      display: block;
+      animation: travel-right 1.2s ease-in-out both;
+    }
+    [data-state="running"][data-phase="1"] .endpoint-api { border-color: #ffc17d; }
+    [data-state="running"][data-phase="2"] .route-response i {
+      display: block;
+      animation: travel-left 1.55s ease-in-out both;
+    }
+  }
+  @keyframes travel-right { from { left: 0; } to { left: calc(100% - 9px); } }
+  @keyframes travel-left { from { left: calc(100% - 9px); } to { left: 0; } }
+</style>

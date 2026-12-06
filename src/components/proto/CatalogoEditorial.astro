@@ -1,11 +1,12 @@
 ---
+import { contactLink } from '../../lib/contactEntry';
 import { detailPhotographs } from '../../data/photography';
 import { directoryCardId } from '../../data/navigation';
 import { sectorChoiceGroups } from '../../data/sectorDirectoryRows';
 import { catalogResultsHref, catalogState } from './catalogFilters';
 import ObraPrincipal from './ObraPrincipal.astro';
 import {
-  ArrowDown, ArrowRight, ArrowUpRight, Cctv, ChevronDown, ChevronRight, CodeXml, Factory, Flame,
+  ArrowDown, ArrowRight, ArrowUpRight, Cctv, ChevronRight, CodeXml, Factory, Flame,
   FolderOpen, HardHat, Headset, HeartPulse, Landmark, Mountain, Network, Plane, RadioTower, Wine, Workflow, Zap,
 } from 'lucide-astro';
 import type { Project } from './portadaCases';
@@ -27,6 +28,7 @@ interface Props {
     archiveHref: string;
     detailHref: string;
     detailLabel: string;
+    comparisonHref?: string;
     shortcuts?: { href: string; label: string; id?: string }[];
     reference?: { title: string; href: string; client?: string; measure?: { value: string; label: string } };
   }[];
@@ -35,7 +37,7 @@ const { title, intro, items, feature, hasWorks = false, sector = false, lang = '
 const choices = sector ? sectorChoiceGroups(items, item => item.href.split('/').at(-1)!) : [{ label: '', items }];
 const english = lang === 'en';
 const featuredDirectory = Boolean(feature && !english);
-const directoryTitle = sector ? 'Elegir sector' : 'Elegir servicio';
+const directoryTitle = sector ? 'Elegí tu actividad' : 'Elegí el servicio';
 const langOfDetails = english ? 'es-AR' : undefined;
 const archiveSource = english ? 'en-services' : sector ? 'sectores' : 'servicios';
 const archiveLink = (archiveHref: string, href: string) => {
@@ -59,22 +61,19 @@ const icons: Record<string, typeof Network> = {
 ---
 <header class:list={["cabecera-catalogo", { "con-obra": featuredDirectory }]}>
   <div class="catalogo-intro">
-    <h1>{title}<span class="dot">.</span></h1>
-    <p>{intro}</p>
+    <div><h1>{title}<span class="dot">.</span></h1>
+      <p>{intro}</p></div>
+    {!english && <a class="cotizar-catalogo" id="cotizar-proyecto" href={contactLink(Astro.url.pathname, '/contacto?intent=presupuesto&desde=catalogo-cotizacion')}>Cotizar un proyecto <ArrowRight size={17} aria-hidden="true" /></a>}
   </div>
 
   <div class:list={["atajos", {"atajos--sectores": sector}]}>
-    <slot name="buscador" />
     <div class="indice-acciones">
-      {featuredDirectory && <h2 class="titulo-fichas">{directory.browse}</h2>}
-      {featuredDirectory && <button class="indice salto-fichas" type="button" hidden aria-controls="fichas" aria-expanded="false">
-        {directoryTitle} <ChevronDown size={17} aria-hidden="true" />
-      </button>}
+      {!english && <h2 class="titulo-fichas">{directoryTitle}</h2>}
       <a class="indice" href={Astro.slots.has('comparador') ? '#comparar-sectores' : '#catalogo'}>{directory.comparison} <ArrowDown size={17} aria-hidden="true" /></a>
     </div>
     <nav id={featuredDirectory || Astro.slots.has('buscador') ? "fichas" : undefined} tabindex={featuredDirectory || Astro.slots.has('buscador') ? -1 : undefined} aria-label={directory.browse}>
       {choices.map(group => <>
-        {group.label && <p class="tipo-fichas">{group.label}</p>}
+        {group.label && group.label !== 'Por actividad' && <p class="tipo-fichas">{group.label}</p>}
         <ul class="accesos" role="list" aria-label={group.label || undefined}>
           {group.items.map(item => {
             const key = item.href.split('/').at(-1)!;
@@ -90,6 +89,7 @@ const icons: Record<string, typeof Network> = {
         </ul>
       </>)}
     </nav>
+    <slot name="buscador" />
   </div>
   {feature && featuredDirectory && <div class="obra-apertura"><ObraPrincipal obra={feature} moreWorks={hasWorks} source={sector ? 'obras-sectores' : 'obras-servicios'} besideDirectory /></div>}
 </header>
@@ -110,7 +110,7 @@ const icons: Record<string, typeof Network> = {
     <button type="submit" disabled>{english ? 'Go' : 'Ir'} <ArrowDown size={15} aria-hidden="true" /></button>
   </form>
   <ol role="list" class:list={["catalogo", { "catalogo--sectores": sector }]}>
-    {items.map(({ name, summary, count, photo, href, archiveHref, detailHref, detailLabel, reference, shortcuts }) => {
+    {items.map(({ name, summary, count, photo, href, archiveHref, detailHref, detailLabel, comparisonHref, reference, shortcuts }) => {
       const cover = detailPhotographs[href.split('/').at(-1)!]?.src ?? photo;
       return <li>
         <a id={directoryCardId(href)} href={english ? href + '?via=catalogo-en' : href} hreflang={langOfDetails} class="catalogo-ficha" aria-label={english ? `${name} · Service details in Spanish` : name}>
@@ -139,6 +139,9 @@ const icons: Record<string, typeof Network> = {
           <a href={detailHref} aria-label={detailLabel + ' · ' + name}>
             {detailLabel}<ArrowRight size={16} aria-hidden="true" />
           </a>
+          {comparisonHref && <a class="por-sector" href={comparisonHref} aria-label={'Ver ' + name + ' por sector'}>
+            Ver por sector <ArrowUpRight size={15} aria-hidden="true" />
+          </a>}
           {count > 0 && (
             <a class="archivo" href={archiveLink(archiveHref, href)} hreflang={langOfDetails}
               aria-label={english ? `${count} ${count === 1 ? 'project' : 'projects'} in Spanish · ${name}` : `Ver ${count} ${count === 1 ? 'antecedente' : 'antecedentes'} · ${name}`}>
@@ -153,46 +156,6 @@ const icons: Record<string, typeof Network> = {
 </section>
 <slot />
 <script>
-  const toggle = document.querySelector<HTMLButtonElement>('.salto-fichas');
-  const directory = document.querySelector<HTMLElement>('.con-obra #fichas');
-  if (toggle && directory) {
-    const anchor = () => document.getElementById(location.hash.slice(1));
-    const show = (open: boolean) => {
-      toggle.setAttribute('aria-expanded', String(open));
-      directory.toggleAttribute('data-collapsed', !open);
-    };
-    const sync = () => show(directory.contains(anchor()) || history.state?.directoryOpen === true);
-    const setOpen = (open: boolean) => {
-      const url = new URL(location.href);
-      if (!open && directory.contains(anchor())) url.hash = '';
-      history.replaceState({ ...history.state, directoryOpen: open }, '', url);
-      show(open);
-    };
-    toggle.addEventListener('click', event => {
-      const open = toggle.getAttribute('aria-expanded') !== 'true';
-      setOpen(open);
-      if (open && event.detail === 0) {
-        directory.querySelector<HTMLAnchorElement>('a[href]')?.focus();
-      }
-    });
-    directory.addEventListener('keydown', event => {
-      if (event.key !== 'Escape' || event.defaultPrevented || !toggle.offsetHeight) return;
-      event.preventDefault();
-      setOpen(false);
-      toggle.focus();
-    });
-    window.addEventListener('hashchange', () => {
-      const target = anchor();
-      if (target && directory.contains(target)) {
-        show(true);
-        target.scrollIntoView({ block: 'start' });
-      }
-    });
-    window.addEventListener('pageshow', sync);
-    sync();
-    toggle.hidden = false;
-  }
-
   const jump = document.querySelector<HTMLFormElement>('[data-catalog-jump-control]');
   if (jump) {
     const field = jump.querySelector('select')!;
@@ -326,6 +289,8 @@ const icons: Record<string, typeof Network> = {
   .acciones { display:flex; flex-wrap:wrap; gap:0 16px; }
   .acciones a { font-size:.9rem; }
   .acciones svg { flex:none; }
+  .por-sector { color:var(--ink-2); }
+  .por-sector:is(:hover,:focus-visible) { color:var(--ink); }
   .acciones > a:first-child {
     line-height:1.25; padding-block:6px;
     text-decoration:underline; text-decoration-color:var(--line); text-underline-offset:.23em;
@@ -379,35 +344,35 @@ const icons: Record<string, typeof Network> = {
   }
 
   .indice-acciones { display:flex; align-items:center; flex-wrap:wrap; gap:0 20px; }
-  .con-obra { grid-template-columns:minmax(0,2.6fr) minmax(220px,1fr); gap:20px clamp(16px,2vw,32px); align-items:start; }
-  .con-obra .catalogo-intro { grid-column:1/-1; }
+  .con-obra { grid-template-columns:minmax(0,1fr) minmax(0,1.55fr); gap:20px clamp(16px,2vw,32px); align-items:start; }
+  .con-obra .catalogo-intro { grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px 24px; }
+  .cotizar-catalogo { display:inline-flex; align-items:center; justify-content:center; gap:12px; min-height:44px; padding:8px 16px; background:var(--ink); color:var(--bg); font-weight:650; }
+  .con-obra .atajos :global(.buscador) { margin-top:18px; }
+  .con-obra .accesos { grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 12px; }
+  .con-obra .acceso { min-height:46px; gap:8px; padding:6px 0; background:transparent; border:0; border-bottom:1px solid var(--line); grid-template-columns:auto minmax(0,1fr); }
+  .con-obra .acceso:hover { color:var(--ink); text-decoration:underline; }
+  .con-obra .acceso-icono { width:17px; height:17px; }
+  .con-obra .acceso-flecha { display:none; }
+  .con-obra .indice { min-height:44px; margin-top:0; font-size:.88rem; }
   .con-obra .catalogo-intro p { max-width:72ch; margin-top:10px; }
   .con-obra .indice-acciones { justify-content:space-between; gap:0 8px; }
-  .con-obra .indice { margin-top:0; }
   .con-obra .obra-apertura { margin:0; min-width:0; }
   #fichas { scroll-margin-top:calc(var(--top-h) + 12px); }
   #fichas:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
   .titulo-fichas { margin:0; font-size:1.1rem; line-height:1.25; letter-spacing:-.02em; }
-  .con-obra .salto-fichas { display:none; }
   @media(min-width:961px) {
-    .con-obra .atajos { grid-column:2; grid-row:2; }
-    .con-obra .obra-apertura { grid-column:1; grid-row:2; }
-    .con-obra .atajos .accesos { grid-template-columns:minmax(0,1fr); gap:0; border-top:1px solid var(--line); }
-    .con-obra .acceso { min-height:48px; grid-template-columns:auto minmax(0,1fr) auto; gap:10px; padding:7px 10px; border:0; border-bottom:1px solid var(--line); }
-    .con-obra .acceso-flecha { display:block; }
-    .con-obra .acceso-icono { width:18px; height:18px; color:var(--ink-2); }
-    .con-obra .acceso:hover .acceso-icono { color:var(--red); }
+    .con-obra .atajos { grid-column:1; grid-row:2; }
+    .con-obra .obra-apertura { grid-column:2; grid-row:2; }
   }
   @media(max-width:960px) {
     .con-obra { grid-template-columns:minmax(0,1fr); }
-    .con-obra .salto-fichas:not([hidden]) {
-      display:inline-flex; justify-content:space-between; padding:0 12px;
-      color:var(--ink); background:var(--bg-2); border:1px solid var(--line);
-      font:inherit; font-size:.9375rem; font-weight:600; cursor:pointer;
-    }
-    .con-obra .salto-fichas[aria-expanded="true"] svg { transform:rotate(180deg); }
-    #fichas[data-collapsed] { display:none; }
-    .con-obra .accesos { margin-top:6px; }
-    .con-obra .atajos .titulo-fichas { display:none; }
+  }
+  @media(max-width:430px) {
+    .con-obra .acceso { font-size:.9rem; min-height:46px; }
+    .con-obra .atajos:not(.atajos--sectores) .accesos { grid-template-columns:minmax(0,1.16fr) minmax(0,1fr); }
+  }
+  @media(max-width:350px) {
+    .con-obra .acceso { grid-template-columns:minmax(0,1fr); }
+    .con-obra .acceso-icono { display:none; }
   }
 </style>

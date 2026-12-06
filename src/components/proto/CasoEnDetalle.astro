@@ -12,6 +12,7 @@ const { caso, original } = Astro.props;
       <h2 id="titulo-alcance-del-proyecto">Qué incluyó el trabajo<span class="dot">.</span></h2>
       {caso.outcome && <p class="caso-detalle__resultado">{caso.outcome}</p>}
     </header>
+    {caso.evidence.length > 0 && <div class="caso-detalle__medidas"><PruebaProyecto items={caso.evidence} /></div>}
     <div class="caso-detalle__contenido">
       <ul aria-label="Intervenciones">
         {caso.scope.map(({ label, description }) => (
@@ -23,7 +24,6 @@ const { caso, original } = Astro.props;
       </ul>
       {original && <details><summary>Ver descripción del registro</summary><p>{original}</p></details>}
     </div>
-    {caso.evidence.length > 0 && <div class="caso-detalle__medidas"><PruebaProyecto items={caso.evidence} /></div>}
   </div>
 </section>
 <style>
@@ -79,7 +79,8 @@ const { caso, original } = Astro.props;
   .caso-detalle__resultado { margin-top: 12px; font-size: 1.0625rem; }
   @media (max-width: 900px) {
     .caso-detalle__grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "work"; }
-    .caso-detalle__grid--medidas { grid-template-areas: "title" "work" "metrics"; grid-template-rows: auto; }
+    .caso-detalle__grid--medidas { grid-template-areas: "title" "metrics" "work"; grid-template-rows: auto; }
+    .caso-detalle__medidas > :global(.prueba-proyecto) { padding-bottom:0; border-bottom:0; }
     .caso-detalle h2 { max-width: none; }
   }
   @media (max-width: 540px) {
