@@ -5,6 +5,7 @@
 import antecedentesSnapshot from '../data/snapshots/antecedentes.json';
 import extraProjects from '../data/propuesta/antecedentes-extra.json';
 import { yearsOfExperience } from '../config/publicFacts';
+import { clientKey } from '../components/proto/catalogFilters';
 
 type SnapshotCase = {
   id?: number | string;
@@ -62,33 +63,24 @@ export function getTopClienteNames(limit = 6): string[] {
     .map(([name]) => name);
 }
 
-/** Clientes frecuentes con cantidad de antecedentes técnicos y vertical dominante. */
-export function getTopClienteRecords(limit = 6): { name: string; count: number; dominantArea: string }[] {
-  const counts = new Map<string, number>();
-  const areasByClient = new Map<string, Map<string, number>>();
-
-  for (const item of snapshotCases()) {
-    const name = String(item.Cliente || '').trim();
+/** Use the archive's public sector for each project, including unclassified projects in the denominator. */
+export function getTopClienteRecords(stories: readonly { client: string; sectorSlug: string }[], limit = 6) {
+  const clients = new Map<string, { name: string; count: number; sectors: Map<string, number> }>();
+  for (const { client, sectorSlug } of stories) {
+    const name = client.trim();
     if (!isPresentableClient(name)) continue;
-    counts.set(name, (counts.get(name) || 0) + 1);
-
-    const area = String(item.Area || '').trim();
-    if (area.length >= 3) {
-      const areas = areasByClient.get(name) || new Map<string, number>();
-      areas.set(area, (areas.get(area) || 0) + 1);
-      areasByClient.set(name, areas);
-    }
+    const key = clientKey(name);
+    const row = clients.get(key) ?? { name, count: 0, sectors: new Map<string, number>() };
+    row.count++;
+    if (sectorSlug) row.sectors.set(sectorSlug, (row.sectors.get(sectorSlug) || 0) + 1);
+    clients.set(key, row);
   }
-
-  return [...counts.entries()]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'es'))
+  return [...clients.values()]
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'es'))
     .slice(0, limit)
-    .map(([name, count]) => {
-      const areas = areasByClient.get(name);
-      const dominantArea = areas
-        ? [...areas.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'es'))[0]?.[0]
-        : '';
-      return { name, count, dominantArea: dominantArea || 'Servicios IT' };
+    .map(({ name, count, sectors }) => {
+      const majority = [...sectors.entries()].find(([, projects]) => projects > count / 2);
+      return { name, count, sectorSlug: majority?.[0] };
     });
 }
 

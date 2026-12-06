@@ -3,15 +3,17 @@
  * Banda de evidencia institucional con datos verificables del snapshot CMS
  * (conteo de antecedentes y clientes con más proyectos).
  */
-import {
-  getAntecedentesCatalogCount,
-  getTopClienteRecords,
-} from '../../utils/verifiedProof';
+import { getTopClienteRecords } from '../../utils/verifiedProof';
+import { loadStories, type Story } from '../proto/isoData';
+import { catalogResultsHref } from '../proto/catalogFilters';
+import { shellSectorCopy } from '../../config/i18nShell';
+import { NAV_SECTORS } from '../../data/navigation';
 
 interface Props {
   class?: string;
   locale?: 'es' | 'en';
   dark?: boolean;
+  stories?: Story[];
 }
 
 const { class: className = '', locale = 'es', dark = false } = Astro.props;
@@ -27,6 +29,7 @@ const COPY = {
     client: 'Cliente',
     projects: 'Proyectos',
     area: 'Sector principal',
+    unassigned: 'Sin sector mayoritario',
     docs: [
       ['Dossier por proyecto', 'Alcance, protocolo, responsables y evidencia técnica de cada obra.'],
       ['Cumplimiento por rubro', 'Normas y referencias aplicadas según el proyecto y el requisito del cliente.'],
@@ -45,6 +48,7 @@ const COPY = {
     client: 'Client',
     projects: 'Projects',
     area: 'Main sector',
+    unassigned: 'No majority sector',
     docs: [
       ['Project dossier', 'Scope, test protocols, responsibilities and technical evidence for every job.'],
       ['Sector compliance', 'Standards and references applied per project and client requirement.'],
@@ -54,8 +58,12 @@ const COPY = {
   },
 }[locale];
 
-const catalogCount = getAntecedentesCatalogCount();
-const clientRecords = getTopClienteRecords(6);
+const stories = Astro.props.stories ?? (await loadStories()).stories;
+const catalogCount = stories.length;
+const clientRecords = getTopClienteRecords(stories).map(client => {
+  const sector = NAV_SECTORS.find(item => item.slug === client.sectorSlug);
+  return { ...client, area: sector ? shellSectorCopy(locale, sector.slug, sector.name, '').name : COPY.unassigned };
+});
 ---
 
 <section class:list={['um-trust-strip', className, { 'um-trust-strip--dark': dark }]} aria-labelledby="trust-strip-title">
@@ -75,7 +83,7 @@ const clientRecords = getTopClienteRecords(6);
         <a href="/antecedentes" class="um-trust-strip__proof-link">{COPY.archiveLink}</a>
       </div>
 
-      <div class="um-trust-strip__ledger" aria-label={COPY.ledger}>
+      <div id="client-projects" class="um-trust-strip__ledger" aria-label={COPY.ledger}>
         <p class="um-trust-strip__ledger-title">{COPY.ledger}</p>
         <div class="um-trust-strip__ledger-head" aria-hidden="true">
           <span></span>
@@ -84,11 +92,11 @@ const clientRecords = getTopClienteRecords(6);
           <span>{COPY.area}</span>
         </div>
         {clientRecords.map((client, index) => (
-          <a href={`/antecedentes?cliente=${encodeURIComponent(client.name)}`} class="um-trust-strip__client">
+          <a href={catalogResultsHref({ cliente: client.name })} class="um-trust-strip__client">
             <span class="um-trust-strip__index">{String(index + 1).padStart(2, '0')}</span>
             <span class="um-trust-strip__name">{client.name}</span>
-            <span class="um-trust-strip__count">{client.count}</span>
-            <span class="um-trust-strip__area">{client.dominantArea}</span>
+            <span class="um-trust-strip__count">{client.count}<span class="um-trust-strip__unit"> {COPY.projects.toLowerCase()}</span></span>
+            <span class="um-trust-strip__area">{client.area}</span>
           </a>
         ))}
       </div>
@@ -251,6 +259,7 @@ const clientRecords = getTopClienteRecords(6);
   }
 
   .um-trust-strip__ledger {
+    scroll-margin-top: calc(var(--top-h, 64px) + 12px);
     grid-column: 2;
     grid-row: 1;
     min-width: 0;
@@ -337,6 +346,7 @@ const clientRecords = getTopClienteRecords(6);
     font-weight: 700;
     line-height: 1.22;
   }
+  .um-trust-strip__unit { display: none; }
 
   .um-trust-strip__docs {
     display: grid;
@@ -478,13 +488,9 @@ const clientRecords = getTopClienteRecords(6);
 
     .um-trust-strip__client {
       grid-template-columns: 30px minmax(0, 1fr) auto;
-      gap: 10px;
+      gap: 3px 10px;
       min-height: auto;
       padding: 12px;
-    }
-
-    .um-trust-strip__client:nth-of-type(n+4) {
-      display: none;
     }
 
     .um-trust-strip__index,
@@ -499,8 +505,11 @@ const clientRecords = getTopClienteRecords(6);
     }
 
     .um-trust-strip__area {
-      display: none;
+      grid-column: 2 / -1;
+      font-size: .875rem;
+      font-weight: 400;
     }
+    .um-trust-strip__unit { display: inline; font-size: .875rem; font-weight: 400; }
 
     .um-trust-strip__docs {
       grid-template-columns: 1fr;

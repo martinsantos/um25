@@ -159,6 +159,7 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
                   <p class="cliente">{obra.client}</p>
                   {!image && !caseScope && obra.measure && <p class="medida"><b>{obra.measure[0]}</b> {obra.measure[1]}</p>}
                   <ProjectTitle>{obra.title}</ProjectTitle>
+                  {showcase && byIntervention && caseScope && <p class="alcance">{caseScope}</p>}
                 </div>
                 {!caseScope && obra.fact && <p class="dato">{obra.fact}</p>}
                 {!byIntervention && (caseScope || kind === 'principal') && <p class="alcance">{caseScope || obra.scope}</p>}
