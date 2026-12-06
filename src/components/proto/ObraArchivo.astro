@@ -1,13 +1,19 @@
 ---
-import { ArrowRight, ChevronRight } from 'lucide-astro';
+import { ArrowRight, ChevronRight, Flame, KeyRound, Network, Phone } from 'lucide-astro';
 import prensa from '../../assets/archivo-dimension/prensa.webp?url';
 import fibra from '../../assets/archivo-dimension/fibra.webp?url';
-import locomotora from '../../assets/archivo-dimension/locomotora.webp?url';
+import embarcado from '../../assets/archivo-dimension/montaje-embarcado.webp?url';
+import embarcadoSmall from '../../assets/archivo-dimension/montaje-embarcado-540.webp?url';
+import SelloTiempoArchivo from './SelloTiempoArchivo.astro';
 import WorkComparison from './WorkComparison.astro';
 import type { WorkComparison as Comparison } from './portadaCases';
 import AnimatedPhoto from './AnimatedPhoto.astro';
 import bodegaRack from '../../assets/archivo-dimension/bousquet-rack.webp?url';
 import bodegaRackSmall from '../../assets/archivo-dimension/bousquet-rack-360.webp?url';
+import officePhoto from '../../assets/archivo-dimension/bousquet-oficinas.webp?url';
+import officeSmall from '../../assets/archivo-dimension/bousquet-oficinas-540.webp?url';
+import airportParking from '../../assets/archivo-dimension/plumerillo-estacionamiento.webp?url';
+import airportParkingSmall from '../../assets/archivo-dimension/plumerillo-estacionamiento-540.webp?url';
 import lotPhoto from '../../assets/trazabilidad/lote.webp?url';
 import lotSmall from '../../assets/trazabilidad/lote-540.webp?url';
 import lotStill from '../../assets/trazabilidad/lote-final.webp?url';
@@ -27,34 +33,77 @@ const { description, functions, evidence } = archiveScopeFor(obra);
 const visuals: Partial<Record<number, { image: string; scopeInHeading: boolean }>> = {
   10740: { image: prensa, scopeInHeading: false },
   10742: { image: fibra, scopeInHeading: true },
-  10762: { image: locomotora, scopeInHeading: true },
+  10762: { image: embarcado, scopeInHeading: true },
 };
 const visual = visuals[obra.id];
+const isRail = obra.id === 10762;
+const isFiber = obra.id === 10742;
+const showSeal = obra.id === 10817;
 const title = tituloObraArchivo(obra);
 const origin = returnTo ? featuredWorkContext(Astro.url.searchParams) : undefined;
 const isBousquet = bousquetWorks.some(work => work.id === obra.id);
 const showLot = isBousquet && obra.id === 10813;
-const showRack = isBousquet && obra.id === 10771;
+const airportRenovation = obra.id === 10737;
+const photo = airportRenovation ? {
+  src: airportParking, small: airportParkingSmall, smallWidth: 540,
+  alt: 'Estacionamiento cubierto junto a un edificio de servicios independiente.',
+  caption: 'Entorno de referencia para las dos áreas de la remodelación.',
+} : !isBousquet ? undefined : obra.id === 10771 ? {
+  src: bodegaRack, small: bodegaRackSmall, smallWidth: 360,
+  alt: 'Rack de comunicaciones con panel de conexiones, servidor y UPS.',
+  caption: 'Ejemplo de un rack de comunicaciones en un centro de datos.',
+} : obra.id === 10798 ? {
+  src: officePhoto, small: officeSmall, smallWidth: 540,
+  alt: 'Lector instalado junto a una puerta y detector de humo en el techo.',
+  caption: 'Ejemplo de ubicación del lector de acceso y del detector en un ingreso.',
+} : undefined;
+const officeSystems = isBousquet && obra.id === 10798 ? [
+  { label: 'Red de datos', Icon: Network },
+  { label: 'Telefonía', Icon: Phone },
+  { label: 'Control de acceso', Icon: KeyRound },
+  { label: 'Detección de incendios', Icon: Flame },
+] : [];
 const contact = new URLSearchParams({ archivo: String(obra.id), ...origin });
 ---
-<article class:list={["obra-archivo", { "obra-ilustrada": visual, "obra-lote": showLot, "obra-rack": showRack, "obra-bousquet": isBousquet }]} id={'archivo-' + obra.id} tabindex="-1">
+<article class:list={["obra-archivo", { "obra-ilustrada": visual, "obra-lote": showLot, "obra-foto": photo, "obra-remodelacion": airportRenovation, "obra-oficinas": officeSystems.length > 0, "obra-tren": isRail, "obra-fibra": isFiber, "obra-sello": showSeal }]} id={'archivo-' + obra.id} tabindex="-1">
   <header>
     <p class="meta">{[obra.cliente, year].filter(Boolean).join(' · ')}</p>
-    <h3>{visual || isBousquet || comparison
+    <h3>{visual || isBousquet || comparison || showSeal
       ? <a class="titulo-obra" href={`#archivo-${obra.id}`}>{title} <ChevronRight size={16} aria-hidden="true" /></a>
       : title}</h3>
   </header>
   {description && !(visual?.scopeInHeading && evidence?.length) && <p class="alcance-archivo">{description}</p>}
+  {officeSystems.length > 0 && <div class="alcance-oficinas">
+    <p>Diseño e instalación en las oficinas de la bodega.</p>
+    <ul aria-label="Sistemas instalados">
+      {officeSystems.map(({ label, Icon }) => <li><Icon size={17} aria-hidden="true" />{label}</li>)}
+    </ul>
+  </div>}
   {functions && <ul class="funciones" aria-label="Funciones del sistema">
     {functions.map(item => <li>{item}</li>)}
   </ul>}
+  {showSeal && <div class="sello-archivo"><SelloTiempoArchivo /></div>}
   {evidence && (visual
     ? <div class="dimension">
-        <img src={visual.image} width="1050" height="300" loading="lazy" decoding="async" alt="" />
+        <img src={visual.image}
+          srcset={isRail ? embarcadoSmall + ' 540w, ' + embarcado + ' 1080w' : undefined}
+          sizes={isRail ? 'auto, (max-width:799px) 90vw, 50vw' : undefined}
+          width={isRail ? 1080 : 1050} height={isRail ? 720 : 300} loading="lazy" decoding="async"
+          alt={isRail ? 'Equipo de comunicaciones montado sobre un soporte en la cabina de una locomotora.' : ''} />
+        {isRail && <p class="detalle-archivo">Ejemplo de montaje a bordo.</p>}
+        {isFiber && <div class="extremos" role="group" aria-label="Extremos del tramo de fibra">
+          <strong>Municipalidad de San Martín</strong>
+          <strong>Centro de Congresos y Exposiciones</strong>
+        </div>}
         <PruebaProyecto items={evidence} compact />
       </div>
     : <PruebaProyecto items={evidence} compact />)}
-  {comparison && <div class="comparacion-archivo"><WorkComparison group={comparison} embedded /></div>}
+  {photo && <figure class="foto-archivo">
+    <img src={photo.small} srcset={photo.small + ' ' + photo.smallWidth + 'w, ' + photo.src + ' 960w'}
+      sizes="auto, (max-width:799px) calc(100vw - 60px), (max-width:1250px) 44vw, 550px" width="960" height="640"
+      alt={photo.alt} loading="lazy" decoding="async" />
+    <figcaption>{photo.caption}</figcaption>
+  </figure>}
   {isBousquet && <nav class="obras-bodega" aria-label="Trabajos para Domaine Bousquet">
     {bousquetWorks.map(work => {
       const href = origin ? featuredWorkLink(work.href, 'bodega', origin.desde).href : work.href;
@@ -64,12 +113,6 @@ const contact = new URLSearchParams({ archivo: String(obra.id), ...origin });
       </Item>;
     })}
   </nav>}
-  {showRack && <figure class="centro-datos-archivo">
-    <img src={bodegaRackSmall} srcset={bodegaRackSmall + ' 360w, ' + bodegaRack + ' 960w'}
-      sizes="(max-width:799px) calc(100vw - 60px), (max-width:1250px) 44vw, 550px" width="960" height="640"
-      alt="Rack de comunicaciones con panel de conexiones, servidor y UPS." loading="lazy" decoding="async" />
-    <figcaption>Ejemplo de un rack de comunicaciones en un centro de datos.</figcaption>
-  </figure>}
   {showLot && <figure class="consulta-lote">
     <AnimatedPhoto photo={lotPhoto} small={lotSmall} still={lotStill} motion={lotMotion}
       sizes="(max-width:799px) 94vw, (max-width:1440px) 49vw, 715px"
@@ -83,6 +126,7 @@ const contact = new URLSearchParams({ archivo: String(obra.id), ...origin });
     </a>
     {returnTo && <a class="volver-portada" href={returnTo.href}>← {returnTo.label}</a>}
   </div>
+  {comparison && <div class="comparacion-archivo"><WorkComparison group={comparison} embedded /></div>}
 </article>
 <style>
   .obra-archivo {
@@ -119,7 +163,28 @@ const contact = new URLSearchParams({ archivo: String(obra.id), ...origin });
   .titulo-obra:hover,.titulo-obra:focus-visible { text-decoration-color:currentColor; }
   .obra-archivo:target .titulo-obra:not(:focus-visible) { text-decoration:none; }
   .obra-archivo:target .titulo-obra :global(svg) { display:none; }
-  .dimension img { display:none; }
+  .dimension img,.dimension .detalle-archivo,.extremos,.sello-archivo { display:none; }
+  .obra-sello:target { grid-column:1 / -1; }
+  .obra-sello:target .sello-archivo { display:block; }
+  .obra-ilustrada.obra-tren:target .dimension img { aspect-ratio:2.1; object-position:50% 55%; }
+  .obra-tren:target .detalle-archivo {
+    display:block; margin:0; padding:8px clamp(14px,2vw,28px) 0;
+    font-size:.86rem; color:#344141;
+  }
+  .obra-fibra:target .extremos {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px;
+    margin:14px clamp(14px,2vw,28px) 0; border-top:1px solid #788784;
+  }
+  .extremos strong {
+    display:block; position:relative; padding-top:8px;
+    font-size:.86rem; font-weight:630; line-height:1.25; color:#344141;
+  }
+  .extremos strong::before {
+    content:''; position:absolute; inset-block-start:-4px; inset-inline-start:0;
+    width:7px; height:7px; border-radius:50%; background:#ad322f;
+  }
+  .extremos strong:last-child { text-align:end; }
+  .extremos strong:last-child::before { inset-inline-start:auto; inset-inline-end:0; }
   .obra-ilustrada:target { grid-column:1 / -1; }
   .obra-ilustrada:target .dimension {
     background:#e8eae5; color:#171b1d; overflow:hidden;
@@ -135,6 +200,16 @@ const contact = new URLSearchParams({ archivo: String(obra.id), ...origin });
   .obra-ilustrada:target .dimension :global(dt) { color:#344141; font-size:.9375rem; }
   .obra-ilustrada:target .dimension :global(dd) { font-size:clamp(1.65rem,3vw,2.6rem); }
   @media (min-width:800px) {
+    .obra-sello:target {
+      display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+      grid-template-areas:"title diagram" "description diagram" "capabilities diagram" "actions diagram";
+      gap:14px clamp(24px,4vw,68px); padding:clamp(20px,3vw,42px);
+    }
+    .obra-sello:target header { grid-area:title; }
+    .obra-sello:target .alcance-archivo { grid-area:description; }
+    .obra-sello:target .funciones { grid-area:capabilities; }
+    .obra-sello:target .sello-archivo { grid-area:diagram; align-self:center; }
+    .obra-sello:target .acciones { grid-area:actions; }
     .obra-ilustrada:target {
       display:grid; grid-template-columns:minmax(0, .92fr) minmax(0, 1.2fr);
       grid-template-areas:"title visual" "description visual" "actions visual";
@@ -150,7 +225,23 @@ const contact = new URLSearchParams({ archivo: String(obra.id), ...origin });
   .comparacion-archivo { display:none; }
   .obra-archivo:target .comparacion-archivo { display:block; }
   .obra-archivo:target:has(.comparacion-archivo) { grid-column:1 / -1; }
-  .obras-bodega,.consulta-lote,.obra-bousquet:target .meta { display:none; }
+  .obras-bodega,.consulta-lote,.alcance-oficinas { display:none; }
+  .obra-oficinas:target .alcance-archivo { display:none; }
+  .obra-oficinas:target .alcance-oficinas { display:block; }
+  .alcance-oficinas { container-type:inline-size; }
+  .alcance-oficinas p { color:var(--ink-2); margin-block:0 10px; }
+  .alcance-oficinas ul {
+    display:grid; grid-template-columns:minmax(0,1fr);
+    list-style:none; margin:0; padding:0; gap:0 16px;
+  }
+  @container (min-width:340px) {
+    .alcance-oficinas ul { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  }
+  .alcance-oficinas li {
+    display:flex; align-items:center; gap:9px; padding-block:8px;
+    border-top:1px solid var(--line); font-size:.94rem; line-height:1.3;
+  }
+  .alcance-oficinas li :global(svg) { flex:none; color:var(--ink-2); }
   .obra-archivo:target .obras-bodega {
     display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 8px;
     margin-block:4px; border-top:1px solid var(--line);
@@ -163,22 +254,33 @@ const contact = new URLSearchParams({ archivo: String(obra.id), ...origin });
   .obras-bodega a:is(:hover,:focus-visible) { text-decoration-color:currentColor; }
   .obras-bodega [aria-current] { box-shadow:inset 0 2px var(--red-text); font-weight:650; }
   .obras-bodega time { display:block; color:var(--ink-2); font-size:.86rem; margin-bottom:3px; }
-  .centro-datos-archivo { display:none; margin:0; max-width:550px; }
-  .obra-rack:target { grid-column:1 / -1; }
-  .obra-rack:target .centro-datos-archivo { display:block; }
-  .centro-datos-archivo img { display:block; width:100%; height:auto; }
-  .centro-datos-archivo figcaption { margin-top:8px; color:var(--ink-2); font-size:.94rem; }
+  @media (max-width:360px) {
+    .obra-archivo:target .obras-bodega { gap:0 6px; }
+    .obras-bodega > * { font-size:.84rem; }
+    .obras-bodega time { font-size:.8rem; }
+  }
+  .foto-archivo { display:none; margin:0; max-width:550px; }
+  .obra-foto:target { grid-column:1 / -1; }
+  .obra-foto:target .foto-archivo { display:block; }
+  .foto-archivo img { display:block; width:100%; height:auto; }
+  .foto-archivo figcaption { margin-top:8px; color:var(--ink-2); font-size:.94rem; }
   @media (min-width:800px) {
-    .obra-rack:target {
+    .obra-foto:target {
       display:grid; grid-template-columns:minmax(0,1fr) minmax(0,min(46%,550px));
       grid-template-areas:"title photo" "scope photo" "works photo" "actions photo";
       align-content:center; align-items:start; column-gap:clamp(20px,3vw,44px);
     }
-    .obra-rack:target header { grid-area:title; }
-    .obra-rack:target .alcance-archivo { grid-area:scope; }
-    .obra-rack:target .obras-bodega { grid-area:works; }
-    .obra-rack:target .centro-datos-archivo { grid-area:photo; align-self:center; }
-    .obra-rack:target .acciones { grid-area:actions; }
+    .obra-remodelacion:target {
+      grid-template-areas:"title photo" "scope photo" "actions photo" "comparison comparison";
+      grid-template-rows:minmax(0,1fr) auto minmax(0,1fr) auto;
+    }
+    .obra-remodelacion:target header { align-self:end; }
+    .obra-remodelacion:target .comparacion-archivo { grid-area:comparison; margin-top:14px; }
+    .obra-foto:target header { grid-area:title; }
+    .obra-foto:target :is(.alcance-archivo, .alcance-oficinas) { grid-area:scope; }
+    .obra-foto:target .obras-bodega { grid-area:works; }
+    .obra-foto:target .foto-archivo { grid-area:photo; align-self:center; }
+    .obra-foto:target .acciones { grid-area:actions; }
   }
   .obra-lote:target { grid-column:1 / -1; }
   .obra-lote:target .consulta-lote { display:block; margin:0; }

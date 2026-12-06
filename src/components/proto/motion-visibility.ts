@@ -68,6 +68,11 @@ export function sceneViewport(
 
   const resizing = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(updateBounds);
   return {
+    remeasure(target: Element) {
+      // Loading can finish between scroll frames without crossing an observed threshold.
+      observer?.unobserve(target);
+      observer?.observe(target);
+    },
     isOnScreen(target: Element) {
       const { top, bottom } = navInsets();
       const bounds = target.getBoundingClientRect();

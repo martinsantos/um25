@@ -8,7 +8,7 @@ export type OperationsKind =
 export type OperationsDemo =
   | "support-diagnostics" | "support-workstation" | "support-event"
   | "workflow-record" | "public-website" | "web-hosting" | "irrigation-records"
-  | "irrigation-notice" | "sales-discount" | "environmental-trace" | "citizen-services" | "payment-exchange";
+  | "irrigation-notice" | "sales-discount" | "environmental-trace" | "citizen-services";
 export type OperationsContent = {
   kind: OperationsKind;
   demo?: OperationsDemo;
@@ -234,9 +234,8 @@ export function operationsSceneForCase(story: {
   )
     return {
       kind: "payments",
-      demo: "payment-exchange",
       kicker: "Integración de pagos · UM-3529",
-      title: "Del pedido a Mercado Pago y de vuelta.",
+      title: "Del pedido a la API de pago.",
       description: "Integramos la API de Mercado Pago al módulo que usa el cliente para crear sus notas de pedido.",
       accessible: "La solicitud sale del pedido hacia la API y la respuesta vuelve al módulo de origen.",
       steps: [

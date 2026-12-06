@@ -94,6 +94,16 @@ export function provisionSearchOrigin(params: URLSearchParams) {
   return { equipo, grupoBusqueda };
 }
 
+/** Only carry the original search into the enquiry for the result the visitor followed. */
+export function provisionEnquiryTerm(selection?: URLSearchParams) {
+  if (!selection) return '';
+  const source = selection.get('desde');
+  if (source === 'directorio') return provisionQuery(selection);
+  if (source !== 'servicio' && source !== 'prestacion') return '';
+  const search = provisionSearchOrigin(selection);
+  return search && search.grupoBusqueda === selection.get('grupo') ? search.equipo : '';
+}
+
 export function provisionOriginParams(params: URLSearchParams, code: string, search: ReturnType<typeof provisionSearchOrigin> | null = provisionSearchOrigin(params)): Record<string, string> {
   const via = params.get('via');
   if (via === 'inicio' || via === 'catalogo') return { via, ...(via === 'catalogo' ? search : undefined) };

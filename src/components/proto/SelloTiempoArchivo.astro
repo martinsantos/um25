@@ -1,0 +1,68 @@
+---
+import { FileText, Hash, Clock3 } from 'lucide-astro';
+const steps = [
+  { title: 'Documento', detail: 'Se toma la versión del archivo que se quiere certificar.', icon: FileText },
+  { title: 'Huella digital', detail: 'Se calcula una huella del contenido. Si el archivo cambia, la huella también cambia.', icon: Hash },
+  { title: 'Sello de tiempo', detail: 'Se vincula la huella con una fecha y hora para poder verificar esa versión.', icon: Clock3 },
+];
+---
+<figure class="sello" data-functional-scene="sello-tiempo" data-duration="4800" data-state="complete" data-phase="2">
+  <figcaption>Cómo funciona el sello de tiempo</figcaption>
+  <ol data-functional-stage>
+    {steps.map(({ title, detail, icon: Icon }, step) =>
+      <li data-step={step}>
+        <Icon size={24} stroke-width={1.55} aria-hidden="true" />
+        <div><strong>{title}</strong><p>{detail}</p></div>
+      </li>
+    )}
+  </ol>
+</figure>
+
+<script>
+  import { initFunctionalScenes } from './functional-motion';
+  initFunctionalScenes(document);
+</script>
+
+<style>
+  .sello {
+    margin: 0;
+    border: 1px solid #424b4e;
+    background: #131819;
+    padding: clamp(14px, 2vw, 24px);
+  }
+  figcaption { font-weight: 650; color: var(--ink); margin-bottom: 16px; }
+  ol { list-style: none; display: grid; position: relative; margin: 0; padding: 0; }
+  ol::before {
+    content: '';
+    position: absolute;
+    inset: 14px auto 15px 14px;
+    width: 1px;
+    background: #586763;
+  }
+  li { display: grid; grid-template-columns: 29px minmax(0, 1fr); position: relative; gap: 12px; padding-bottom: 14px; }
+  li:last-child { padding-bottom: 0; }
+  li :global(svg) {
+    width: 29px;
+    height: 29px;
+    padding: 4px;
+    border: 1px solid #586763;
+    background: #151b1c;
+    color: #c7e2d9;
+  }
+  strong { color: var(--ink); font-size: 1rem; font-weight: 630; line-height: 1.24; }
+  p { margin: 4px 0 0; font-size: .9rem; line-height: 1.42; color: var(--ink-2); }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-state="running"][data-phase="0"] [data-step="0"] :global(svg),
+    [data-state="running"][data-phase="1"] [data-step="1"] :global(svg),
+    [data-state="running"][data-phase="2"] [data-step="2"] :global(svg) {
+      border-color: #a9e0ce;
+      background: #284e45;
+      color: #e9fff8;
+      animation: confirmar 650ms ease-out both;
+    }
+  }
+  @keyframes confirmar {
+    from { box-shadow: 0 0 0 4px #aadac654; }
+    to { box-shadow: 0 0 0 0 #aadac600; }
+  }
+</style>

@@ -70,7 +70,7 @@ const normalize = (value: string) => value
   .replace(/[^\p{L}\p{N}]+/gu, ' ')
   .trim();
 
-type ServiceCorrection = { client: string; title: string; remove: string[]; add?: string; summary?: string };
+type ServiceCorrection = { client: string; title: string; remove: string[]; add?: string; summary?: string | readonly string[] };
 
 const UNSUPPORTED_SERVICE_TAGS: Readonly<Record<number, ServiceCorrection>> = {
   3164: { client: 'Aeropuertos Argentina 2000', title: 'Detección de Incendios & Seguridad: Insumos de SDI - Aeropuertos Argentina 2000', remove: ['103'] },
@@ -130,7 +130,10 @@ const UNSUPPORTED_SERVICE_TAGS: Readonly<Record<number, ServiceCorrection>> = {
   3390: {
     client: 'Diego',
     title: 'Desarrollo de Software y Digitalización de Procesos - Diego',
-    summary: 'Desarrollo de Software y Digitalización de Procesos - Diego Cliente: Diego. Sector: Detección de Incendios & Seguridad.',
+    summary: [
+      'Desarrollo de Software y Digitalización de Procesos - Diego Cliente: Diego. Sector: Detección de Incendios & Seguridad.',
+      'Ejecución integral de Desarrollo de Software y Digitalización de Procesos - Diego para Diego, asegurando continuidad operativa y cumplimiento de estándares técnicos de calidad. Solución implementada por el equipo de ingeniería de Última Milla.',
+    ],
     remove: ['107'],
   },
   3608: {
@@ -163,8 +166,9 @@ const UNSUPPORTED_SERVICE_TAGS: Readonly<Record<number, ServiceCorrection>> = {
 export function correctUnsupportedServices(id: number, client: string, title: string, services: string[], summary = ''): string[] {
   const rule = UNSUPPORTED_SERVICE_TAGS[id];
   if (!rule || normalize(client).replace(/\s/g, '') !== normalize(rule.client).replace(/\s/g, '')
-      || normalize(title) !== normalize(rule.title)
-      || (rule.summary !== undefined && normalize(summary) !== normalize(rule.summary))) return services;
+      || normalize(title) !== normalize(rule.title)) return services;
+  const accepted = typeof rule.summary === 'string' ? [rule.summary] : rule.summary;
+  if (accepted && !accepted.some(value => normalize(value) === normalize(summary))) return services;
   const corrected = services.filter(code => !rule.remove.includes(code));
   if (rule.add && !corrected.includes(rule.add)) corrected.push(rule.add);
   return corrected;

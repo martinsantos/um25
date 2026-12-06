@@ -11,6 +11,15 @@ describe('public identity in editorial cases', () => {
   test('every curated case can render for its verified public client', () => {
     for (const record of CASOS_DESTACADOS) expect(publicCaseFor(record)).toBe(record);
   });
+  test('the archive keeps each searchable Yaguar quantity when its page groups the outlets', () => {
+    const record = CASOS_DESTACADOS.find(item => item.id === 3099)!;
+    const outlets = record.evidence[0]!;
+    const subtotal = outlets.breakdown!.reduce((sum, part) => sum + Number(part.value), 0);
+    expect(subtotal).toBe(Number(outlets.value));
+    const archive = archiveIdentity({ ...record, sector: 'Comercio', services: ['Redes'], summary: '' });
+    expect(archive.facts?.map(fact => fact.value)).toEqual(['16', '6', '10', '12 hilos', '12U']);
+    expect(archive.search).toContain('10 puestos para puntos de acceso Wi-Fi');
+  });
   test('the opening reference uses a reviewed fact for this customer and scope', () => {
     const airport = { id: 3126, client: 'Aeropuertos Argentina 2000' };
     expect(openingWorkFact(airport, '107')).toBe('3 centrales Notifier NFS-320-SP');

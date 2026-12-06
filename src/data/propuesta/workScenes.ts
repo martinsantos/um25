@@ -5,7 +5,7 @@ import { catalogPresentationFor, catalogSceneForCase, type CatalogContent } from
 import { sectorSystemTask } from './sector-integration';
 
 type StoryIdentity = Parameters<typeof connectionSceneForCase>[0];
-type EquipmentExample = Pick<CatalogContent, 'asset' | 'kind'> & Partial<Pick<CatalogContent, 'title' | 'steps'>> & { id: number; anchor: string; signalRoute?: 'radio-link' | 'fire-loop'; equipmentDemo?: 'power-panel' | 'parking-camera' | 'suite-wifi' | 'uspallata-rack' | 'camera-installation' | 'wifi-phone' | 'pa-speaker' | 'plant-data' | 'ups-y-zonas' };
+type EquipmentExample = Pick<CatalogContent, 'asset' | 'kind'> & Partial<Pick<CatalogContent, 'title' | 'steps'>> & { id: number; anchor: string; signalRoute?: 'radio-link' | 'fire-loop'; equipmentDemo?: 'power-panel' | 'parking-camera' | 'suite-wifi' | 'uspallata-rack' | 'industrial-camera-run' | 'wifi-phone' | 'pa-speaker' | 'plant-data' | 'ups-y-zonas' };
 type ProcessExample = {
   id: number; anchor: string; project: string; title: string; steps: readonly (readonly [string, string])[];
 } & ({ format: 'software'; illustration: 'exchange' | 'trace-history' } | { format: 'splicing'; illustration: 'splice' } | { format: 'consulting' });
@@ -49,9 +49,9 @@ const hospitalPhone: EquipmentExample = {
   id: 3094, anchor: 'telefonia-del-schestakow', asset: 'phone-ip', kind: 'call', equipmentDemo: 'wifi-phone',
   title: 'Cómo viaja la llamada entre dos internos',
   steps: [
-    ['Origen', 'El interno Wi-Fi marca el número del otro puesto.'],
-    ['Red', 'La red lleva el aviso de llamada y, al atender, la voz.'],
-    ['Destino', 'Suena el otro interno. Al atender, ambos pueden hablar.'],
+    ['Marcación', 'Desde el teléfono Wi-Fi se marca el número del otro interno.'],
+    ['Llamada entrante', 'El otro puesto recibe el aviso y suena.'],
+    ['Conversación', 'Al atender, la red transporta la voz en ambos sentidos.'],
   ],
 };
 const radioLink: EquipmentExample = {
@@ -68,9 +68,8 @@ const wineryWifi: EquipmentExample = {
   id: 3116, anchor: 'wifi-en-la-suite', asset: 'wifi', kind: 'coverage', equipmentDemo: 'suite-wifi',
   title: 'Del cable de datos al Wi-Fi de la suite',
   steps: [
-    ['Cableado', 'El tendido lleva la red hasta la suite de Bodega Sur de los Andes.'],
-    ['Punto de acceso', 'El equipo configurado para Luna Maya conecta el tramo cableado con la red inalámbrica.'],
-    ['Conexión', 'Los dispositivos de la suite se conectan por Wi-Fi.'],
+    ['Entrada Ethernet', 'La toma lleva la red al punto de acceso.'],
+    ['Conexión Wi-Fi', 'La notebook envía y recibe datos por radio.'],
   ],
 };
 const uspallataData: EquipmentExample = {
@@ -84,20 +83,15 @@ const uspallataData: EquipmentExample = {
 };
 const parkingCameras: EquipmentExample = {
   id: 3140, anchor: 'cctv-en-los-mostradores', asset: 'camera', kind: 'capture', equipmentDemo: 'parking-camera',
-  title: 'Qué ve una cámara en el puesto de cobro',
-  steps: [
-    ['Puesto', 'La obra cubrió los mostradores de cobro del estacionamiento del aeropuerto de Mendoza.'],
-    ['Encuadre', 'La orientación de la cámara define qué parte del mostrador entra en imagen.'],
-    ['Video', 'El sistema CCTV permite supervisar la atención en el puesto.'],
-  ],
+  title: 'Qué cambia al encuadrar el puesto de cobro',
 };
 const quilmesCameras: EquipmentExample = {
-  id: 3640, anchor: 'instalacion-de-camaras', asset: 'camera', kind: 'capture', equipmentDemo: 'camera-installation',
-  title: 'Cómo se monta y conecta una cámara en planta',
+  id: 3640, anchor: 'instalacion-de-camaras', asset: 'camera', kind: 'capture', equipmentDemo: 'industrial-camera-run',
+  title: 'De la canalización al montaje de la cámara',
   steps: [
-    ['Montaje', 'Se instalaron cinco cámaras provistas por Quilmes.'],
-    ['Conexión', 'El trabajo incluyó el cableado interior UTP Cat. 6 y los accesorios.'],
-    ['Tendido', 'La ficha documenta 150 m de cable por cada uno de los dos sectores.'],
+    ['Caja de conexión', 'En el ejemplo, la canalización llega a la caja que protege la unión con la cámara.'],
+    ['Montaje en planta', 'Instalamos las cinco cámaras provistas por Quilmes.'],
+    ['Tendido interior', 'Se documentaron 150 m de UTP Cat. 6 en camarines y otros 150 m en la oficina de elaboración.'],
   ],
 };
 const smokeDetector: EquipmentExample = {
@@ -124,9 +118,9 @@ const distribution: Example = {
   equipmentDemo: 'power-panel',
   title: 'Ocho tableros para los circuitos de informática',
   steps: [
-    ['Entrada', 'La alimentación de los equipos del Edificio II de San Martín llega al gabinete principal.'],
-    ['Protección', 'Cada circuito cuenta con su propia protección.'],
-    ['Salidas', 'Los circuitos distribuyen energía hacia los equipos de informática.'],
+    ['Entrada principal', 'La alimentación llega al interruptor superior y se reparte entre los dos ramales del ejemplo.'],
+    ['Ramal izquierdo', 'Al abrirse la protección, se interrumpe el paso de corriente hacia esa salida.'],
+    ['Ramal derecho', 'Su protección permanece cerrada y este circuito sigue alimentado.'],
   ],
 };
 const powerContinuity: EquipmentExample = {
@@ -142,11 +136,10 @@ const backup: EquipmentExample = {
 };
 const paging: Example = {
   id: 3087, anchor: 'voceo-en-terminal', asset: 'amplifier', kind: 'audio', equipmentDemo: 'pa-speaker',
-  title: 'Cómo llega un aviso a los parlantes',
+  title: 'Del amplificador al parlante',
   steps: [
-    ['Entrada de audio', 'El amplificador recibe la señal del aviso.'],
-    ['Amplificación', 'La etapa de potencia entrega la señal al circuito de parlantes.'],
-    ['Difusión', 'Los parlantes reproducen el aviso en la zona que cubren.'],
+    ['Amplificador', 'El indicador sigue el nivel del aviso. La etapa de potencia alimenta la línea de parlantes.'],
+    ['Parlante de techo', 'Convierte la señal en sonido. Durante las pausas del aviso, cesa la emisión.'],
   ],
 };
 const productionNetwork: Example = {
@@ -173,7 +166,7 @@ export const sectorWorkExamples: Record<string, Record<string, Example>> = {
   aeropuertos: { '101': fiber, '102': parkingCameras, '103': paging },
   salud: { '101': rack, '103': hospitalPhone, '106': engineering },
   gobiernosectorpublico: { '104': tracking, '108': distribution },
-  industria: { '101': productionNetwork, '103': radioLink },
+  industria: { '101': productionNetwork, '102': quilmesCameras, '103': radioLink },
 };
 
 export function workScene(example: Example | undefined, story: StoryIdentity | undefined) {

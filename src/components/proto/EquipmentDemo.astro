@@ -31,15 +31,11 @@ import powerPanel from "../../assets/equipment-demos/tableros.webp?url";
 import powerPanelSmall from "../../assets/equipment-demos/tableros-540.webp?url";
 import powerPanelStill from "../../assets/equipment-demos/tableros-traza.webp?url";
 import powerPanelMotion from "../../assets/equipment-demos/tableros.gif?url";
-import parkingCamera from "../../assets/equipment-demos/estacionamiento.webp?url";
-import parkingCameraSmall from "../../assets/equipment-demos/estacionamiento-540.webp?url";
-import parkingCameraStill from "../../assets/equipment-demos/estacionamiento-traza.webp?url";
-import parkingCameraMotion from "../../assets/equipment-demos/estacionamiento.gif?url";
 
-import suiteWifi from "../../assets/equipment-demos/suite.webp?url";
-import suiteWifiSmall from "../../assets/equipment-demos/suite-540.webp?url";
-import suiteWifiStill from "../../assets/equipment-demos/suite-traza.webp?url";
-import suiteWifiMotion from "../../assets/equipment-demos/suite.gif?url";
+import suiteWifi from "../../assets/equipment-demos/suite-ethernet-wifi.webp?url";
+import suiteWifiSmall from "../../assets/equipment-demos/suite-ethernet-wifi-540.webp?url";
+import suiteWifiStill from "../../assets/equipment-demos/suite-ethernet-wifi-traza.webp?url";
+import suiteWifiMotion from "../../assets/equipment-demos/suite-ethernet-wifi.gif?url";
 import uspallata from "../../assets/equipment-demos/uspallata.webp?url";
 import uspallataSmall from "../../assets/equipment-demos/uspallata-540.webp?url";
 import uspallataStill from "../../assets/equipment-demos/uspallata-traza.webp?url";
@@ -49,6 +45,10 @@ import quilmes from "../../assets/equipment-demos/quilmes.webp?url";
 import quilmesSmall from "../../assets/equipment-demos/quilmes-540.webp?url";
 import quilmesStill from "../../assets/equipment-demos/quilmes-traza.webp?url";
 import quilmesMotion from "../../assets/equipment-demos/quilmes.gif?url";
+import industrialCamera from "../../assets/equipment-demos/montaje-cctv-planta.webp?url";
+import industrialCameraSmall from "../../assets/equipment-demos/montaje-cctv-planta-540.webp?url";
+import industrialCameraStill from "../../assets/equipment-demos/montaje-cctv-planta-traza.webp?url";
+import industrialCameraMotion from "../../assets/equipment-demos/montaje-cctv-planta.gif?url";
 import perrupato from "../../assets/equipment-demos/perrupato.webp?url";
 import perrupatoSmall from "../../assets/equipment-demos/perrupato-540.webp?url";
 import perrupatoStill from "../../assets/equipment-demos/perrupato-traza.webp?url";
@@ -72,10 +72,10 @@ import fireZoneSmall from "../../assets/equipment-demos/deteccion-540.webp?url";
 import fireZoneStill from "../../assets/equipment-demos/deteccion-traza.webp?url";
 import fireZoneMotion from "../../assets/equipment-demos/deteccion.gif?url";
 
-import paging from "../../assets/equipment-demos/voceo.webp?url";
-import pagingSmall from "../../assets/equipment-demos/voceo-540.webp?url";
-import pagingStill from "../../assets/equipment-demos/voceo-traza.webp?url";
-import pagingMotion from "../../assets/equipment-demos/voceo.gif?url";
+import paging from "../../assets/equipment-demos/aviso-amplificado.webp?url";
+import pagingSmall from "../../assets/equipment-demos/aviso-amplificado-540.webp?url";
+import pagingStill from "../../assets/equipment-demos/aviso-amplificado-traza.webp?url";
+import pagingMotion from "../../assets/equipment-demos/aviso-amplificado.gif?url";
 import fiber from "../../assets/equipment-demos/fibra.webp?url";
 import fiberSmall from "../../assets/equipment-demos/fibra-540.webp?url";
 import fiberStill from "../../assets/equipment-demos/fibra-traza.webp?url";
@@ -123,14 +123,15 @@ function casePhotoMedia(key: CatalogCaseDemo | OperationsDemo | "uspallata-rack"
 }
 
 interface Props {
-  demo: "ups" | "disk" | "alignment" | "survey" | "health-cabling" | "power-panel" | "parking-camera" | "suite-wifi" | "wall-data" | "uspallata-rack"
-    | "camera-installation" | "hospital-power" | "hospital-racks"
+  demo: "ups" | "disk" | "alignment" | "survey" | "health-cabling" | "power-panel" | "suite-wifi" | "wall-data" | "uspallata-rack"
+    | "camera-installation" | "industrial-camera-run" | "hospital-power" | "hospital-racks"
     | "billing-exchange" | "mining-link" | "fire-zone"
     | "pa-speaker" | "fiber-termination" | "fiber-splice" | "plant-data" | "recording-review"
     | "central-call" | "gate-call" | "phone-wiring" | CatalogCaseDemo | OperationsDemo;
   caseSteps?: readonly (readonly [string, string])[];
+  sizes?: string;
 }
-const { demo, caseSteps } = Astro.props;
+const { demo, caseSteps, sizes = "(max-width: 760px) 94vw, (max-width: 1000px) 82vw, 62vw" } = Astro.props;
 const scenes = {
   ups: {
     photo: ups, small: upsSmall, still: upsStill, motion: upsMotion,
@@ -177,14 +178,9 @@ const scenes = {
     alt: "Tablero abierto con una entrada principal y protecciones separadas para circuitos de informática.",
     label: "Distribución eléctrica para informática",
   },
-  "parking-camera": {
-    photo: parkingCamera, small: parkingCameraSmall, still: parkingCameraStill, motion: parkingCameraMotion,
-    alt: "Una cámara montada en una viga cubre el mostrador de cobro. Las esquinas del encuadre indican el área de atención.",
-    label: "Encuadre de la cámara del puesto de cobro",
-  },
   "suite-wifi": {
     photo: suiteWifi, small: suiteWifiSmall, still: suiteWifiStill, motion: suiteWifiMotion,
-    alt: "Un punto de acceso se conecta al cableado de la suite y permite que una computadora se conecte por Wi-Fi.",
+    alt: "La toma Ethernet y el punto de acceso están unidos por un cable corto. La notebook intercambia datos con el punto de acceso por Wi-Fi.",
     label: "Wi-Fi en la suite",
   },
   "wall-data": {
@@ -201,6 +197,11 @@ const scenes = {
     photo: quilmes, small: quilmesSmall, still: quilmesStill, motion: quilmesMotion,
     alt: "Una cámara industrial está fijada a una caja de montaje. Su conexión de datos sigue el tendido por la canalización.",
     label: "Montaje y conexión de una cámara",
+  },
+  "industrial-camera-run": {
+    photo: industrialCamera, small: industrialCameraSmall, still: industrialCameraStill, motion: industrialCameraMotion,
+    alt: "La canalización llega a la caja de conexión y desde allí el cable protegido va a la cámara fijada al muro.",
+    label: "Ejemplo de montaje de una cámara en planta",
   },
   "hospital-power": {
     photo: perrupato, small: perrupatoSmall, still: perrupatoStill, motion: perrupatoMotion,
@@ -341,11 +342,6 @@ const scenes = {
     ...casePhotoMedia("remote-siren", "alert-demos"),
     alt: "El control remoto activa el aviso. La escena marca la orden y cómo el parlante la convierte en un aviso sonoro.",
     label: "Accionamiento de un aviso sonoro",
-  },
-  "payment-exchange": {
-    ...casePhotoMedia("payment-exchange", "software-demos"),
-    alt: "Una solicitud viaja del módulo de pedidos a la API de Mercado Pago. Una respuesta recorre el camino de vuelta.",
-    label: "Solicitud y respuesta entre el pedido y la API de pago",
   },
   "workflow-record": {
     ...casePhotoMedia("workflow-record", "software-demos"),
@@ -516,13 +512,14 @@ const scenes = {
 } as const;
 const selected = scenes[demo];
 const { label, photo, small, alt } = selected;
-const sizes = "(max-width: 760px) 94vw, (max-width: 1000px) 82vw, 62vw";
+const pairedViews = demo === "pa-speaker" || demo === "suite-wifi";
+const industrialMounting = demo === "industrial-camera-run";
 const steps = caseSteps ?? ("steps" in selected ? selected.steps : []);
 ---
 <div class="equipment-demo">
-<figure class:list={{ "with-steps": steps.length > 0 }} data-equipment-demo={demo} aria-label={label}>
+<figure class:list={{ "with-steps": steps.length > 0 && !pairedViews && !industrialMounting, "paired-views": pairedViews, "industrial-mounting": industrialMounting }} data-equipment-demo={demo} aria-label={label}>
   {"motion" in selected
-    ? <AnimatedPhoto {photo} {small} preview={demo === "alignment" ? alignmentPreview : undefined} still={selected.still} motion={selected.motion} {alt} {sizes} />
+    ? <AnimatedPhoto {photo} {small} wide={pairedViews || industrialMounting} preview={demo === "alignment" ? alignmentPreview : undefined} still={selected.still} motion={selected.motion} {alt} {sizes} crop={demo === "power-panel" ? "panel" : undefined} />
     : <><img class="field-image" src={photo} srcset={`${small} 540w, ${photo} 1080w`} {sizes} width="1080" height="720" loading="lazy" decoding="async" {alt} />
         <figcaption class="field-caption">{selected.caption}</figcaption></>}
 
@@ -532,7 +529,14 @@ const steps = caseSteps ?? ("steps" in selected ? selected.steps : []);
     </dl>
   </figcaption>}
   {steps.length > 0 && <figcaption>
-    <SequenceSteps {steps} tone="dark" images={"stepImages" in selected ? selected.stepImages : undefined} />
+    {pairedViews ? <dl class="paired-key">
+      {steps.map(([name, description]) => <div><dt>{name}</dt><dd>{description}</dd></div>)}
+    </dl> : industrialMounting ? <dl class="mounting-key">
+      {steps.map(([name, description]) => <div><dt>{name}</dt><dd>{description}</dd></div>)}
+    </dl> : demo === "power-panel" ? <div class="panel-key">
+      <p>Cómo leer el tablero</p>
+      <dl>{steps.map(([name, description]) => <div><dt>{name}</dt><dd>{description}</dd></div>)}</dl>
+    </div> : <SequenceSteps {steps} tone="dark" images={"stepImages" in selected ? selected.stepImages : undefined} />}
   </figcaption>}
 </figure>
 </div>
@@ -540,6 +544,35 @@ const steps = caseSteps ?? ("steps" in selected ? selected.steps : []);
 <style>
   .equipment-demo { container-type: inline-size; }
   figure { margin: 0; background: #171b1d; }
+  [data-equipment-demo="power-panel"] { max-width: 62rem; margin-inline: auto; }
+  .paired-views { max-width: 58rem; margin-inline: auto; }
+  .paired-key { display: grid; grid-template-columns: minmax(0, 448fr) minmax(0, 362fr); margin: 0; }
+  .paired-key div { padding: clamp(.65rem, 2cqi, 1.25rem); }
+  .paired-key div + div { border-inline-start: 1px solid var(--line); }
+  .paired-key dt { color: var(--ink); font-weight: 650; }
+  .paired-key dd { color: var(--ink-2); margin: .3em 0 0; line-height: 1.45; max-width: 32ch; }
+  .industrial-mounting { max-width:64rem; margin-inline:auto; }
+  .mounting-key { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:0; }
+  .mounting-key div { padding:clamp(10px,2cqi,18px); border-top:1px solid var(--line); }
+  .mounting-key div + div { border-inline-start:1px solid var(--line); }
+  .mounting-key dt { font-weight:650; color:var(--ink); }
+  .mounting-key dd { margin:3px 0 0; color:var(--ink-2); font-size:.938rem; line-height:1.42; }
+  @container (max-width:520px) {
+    .mounting-key { grid-template-columns:minmax(0,1fr); }
+    .mounting-key div + div { border-inline-start:0; }
+  }
+  .panel-key { padding: clamp(1rem, 3cqi, 2rem); }
+  .panel-key p { margin: 0 0 1em; color: var(--ink); font-weight: 650; font-size: 1.1rem; }
+  .panel-key dl { margin: 0; }
+  .panel-key dl div { padding-inline-start: .85rem; border-inline-start: 3px solid #eff5eb; }
+  .panel-key dl div:nth-child(2) { border-color: #ffb068; }
+  .panel-key dl div:nth-child(3) { border-color: #b3e8da; }
+  .panel-key dl div + div { margin-block-start: 1rem; }
+  .panel-key dt { font-weight: 650; color: var(--ink); }
+  .panel-key dd { line-height: 1.45; color: var(--ink-2); margin: .2em 0 0; max-width: 36ch; }
+  @container (min-width: 620px) {
+    figure[data-equipment-demo="power-panel"].with-steps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+  }
   .field-image { display: block; width: 100%; height: auto; }
   .field-caption { padding: .75rem 0; color: var(--ink-2); background: var(--bg, #0b0c0d); font-size: .9rem; line-height: 1.45; }
   .instrument-readings {

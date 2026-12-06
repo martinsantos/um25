@@ -1,12 +1,26 @@
 ---
+import type { ProjectMeasure } from '../../data/propuesta/casos-destacados';
 interface Props {
-  items: readonly { value: string; label: string }[];
+  items: readonly ProjectMeasure[];
   compact?: boolean;
 }
 const { items, compact = false } = Astro.props;
 ---
 {items.length > 0 && <dl class:list={['prueba-proyecto', { 'prueba-proyecto--compact': compact }]} aria-label="Dimensiones del proyecto">
-  {items.map((item) => <div><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
+  {items.map(({ value, label, breakdown }) => breakdown ? (
+    <div class="distribution" style={{ '--split-columns': breakdown.map(part => part.value + 'fr').join(' ') }}>
+      <dt><b aria-hidden="true">{value}</b> {label}</dt>
+      <dd>
+        <span class="sr-only">{value} en total.</span>
+        <span class="distribution-bar" aria-hidden="true">
+          {breakdown.map(part => <i style={{ flexGrow: part.value }} />)}
+        </span>
+        <ul>
+          {breakdown.map(part => <li><strong>{part.value}</strong>{' ' + part.label}</li>)}
+        </ul>
+      </dd>
+    </div>
+  ) : <div><dt>{label}</dt><dd>{value}</dd></div>)}
 </dl>}
 <style>
   .prueba-proyecto { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 24px; margin: 0; padding-block: 24px; border-block: 1px solid var(--line); }
@@ -16,5 +30,15 @@ const { items, compact = false } = Astro.props;
   .prueba-proyecto dd { margin: 0; font-size: clamp(1.5rem, 2.6vw, 2.25rem); line-height: 1.1; font-weight: 600; letter-spacing: -.03em; overflow-wrap: break-word; font-variant-numeric: tabular-nums; }
   .prueba-proyecto--compact { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block: 16px; gap: 12px 20px; border-bottom: 0; }
   .prueba-proyecto--compact dd { font-size: 1.5rem; }
+  .prueba-proyecto .distribution { grid-column:1/-1; display:block; padding-bottom:12px; border-bottom:1px solid var(--line); }
+  .distribution dt { display:flex; align-items:baseline; gap:.5rem; color:var(--ink); }
+  .distribution dt b { font-size:clamp(1.75rem,3vw,2.5rem); line-height:1; font-weight:600; letter-spacing:-.04em; }
+  .distribution-bar { display:flex; gap:2px; height:6px; margin:12px 0 8px; }
+  .distribution-bar i { flex-basis:0; background:var(--ink); }
+  .distribution-bar i:first-child { background:var(--red); }
+  .distribution ul { display:grid; grid-template-columns:var(--split-columns); gap:10px; margin:0; padding:0; list-style:none; }
+  .distribution li { color:var(--ink-2); font-size:.9375rem; line-height:1.35; letter-spacing:normal; font-weight:400; }
+  .distribution li strong { color:var(--ink); font-weight:650; }
+  .distribution .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
   @media (max-width: 600px) { .prueba-proyecto { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>

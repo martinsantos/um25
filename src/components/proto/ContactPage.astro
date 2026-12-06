@@ -17,28 +17,22 @@ const t = (es: string, en: string) => lang === 'en' ? en : es;
   <body>
     <Top lang={lang} />
     <main id="contenido" tabindex="-1" class="wrap contacto">
-      <header>
-        <h1>{t('Contacto','Contact')}<span class="dot">.</span></h1>
-        <p>{t('Un técnico revisa tu consulta.', 'A technician reviews your enquiry.')}</p>
-      </header>
       <slot />
-
     </main>
     <Cierre lang={lang} withContact={false} />
   </body>
 </html>
 <style>
   .contacto { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); grid-template-rows:auto 1fr; align-items:start; gap:28px clamp(28px,4vw,96px); padding-block:var(--s5) var(--s6); }
-  h1 { font-size:clamp(2rem,4vw,3.625rem); }
-  header p { margin-top:var(--s2); max-width:34ch; font-size:1.125rem; line-height:1.5; color:var(--ink-2); }
+  .contacto > :global(.ctf__page-heading h1) { font-size:clamp(2rem,4vw,3.625rem); }
+  .contacto > :global(.ctf__page-heading p) { margin-top:var(--s2); max-width:34ch; font-size:1.125rem; line-height:1.5; color:var(--ink-2); }
   .contacto > :global(#formulario) { grid-column:2; grid-row:1 / 3; min-width:0; }
   @media(max-width:900px) {
     .contacto { grid-template-columns:minmax(0,1fr); grid-template-rows:auto; gap:16px; padding-block-start:24px; }
     /* Keep the page title above a form opened by its public fragment. */
     .contacto > :global(#formulario) { grid-column:auto; grid-row:auto; scroll-margin-block-start:6rem; }
-    header p { margin-top:8px; font-size:1rem; }
-    .contacto:has(.ctf__reference) { gap:8px; padding-block-start:14px; }
-    .contacto:has(.ctf__reference) > header h1 { font-size:1.65rem; }
-    .contacto:has(.ctf__reference) > header p { display:none; }
+    .contacto > :global(.ctf__page-heading p) { margin-top:8px; font-size:1rem; }
+    .contacto:has(.ctf__page-heading--guiado) { gap:8px; padding-block-start:14px; }
+    .contacto > :global(.ctf__page-heading--guiado h1) { font-size:1.65rem; }
   }
 </style>

@@ -4,6 +4,7 @@ import { catalogCaseJourney } from '../../../../components/proto/catalogCaseJour
 import { caseJourney, projectEnquiryQuestion, pageContactLink, sectorWorkLink } from '../../../../lib/caseJourney';
 import { directWorkComparison, featuredProjectJourney } from '../../../../components/proto/portadaCases';
 import { journeyContext, serviceJourney } from "../../../../data/propuesta/recorrido";
+import { provisionEnquiryTerm, provisionRequest } from '../../../../components/proto/provisionSearch';
 import { provisionDestination } from "../../../../data/propuesta/workScenes";
 import { getServicios } from "../../../../lib/um26-directus";
 import { serviceProvisionItems, groupServiceProvision, securityProvisionGroups } from "../../../../utils/serviceProvision";
@@ -198,18 +199,20 @@ const sections = [
 const briefRecord = !caseDetail && sections.length === 0;
 const recordedService = candidates.length === 1 ? candidates[0].service : undefined;
 const browseHref = catalogResultsHref(recordedService ? { service: recordedService.code } : {});
-const contactLabel = accessProject ? "Consultar por un acceso similar" :
+const quoteFromSearch = provisionRequest(provisionEnquiryTerm(sourceJourney?.contact));
+const contactLabel = quoteFromSearch ? "Cotizar un trabajo similar" : accessProject ? "Consultar por un acceso similar" :
   briefRecord ? "Consultar por este trabajo" : "Consultar por una obra similar";
 const ref = `UM-${c.id}`;
 const chosenTask = sourceJourney?.contact;
 const taskContext = chosenTask && journeyContext(chosenTask);
-const homeWorkQuestion = chosenTask?.get('desde') === 'inicio'
+const origin = chosenTask?.get('desde');
+const homeWorkQuestion = chosenTask && origin === 'inicio'
   ? caseDetail?.enquiryByService?.[chosenTask.get('sistema') || '']
   : undefined;
 const closingQuestion = featuredJourney ? caseDetail?.enquiryQuestion
   : chosenTask?.has('zona') ? taskContext?.question
-  : homeWorkQuestion || (!journey || interventionScene?.enquiry || catalogScene?.enquiry || chosenTask?.has('grupo') || chosenTask?.get('desde') === 'radioenlace'
-    ? projectEnquiryQuestion(c, chosenTask?.get('sistema') || '', Boolean(taskContext), 'es') || taskContext?.question
+  : homeWorkQuestion || (!journey || interventionScene?.enquiry || catalogScene?.enquiry || chosenTask?.has('grupo') || origin === 'radioenlace' || origin === 'referencia-ficha'
+    ? projectEnquiryQuestion(c, chosenTask?.get('sistema') || '', Boolean(taskContext), 'es', origin) || taskContext?.question
     : undefined);
 const contactHref = pageContactLink(Astro, `/contacto?antecedente=${c.id}#formulario`);
 const introduction = caseDetail?.introduction || caseIntroduction(c.summary, pageTitle, c.client);
@@ -327,6 +330,7 @@ const seoTitle = caseSeo.title.includes(ref)
       .project-close--single { grid-template-columns:minmax(0,1fr); }
       .project-close h2 { font-size:clamp(1.7rem, 3vw, 3rem); line-height:1.08; text-wrap:balance; }
       .project-close p { margin:10px 0 18px; max-width:43ch; color:#414c48; }
+      .project-close p strong { white-space:nowrap; }
       .project-close .btn { width:fit-content; background:#141818; color:#fff; border-color:#141818; }
       .project-close .btn:hover { background:#292f2f; }
       .project-close h3 { font-size:1.05rem; letter-spacing:normal; }
@@ -604,8 +608,8 @@ const seoTitle = caseSeo.title.includes(ref)
           <section id="contacto" class:list={["project-close", { "project-close--single": !svcs.length }]} aria-labelledby="consulta-obra">
             <div>
               <h2 id="consulta-obra">{closingQuestion || "¿Tenés un proyecto similar?"}</h2>
-              <p>Referencia de la consulta · <strong>{ref}</strong></p>
-              <a class="btn" href={contactHref}>Iniciar consulta <ArrowRight size={17} aria-hidden="true" /></a>
+              <p>Obra de referencia · <strong>{ref}</strong></p>
+              <a class="btn" href={contactHref}>{quoteFromSearch ? "Solicitar cotización" : "Iniciar consulta"} <ArrowRight size={17} aria-hidden="true" /></a>
             </div>
             {svcs.length > 0 && (
               <nav aria-labelledby="servicios-obra">
