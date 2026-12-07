@@ -234,6 +234,19 @@ export function directoryReference(story: Story) {
   };
 }
 
+export function schestakowReference(story: Pick<Story, 'id' | 'title' | 'summary' | 'client'>, contexto: 'telecomunicaciones' | 'salud') {
+  if (story.id !== 3094 || !catalogPresentationFor(story)) return;
+  return contexto === 'telecomunicaciones'
+    ? {
+      title: 'Un teléfono IP para usar sobre Wi-Fi',
+      fact: 'Proveímos el terminal inalámbrico. Para llamar a otro interno, el teléfono se conecta por Wi-Fi a la red de telefonía IP.',
+    }
+    : {
+      title: 'Atender llamadas al desplazarse por el hospital',
+      fact: 'La Cooperadora recibió un teléfono IP inalámbrico. Donde hay cobertura Wi-Fi, el personal puede llevar el interno de un área a otra.',
+    };
+}
+
 /** Only feature a figure when the reviewed case supports the scope of this page. */
 export function openingWorkFact(story: Pick<Story, "id" | "client">, service?: string) {
   const detail = publicCaseFor(story);

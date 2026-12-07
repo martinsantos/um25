@@ -29,7 +29,7 @@ import { sectorCaseCollection } from '../../../components/proto/sectorCaseCollec
 import Cierre from '../../../components/proto/Cierre.astro';
 import SectorEquipment from '../../../components/proto/SectorEquipment.astro';
 import { sectorEquipment } from '../../../components/proto/sectorEquipment';
-import { openingWorkFact, publicCaseTitle } from '../../../components/proto/casePresentation';
+import { openingWorkFact, publicCaseTitle, schestakowReference } from '../../../components/proto/casePresentation';
 import { leadingSectorSystem, sectorDeclaredServices, sectorSystemTask } from '../../../data/propuesta/sector-integration';
 import { getSectorBySlug } from '../../../lib/um26-directus';
 import { EDITORIAL_HERO_SIZES, loadStories, services, SITE_OF, SECTOR_PHOTO } from '../../../components/proto/isoData';
@@ -105,6 +105,7 @@ if (desde) cifras.push([String(desde), 'primer registro']);
         fact: slug === 'industria' && reference.id === 3384 && catalogPresentationFor(reference)
           ? 'Las selectoras de aceitunas necesitaban conexión a la red de planta. Tendimos el cableado y dejamos cuatro puestos de datos en esa línea.'
           : openingWorkFact(reference),
+        ...(slug === 'salud' && schestakowReference(reference, 'salud')),
       }} />}
       <div class="editorial-actions">
         {(isWinery || displayedServices.length > 0) && (
