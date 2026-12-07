@@ -14,6 +14,8 @@ export interface ServiceSpec {
   href: string;
   /** Promesa de una línea (la misma del menú y la home). */
   promise: string;
+  engagement: string;
+  scopeSummary: string;
   scope: string[];
   standards: string[];
   deliverables: string[];
@@ -48,6 +50,8 @@ const spec = (
 
 export const SERVICE_SPECS: Record<string, ServiceSpec> = {
   '101': spec('101', {
+    engagement: 'Instalar y certificar una red',
+    scopeSummary: 'Relevamos los puestos, tendemos cobre o fibra y medimos los enlaces. El alcance puede incluir Wi-Fi y el armado del rack.',
     scope: [
       'Relevamiento y diseño de topología LAN/WAN por sitio',
       'Cableado estructurado Cat 6, 6A y 7, canalizaciones y racks',
@@ -77,6 +81,8 @@ export const SERVICE_SPECS: Record<string, ServiceSpec> = {
     keyStandard: 'TIA/EIA-568 · ISO/IEC 11801',
   }),
   '102': spec('102', {
+    engagement: 'Instalar cámaras y controlar accesos',
+    scopeSummary: 'Diseñamos la cobertura, instalamos cámaras y lectores, y probamos la grabación y los permisos de acceso.',
     scope: [
       'Videovigilancia CCTV IP: cámaras, grabación y VMS',
       'Control de acceso biométrico y RFID',
@@ -104,6 +110,8 @@ export const SERVICE_SPECS: Record<string, ServiceSpec> = {
     keyStandard: 'NFPA · red certificada',
   }),
   '103': spec('103', {
+    engagement: 'Enlazar sedes o instalar telefonía IP',
+    scopeSummary: 'Relevamos los sitios y dimensionamos el radioenlace o la central telefónica. Probamos el tráfico de datos o las llamadas según el sistema contratado.',
     scope: [
       'Enlaces de datos, voz y video para sitios remotos',
       'Centrales telefónicas IP y telefonía cloud',
@@ -130,6 +138,8 @@ export const SERVICE_SPECS: Record<string, ServiceSpec> = {
     keyStandard: 'Migración sin corte de operación',
   }),
   '104': spec('104', {
+    engagement: 'Desarrollar o integrar aplicaciones',
+    scopeSummary: 'Relevamos el proceso y desarrollamos la aplicación, el tablero o la integración con los sistemas que ya usás.',
     scope: [
       'Aplicaciones web y mobile a medida',
       'Sistemas ERP/CRM y automatización de procesos',
@@ -156,6 +166,8 @@ export const SERVICE_SPECS: Record<string, ServiceSpec> = {
     keyStandard: 'Propiedad del código · entregas ágiles',
   }),
   '105': spec('105', {
+    engagement: 'Atender incidentes y mantener equipos',
+    scopeSummary: 'Acordamos qué equipos se monitorean, quién atiende los incidentes y en qué horarios. La guardia y los tiempos de respuesta dependen del abono.',
     scope: [
       'Mesa de ayuda 24/7 y gestión de incidentes',
       'Mantenimiento preventivo y correctivo de infraestructura',
@@ -182,6 +194,8 @@ export const SERVICE_SPECS: Record<string, ServiceSpec> = {
     keyStandard: 'ITIL · SLA por contrato',
   }),
   '106': spec('106', {
+    engagement: 'Auditar la infraestructura y planificar mejoras',
+    scopeSummary: 'Revisamos la instalación y los riesgos. Ordenamos las intervenciones por prioridad para que puedas definir qué hacer primero.',
     scope: [
       'Auditoría de infraestructura IT y seguridad',
       'Arquitectura empresarial y roadmap tecnológico',
@@ -208,6 +222,8 @@ export const SERVICE_SPECS: Record<string, ServiceSpec> = {
     keyStandard: 'Referencias ISO 27001',
   }),
   '107': spec('107', {
+    engagement: 'Instalar o mantener la detección de incendios',
+    scopeSummary: 'Relevamos los ambientes, definimos detectores y avisos, y probamos la respuesta de la central y de los dispositivos incluidos.',
     scope: [
       'Ingeniería, instalación y mantenimiento de SDI',
       'Centrales de detección inteligentes y direccionables',
@@ -234,6 +250,8 @@ export const SERVICE_SPECS: Record<string, ServiceSpec> = {
     keyStandard: 'NFPA 72 · IRAM',
   }),
   '108': spec('108', {
+    engagement: 'Respaldar la alimentación de equipos IT',
+    scopeSummary: 'Dimensionamos tableros, UPS y puesta a tierra según las cargas. La autonomía se calcula para los equipos que necesitás sostener.',
     scope: [
       'Tableros eléctricos dedicados para IT',
       'UPS online, bancos de baterías y grupos electrógenos',

@@ -34,16 +34,6 @@ const [{ stories }, definitions] = await Promise.all([
   !query || service ? loadStories() : { stories: [] },
   getServicios(),
 ]);
-const offers: Record<string, string> = {
-  '101': 'Cableado, fibra y Wi-Fi',
-  '102': 'Cámaras, accesos y alarmas',
-  '103': 'Telefonía IP y radioenlaces',
-  '104': 'Aplicaciones e integraciones',
-  '105': 'Mesa de ayuda y mantenimiento',
-  '106': 'Auditoría y diseño de infraestructura',
-  '107': 'Instalación y prueba de detectores',
-  '108': 'Tableros, UPS y puesta a tierra',
-};
 const [feature, ...obras] = query ? [] : portadaCases(stories, 'servicios');
 const searchGroups: SearchableProvision[] = [];
 const componentPreviews = new Map<string, ProvisionPart>();
@@ -89,8 +79,8 @@ const items = services.map(service => {
   return {
     shortcuts,
     name: service.name,
-    summary: service.text,
-    subject: offers[service.code],
+    summary: SERVICE_SPECS[service.code].scopeSummary,
+    subject: SERVICE_SPECS[service.code].engagement,
     deliverable: SERVICE_SPECS[service.code].deliverables[0],
     photo: SERVICE_PHOTO[service.code],
     href: service.href,
