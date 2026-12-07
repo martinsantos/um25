@@ -46,16 +46,16 @@ const n = filteredStories.length;
 const shortResults = n > 0 && n <= 2;
 const baseSector = stories.filter((c) => cumple(c, 'sector'));
 const baseService = stories.filter((c) => cumple(c, 'service'));
-const lente = (count: number, base: number, kind: 'sector' | 'service', value: string) => ({ count, w: Math.round((count / Math.max(1, base)) * 100), zero: count === 0 && estado[kind] !== value, on: estado[kind] === value });
+const lente = (count: number, kind: 'sector' | 'service', value: string) => ({ count, zero: count === 0 && estado[kind] !== value, on: estado[kind] === value });
 const sectors = SECTORS.flatMap((sector) => {
   const inSector = catalogMatcher({ sector: sector.slug });
   if (!records.some(record => inSector(record))) return [];
   const count = baseSector.filter(story => inSector(indexStory(story))).length;
-  return [{ slug: sector.slug, name: sector.name, ...lente(count, baseSector.length, 'sector', sector.slug) }];
+  return [{ slug: sector.slug, name: sector.name, ...lente(count, 'sector', sector.slug) }];
 });
-const svcs = services.map((s) => ({ code: s.code, name: s.name, ...lente(baseService.filter((c) => c.serviceCodes.includes(s.code)).length, baseService.length, 'service', s.code) }));
-if (stories.some(c => !c.sectorSlug)) sectors.push({ slug: 'sin-clasificar', name: 'Sin sector asignado', ...lente(baseSector.filter(c => !c.sectorSlug).length, baseSector.length, 'sector', 'sin-clasificar') });
-if (stories.some(c => !c.serviceCodes.length)) svcs.push({ code: 'sin-clasificar', name: 'Otros alcances del archivo', ...lente(baseService.filter(c => !c.serviceCodes.length).length, baseService.length, 'service', 'sin-clasificar') });
+const svcs = services.map((s) => ({ code: s.code, name: s.name, ...lente(baseService.filter((c) => c.serviceCodes.includes(s.code)).length, 'service', s.code) }));
+if (stories.some(c => !c.sectorSlug)) sectors.push({ slug: 'sin-clasificar', name: 'Sin sector asignado', ...lente(baseSector.filter(c => !c.sectorSlug).length, 'sector', 'sin-clasificar') });
+if (stories.some(c => !c.serviceCodes.length)) svcs.push({ code: 'sin-clasificar', name: 'Otros alcances del archivo', ...lente(baseService.filter(c => !c.serviceCodes.length).length, 'service', 'sin-clasificar') });
 const years = [...new Set(stories.map((c) => c.year).filter(Boolean))].sort((a, b) => b - a);
 const activos = catalogCriteria.filter((key) => estado[key]);
 const refinamientos = catalogRefinements(estado);
@@ -105,27 +105,56 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
       #resultados:focus-visible > :first-child { outline:2px solid var(--red-text); outline-offset:4px; }
       .catalog-loading { grid-column:1 / -1; margin:0; color:var(--ink-2); }
       .catalog-form { display:grid; gap:var(--s2); }
-      .servicios [aria-current="true"] i { background:var(--red); }
       .catalog-control { display: grid; gap: 6px; min-width: 0; color: var(--ink-2); font-size: 1rem; }
       .catalog-control input, .catalog-control select { width: 100%; min-width: 0; padding: 12px; background: var(--bg-2); color: var(--ink); border: 1px solid var(--line); font: inherit; }
       .muro { display: grid; grid-template-columns: minmax(260px, 3fr) minmax(0, 9fr); gap: var(--s4) clamp(28px, 4vw, 72px); align-items: start; padding-block: var(--s4) var(--s6); }
       /* El panel se fija y, si es más alto que la pantalla, se desplaza por dentro: el año queda al alcance sin ir al final del muro. */
       .panel { position: sticky; top: calc(var(--top-h) + 16px); display: grid; gap: var(--s4); max-height: calc(100svh - var(--top-h) - 32px); overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; padding-right: 6px; }
+      .muro[data-scoped] .panel { row-gap:var(--s2); }
       .facet { min-width: 0; border-bottom: 1px solid var(--line); }
       .facet:first-child { border-top: 1px solid var(--line); }
-      .facet summary { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 10px 4px; color: var(--ink); font-weight: 600; cursor: pointer; list-style: none; }
-      .facet summary::-webkit-details-marker { display: none; }
-      .facet summary::after { content: ''; width: 8px; height: 8px; flex: none; margin-inline: auto 4px; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: rotate(45deg); }
-      .facet summary:has(.facet-value)::after { margin-left: 2px; }
-      .facet[open] > summary::after { transform: rotate(225deg); }
-      .facet-value { margin-left: auto; text-align: right; color: var(--ink-2); font-size: .9375rem; font-weight: 400; overflow-wrap: anywhere; }
-      .facet-select { position: relative; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; padding: 5px 4px; min-height: 52px; border-bottom: 1px solid var(--line); }
+      .facet summary { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 10px 12px; color: var(--ink); font-weight: 600; cursor: pointer; list-style: none; }
+      .facet[open] { background:var(--state-panel); }
+      .facet[open] > summary { box-shadow:inset 3px 0 var(--state-edge); }
+      .facet-value { min-width:0; margin-left:auto; text-align:right; color:var(--ink-2); font-size:.9375rem; font-weight:400; overflow-wrap:anywhere; }
+      .facet:has([aria-current="true"],option:checked:not([value=""])) .facet-value {
+        padding:3px 8px; background:var(--state-selected); color:var(--state-selected-ink); font-weight:600; border-radius:3px;
+      }
+      .facet-select { position: relative; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; padding: 5px 12px; min-height: 52px; border-bottom: 1px solid var(--line); }
       .facet-select > span { color: var(--ink); font-weight: 600; }
       .facet-select select { min-height: 44px; font-size: 1rem; padding: 7px 28px 7px 10px; appearance: none; text-overflow: ellipsis; }
-      .facet-select::after { content: ''; position: absolute; right: 14px; top: 50%; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
-      .facet-fields { display: grid; gap: 16px; }
-      .facet-group { margin:10px 0 4px; color:var(--ink-2); font-size:.875rem; font-weight:600; }
-      .facet > :last-child:not(summary) { margin-bottom: 16px; }
+      .facet-select::after { content: ''; position: absolute; right: 23px; top: 50%; width: 7px; height: 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+      .facet-select:has(select[name="cliente"] option:checked:not([value=""])) select {
+        background:var(--state-selected); color:var(--state-selected-ink); font-weight:600;
+      }
+      .facet-select:has(select[name="cliente"] option:checked:not([value=""]))::after { color:var(--state-selected-ink); }
+      .facet:has([aria-current="true"],option:checked:not([value=""])) .facet-value::before,
+      .facet-select:has(select[name="cliente"] option:checked:not([value=""])) > span::before {
+        content:''; display:inline-block; width:6px; height:10px; margin-inline:2px 8px;
+        border:solid currentColor; border-width:0 1.75px 1.75px 0; transform:translateY(-1px) rotate(45deg);
+      }
+      .facet-select select:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+      .facet-fields { display:grid; gap:16px; padding:12px; }
+      .facet .servicios { margin:0 12px; border-top:0; }
+      .facet .servicios a {
+        display:grid; grid-template-columns:12px minmax(0,1fr) auto; align-items:center;
+        gap:10px; padding:9px 6px; min-height:44px; transition:none; color:var(--ink); font-size:1rem; line-height:1.3;
+      }
+      .facet .servicios a::before { content:''; width:10px; height:10px; border:1px solid var(--state-edge); border-radius:50%; }
+      .facet .servicios a[aria-current="true"] {
+        background:var(--state-selected); color:var(--state-selected-ink); font-weight:600;
+      }
+      .facet .servicios a[aria-current="true"]::before { border:3px solid currentColor; }
+      .facet .servicios a[aria-current="true"] [data-n] { color:inherit; }
+      .facet .servicios [data-n] { color:var(--ink-2); font-size:.875rem; font-variant-numeric:tabular-nums; }
+      .facet .servicios a[aria-disabled="true"] { color:var(--state-secondary); background:transparent; cursor:default; }
+      .facet .servicios a[aria-disabled="true"]::before { width:7px; height:0; border:0; border-top:1px solid currentColor; border-radius:0; }
+      .facet .servicios a[aria-disabled="true"] [data-n] { color:inherit; }
+      .facet .servicios a[href]:not([aria-current="true"]):hover { background:var(--state-open); }
+      .facet .servicios a:focus-visible { outline:2px solid currentColor; outline-offset:-2px; }
+
+      .facet-group { margin:14px 18px 4px; color:var(--ink-2); font-size:.875rem; font-weight:600; }
+      .facet[open] { padding-bottom:8px; }
       .facet summary:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
       .catalog-title { margin-bottom: 12px; font-size: clamp(1.5rem, 2vw, 2rem); font-weight: 600; line-height: 1.15; letter-spacing: -.025em; }
       .catalog-summary { display: contents; }
@@ -142,10 +171,8 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
       .anios a[aria-current="true"] { border-color: var(--ink); background: var(--ink); color: var(--bg); font-weight: 600; }
       .anios a[href]:hover:not([aria-current="true"]) { border-color: var(--ink-2); background: var(--bg-2); }
       .anios a[hidden], .grupo:has(.anios):not(:has(.anios a[href])) { display: none; }
-      .servicios a[aria-disabled="true"] { cursor: default; }
-      .servicios [data-zero] { color: var(--ink-3); }
       .filtros { display: grid; gap: var(--s2); }
-      .filtros__cuerpo { display: grid; gap: 0; }
+      .filtros__cuerpo { display:grid; gap:0; background:var(--bg-2); }
       .filtros__toggle, .filtros__resultados, .filtros__cuenta { display: none; }
       .active-filters {
         display:flex; align-items:center; flex-wrap:wrap; flex-basis:100%; gap:6px;
@@ -173,7 +200,7 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
       .result-tools { min-width:0; flex:1 0 100%; }
       .result-tools summary { display:none; }
       .result-tools[data-compact] summary {
-        display:list-item; width:fit-content; max-width:100%; min-height:44px;
+        display:inline-flex; align-items:center; gap:12px; padding:6px 10px; width:fit-content; max-width:100%; min-height:44px;
         align-content:center; cursor:pointer; color:var(--ink-2);
       }
       .result-tools summary:is(:hover,:focus-visible) { color:var(--ink); text-decoration:underline; text-underline-offset:.2em; }
@@ -216,12 +243,9 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
         .salto-cantidad { display:inline; }
         .salto-listado { display:none; }
 
-        .filtros__toggle { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; text-align: left; min-height:48px; padding: 8px 0; color: var(--ink); font-weight: 500; }
+        .filtros__toggle { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; text-align: left; min-height:48px; padding: 8px 12px; color: var(--ink); font-weight: 500; }
         .filtros__cuenta:not([hidden]) { display: inline; margin-inline-start: auto; color: var(--ink-2); text-align: end; font-size: .875rem; }
-        .filtros__toggle i { font-style: normal; }
-        .filtros__toggle i::before { content: '+'; color: var(--ink-3); }
         .filtros.abierta .filtros__resultados { display: inline-flex; justify-content: center; min-height: 44px; align-items: center; }
-        .filtros.abierta .filtros__toggle i::before { content: '–'; }
         .filtros__cuerpo { display: none; }
         .filtros.abierta .filtros__cuerpo { display: grid; }
         .facet:first-child { border-top: 0; }
@@ -362,21 +386,21 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
           <p class="catalog-loading" data-catalog-loading role="status" hidden>Actualizando resultados…</p>
         </div>
         <div class="filtros" data-filtros>
-        <button class="filtros__toggle" type="button" data-toggle aria-expanded="false" aria-controls="filtros-cuerpo">
-          <span>Filtrar<span class="orden-label"> y ordenar</span></span><span class="filtros__cuenta" data-filter-count hidden={!etiquetaFiltros}>{etiquetaFiltros}</span><i aria-hidden="true"></i>
+        <button class="filtros__toggle disclosure-trigger" type="button" data-toggle aria-expanded="false" aria-controls="filtros-cuerpo">
+          <span>Filtrar<span class="orden-label"> y ordenar</span></span><span class="filtros__cuenta" data-filter-count hidden={!etiquetaFiltros}>{etiquetaFiltros}</span><span class="disclosure-glyph" aria-hidden="true"></span>
         </button>
         <a class="catalog-jump" href="#resultados" hidden={!mostrarVisitas} data-catalog-jump><span class="salto-listado">Ir al listado</span><span class="salto-cantidad">Ver <span data-jump-count>{n}</span> obras</span> <span aria-hidden="true">↓</span></a>
         <div class="filtros__cuerpo" id="filtros-cuerpo">
           <details class="facet" name="archivo-facetas">
-            <summary><span>Sector</span><span class="facet-value" data-choice="sector">{sectors.find(s => s.on)?.name || estado.sector || 'Todos'}</span></summary>
+            <summary class="disclosure-trigger"><span>Sector</span><span class="facet-value" data-choice="sector">{sectors.find(s => s.on)?.name || estado.sector || 'Todos'}</span><span class="disclosure-glyph" aria-hidden="true"></span></summary>
             {sectorChoiceGroups(sectors, sector => sector.slug).map(group => <>
               <p class="facet-group">{group.label}</p>
-              <ul class="servicios" aria-label={group.label}>{group.items.map((s) => <li><a href={s.zero ? undefined : toggleCatalogHref(estado, 'sector', s.slug)} aria-disabled={s.zero || undefined} data-lens="sector" data-value={s.slug} aria-current={s.on ? 'true' : 'false'} data-zero={s.zero || undefined} style={`--w:${s.w}`}>{s.name}<span data-n>{s.count}</span><i></i></a></li>)}</ul>
+              <ul class="servicios" aria-label={group.label}>{group.items.map((s) => <li><a href={s.zero ? undefined : toggleCatalogHref(estado, 'sector', s.slug)} aria-label={`${s.name}, ${catalogCount(s.count)}`} role={s.zero ? 'link' : undefined} aria-disabled={s.zero || undefined} data-lens="sector" data-value={s.slug} aria-current={s.on ? 'true' : 'false'} data-zero={s.zero || undefined}>{s.name}<span data-n>{s.count}</span></a></li>)}</ul>
             </>)}
           </details>
           <details class="facet" name="archivo-facetas">
-            <summary><span>Servicio</span><span class="facet-value" data-choice="service">{svcs.find(s => s.on)?.name || estado.service || 'Todos'}</span></summary>
-            <ul class="servicios">{svcs.map((s) => <li><a href={s.zero ? undefined : toggleCatalogHref(estado, 'service', s.code)} aria-disabled={s.zero || undefined} data-lens="service" data-value={s.code} aria-current={s.on ? 'true' : 'false'} data-zero={s.zero || undefined} style={`--w:${s.w}`}>{s.name}<span data-n>{s.count}</span><i></i></a></li>)}</ul>
+            <summary class="disclosure-trigger"><span>Servicio</span><span class="facet-value" data-choice="service">{svcs.find(s => s.on)?.name || estado.service || 'Todos'}</span><span class="disclosure-glyph" aria-hidden="true"></span></summary>
+            <ul class="servicios">{svcs.map((s) => <li><a href={s.zero ? undefined : toggleCatalogHref(estado, 'service', s.code)} aria-label={`${s.name}, ${catalogCount(s.count)}`} role={s.zero ? 'link' : undefined} aria-disabled={s.zero || undefined} data-lens="service" data-value={s.code} aria-current={s.on ? 'true' : 'false'} data-zero={s.zero || undefined}>{s.name}<span data-n>{s.count}</span></a></li>)}</ul>
           </details>
           <label class="catalog-control facet-select"><span>Cliente</span><select name="cliente" data-field="cliente"><option value="">Todos los clientes</option>{clients.map(c => {
             const key = clientKey(c);
@@ -385,7 +409,7 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
             return <option value={c} data-named-client={isNamedClient(c) || undefined} disabled={unavailable} hidden={unavailable} selected={selected}>{c}</option>;
           })}</select></label>
           <details class="facet" name="archivo-facetas">
-            <summary><span>Fecha de la obra</span><span class="facet-value" data-date-choice>{catalogDateLabel(estado)}</span></summary>
+            <summary class="disclosure-trigger"><span>Fecha de la obra</span><span class="facet-value" data-date-choice>{catalogDateLabel(estado)}</span><span class="disclosure-glyph" aria-hidden="true"></span></summary>
             <div class="facet-fields">
               <div class="grupo"><h2>Año</h2><div class="anios">{years.map((y) => {
                 const value = String(y);
@@ -420,7 +444,7 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
             <span aria-hidden="true">←</span> <span data-origin-label>{context.origin?.label}</span>
           </a>
           <details class="result-tools" data-result-tools data-compact={compactTools || undefined} open={!compactTools}>
-            <summary>Búsqueda, filtros y enlaces</summary>
+            <summary class="disclosure-trigger">Búsqueda, filtros y enlaces<span class="disclosure-glyph" aria-hidden="true"></span></summary>
             <ul class="active-filters" data-active-filters aria-label="Filtros activos" hidden={!refinamientos.length && !mostrarReset}>
               {refinamientos.map((key) => <li><a href={catalogHref(estado, key) + '#obras-filtradas'} data-remove-filter={key}
                 aria-label={`Quitar filtro: ${labelFor(key)}`}>{labelFor(key)} <span aria-hidden="true">×</span></a></li>)}
@@ -747,7 +771,7 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
               const matchFacet = catalogMatcher({ [kind]: value });
               const count = base.filter(item => matchFacet(item)).length;
               link.querySelector('[data-n]')!.textContent = String(count);
-              link.style.setProperty('--w', String(Math.round(count / Math.max(1, base.length) * 100)));
+              link.setAttribute('aria-label', `${nameOf(link)}, ${catalogCount(count)}`);
               available = count > 0;
             }
             const unavailable = !available && !selected;
@@ -756,9 +780,11 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
             link.hidden = unavailable && kind === 'year';
             if (unavailable) {
               link.removeAttribute('href');
+              link.setAttribute('role', 'link');
               link.setAttribute('aria-disabled', 'true');
             } else {
               link.href = toggleCatalogHref(state, kind, value);
+              link.removeAttribute('role');
               link.removeAttribute('aria-disabled');
             }
           }

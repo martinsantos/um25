@@ -119,7 +119,7 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
       return <Group class:list={[offset && 'resto-obras', id && 'disciplina']} data-obras-plegadas={offset ? '' : undefined}
         id={id} tabindex={id ? -1 : undefined} aria-labelledby={id ? id+'-titulo' : undefined}>
         {id && <h3 id={id+'-titulo'}>{label}</h3>}
-        {offset > 0 && <summary>Ver {more === 1 ? 'otra obra' : `otras ${more} obras`} <ChevronDown size={18} aria-hidden="true" /></summary>}
+        {offset > 0 && <summary class="disclosure-trigger"><span class="show-more">{destinationLanguage ? `Show ${more} more ${more === 1 ? 'project' : 'projects'}` : `Ver ${more === 1 ? 'otra obra' : `otras ${more} obras`}`}</span><span class="show-less">{destinationLanguage ? 'Show fewer projects' : 'Ver menos obras'}</span><span class="disclosure-glyph" aria-hidden="true"></span></summary>}
         <div class:list={['obras', { 'obras--lead': fold && offset === 0, 'obras--disciplina': id }]}>
           {items.map((obra,i) => {
             const image = projectImage(obra);
@@ -346,9 +346,10 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
   .obras { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:clamp(16px,2vw,30px); }
   .obras--lead .principal { grid-column:1 / -1; grid-row:auto; }
   .resto-obras { margin-top:12px; border-bottom:1px solid var(--line); }
-  .resto-obras summary { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:48px; cursor:pointer; font-weight:600; list-style:none; }
+  .resto-obras summary { padding-inline:12px; display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:48px; cursor:pointer; font-weight:600; list-style:none; }
   .resto-obras summary::-webkit-details-marker { display:none; }
-  .resto-obras[open] summary :global(svg) { transform:rotate(180deg); }
+  .resto-obras .show-less, .resto-obras[open] .show-more { display:none; }
+  .resto-obras[open] .show-less { display:inline; }
   .resto-obras .obras { margin-block:12px 24px; }
   @container obras (min-width:641px) {
     .obras--lead .principal.ilustrada { display:grid; grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr); grid-template-rows:auto; align-items:stretch; }
@@ -650,8 +651,9 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
     @container obras (max-width:850px) {
       .showcase[data-seleccion-lista] article:not([data-elegida]) { display:none; }
       .indice-destacadas a[aria-current="location"] {
-        color:var(--ink); box-shadow:inset 0 -3px var(--red-text); background:var(--bg-2);
+        color:var(--state-selected-ink); box-shadow:inset 0 -3px var(--red); background:var(--state-selected);
       }
+      .indice-destacadas a[aria-current] :is(small,:global(svg)) { color:inherit; }
       .indice-destacadas a:not([aria-current]) { background:var(--bg); }
       .showcase[data-seleccion-lista] .obras { display:block; }
       .showcase[data-seleccion-lista] article[data-elegida] { display:block; padding:0; border:0; outline:0; }
@@ -720,8 +722,9 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
   }
   [data-disciplines-ready] .indice-obras a { border:0; background:var(--bg); }
   [data-disciplines-ready] .indice-obras a[aria-current="location"] {
-    color:var(--ink); background:var(--bg-2); box-shadow:inset 0 -2px var(--red);
+    color:var(--state-selected-ink); background:var(--state-selected); box-shadow:inset 0 -2px var(--red);
   }
+  [data-disciplines-ready] .indice-obras a[aria-current] :global(svg) { color:inherit; }
   [data-disciplines-ready] .disciplina[hidden] { display:none; }
   [data-disciplines-ready] .disciplina[data-disciplina-actual] {
     margin-top:clamp(20px,2.7vw,36px); padding-top:0; border-top:0;

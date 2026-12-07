@@ -94,7 +94,8 @@ const selected = zones.find(zone => zone.key === Astro.url.searchParams.get('zon
  nav{display:flex;gap:4px;border-bottom:1px solid var(--line)}
  nav a{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:10px 15px;min-height:46px;color:var(--ink-2);font-size:1rem;font-weight:600;border-bottom:2px solid transparent}
  nav a :global(svg){flex:none}
- nav a[aria-current]{color:var(--ink);border-color:var(--red);background:var(--bg-2)}
+ nav a[aria-current]{color:var(--state-selected-ink);border-color:var(--red);background:var(--state-selected)}
+ nav a:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
  .zone-panel{display:grid;grid-template-columns:minmax(0,1.34fr) minmax(0,1fr);border:1px solid var(--line);background:var(--bg-2)}
  .zone-panel[hidden]{display:none}
  figure{position:relative;min-width:0;overflow:hidden;margin:0;background:#34312c}

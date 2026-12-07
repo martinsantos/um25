@@ -1,5 +1,5 @@
 ---
-import { ArrowDownToLine, ArrowUpRight, ChevronDown, FileCheck2, FileText } from 'lucide-astro';
+import { ArrowDownToLine, ArrowUpRight, FileCheck2, FileText } from 'lucide-astro';
 import type { ServiceSpec } from '../../data/serviceSpecs';
 import { datasheetSource, getDatasheetPublicPath } from '../../utils/datasheets';
 
@@ -34,10 +34,10 @@ const [first, ...other] = spec.deliverables;
       {pdf && <a href={pdf} download>{sector ? 'Descargar PDF general' : 'Descargar PDF'}<ArrowDownToLine size={17} aria-hidden="true" /></a>}
     </div>
     {compact && other.length > 0 && <details open={expanded || undefined}>
-      <summary>
+      <summary class="disclosure-trigger">
         <span class="show-deliverables">Ver {other.length} {other.length === 1 ? 'entregable más' : 'entregables más'}</span>
         <span class="hide-deliverables">Ocultar otros entregables</span>
-        <ChevronDown size={16} aria-hidden="true" />
+        <span class="disclosure-glyph" aria-hidden="true"></span>
       </summary>
       <ul>{other.map(doc => <li>{doc}</li>)}</ul>
     </details>}
@@ -98,11 +98,11 @@ const [first, ...other] = spec.deliverables;
     text-decoration:underline;
   }
   .compact details { border-top:1px solid var(--delivery-line); margin-top:5px; }
-  summary { justify-content:space-between; min-height:44px; list-style:none; cursor:pointer; color:var(--delivery-muted); font-size:.9rem; }
+  summary { padding-inline:10px; justify-content:space-between; min-height:44px; list-style:none; cursor:pointer; color:var(--delivery-muted); font-size:.9rem; }
   summary::-webkit-details-marker { display:none; }
   .hide-deliverables, details[open] .show-deliverables { display:none; }
   details[open] .hide-deliverables { display:inline; }
-  details[open] summary :global(svg) { transform:rotate(180deg); }
+  details[open] ul { padding-inline:10px; background:var(--state-panel); }
   .compact li { padding:9px 0; font-size:.95rem; font-weight:400; }
   summary:focus-visible,a:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
   @media(max-width:720px) {

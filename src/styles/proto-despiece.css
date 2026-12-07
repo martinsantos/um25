@@ -14,6 +14,12 @@
   --ink: #f4f4f5; --ink-2: #b9bbc0; --ink-3: #7a7e86;
   --line: rgba(255, 255, 255, .12); --line-2: rgba(255, 255, 255, .07);
   --red: #dc2626; --red-text: #ef4444; /* el rojo de marca no llega a 4,5:1 como texto; éste sí (5,3:1) */
+  --state-panel: #171b20;
+  --state-open: #30363c;
+  --state-selected: #e0e5e7;
+  --state-selected-ink: #192125;
+  --state-edge: #858e97;
+  --state-secondary: #a5adb6;
   --top-h: 66px;
   --um-container-wide: var(--max); --um-page-gutter: var(--gutter);
   --um-font-body: 'UM Sans 2', 'UM Sans 2 Signos', Arial, sans-serif;
@@ -27,6 +33,32 @@
   --s1: 8px; --s2: 16px; --s3: 24px; --s4: 40px; --s5: 64px; --s6: clamp(56px, 8vh, 88px);
   --gutter: clamp(20px, 4vw, 64px); --max: 1400px;
   --ease: cubic-bezier(.22, 1, .36, 1);
+}
+/* Expandir revela contenido. Una selección identifica el valor que se está usando. */
+.disclosure-trigger { list-style: none; }
+.disclosure-trigger::-webkit-details-marker { display: none; }
+.disclosure-glyph {
+  position: relative; flex: none; width: 18px; height: 18px;
+  color: var(--ink-2); border: 1px solid var(--state-edge); border-radius: 3px;
+}
+.disclosure-glyph::before, .disclosure-glyph::after {
+  content: ''; position: absolute; left: 50%; top: 50%;
+  width: 8px; border-top: 1.5px solid currentColor; transform: translate(-50%, -50%);
+}
+.disclosure-glyph::after { transform: translate(-50%, -50%) rotate(90deg); }
+details[open] > .disclosure-trigger, .disclosure-trigger[aria-expanded="true"] {
+  background: var(--state-open); color: var(--ink);
+}
+details[open] > .disclosure-trigger > .disclosure-glyph,
+.disclosure-trigger[aria-expanded="true"] > .disclosure-glyph {
+  color: var(--state-selected-ink); background: var(--state-selected); border-color: var(--state-selected);
+}
+details[open] > .disclosure-trigger > .disclosure-glyph::after,
+.disclosure-trigger[aria-expanded="true"] > .disclosure-glyph::after { display: none; }
+.disclosure-trigger:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
+@media (forced-colors: active) {
+  .disclosure-glyph { border-color: ButtonText; }
+  .disclosure-trigger:focus-visible { outline-color: Highlight; }
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: calc(max(var(--top-h), var(--um-ops-header-h, 0px)) + 24px); }
