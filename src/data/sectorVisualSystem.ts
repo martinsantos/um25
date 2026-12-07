@@ -23,7 +23,7 @@ export const sectorVisualSystem: Record<string, SectorVisualSpec> = {
     image: editorialImages.sectors.aeropuertos,
     imageAlt: 'Infraestructura de comunicaciones para operación aeroportuaria',
     services: ['Telecomunicaciones', 'Seguridad electrónica', 'Soporte 24/7'],
-    operatingNeed: 'Continuidad, control perimetral y comunicaciones críticas.'
+    operatingNeed: 'El personal necesita localizar qué detector dio la alarma y controlar quién ingresa al campo de vuelo.'
   },
   bodegas: {
     slug: 'bodegas',
@@ -34,7 +34,7 @@ export const sectorVisualSystem: Record<string, SectorVisualSpec> = {
     image: editorialImages.sectors.bodegas,
     imageAlt: 'Infraestructura tecnológica en planta productiva vitivinícola',
     services: ['Redes', 'Seguridad electrónica', 'Software a medida'],
-    operatingNeed: 'Trazabilidad, supervisión y estabilidad de planta.'
+    operatingNeed: 'Hay que atender a quien llega al portón y saber en qué punto de la nave se activó una alarma.'
   },
   gobiernosectorpublico: {
     slug: 'gobiernosectorpublico',
@@ -45,7 +45,7 @@ export const sectorVisualSystem: Record<string, SectorVisualSpec> = {
     image: editorialImages.sectors.gobiernosectorpublico,
     imageAlt: 'Centro técnico para infraestructura de gobierno y sector público',
     services: ['Redes', 'Telecomunicaciones', 'Software a medida'],
-    operatingNeed: 'Escala, gobernanza técnica y continuidad de servicios.'
+    operatingNeed: 'Las dependencias necesitan compartir datos y poder reconstruir qué pasó con un trámite.'
   },
   salud: {
     slug: 'salud',
@@ -56,7 +56,7 @@ export const sectorVisualSystem: Record<string, SectorVisualSpec> = {
     image: editorialImages.sectors.salud,
     imageAlt: 'Equipamiento de seguridad y conectividad para sector salud',
     services: ['Redes', 'Seguridad electrónica', 'Soporte 24/7'],
-    operatingNeed: 'Disponibilidad, privacidad operativa y respuesta rápida.'
+    operatingNeed: 'Hay que conectar los puestos de cada sala y permitir que el personal se comunique entre áreas de atención.'
   },
   constructoras: {
     slug: 'constructoras',
@@ -67,7 +67,7 @@ export const sectorVisualSystem: Record<string, SectorVisualSpec> = {
     image: editorialImages.sectors.constructoras,
     imageAlt: 'Infraestructura eléctrica y de datos en obra tecnológica',
     services: ['Eléctricos para IT', 'Redes', 'Detección de incendios'],
-    operatingNeed: 'Diseño temprano, ejecución limpia y entrega verificable.'
+    operatingNeed: 'Antes de cerrar muros y cielorrasos hay que coordinar por dónde pasan los cables y cómo se prueba la portería de cada unidad.'
   },
   industria: {
     slug: 'industria',
@@ -78,7 +78,7 @@ export const sectorVisualSystem: Record<string, SectorVisualSpec> = {
     image: editorialImages.sectors.industria,
     imageAlt: 'Sistemas técnicos en planta industrial',
     services: ['Redes', 'Telecomunicaciones', 'Soporte 24/7'],
-    operatingNeed: 'Robustez física, trazabilidad y disponibilidad.'
+    operatingNeed: 'Cuando dos naves están separadas, producción necesita llevar datos y avisos de una a otra y poder localizar una falla en el enlace.'
   },
   mineria: {
     slug: 'mineria',
@@ -89,7 +89,7 @@ export const sectorVisualSystem: Record<string, SectorVisualSpec> = {
     image: editorialImages.sectors.mineria,
     imageAlt: 'Equipamiento de soporte y comunicaciones para operación remota',
     services: ['Telecomunicaciones', 'Eléctricos para IT', 'Seguridad electrónica'],
-    operatingNeed: 'Alcance, redundancia y mantenimiento remoto.'
+    operatingNeed: 'Una base y un campamento alejados necesitan intercambiar datos. La distancia, la línea de vista y la alimentación condicionan el enlace.'
   },
   'seguridad-electronica': {
     slug: 'seguridad-electronica',
@@ -100,7 +100,7 @@ export const sectorVisualSystem: Record<string, SectorVisualSpec> = {
     image: editorialImages.sectors['seguridad-electronica'],
     imageAlt: 'Sistema de CCTV y control para seguridad electrónica',
     services: ['Seguridad electrónica', 'Redes', 'Soporte 24/7'],
-    operatingNeed: 'Evidencia, disuasión, control y respuesta.'
+    operatingNeed: 'Ante un ingreso, el operador necesita saber qué acceso se usó y recuperar la grabación de ese momento.'
   },
   software: {
     slug: 'software',
@@ -111,7 +111,7 @@ export const sectorVisualSystem: Record<string, SectorVisualSpec> = {
     image: editorialImages.sectors.software,
     imageAlt: 'Software operativo e integraciones para empresa',
     services: ['Software a medida', 'Consultoría IT', 'Soporte 24/7'],
-    operatingNeed: 'Procesos medibles, integración y mejora continua.'
+    operatingNeed: 'Cuando un trámite pasa de un área a otra, quien lo recibe necesita ver en qué estado quedó y consultar su historial.'
   }
 };
 

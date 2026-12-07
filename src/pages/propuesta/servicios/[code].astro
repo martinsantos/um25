@@ -96,7 +96,6 @@ const openingWork = judicialPortal ? {
 };
 const otherCases = casos.filter(c => !softwareArchive.some(s => s.id === c.id));
 const { documentedCases, moreCases } = additionalCaseProjects(own, rankedCases, selectedCases);
-const hasMoreCases = !security && (documentedCases.length > 0 || moreCases.length > 0);
 const additionalCaseQuery = '?' + new URLSearchParams({ desde: 'mas-proyectos', sistema: code });
 const lower = servicio.name.toLowerCase().replace(/\bit\b/g, 'IT');
 const bySector = serviceCasesBySector(own, rankedCases, code);
@@ -128,24 +127,13 @@ const primaryContact = code === '105' ? { label: 'Consultar por soporte', href: 
   : code === '104' ? { label: 'Consultar por un desarrollo', href: '/contacto' }
   : { label: 'Pedir un relevamiento', href: '/contacto?intent=relevamiento' };
 
-const sectionLinks = security ? [
+const sectionLinks = [
   { href: '#alcance', label: 'Qué cubre' },
   ...(provision.length ? [{ href: '#provision', label: 'Qué proveemos' }] : []),
   { href: '#entregables', label: 'Qué entregamos' },
-  ...(selectedCases.length || otherCases.some(c => !c.publicado) ? [{ href: '#casos', label: 'Obras realizadas' }] : []),
-] : [
-  ...(softwareArchive.length ? [{ href: '#desarrollos', label: 'Desarrollos realizados' }] : []),
-  { href: '#alcance', label: 'Qué cubre' },
-  ...(provision.length ? [{ href: '#provision', label: 'Qué proveemos' }] : []),
-  { href: '#flujo', label: 'Cómo funciona' },
-  ...(code === '104' ? [{ href: '#demo-software', label: 'Demo de comunidades' }] : []),
-  ...(!softwareArchive.length && (selectedCases.length || otherCases.some(c => !c.publicado))
-    ? [{ href: '#casos', label: 'Obras realizadas' }] : []),
+  ...(softwareArchive.length ? [{ href: '#desarrollos', label: 'Desarrollos realizados' }]
+    : selectedCases.length || otherCases.some(c => !c.publicado) ? [{ href: '#casos', label: 'Obras realizadas' }] : []),
   { href: '#metodo', label: 'Cómo trabajamos' },
-  { href: '#entregables', label: 'Qué entregamos' },
-  ...(clientes.length ? [{ href: '#clientes', label: 'Obras por cliente' }] : []),
-  ...(bySector.length ? [{ href: '#obras-por-sector', label: 'Obras por sector' }] : []),
-  ...(hasMoreCases ? [{ href: '#mas-proyectos', label: 'Más proyectos' }] : []),
 ];
 Astro.locals.serviceWorkEnquiry = serviceWorkEnquiry(code, Astro.url.searchParams, stories, groups);
 const showProjectArchive = own.length > 0 || isNetworks;
@@ -265,7 +253,7 @@ const cierre = cierrePorServicio[code];
         <span aria-hidden="true">←</span> Back to services in English
       </a>}
       <h1 class:list={['service-detail-title', { 'redes-titulo': isNetworks }]} style={code === '103' ? 'font-size:clamp(2rem,3.6vw,3.5rem)' : undefined}>{servicio.name}<span class="dot">.</span></h1>
-      {code === '104' ? <p class="tag">Portales, trámites e integraciones.</p> :
+      {code === '104' ? <p class="tag">Desarrollamos portales, trámites e integraciones. Entregamos el repositorio, la documentación técnica y el manual de operación según el alcance del proyecto.</p> :
         <p>{isNetworks ? <>Instalamos cableado estructurado, fibra óptica, redes LAN/WAN y <a href="/servicios?equipo=Wi-Fi" class="enlace-wifi">Wi-Fi corporativo</a> desde Mendoza. Medimos los enlaces y documentamos la instalación.</> : security ? 'Instalamos cámaras IP, control de accesos y alarmas de intrusión. Tu equipo recibe el plano de cobertura y las pruebas de grabación, accesos y alarmas según el alcance contratado.' : pageSeo.description}</p>}
       {openingWork && <ReferenciaFicha actionLabel="Ver obra" reference={openingWork} />}
       {code === '104' && !openingWork && <p>{copy.paragraph}</p>}
@@ -279,13 +267,6 @@ const cierre = cierrePorServicio[code];
       </div>
     </Hero>
     <IndiceFicha class="wrap" links={sectionLinks} />
-    {softwareArchive.length > 0 && <section id="desarrollos" tabindex="-1" class="software-obras wrap" aria-labelledby="software-obras-titulo">
-      <header class="software-obras__head">
-        <h2 id="software-obras-titulo">Sistemas que desarrollamos<span class="dot">.</span></h2>
-        <a class="u" href="#demo-software">Ver la demo de comunidades</a>
-      </header>
-      <div>{softwareArchive.map(obra => <ObraArchivo obra={obra} returnTo={featuredWorkReturn(Astro.url, stories, obra.id)} />)}</div>
-    </section>}
     <section class="sec" id="alcance" tabindex="-1">
       <div class="wrap">
         <div class="sec__head"><h2>Qué cubre<span class="dot">.</span></h2></div>
@@ -315,6 +296,7 @@ const cierre = cierrePorServicio[code];
         {servicio.capabilities.length > 0 && <details class="technical-scope"><summary>Especificaciones adicionales</summary><ul class="lista">{servicio.capabilities.map((c) => <li>{c}</li>)}</ul></details>}
       </Provision>
     )}
+    <ServiceDeliverySection {spec} {editorial} {condiciones} />
     {!sceneGroup && (operationsScene ? <OperationsSection content={operationsScene} demo={operationsDemo} /> : technicalScene ? <TechnicalSection content={technicalScene}>
       {code === '103' && <div class="radio-actions">
         {radioProject && <a class="u" href={radioProject.href + '?desde=radioenlace&sistema=103#flujo'}>Ver el radioenlace de Nucete</a>}
@@ -323,7 +305,13 @@ const cierre = cierrePorServicio[code];
     </TechnicalSection> : functionalPilot ? <FunctionalSection code={code} /> : <FlowSection flow={flowForService(code)} />)}
     {code === '104' && <div id="demo-software" tabindex="-1"><SoftwareExperience /></div>}
 
-    {security && <ServiceDeliverySection {spec} {editorial} {condiciones} />}
+    {softwareArchive.length > 0 && <section id="desarrollos" tabindex="-1" class="software-obras wrap" aria-labelledby="software-obras-titulo">
+      <header class="software-obras__head">
+        <h2 id="software-obras-titulo">Sistemas que desarrollamos<span class="dot">.</span></h2>
+        <a class="u" href="#demo-software">Ver la demo de comunidades</a>
+      </header>
+      <div>{softwareArchive.map(obra => <ObraArchivo obra={obra} returnTo={featuredWorkReturn(Astro.url, stories, obra.id)} />)}</div>
+    </section>}
     <Casos casos={otherCases} stories={stories} title={`Lo que hicimos en ${lower}`} selection={selectedCases}
       textOnly={code === '104'} source={{ sistema: code }} />
 
@@ -335,7 +323,6 @@ const cierre = cierrePorServicio[code];
       </div>
     </section>
 
-    {!security && <ServiceDeliverySection {spec} {editorial} {condiciones} />}
 
     {!editorial && kit.length > 0 && (
       <section class="sec">

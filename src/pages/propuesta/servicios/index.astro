@@ -7,6 +7,7 @@ import Cierre from '../../../components/proto/Cierre.astro';
 import CatalogoEditorial from '../../../components/proto/CatalogoEditorial.astro';
 import { wifiWorksFor, reviewedWifiWork } from '../../../components/proto/wifiWorks';
 import { featuredServiceProvisions, matchesSearchedWork, searchedWorkScope, serviceOverview } from '../../../components/proto/serviceReference';
+import { SERVICE_SPECS } from '../../../data/serviceSpecs';
 import { directoryProvisionId } from '../../../data/navigation';
 import { getServicios } from '../../../lib/um26-directus';
 import type { ProvisionPart } from '../../../data/propuesta/service-provision-visuals';
@@ -33,15 +34,15 @@ const [{ stories }, definitions] = await Promise.all([
   !query || service ? loadStories() : { stories: [] },
   getServicios(),
 ]);
-const purposes: Record<string, string> = {
-  '101': 'Conectar puestos de trabajo, racks y edificios.',
-  '102': 'Supervisar zonas críticas y registrar quién ingresa.',
-  '103': 'Comunicar al personal entre oficinas y sitios remotos.',
-  '104': 'Digitalizar procesos y hacer que los sistemas compartan datos.',
-  '105': 'Resolver incidentes y mantener operativos los sistemas críticos.',
-  '106': 'Evaluar la infraestructura y planificar inversiones IT.',
-  '107': 'Detectar un incendio y dar aviso en las zonas afectadas.',
-  '108': 'Alimentar y proteger equipos IT ante fallas eléctricas.',
+const offers: Record<string, string> = {
+  '101': 'Cableado, fibra y Wi-Fi',
+  '102': 'Cámaras, accesos y alarmas',
+  '103': 'Telefonía IP y radioenlaces',
+  '104': 'Aplicaciones e integraciones',
+  '105': 'Mesa de ayuda y mantenimiento',
+  '106': 'Auditoría y diseño de infraestructura',
+  '107': 'Instalación y prueba de detectores',
+  '108': 'Tableros, UPS y puesta a tierra',
 };
 const [feature, ...obras] = query ? [] : portadaCases(stories, 'servicios');
 const searchGroups: SearchableProvision[] = [];
@@ -88,7 +89,9 @@ const items = services.map(service => {
   return {
     shortcuts,
     name: service.name,
-    summary: purposes[service.code] || service.text,
+    summary: service.text,
+    subject: offers[service.code],
+    deliverable: SERVICE_SPECS[service.code].deliverables[0],
     photo: SERVICE_PHOTO[service.code],
     href: service.href,
     detailHref: service.href + '?via=catalogo#provision',
@@ -139,7 +142,7 @@ const archiveWork = scopedResult && scope?.topic?.archive ? { q: scope.topic.arc
       ) : (
         <CatalogoEditorial
           title="Servicios IT para empresas"
-          intro="Del cableado al software, relevamos el sitio, implementamos la solución y documentamos lo que entregamos."
+          intro="Compará el alcance de cada servicio, las pruebas que hacemos y la documentación que recibe tu equipo."
           items={items} feature={feature} hasWorks={obras.length > 0}
         >
           <BuscadorPrestaciones slot="buscador" {query} {results} />
