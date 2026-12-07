@@ -74,13 +74,10 @@ const clientes = clientsForStories(own);
 const equipment = sectorEquipment(own);
 const sectionLinks = [
   ...(isWinery ? [{ href: '#integracion', label: 'Zonas de la bodega' }] : []),
-  ...(!isWinery ? [{ href: '#alcance-sector', label: 'Qué cubre' }] : []),
-  ...(displayedServices.length ? [{ href: isWinery ? '#sistemas' : '#integracion', label: 'Sistemas y entrega' }] : []),
-  ...(worksHref ? [{ href: worksHref, label: worksHref === '#mas-proyectos' ? 'Más proyectos' : 'Obras realizadas' }] : []),
-  ...(!isWinery && clientes.length ? [{ href: '#clientes', label: 'Obras por cliente' }] : []),
-  ...(equipment.length ? [{ href: '#equipos-documentados', label: 'Sistemas documentados' }] : []),
-  ...(!isWinery && hasMoreCases && worksHref !== '#mas-proyectos' ? [{ href: '#mas-proyectos', label: 'Más proyectos' }] : []),
-  ...(!isWinery ? [{ href: '#metodo-sector', label: 'Cómo trabajamos' }] : []),
+  ...(displayedServices.length ? [{ href: isWinery ? '#sistemas' : '#integracion', label: 'Tareas y sistemas' }] : []),
+  ...(worksHref ? [{ href: worksHref, label: 'Obras de referencia' }] : []),
+  ...(equipment.length ? [{ href: '#equipos-documentados', label: 'Equipos instalados' }] : []),
+  { href: '#metodo-sector', label: 'Cómo trabajamos' },
 ];
 const desde = primerAnioDocumentado(own, casos);
 const cifras: [string, string, string?][] = own.length ? [[String(own.length), own.length === 1 ? 'antecedente' : 'antecedentes', `/antecedentes?sector=${slug}#obras-filtradas`], [String(clientes.length), clientes.length === 1 ? 'cliente identificado' : 'clientes identificados', clientes.length ? '#clientes' : undefined], [String(byService.filter((s) => s.count > 0).length), 'servicios con obras']] : [];
@@ -97,7 +94,7 @@ if (desde) cifras.push([String(desde), 'primer registro']);
 
       <a class="sector-back" href={comparison ? sectorComparisonHref(comparison.code, slug) : directoryReturnHref('/sectores', `/sectores/${slug}`)}>← {comparison ? comparison.name + ' por sector' : 'Todos los sectores'}</a>
       <h1 style="font-size:clamp(2rem,3.6vw,3.6rem)">{relato.headline || name}<span class="dot">.</span></h1>
-      {isWinery ? <p id="alcance-sector" tabindex="-1">Desde el portón hasta la nave, integramos la atención de visitas y la detección de incendios. {casos.some(work => work.id === 10771 && !work.publicado) && <>En Domaine Bousquet también pusimos en marcha el <a class="winery-work" href="#archivo-10771">centro de datos de la bodega</a>.</>}</p> : <p>{relato.summary || sector.description}</p>}
+      {isWinery ? <p id="alcance-sector" tabindex="-1">Desde el portón hasta la nave, integramos la atención de visitas y la detección de incendios. {casos.some(work => work.id === 10771 && !work.publicado) && <>En Domaine Bousquet también pusimos en marcha el <a class="winery-work" href="#archivo-10771">centro de datos de la bodega</a>.</>}</p> : <p id="alcance-sector" tabindex="-1">{relato.need || relato.summary || sector.description}</p>}
       {reference && <ReferenciaFicha actionLabel="Ver obra" reference={{
         href: reference.href + '?' + new URLSearchParams({ desde: 'referencia-ficha', sector: slug }),
         title: publicCaseTitle(reference), client: reference.client, year: reference.year,
@@ -117,15 +114,6 @@ if (desde) cifras.push([String(desde), 'primer registro']);
     <IndiceFicha class="wrap" links={sectionLinks} />
 
     {isWinery && <WineryZones stories={stories} />}
-
-    {!isWinery && <section class="sec" id="alcance-sector" tabindex="-1">
-      <div class="wrap cols cols-5-7">
-        <h2>Lo que tiene que seguir funcionando<span class="dot">.</span></h2>
-        <div class="prosa">
-          <p class="lead">{relato.need} {relato.proof}</p>
-        </div>
-      </div>
-    </section>}
 
     {displayedServices.length > 0 && <SectorSystems stories={own} slug={slug} name={name} items={displayedServices} miningReference={miningReference} />}
 

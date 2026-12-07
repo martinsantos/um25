@@ -36,7 +36,7 @@ const isSecurity = sectorDataSlug === 'seguridad-electronica';
 const serviceCode = isSoftware ? '104' : isSecurity ? '102' : undefined;
 const sectorName = sector.nombre || sector.label || sector.pageHeadline || 'Sector';
 const sectorTitle = sectorName;
-const sectorSummary = sector.pageSummary || sector.summary || sector.descripcion || '';
+const sectorSummary = (serviceCode && sector.operatingNeed) || sector.pageSummary || sector.summary || sector.descripcion || '';
 const sectorImage = SECTOR_PHOTO[sectorDataSlug] || sector.heroImage || sector.image;
 const { stories } = await loadStories();
 const storyById = new Map(stories.map((story) => [story.id, story]));
@@ -72,8 +72,8 @@ const cineScene = cineSector?.scene || 'fachada';
 const sectorDirectoryHref = directoryReturnHref('/sectores', Astro.url.pathname);
 const deliverySpec = serviceCode ? SERVICE_SPECS[serviceCode] : undefined;
 const sectionLinks = [
-  { href: '#provision', label: 'Qué proveemos' },
   ...(evidenceCases.length ? [{ href: '#casos-sector', label: 'Obras realizadas' }] : []),
+  { href: '#provision', label: 'Qué proveemos' },
   ...(isSoftware ? [{ href: '#demostracion-sector', label: 'Demo de comunidades' }] : []),
   ...(deliverySpec ? [{ href: '#entregables', label: 'Qué entregamos' }] : []),
 ];
@@ -98,7 +98,7 @@ const contactLabel = isSoftware ? 'Consultar por un desarrollo' : 'Pedir un rele
         <p>{sectorSummary}</p>
         <div class="sector26-context__actions">
           <a class="sector26-context__cta" href={contactHref}>Pedir un relevamiento</a>
-          <a class="sector26-context__jump" href="#provision">Ver qué proveemos</a>
+          <a class="sector26-context__jump" href="#casos-sector">Ver obras de seguridad</a>
         </div>
       </div>
       <img srcset={srcsetDe(sectorImage)} sizes="(max-width: 900px) 100vw, 55vw" src={sectorImage || '/images/editorial/umsa-sector-seguridad-electronica.webp'} alt="" width="1672" height="941" fetchpriority="high" decoding="async" />
@@ -111,17 +111,11 @@ const contactLabel = isSoftware ? 'Consultar por un desarrollo' : 'Pedir un rele
     title={sectorTitle}
     lead={sectorSummary}
     primary={{ href: contactHref, label: contactLabel }}
-    secondary={serviceCode ? { href: '#provision', label: 'Ver qué proveemos' } : undefined}
+    secondary={serviceCode ? { href: '#casos-sector', label: 'Ver sistemas en uso' } : undefined}
     back={{ href: sectorDirectoryHref, label: '← Todos los sectores' }}
   />}
 
   {serviceCode && <IndiceFicha class="sector26-shell" links={sectionLinks} />}
-
-  {serviceCode && <section id="provision" tabindex="-1" class="sector26-shell specialty-provision" aria-labelledby="sector26-provision-title">
-    <CatalogResultsReturn />
-    {Astro.locals.sectorWorkEnquiry && <WorkContextActions work={Astro.locals.sectorWorkEnquiry.story} />}
-    <SpecialtyProvision code={serviceCode} sector={sectorDataSlug} story={reference} />
-  </section>}
 
   {!isSoftware && !isSecurity && <SiteDespiece scene={cineScene} sectorSlug={sectorDataSlug} sectorName={sectorName} linkBanner />}
 
@@ -146,6 +140,12 @@ const contactLabel = isSoftware ? 'Consultar por un desarrollo' : 'Pedir un rele
       </ol>
     </div>
   </section>
+
+  {serviceCode && <section id="provision" tabindex="-1" class="sector26-shell specialty-provision" aria-labelledby="sector26-provision-title">
+    <CatalogResultsReturn />
+    {Astro.locals.sectorWorkEnquiry && <WorkContextActions work={Astro.locals.sectorWorkEnquiry.story} />}
+    <SpecialtyProvision code={serviceCode} sector={sectorDataSlug} story={reference} />
+  </section>}
 
   {isSoftware && <div id="demostracion-sector" tabindex="-1"><SoftwareExperience /></div>}
 
