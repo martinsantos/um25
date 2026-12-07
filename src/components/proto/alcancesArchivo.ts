@@ -66,6 +66,11 @@ export const alcancesArchivo: Readonly<Partial<Record<number, ArchiveScope>>> = 
     functions: ['Validación de usuarios', 'Certificación de documentos con sello de tiempo mediante blockchain'],
     question: '¿Qué documentos necesitás certificar y con qué sistemas debe integrarse el portal?',
   },
+  11152: {
+    description: 'PISPER necesitaba definir las instalaciones de la vivienda multifamiliar de Emilio Civit 75, en la ciudad de Mendoza. Preparamos la documentación de ingeniería para la construcción.',
+    functions: ['Cableado estructurado', 'Portería y control de acceso', 'Videovigilancia'],
+    question: '¿Qué instalaciones necesitás coordinar y en qué etapa está la obra?',
+  },
 };
 
 export function archiveScopeFor(obra: Caso): ArchiveScope {
