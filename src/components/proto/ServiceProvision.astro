@@ -95,7 +95,7 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
           ...provisionOriginParams(Astro.url.searchParams, props.code, search ?? null),
         });
         return <details open={system.title === initialGroup}>
-        <summary>{label}</summary>
+        <summary class="disclosure-trigger">{label}<span class="disclosure-glyph" aria-hidden="true"></span></summary>
         <div id={id} data-system-body tabindex="-1" class="system-body">
           {originHref && <a class="regreso-catalogo" href={originHref}>
             <ArrowLeft size={16} aria-hidden="true" /> {returnLabel}
@@ -176,8 +176,7 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
   .reference:is(:hover,:focus-visible) strong { text-decoration:underline; text-underline-offset:.2em; }
   .systems { margin-top:var(--s3); border-bottom:1px solid var(--line); }
   .systems details { border-top:1px solid var(--line); }
-  summary { cursor:pointer; padding:18px 4px; font-size:1.2rem; font-weight:600; }
-  summary::marker { color:var(--ink-2); font-size:.85em; }
+  summary { display:flex; justify-content:space-between; align-items:center; gap:12px; cursor:pointer; padding:18px 12px; font-size:1.2rem; font-weight:600; }
   summary:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
   [data-system-body] { scroll-margin-top:72px; }
   .system-body {

@@ -1,5 +1,5 @@
 ---
-import { ChevronDown, Search } from 'lucide-astro';
+import { Search } from 'lucide-astro';
 import { catalogResultsHref, clientDirectoryAnchor, clientKey } from './catalogFilters';
 import type { clientsForStories } from './clientDirectory';
 
@@ -59,7 +59,7 @@ const lookup = rows.length > 1 ? JSON.stringify(Object.fromEntries(rows.map(row 
             data-regreso-obra={clientDirectoryAnchor(row.name)} hidden><span></span><svg class="client-arrow" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><use href="#client-directory-arrow" /></svg></a>
         </li>)}</ul>;
         return index === 0 ? list : <details>
-          <summary><span class="expand-label">Ver {extra === 1 ? '1 cliente más' : `los otros ${extra} clientes`}</span><span class="collapse-label">Mostrar menos clientes</span><ChevronDown size={18} aria-hidden="true" /></summary>
+          <summary class="disclosure-trigger"><span class="expand-label">Ver {extra === 1 ? '1 cliente más' : `los otros ${extra} clientes`}</span><span class="collapse-label">Mostrar menos clientes</span><span class="disclosure-glyph" aria-hidden="true"></span></summary>
           {list}
         </details>;
       })}
@@ -270,11 +270,11 @@ const lookup = rows.length > 1 ? JSON.stringify(Object.fromEntries(rows.map(row 
   [data-single-work] .unit { position:static; inline-size:auto; block-size:auto; clip-path:none; }
   .client-match:hover {text-decoration:underline;text-underline-offset:3px}
   .client:hover strong,summary:hover span {text-decoration:underline;text-underline-offset:4px}
-  summary {cursor:pointer;list-style:none;padding:8px 2px}
+  summary {cursor:pointer;list-style:none;padding:8px 12px;justify-content:space-between;width:100%}
   summary::-webkit-details-marker {display:none}
   summary .collapse-label,details[open] .expand-label {display:none}
   details[open] .collapse-label {display:inline}
-  details[open] summary :global(svg) {transform:rotate(180deg)}
+  details[open] ul {background:var(--state-panel);padding-inline:12px}
   a:focus-visible,summary:focus-visible {outline:2px solid currentColor;outline-offset:2px}
   @media(max-width:760px) {
     .directory-layout {grid-template-columns:minmax(0,1fr);gap:12px}
