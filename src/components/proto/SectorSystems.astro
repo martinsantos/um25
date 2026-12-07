@@ -4,7 +4,7 @@ import { catalogResultsHref } from './catalogFilters';
 import CatalogResultsReturn from './CatalogResultsReturn.astro';
 import WorkContextActions from './WorkContextActions.astro';
 import SystemPicker from './SystemPicker.astro';
-import { ArrowLeft, ArrowUpRight, ChevronDown, Network, Cctv, RadioTower, CodeXml, Headset, Workflow, Flame, Zap } from 'lucide-astro';
+import { ArrowLeft, ArrowUpRight, Network, Cctv, RadioTower, CodeXml, Headset, Workflow, Flame, Zap } from 'lucide-astro';
 import WorkScene from './WorkScene.astro';
 import ServiceScene from './ServiceScene.astro';
 import SectorCaseScene from './SectorCaseScene.astro';
@@ -67,7 +67,7 @@ const intro=intros[slug] || ['Integración por sistema',`Tecnología para ${name
       sectorOrigen: slug, prestacion: measurementGroup,
     })}#${provisionDestination(item.code, measurementGroup).id}`;
     return <details name={`sector-system-${slug}`} open={item === initialItem}>
-    <summary data-title={task || item.name}><span class="system-name"><Icon size={22} stroke-width={1.6} aria-hidden="true"/><span class="task">{task || item.name}{task && <small>{item.name}</small>}</span></span><ChevronDown size={20} aria-hidden="true"/></summary>
+    <summary class="disclosure-trigger" data-title={task || item.name}><span class="system-name"><Icon size={22} stroke-width={1.6} aria-hidden="true"/><span class="task">{task || item.name}{task && <small>{item.name}</small>}</span></span><span class="disclosure-glyph" aria-hidden="true"></span></summary>
     <div class="system-body" id={panel} data-system-body tabindex="-1">
       <div class="system-copy">
         {sourceService && <a class="system-origin" data-service-works-return
@@ -126,13 +126,11 @@ const intro=intros[slug] || ['Integración por sistema',`Tecnología para ${name
   [data-system-body] { scroll-margin-top:84px; }
   summary {
     display:flex; justify-content:space-between; align-items:center;
-    min-height:68px; padding:16px 4px; cursor:pointer; list-style:none;
+    min-height:68px; padding:16px 12px; gap:12px; cursor:pointer; list-style:none;
     font-size:1.25rem; font-weight:600;
   }
   summary::-webkit-details-marker { display:none; }
   summary:focus-visible { outline:2px solid var(--red); outline-offset:4px; }
-  details[open] summary { color:var(--red-text); }
-  details[open] summary > :global(svg) { transform:rotate(180deg); }
   .system-name { display:flex; align-items:center; gap:14px; }
   .system-name :global(svg) { flex:none; }
   .task { display:grid; gap:4px; text-align:left; }

@@ -1,15 +1,13 @@
 ---
-import { ChevronDown } from 'lucide-astro';
-
 interface Props { links: { href: string; label: string }[]; class?: string; label?: string }
 const { links, class: className, label = 'En esta ficha' } = Astro.props;
 ---
 <nav class="indice-ficha" aria-label={label}>
   <div class:list={['indice-inner', className]}>
-    <button type="button" class="indice-toggle" aria-expanded="false" aria-controls="indice-ficha-secciones" hidden>
+    <button type="button" class="indice-toggle disclosure-trigger" aria-expanded="false" aria-controls="indice-ficha-secciones" hidden>
       <span>{label}</span>
       <strong data-indice-actual></strong>
-      <ChevronDown size={17} aria-hidden="true" />
+      <span class="disclosure-glyph" aria-hidden="true"></span>
     </button>
     <ul id="indice-ficha-secciones">
       {links.map(({ href, label }) => <li><a href={href}>{label}</a></li>)}
@@ -199,19 +197,18 @@ const { links, class: className, label = 'En esta ficha' } = Astro.props;
   .indice-ficha[data-enhanced] ul { flex-wrap:nowrap; }
   [data-compact] .indice-toggle {
     width:100%; display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:10px;
-    padding-block:8px; min-height:var(--indice-toggle-height,46px); text-align:start; font-size:.9375rem; color:var(--ink-2,#b9bcbe);
+    padding:8px; min-height:var(--indice-toggle-height,46px); text-align:start; font-size:.9375rem; color:var(--ink-2,#b9bcbe);
   }
   .indice-toggle strong { justify-self:end; text-align:end; color:var(--ink,#f4f4f5); line-height:1.25; }
-  .indice-toggle[aria-expanded=true] svg { transform:rotate(180deg); }
   [data-compact]:not([data-measuring]) .indice-toggle[aria-expanded=false] + ul { display:none; }
   [data-compact] ul {
     display:block; position:absolute; inset:100% 0 auto auto; width:min(100%,32rem); overflow:auto; overscroll-behavior:contain;
     max-height:calc(100dvh - var(--ficha-shell-height,var(--top-h,66px)) - var(--ficha-index-height,46px) - var(--um-tabbar-height,0px) - 16px);
-    padding:0; background:var(--bg-2,#101215); border:1px solid var(--line,#44474b); border-top:2px solid var(--red,var(--um-red,#dc2626));
+    padding:0; background:var(--state-panel); border:1px solid var(--state-edge);
   }
   [data-compact] li + li { border-top:1px solid var(--line,#44474b); }
   [data-compact] li a { padding:8px 12px; }
-  [data-compact] a[aria-current] { box-shadow:inset 3px 0 var(--red,var(--um-red,#dc2626)); }
+  [data-compact] a[aria-current] { background:var(--state-selected); color:var(--state-selected-ink); box-shadow:inset 3px 0 var(--red,var(--um-red,#dc2626)); }
   .indice-ficha[data-measuring] ul {
     display:flex; position:absolute; inset:0 auto auto 0; width:max-content; max-height:none;
     padding:2px 0; border:0; overflow:visible; white-space:nowrap;

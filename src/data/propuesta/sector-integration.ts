@@ -108,4 +108,13 @@ const tasks: Record<string, Record<string, string>> = {
     '104':'Integrar sistemas de gestión', '105':'Atender incidentes por criticidad', '106':'Coordinar las corrientes débiles', '107':'Localizar avisos por ambiente', '108':'Respaldar la infraestructura IT',
   },
 };
+export const leadingSectorSystem: Partial<Record<string, string>> = {
+  aeropuertos: '107',
+  constructoras: '102',
+  gobiernosectorpublico: '104',
+  industria: '103',
+  mineria: '103',
+  salud: '103',
+};
+
 export const sectorSystemTask = (slug:string, code:string) => tasks[slug]?.[code];

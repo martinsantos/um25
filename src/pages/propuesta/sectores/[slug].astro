@@ -29,7 +29,7 @@ import Cierre from '../../../components/proto/Cierre.astro';
 import SectorEquipment from '../../../components/proto/SectorEquipment.astro';
 import { sectorEquipment } from '../../../components/proto/sectorEquipment';
 import { openingWorkFact, publicCaseTitle } from '../../../components/proto/casePresentation';
-import { sectorDeclaredServices } from '../../../data/propuesta/sector-integration';
+import { leadingSectorSystem, sectorDeclaredServices, sectorSystemTask } from '../../../data/propuesta/sector-integration';
 import { getSectorBySlug } from '../../../lib/um26-directus';
 import { EDITORIAL_HERO_SIZES, loadStories, services, SITE_OF, SECTOR_PHOTO } from '../../../components/proto/isoData';
 import { sectorRelato, EMPRESA } from '../../../components/proto/relato';
@@ -63,10 +63,13 @@ const byService = services.map((s) => ({ ...s, count: own.filter((c) => c.servic
 const comparison = Astro.url.searchParams.get('desde') === 'catalogo-sistemas' && byService.find(s => s.code === Astro.url.searchParams.get('sistema'));
 const physicalCodes = new Set(['101', '102', '103', '107', '108']);
 const physicalServices = byService.filter((s) => physicalCodes.has(s.code));
-const displayedServices = site ? [...physicalServices, ...byService.filter((s) => !physicalCodes.has(s.code))] : byService;
-const radioIndex = slug === 'mineria' ? displayedServices.findIndex(s => s.code === '103') : -1;
-if (radioIndex > 0) displayedServices.unshift(...displayedServices.splice(radioIndex, 1));
+const orderedServices = site ? [...physicalServices, ...byService.filter((s) => !physicalCodes.has(s.code))] : byService;
+const lead = orderedServices.find(item => item.code === leadingSectorSystem[slug]);
+const displayedServices = lead ? [lead, ...orderedServices.filter(item => item !== lead)] : orderedServices;
 const isWinery = slug === 'bodegas';
+const openingTask = isWinery ? 'Atender el portón y detectar humo en la nave' : lead && sectorSystemTask(slug, lead.code);
+const requestedCode = Astro.url.searchParams.get('entrega') || Astro.url.searchParams.get('sistema');
+const targetSystem = displayedServices.find(item => item.code === requestedCode) || lead;
 const miningReference = slug === 'mineria' ? sectorSystemEvidence(stories, 'industria', '103').story : undefined;
 const hasMoreCases = moreCases.length > 0 || documentedCases.length > 0;
 const worksHref = selectedCases.length || casos.some(c => !c.publicado) ? '#casos' : hasMoreCases ? '#mas-proyectos' : '';
@@ -85,15 +88,15 @@ if (desde) cifras.push([String(desde), 'primer registro']);
 ---
 <!doctype html>
 <html lang="es">
-  <head><Head title={`${relato.headline || name} · ULTIMA MILLA`} description={relato.summary || sector.description} image={photo} precargar imageSizes={EDITORIAL_HERO_SIZES} /><style is:global>.sector-back { justify-self: start; width: fit-content; margin-bottom: 4px; padding-bottom: 4px; color: var(--ink-2); font-size: .95rem; border-bottom: 1px solid var(--line); } .sector-back:hover { color: var(--ink); border-color: var(--red); } .sector-back:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; } #servicios-sector { scroll-margin-top: calc(var(--top-h, 66px) + 16px); }</style><style>.winery-work { color:inherit; text-decoration:underline; text-underline-offset:.18em; } .dentro--text { grid-template-columns: 1fr; max-width: 900px; } .dentro--text .dentro__side { width: 100%; }</style></head>
+  <head><Head title={`${relato.headline || name} · ULTIMA MILLA`} description={relato.summary || sector.description} image={photo} precargar imageSizes={EDITORIAL_HERO_SIZES} /><style is:global>.sector-back { justify-self: start; width: fit-content; margin-bottom: 4px; padding-bottom: 4px; color: var(--ink-2); font-size: .95rem; border-bottom: 1px solid var(--line); } .sector-back:hover { color: var(--ink); border-color: var(--red); } .sector-back:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; } #servicios-sector { scroll-margin-top: calc(var(--top-h, 66px) + 16px); }</style><style>.sector-path { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px; } .sector-path > span { font-weight:600; } .winery-work { color:inherit; text-decoration:underline; text-underline-offset:.18em; } .dentro--text { grid-template-columns: 1fr; max-width: 900px; } .dentro--text .dentro__side { width: 100%; }</style></head>
   <body>
     <Top current="sectores" />
     <main id="contenido" tabindex="-1">
 
     <ServiceEditorialHero label={name} image={photo} metrics={cifras} imageAlt={detailPhoto?.title} naturalPhoto={Boolean(detailPhoto && !detailPhoto.wide)}>
 
-      <a class="sector-back" href={comparison ? sectorComparisonHref(comparison.code, slug) : directoryReturnHref('/sectores', `/sectores/${slug}`)}>← {comparison ? comparison.name + ' por sector' : 'Todos los sectores'}</a>
-      <h1 style="font-size:clamp(2rem,3.6vw,3.6rem)">{relato.headline || name}<span class="dot">.</span></h1>
+      <div class="sector-path"><a class="sector-back" href={comparison ? sectorComparisonHref(comparison.code, slug) : directoryReturnHref('/sectores', `/sectores/${slug}`)}>← {comparison ? comparison.name + ' por sector' : 'Todos los sectores'}</a><span>{name}</span></div>
+      <h1 style="font-size:clamp(2rem,3.6vw,3.6rem)">{openingTask || relato.headline || name}<span class="dot">.</span></h1>
       {isWinery ? <p id="alcance-sector" tabindex="-1">Desde el portón hasta la nave, integramos la atención de visitas y la detección de incendios. {casos.some(work => work.id === 10771 && !work.publicado) && <>En Domaine Bousquet también pusimos en marcha el <a class="winery-work" href="#archivo-10771">centro de datos de la bodega</a>.</>}</p> : <p id="alcance-sector" tabindex="-1">{relato.need || relato.summary || sector.description}</p>}
       {reference && <ReferenciaFicha actionLabel="Ver obra" reference={{
         href: reference.href + '?' + new URLSearchParams({ desde: 'referencia-ficha', sector: slug }),
@@ -102,8 +105,8 @@ if (desde) cifras.push([String(desde), 'primer registro']);
       }} />}
       <div class="editorial-actions">
         {(isWinery || displayedServices.length > 0) && (
-          <a class="btn" href={radioIndex >= 0 ? `#${sectorSystemAnchor(slug, '103')}` : '#integracion'}>
-            {radioIndex >= 0 ? 'Ver el enlace entre base y campamento' : isWinery ? 'Explorar las zonas de la bodega' : 'Ver cómo integramos los sistemas'}
+          <a class="btn" href={!isWinery && targetSystem ? `#${sectorSystemAnchor(slug, targetSystem.code)}` : '#integracion'}>
+            {isWinery ? 'Explorar las zonas de la bodega' : targetSystem ? 'Ver cómo funciona' : 'Ver las tareas del sector'}
             <ArrowRight size={18} aria-hidden="true" />
           </a>
         )}

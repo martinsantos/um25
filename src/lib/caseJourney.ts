@@ -134,17 +134,19 @@ export function caseJourney(story: Story, params: URLSearchParams, stories: Stor
         contact: new URLSearchParams({ desde: origin, ...(service ? { sistema: code } : { sector: detailSector }) }),
       };
     }
-    const cover = origin === 'referencia-ficha';
-    if (cover) {
-      const reference = service ? serviceDetailReference(stories, code) : sectorCaseCollection(stories, detailSector).reference;
-      if (reference?.id !== id) return;
-    } else {
-      const { selectedCases } = service ? serviceCaseCollection(stories, code) : sectorCaseCollection(stories, detailSector);
+    const sectorCases = sector ? sectorCaseCollection(stories, detailSector) : undefined;
+    const fromReference = origin === 'referencia-ficha';
+    const openingWork = fromReference && (service ? serviceDetailReference(stories, code) : sectorCases?.reference);
+    const onCover = openingWork && openingWork.id === id;
+    if (!onCover) {
+      // An earlier sector reference can still be reached in its list of completed projects.
+      if (fromReference && sectorCases?.catalogReference?.id !== id) return;
+      const selectedCases = sectorCases?.selectedCases ?? serviceCaseCollection(stories, code).selectedCases;
       if (!selectedCases.some(({ pub }) => pub.id === id)) return;
     }
     return {
-      href: source.href + '#' + (cover ? 'obra-de-referencia' : showcaseCaseId(id)),
-      label: (cover ? 'Obra de referencia' : 'Obras realizadas') + ' · ' + source.name,
+      href: source.href + '#' + (onCover ? 'obra-de-referencia' : showcaseCaseId(id)),
+      label: (onCover ? 'Obra de referencia' : 'Obras realizadas') + ' · ' + source.name,
       contact: new URLSearchParams({ desde: origin, ...(service ? { sistema: code } : { sector: detailSector }) }),
     };
   }

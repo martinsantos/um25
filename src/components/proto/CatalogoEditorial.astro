@@ -6,8 +6,8 @@ import { sectorChoiceGroups } from '../../data/sectorDirectoryRows';
 import { catalogResultsHref, catalogState } from './catalogFilters';
 import ObraPrincipal from './ObraPrincipal.astro';
 import {
-  ArrowDown, ArrowRight, ArrowUpRight, Cctv, ChevronRight, CodeXml, Factory, Flame,
-  FolderOpen, HardHat, Headset, HeartPulse, Landmark, Mountain, Network, Plane, RadioTower, Wine, Workflow, Zap,
+  ArrowDown, ArrowRight, ArrowUpRight, Cctv, ChevronRight, CodeXml, Flame,
+  FolderOpen, Headset, Network, RadioTower, Workflow, Zap,
 } from 'lucide-astro';
 import type { Project } from './portadaCases';
 import { srcsetDe } from './isoData';
@@ -38,8 +38,8 @@ interface Props {
 const { title, intro, items, feature, hasWorks = false, sector = false, lang = 'es' } = Astro.props;
 const choices = sector ? sectorChoiceGroups(items, item => item.href.split('/').at(-1)!) : [{ label: '', items }];
 const english = lang === 'en';
-const featuredDirectory = Boolean(feature && !english);
-const directoryTitle = sector ? 'Elegí tu actividad' : '¿Qué necesitás contratar?';
+const browseLabel = sector ? 'Elegir sector' : `Ver los ${items.length} servicios`;
+const directoryTitle = sector ? '¿Qué necesitás resolver?' : '¿Qué necesitás contratar?';
 const langOfDetails = english ? 'es-AR' : undefined;
 const archiveSource = english ? 'en-services' : sector ? 'sectores' : 'servicios';
 const archiveLink = (archiveHref: string, href: string) => {
@@ -54,49 +54,53 @@ const directory = english
     ? { browse: 'Fichas por sector', comparison: 'Comparar por servicio', heading: 'Qué necesita cada operación' }
     : { browse: 'Fichas por servicio', comparison: 'Ver alcances', heading: 'Alcance y entregables por servicio' };
 
-const icons: Record<string, typeof Network> = {
+const englishServiceIcons: Record<string, typeof Network> = {
   '101': Network, '102': Cctv, '103': RadioTower, '104': CodeXml,
   '105': Headset, '106': Workflow, '107': Flame, '108': Zap,
-  aeropuertos: Plane, bodegas: Wine, constructoras: HardHat, gobiernosectorpublico: Landmark,
-  industria: Factory, mineria: Mountain, salud: HeartPulse, 'seguridad-electronica': Cctv, software: CodeXml,
 };
 ---
-<header class:list={["cabecera-catalogo", { "con-obra": featuredDirectory }]}>
+<header class:list={['cabecera-catalogo', { 'portada-es': !english }]}>
   <div class="catalogo-intro">
     <div><h1>{title}<span class="dot">.</span></h1>
       <p>{intro}</p></div>
-    {!english && <a class="cotizar-catalogo" id="cotizar-proyecto" href={contactLink(Astro.url.pathname, '/contacto?intent=presupuesto&desde=catalogo-cotizacion')}>Cotizar un proyecto <ArrowRight size={17} aria-hidden="true" /></a>}
+    {!english && <div class="acciones-portada">
+      <a class="cotizar-catalogo" id="cotizar-proyecto" href={contactLink(Astro.url.pathname, '/contacto?intent=presupuesto&desde=catalogo-cotizacion')}>Cotizar un proyecto</a>
+      <a class="ir-al-directorio" href="#fichas">{browseLabel} <ArrowDown size={16} aria-hidden="true" /></a>
+    </div>}
   </div>
-
-  <div class:list={["atajos", {"atajos--sectores": sector}]}>
+  {feature && !english && <div class="obra-apertura"><ObraPrincipal obra={feature} moreWorks={hasWorks} source={sector ? 'obras-sectores' : 'obras-servicios'} /></div>}
+  <div class:list={['atajos', { 'atajos--sectores': sector }]} id={!english ? 'fichas' : undefined}
+    tabindex={!english ? -1 : undefined} role={!english ? 'region' : undefined} aria-labelledby={!english ? 'titulo-fichas' : undefined}>
     <div class="indice-acciones">
-      {!english && <h2 class="titulo-fichas">{directoryTitle}</h2>}
+      {!english && <h2 class="titulo-fichas" id="titulo-fichas">{directoryTitle}</h2>}
       <a class="indice" href={Astro.slots.has('comparador') ? '#comparar-sectores' : '#catalogo'}>{directory.comparison} <ArrowDown size={17} aria-hidden="true" /></a>
     </div>
-    <nav id={featuredDirectory || Astro.slots.has('buscador') ? "fichas" : undefined} tabindex={featuredDirectory || Astro.slots.has('buscador') ? -1 : undefined} aria-label={directory.browse}>
-      {choices.map(group => <>
-        {group.label && group.label !== 'Por actividad' && <p class="tipo-fichas">{group.label}</p>}
+    <nav aria-label={directory.browse}>
+      {choices.map(group => <div class="grupo-fichas">
+        {group.label && <p class="tipo-fichas">{group.label}</p>}
         <ul class="accesos" role="list" aria-label={group.label || undefined}>
           {group.items.map(item => {
             const key = item.href.split('/').at(-1)!;
-            const Icon = icons[key] || ArrowUpRight;
+            const Icon = english && englishServiceIcons[key];
             return <li>
-              <a class="acceso" aria-labelledby={item.subject ? "nombre-" + key : undefined} aria-describedby={item.subject ? "tarea-" + key : undefined} href={english ? '#' + directoryCardId(item.href) : item.href}>
-                <Icon class="acceso-icono" size={19} stroke-width={1.7} aria-hidden="true" />
-                <span><span id={item.subject ? "nombre-" + key : undefined}>{item.name}</span>{item.subject && <small id={"tarea-" + key}>{item.subject}</small>}</span>
+              <a class="acceso" aria-labelledby={item.subject ? `tarea-${key} nombre-${key}` : undefined} href={english ? '#' + directoryCardId(item.href) : item.href}>
+                {Icon && <Icon class="acceso-icono" size={19} stroke-width={1.7} aria-hidden="true" />}
+                {item.subject ? <span>
+                  <span id={'tarea-' + key}>{item.subject}</span>
+                  <small id={'nombre-' + key}>{item.name}</small>
+                </span> : <span>{item.name}</span>}
                 <ChevronRight class="acceso-flecha" size={15} aria-hidden="true" />
               </a>
             </li>;
           })}
         </ul>
-      </>)}
+      </div>)}
     </nav>
     <slot name="buscador" />
   </div>
-  {feature && featuredDirectory && <div class="obra-apertura"><ObraPrincipal obra={feature} moreWorks={hasWorks} source={sector ? 'obras-sectores' : 'obras-servicios'} besideDirectory /></div>}
 </header>
 
-{feature && !featuredDirectory && <div class="obra-apertura"><ObraPrincipal obra={feature} moreWorks={hasWorks} /></div>}
+{feature && english && <div class="obra-apertura"><ObraPrincipal obra={feature} moreWorks={hasWorks} /></div>}
 
 <section id="catalogo" class="comparacion" tabindex="-1" aria-labelledby="catalogo-titulo">
   <h2 id="catalogo-titulo">{directory.heading}<span class="dot">.</span></h2>
@@ -353,37 +357,35 @@ const icons: Record<string, typeof Network> = {
   }
 
   .indice-acciones { display:flex; align-items:center; flex-wrap:wrap; gap:0 20px; }
-  .con-obra { grid-template-columns:minmax(0,1fr) minmax(0,1.55fr); gap:20px clamp(16px,2vw,32px); align-items:start; }
-  .con-obra .catalogo-intro { grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px 24px; }
-  .cotizar-catalogo { display:inline-flex; align-items:center; justify-content:center; gap:12px; min-height:44px; padding:8px 16px; background:var(--ink); color:var(--bg); font-weight:650; }
-  .con-obra .atajos :global(.buscador) { margin-top:18px; }
-  .con-obra .accesos { grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 12px; }
-  .con-obra .acceso { min-height:46px; gap:8px; padding:6px 0; background:transparent; border:0; border-bottom:1px solid var(--line); grid-template-columns:auto minmax(0,1fr); }
-  .acceso small { display:block; margin-top:3px; color:var(--ink-2); font-size:.875rem; line-height:1.3; font-weight:400; }
-  .con-obra .acceso:has(small) { align-content:start; align-items:baseline; padding-block:9px; }
-  .con-obra .acceso:hover { color:var(--ink); text-decoration:underline; }
-  .con-obra .acceso-icono { width:17px; height:17px; }
-  .con-obra .acceso-flecha { display:none; }
-  .con-obra .indice { min-height:44px; margin-top:0; font-size:.88rem; }
-  .con-obra .catalogo-intro p { max-width:72ch; margin-top:10px; }
-  .con-obra .indice-acciones { justify-content:space-between; gap:0 8px; }
-  .con-obra .obra-apertura { margin:0; min-width:0; }
-  #fichas { scroll-margin-top:calc(var(--top-h) + 12px); }
-  #fichas:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
-  .titulo-fichas { margin:0; font-size:1.1rem; line-height:1.25; letter-spacing:-.02em; }
+  .portada-es { grid-template-columns:minmax(0,1fr); gap:clamp(18px,2.3vw,32px); }
+  .portada-es .catalogo-intro { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px 24px; }
+  .portada-es .catalogo-intro p { max-width:65ch; margin-top:10px; }
+  .acciones-portada { display:flex; align-items:center; flex-wrap:wrap; gap:6px 18px; }
+  .acciones-portada a { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; font-weight:600; }
+  .cotizar-catalogo { padding:8px 16px; background:var(--ink); color:var(--bg); }
+  .ir-al-directorio { text-decoration:underline; text-underline-offset:4px; }
+  .portada-es .obra-apertura { margin:0; min-width:0; }
+  #fichas { min-width:0; scroll-margin-top:calc(var(--top-h) + 12px); }
+  #fichas:focus-visible { outline:0; }
+  #fichas:focus-visible .titulo-fichas { text-decoration:underline; text-underline-offset:.15em; }
+  #fichas .indice-acciones { justify-content:space-between; margin-bottom:8px; }
+  .titulo-fichas { margin:0; font-size:clamp(1.4rem,2.6vw,2.4rem); line-height:1.12; letter-spacing:-.04em; }
+  #fichas .indice { margin-top:0; }
+  #fichas .accesos { grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 clamp(18px,3vw,44px); }
+  #fichas .acceso { grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:12px; padding:10px 4px; background:transparent; border:0; border-bottom:1px solid var(--line); }
+  #fichas .acceso small { display:block; margin-top:3px; color:var(--ink-2); font-size:.875rem; line-height:1.3; font-weight:400; }
+  #fichas .acceso-flecha { display:block; color:var(--ink-2); }
+  #fichas .acceso:is(:hover,:focus-visible) { background:var(--bg-2); color:var(--ink); }
+  #fichas .acceso:is(:hover,:focus-visible) .acceso-flecha { color:var(--red-text); }
+  #fichas :global(.buscador) { margin-top:18px; }
   @media(min-width:961px) {
-    .con-obra .atajos { grid-column:1; grid-row:2; }
-    .con-obra .obra-apertura { grid-column:2; grid-row:2; }
+    .atajos--sectores nav { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:clamp(20px,3.5vw,56px); }
+    #fichas.atajos--sectores .grupo-fichas + .grupo-fichas .accesos { grid-template-columns:1fr; }
   }
-  @media(max-width:960px) {
-    .con-obra { grid-template-columns:minmax(0,1fr); }
-  }
-  @media(max-width:430px) {
-    .con-obra .acceso { font-size:.9rem; min-height:46px; }
-    .con-obra .atajos:not(.atajos--sectores) .accesos { grid-template-columns:minmax(0,1.16fr) minmax(0,1fr); }
-  }
-  @media(max-width:350px) {
-    .con-obra .acceso { grid-template-columns:minmax(0,1fr); }
-    .con-obra .acceso-icono { display:none; }
+  @media(max-width:600px) {
+    #fichas .accesos { grid-template-columns:minmax(0,1fr); }
+    #fichas .acceso { min-height:54px; padding-inline:0; }
+    .acciones-portada { column-gap:14px; font-size:.9375rem; }
+    .cotizar-catalogo { padding-inline:12px; }
   }
 </style>
