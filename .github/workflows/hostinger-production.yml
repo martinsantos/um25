@@ -369,9 +369,21 @@ jobs:
               [[ "$available" =~ ^[0-9]+$ ]]
             fi
           fi
-          if [[ "$GITHUB_EVENT_NAME" == push && "$PREVIOUS_MASTER" == 41cdc9369cb20e13080ff61b8a2b39d763cfa7c0 ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == push && "$PREVIOUS_MASTER" == b7097e690bdffe081c4491f0affb7b9d3f9bdf39 ]]; then
+            installed=$(du -sc -B1 dist node_modules package.json package-lock.json | awk 'END {print $1}')
+            if (( available < 10 * 1024**3 + size + installed + 64 * 1024**2 )); then
+              echo 'UMSA_SHARE_NEW_ASSETS=1' >> "$GITHUB_ENV"
+            fi
             backup_floor=$((10 * 1024**3 + size + 64 * 1024**2))
             if (( backup_floor > required )); then required=$backup_floor; fi
+            if (( available < required )); then
+              target=/srv/umsa-migration/mutable-rehearsals/40586524354-1/umsa-legacy-case-images
+              ssh "${opts[@]}" root@179.198.115.115 \
+                "systemd-run --quiet --wait --pipe --collect --service-type=exec -p ProtectSystem=strict -p ReadWritePaths=$target -p NoNewPrivileges=yes -p Nice=15 -p IOSchedulingClass=idle /usr/bin/python3 -IBu - share-catalog-rehearsal $required" \
+                < scripts/ops/hostinger-migration/publish-web.py
+              available=$(ssh "${opts[@]}" root@179.198.115.115 "df -B1 --output=avail /srv | tail -n 1" | tr -d '[:space:]')
+              [[ "$available" =~ ^[0-9]+$ ]]
+            fi
           fi
           if (( available < required )); then
             echo "Available disk $available bytes is below the existing publisher requirement of $required bytes before transfer." >&2
@@ -384,9 +396,6 @@ jobs:
           PREVIOUS_MASTER: ${{ github.event.before }}
         run: |
           set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$PREVIOUS_MASTER" == 41cdc9369cb20e13080ff61b8a2b39d763cfa7c0 ]]; then
-            export UMSA_SHARE_NEW_ASSETS=1
-          fi
           bash scripts/ops/hostinger-migration/ship-web-build.sh publish
       - name: Install the four missing thumbnails on the verified active release
         if: steps.thumbnails.outputs.supplement == '1'

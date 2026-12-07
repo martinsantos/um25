@@ -28,7 +28,7 @@ INITIAL = {'port': 4321, 'unit': 'umsa-clean-astro-ultimamilla.service',
 ROUTES = ('/', '/servicios', '/antecedentes', '/estilo/fuentes/plantilla', '/status/')
 PROC = Path('/proc')
 TRANSIENT_CURL_ERRORS = frozenset((7, 18, 28, 52, 55, 56, 92))
-REVIEWED_STATIC_SOURCE = '41cdc9369cb20e13080ff61b8a2b39d763cfa7c0-47728069349-1'
+REVIEWED_STATIC_SOURCE = 'b7097e690bdffe081c4491f0affb7b9d3f9bdf39-47810016785-1'
 BACKUP_RESERVE = 10 * 1024**3
 DEDUPE_RANGE = 0xC0189436
 DEDUPE_CHUNK = 8 * 1024**2
@@ -102,6 +102,69 @@ def share_candidate_static(source, candidate, minimum_size=65536):
             logical += target_stat.st_size
     return {'identical_files': files, 'logical_bytes': logical, 'available_before': free_before,
             'available_after': shutil.disk_usage(candidate).free}
+
+
+
+def rehearsal_manifest(root):
+    if root.resolve(strict=True) != root or not root.is_dir():
+        raise RuntimeError('Unexpected rehearsal directory')
+    out = {}
+    for path in sorted(root.rglob('*')):
+        info = path.lstat()
+        if stat.S_ISDIR(info.st_mode):
+            continue
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            raise RuntimeError('Unexpected rehearsal file type or link')
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | getattr(os, 'O_NOATIME', 0))
+        try:
+            if static_identity(os.fstat(fd)) != static_identity(info):
+                raise RuntimeError('Rehearsal changed during inventory')
+            out[str(path.relative_to(root))] = (info.st_mode, info.st_uid, info.st_gid,
+                                               info.st_size, static_digest(fd))
+        finally:
+            os.close(fd)
+    return out
+
+
+def share_catalog_rehearsal(required):
+    if socket.gethostname() != 'srv2101069.hstgr.cloud' or not re.fullmatch(r'[0-9]+', required):
+        raise RuntimeError('Unexpected destination or disk budget')
+    if (STAGE / '.target').read_text().strip() != '179.198.115.115':
+        raise RuntimeError('Wrong Hostinger target')
+    root = STAGE / 'mutable-rehearsals'
+    scope = 'umsa-legacy-case-images'
+    reference = root / '40593832809-1' / scope
+    target = root / '40586524354-1' / scope
+    with open('/run/umsa-web-publish.lock', 'rb') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        state = json.loads(STATE.read_text())
+        if state['assets'] != str(RELEASES / REVIEWED_STATIC_SOURCE / 'application/dist/client'):
+            raise RuntimeError('Active installation changed')
+        backup = subprocess.check_output(['systemctl', 'show', 'umsa-active-backup.service',
+                                          '-p', 'ActiveState', '--value'], text=True).strip()
+        if backup != 'inactive':
+            raise RuntimeError('Backup is busy')
+        available = shutil.disk_usage(target).free
+        if available >= int(required):
+            print('Rehearsal sharing unnecessary', available, flush=True)
+            return
+        if available + 411115520 < int(required):
+            raise RuntimeError('Approved rehearsal cannot cover the shortfall')
+        for fd in PROC.glob('[0-9]*/fd/*'):
+            try:
+                use = Path(os.readlink(fd))
+            except FileNotFoundError:
+                continue
+            if use == target or use == reference or target in use.parents or reference in use.parents:
+                raise RuntimeError('Rehearsal is in use')
+        before = rehearsal_manifest(target)
+        if len(before) != 474 or before != rehearsal_manifest(reference):
+            raise RuntimeError('Rehearsal inventory differs from the approved comparison')
+        result = share_candidate_static(reference, target, minimum_size=1)
+        if (result['identical_files'] != 474 or rehearsal_manifest(target) != before
+                or rehearsal_manifest(reference) != before):
+            raise RuntimeError('Rehearsal content verification failed')
+        print('Rehearsal image sharing: ' + json.dumps(result), flush=True)
 
 
 def probe_after_reload(url, log, resolve):
@@ -433,6 +496,8 @@ def main(mode, revision, run_id, attempt, expected, share_static='0'):
             else: raise RuntimeError('Candidate did not become ready')
             for route in ROUTES:
                 run(['curl', '-fsS', '--max-time', '20', '-o', '/dev/null', 'http://127.0.0.1:' + str(port) + route])
+            if production and Path(previous['assets']) == reviewed_source and shutil.disk_usage('/srv').free < BACKUP_RESERVE:
+                raise RuntimeError('Insufficient backup reserve before traffic switch')
             candidate_pid = verify_web_runtime(unit_name, application, port)
             config = release / 'nginx'
             shutil.copytree(previous['config'], config)
@@ -518,4 +583,7 @@ def main(mode, revision, run_id, attempt, expected, share_static='0'):
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:])
+    if len(sys.argv) == 3 and sys.argv[1] == 'share-catalog-rehearsal':
+        share_catalog_rehearsal(sys.argv[2])
+    else:
+        main(*sys.argv[1:])
