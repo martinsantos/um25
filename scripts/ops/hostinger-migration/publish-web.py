@@ -28,7 +28,7 @@ INITIAL = {'port': 4321, 'unit': 'umsa-clean-astro-ultimamilla.service',
 ROUTES = ('/', '/servicios', '/antecedentes', '/estilo/fuentes/plantilla', '/status/')
 PROC = Path('/proc')
 TRANSIENT_CURL_ERRORS = frozenset((7, 18, 28, 52, 55, 56, 92))
-REVIEWED_STATIC_SOURCE = 'b7097e690bdffe081c4491f0affb7b9d3f9bdf39-47810016785-1'
+REVIEWED_STATIC_SOURCE = 'cece4f1bf457dddf372b19318ea91d285c2be7ea-47850450330-1'
 BACKUP_RESERVE = 10 * 1024**3
 DEDUPE_RANGE = 0xC0189436
 DEDUPE_CHUNK = 8 * 1024**2
@@ -113,8 +113,8 @@ def rehearsal_manifest(root):
         info = path.lstat()
         if stat.S_ISDIR(info.st_mode):
             continue
-        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
-            raise RuntimeError('Unexpected rehearsal file type or link')
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or not info.st_size:
+            continue
         fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | getattr(os, 'O_NOATIME', 0))
         try:
             if static_identity(os.fstat(fd)) != static_identity(info):
@@ -126,15 +126,30 @@ def rehearsal_manifest(root):
     return out
 
 
-def share_catalog_rehearsal(required):
+# Offline rehearsal copies approved for this release. Sources stay read-only.
+REHEARSAL_PAIRS = (
+    ('umsa-public-archive', 'root/fumbling-field/public', 5502,
+     'a5c7783aeb60a23efeea2db74303af3678e481b4389c591c20659d64f0850efa'),
+    ('directus-uploads', 'opt/directus-admin/uploads', 2141,
+     'd740c50a8e898a0da5d69d123b1508f44a26e005b71d71fbfc2545d694c2f23d'),
+)
+REHEARSAL_IDS = ('40586524354-1', '40593832809-1')
+
+
+def manifest_digest(manifest):
+    checksum = hashlib.sha256()
+    for name, (mode, uid, gid, size, digest) in sorted(manifest.items()):
+        entry = json.dumps([name, mode, uid, gid, size, digest.hex()], separators=(',', ':'))
+        checksum.update(entry.encode() + b'\n')
+    return checksum.hexdigest()
+
+
+def share_reviewed_rehearsals(required):
     if socket.gethostname() != 'srv2101069.hstgr.cloud' or not re.fullmatch(r'[0-9]+', required):
         raise RuntimeError('Unexpected destination or disk budget')
     if (STAGE / '.target').read_text().strip() != '179.198.115.115':
         raise RuntimeError('Wrong Hostinger target')
     root = STAGE / 'mutable-rehearsals'
-    scope = 'umsa-legacy-case-images'
-    reference = root / '40593832809-1' / scope
-    target = root / '40586524354-1' / scope
     with open('/run/umsa-web-publish.lock', 'rb') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         state = json.loads(STATE.read_text())
@@ -144,27 +159,41 @@ def share_catalog_rehearsal(required):
                                           '-p', 'ActiveState', '--value'], text=True).strip()
         if backup != 'inactive':
             raise RuntimeError('Backup is busy')
-        available = shutil.disk_usage(target).free
+        available = shutil.disk_usage(root).free
         if available >= int(required):
             print('Rehearsal sharing unnecessary', available, flush=True)
             return
-        if available + 411115520 < int(required):
+        if available + 3179307008 < int(required):
             raise RuntimeError('Approved rehearsal cannot cover the shortfall')
+        reviewed = []
+        for scope, source_path, count, expected in REHEARSAL_PAIRS:
+            reference = STAGE / 'source' / source_path
+            before = rehearsal_manifest(reference)
+            if len(before) != count or manifest_digest(before) != expected:
+                raise RuntimeError('Historical source differs from the reviewed inventory')
+            for rehearsal in REHEARSAL_IDS:
+                target = root / rehearsal / scope
+                if rehearsal_manifest(target) != before:
+                    raise RuntimeError('Rehearsal differs from the reviewed inventory')
+                reviewed.append((reference, target, before))
+
+        protected = {path for source, target, _ in reviewed for path in (source, target)}
         for fd in PROC.glob('[0-9]*/fd/*'):
             try:
                 use = Path(os.readlink(fd))
             except FileNotFoundError:
                 continue
-            if use == target or use == reference or target in use.parents or reference in use.parents:
-                raise RuntimeError('Rehearsal is in use')
-        before = rehearsal_manifest(target)
-        if len(before) != 474 or before != rehearsal_manifest(reference):
-            raise RuntimeError('Rehearsal inventory differs from the approved comparison')
-        result = share_candidate_static(reference, target, minimum_size=1)
-        if (result['identical_files'] != 474 or rehearsal_manifest(target) != before
-                or rehearsal_manifest(reference) != before):
-            raise RuntimeError('Rehearsal content verification failed')
-        print('Rehearsal image sharing: ' + json.dumps(result), flush=True)
+            if use in protected or protected.intersection(use.parents):
+                raise RuntimeError('Rehearsal or source in use')
+
+        for source, target, before in reviewed:
+            if shutil.disk_usage(root).free >= int(required):
+                break
+            result = share_candidate_static(source, target, minimum_size=1)
+            if (result['identical_files'] != len(before) or rehearsal_manifest(target) != before
+                    or rehearsal_manifest(source) != before):
+                raise RuntimeError('Content verification failed after sharing identical blocks')
+            print(str(target.relative_to(STAGE)), json.dumps(result), flush=True)
 
 
 def probe_after_reload(url, log, resolve):
@@ -583,7 +612,7 @@ def main(mode, revision, run_id, attempt, expected, share_static='0'):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) == 3 and sys.argv[1] == 'share-catalog-rehearsal':
-        share_catalog_rehearsal(sys.argv[2])
+    if len(sys.argv) == 3 and sys.argv[1] == 'share-reviewed-rehearsals':
+        share_reviewed_rehearsals(sys.argv[2])
     else:
         main(*sys.argv[1:])
