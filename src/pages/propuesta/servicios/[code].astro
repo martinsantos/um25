@@ -33,7 +33,7 @@ import Cierre from '../../../components/proto/Cierre.astro';
 import { getServicioByCode } from '../../../lib/um26-directus';
 import { EDITORIAL_HERO_SIZES, loadStories, services, SERVICE_PHOTO } from '../../../components/proto/isoData';
 import { despieceAgregado, KIT_DE_SERVICIO } from '../../../components/proto/despiece';
-import { caseEquipmentFor, openingWorkFact, publicCaseTitle } from '../../../components/proto/casePresentation';
+import { caseEquipmentFor, caseIntroduction, openingWorkFact, publicCaseTitle } from '../../../components/proto/casePresentation';
 import Partes from '../../../components/proto/Partes.astro';
 import { serviceCaseCollection, serviceCasesBySector } from '../../../components/proto/serviceCaseCollection';
 import ServiceDeliverySection from '../../../components/proto/ServiceDeliverySection.astro';
@@ -47,7 +47,7 @@ import { englishServiceOverviewHref } from '../../../data/navigation';
 
 import ClientDirectory from '../../../components/proto/ClientDirectory.astro';
 import ServiceSectorWorks from '../../../components/proto/ServiceSectorWorks.astro';
-import { primerAnioDocumentado } from '../../../components/proto/titulosArchivo';
+import { tituloObraArchivo, primerAnioDocumentado } from '../../../components/proto/titulosArchivo';
 import { clientsForStories } from '../../../components/proto/clientDirectory';
 
 export const prerender = false;
@@ -82,7 +82,14 @@ const softwareArchive = code === '104' ? [10817, 10778, 10813].flatMap(id => {
   return record ? [record] : [];
 }) : [];
 const judicialPortal = softwareArchive.find(record => record.id === 10817);
-const openingWork = judicialPortal ? {
+const designRecord = code === '106' ? casos.find(c => c.id === 11152 && !c.publicado) : undefined;
+const openingWork = designRecord ? {
+  href: '#archivo-' + designRecord.id,
+  title: tituloObraArchivo(designRecord),
+  client: designRecord.cliente,
+  year: designRecord.year,
+  fact: 'El edificio necesitaba red, portería con control de acceso y CCTV. Documentamos los tres sistemas para que la obra tuviera una definición técnica común.',
+} : judicialPortal ? {
   href: '#archivo-' + judicialPortal.id,
   title: 'Portal judicial con validación de usuarios y documentos con sello de tiempo',
   client: judicialPortal.cliente,
@@ -92,7 +99,9 @@ const openingWork = judicialPortal ? {
   title: publicCaseTitle(heroReference),
   client: heroReference.client,
   year: heroReference.year,
-  fact: openingWorkFact(heroReference, code),
+  fact: code === '105' && heroReference.id === 3429
+    ? caseIntroduction(heroReference.summary, publicCaseTitle(heroReference), heroReference.client)
+    : openingWorkFact(heroReference, code),
 };
 const otherCases = casos.filter(c => !softwareArchive.some(s => s.id === c.id));
 const { documentedCases, moreCases } = additionalCaseProjects(own, rankedCases, selectedCases);

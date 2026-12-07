@@ -2,6 +2,7 @@
 import { directoryReturnHref, sectorComparisonHref } from "../../../data/navigation";
 import '../../../styles/pilot-fichas.css';
 import { pageContactLink, sectorWorkEnquiry } from '../../../lib/caseJourney';
+import { catalogPresentationFor } from '../../../data/catalogCasePresentation';
 import { sectorSystemEvidence } from '../../../components/proto/sectorSystemEvidence';
 /**
  * Sector (2026-10-30, v6). La prueba primero: la apertura con las cifras del sector, para quién,
@@ -101,7 +102,9 @@ if (desde) cifras.push([String(desde), 'primer registro']);
       {reference && <ReferenciaFicha actionLabel="Ver obra" reference={{
         href: reference.href + '?' + new URLSearchParams({ desde: 'referencia-ficha', sector: slug }),
         title: publicCaseTitle(reference), client: reference.client, year: reference.year,
-        fact: openingWorkFact(reference),
+        fact: slug === 'industria' && reference.id === 3384 && catalogPresentationFor(reference)
+          ? 'Las selectoras de aceitunas necesitaban conexión a la red de planta. Tendimos el cableado y dejamos cuatro puestos de datos en esa línea.'
+          : openingWorkFact(reference),
       }} />}
       <div class="editorial-actions">
         {(isWinery || displayedServices.length > 0) && (

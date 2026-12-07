@@ -59,5 +59,10 @@ export function serviceOverview(stories: Story[], code: string) {
 }
 
 export function serviceDetailReference(stories: Story[], code: string) {
-  return code === '104' ? undefined : serviceOverview(stories, code).reference;
+  if (code === '104') return;
+  if (code === '105') {
+    const event = stories.find(story => story.id === 3429 && story.serviceCodes.includes(code) && catalogPresentationFor(story));
+    if (event) return event;
+  }
+  return serviceOverview(stories, code).reference;
 }

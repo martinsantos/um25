@@ -96,7 +96,7 @@ const tasks: Record<string, Record<string, string>> = {
     '107':'Coordinar avisos de incendio', '108':'Alimentar los equipos de informática',
   },
   industria: {
-    '101':'Llevar datos a planta', '102':'Supervisar áreas de planta', '103':'Enlazar dos sitios de planta',
+    '101':'Llevar la red hasta la línea de producción', '102':'Supervisar áreas de planta', '103':'Enlazar dos sitios de planta',
     '104':'Integrar datos de producción', '105':'Atender fallas en planta', '107':'Detectar un evento en planta', '108':'Mantener la alimentación de planta',
   },
   mineria: {
@@ -112,7 +112,7 @@ export const leadingSectorSystem: Partial<Record<string, string>> = {
   aeropuertos: '107',
   constructoras: '102',
   gobiernosectorpublico: '104',
-  industria: '103',
+  industria: '101',
   mineria: '103',
   salud: '103',
 };
