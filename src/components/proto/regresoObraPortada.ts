@@ -12,7 +12,10 @@ window.addEventListener('pagehide', () => {
   const enlace = salida || (foco instanceof HTMLAnchorElement && foco.hasAttribute('data-regreso-obra') ? foco : null);
   const state = { ...history.state };
   if (enlace) {
-    state.regresoObra = { grupo: enlace.dataset.regresoObra, id: enlace.id, href: enlace.getAttribute('href') };
+    state.regresoObra = {
+      grupo: enlace.dataset.regresoObra, id: enlace.id, href: enlace.getAttribute('href'),
+      top: enlace.getBoundingClientRect().top, ancho: innerWidth,
+    };
   } else if (state.regresoObra) {
     delete state.regresoObra;
   } else {
@@ -22,9 +25,14 @@ window.addEventListener('pagehide', () => {
   salida = null;
 });
 
-function enfocarRegreso(enlace: HTMLAnchorElement) {
-  const fold = enlace.closest<HTMLDetailsElement>('details[data-obras-plegadas]');
-  if (fold) fold.open = true;
+function abrirIntervencion(enlace: HTMLAnchorElement) {
+  for (let fold = enlace.closest('details'); fold; fold = fold.parentElement?.closest('details') ?? null) {
+    fold.open = true;
+  }
+}
+
+function enfocarDestino(enlace: HTMLAnchorElement) {
+  abrirIntervencion(enlace);
   if (!enlace.getClientRects().length) return;
   enlace.focus({ preventScroll: true });
   requestAnimationFrame(() => {
@@ -47,21 +55,39 @@ function marcarDestino() {
   return enlace;
 }
 
+// Abrir la lista antes de que el navegador recupere su posición al usar Atrás.
+// Un segundo ajuste de scroll en pageshow mueve el enlace bajo el puntero.
+function recuperarIntervencion() {
+  const guardado = history.state?.regresoObra;
+  if (!guardado) return false;
+  const enlaces = [...document.querySelectorAll<HTMLAnchorElement>('a[data-regreso-obra]')]
+    .filter(link => link.dataset.regresoObra === guardado.grupo);
+  const enlace = enlaces.find(link => guardado.id && link.id === guardado.id)
+    || (enlaces.length === 1 ? enlaces[0] : enlaces.find(link => link.getAttribute('href') === guardado.href));
+  if (!enlace) return false;
+  abrirIntervencion(enlace);
+  if (!enlace.getClientRects().length) return false;
+  enlace.focus({ preventScroll: true });
+  if (Number.isFinite(guardado.top) && guardado.ancho === innerWidth) {
+    const rect = enlace.getBoundingClientRect();
+    const header = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const footer = document.querySelector<HTMLElement>('.um-tabbar')?.offsetHeight || 0;
+    const top = Math.max(header, Math.min(guardado.top, innerHeight - footer - rect.height));
+    window.scrollBy({ top: rect.top - top, behavior: 'instant' });
+  }
+  return true;
+}
+
+const navegacion = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+const regresoRestaurado = navegacion?.type === 'back_forward' && recuperarIntervencion();
+
 window.addEventListener('pageshow', (event) => {
   const destino = marcarDestino();
-  const guardado = history.state?.regresoObra;
-  const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
-  const volver = guardado && (event.persisted || navigation?.type === 'back_forward');
-  const enlaces = volver ? [...document.querySelectorAll<HTMLAnchorElement>('a[data-regreso-obra]')]
-    .filter(link => link.dataset.regresoObra === guardado.grupo) : [];
-  // Los enlaces a contacto agregan contexto a su URL al momento de navegar.
-  const anterior = enlaces.find(link => guardado.id && link.id === guardado.id)
-    || (enlaces.length === 1 ? enlaces[0] : enlaces.find(link => link.getAttribute('href') === guardado.href));
-  const enlace = anterior || destino;
-  if (enlace) enfocarRegreso(enlace);
+  if (event.persisted && recuperarIntervencion()) return;
+  if (!regresoRestaurado && destino) enfocarDestino(destino);
 });
 
 window.addEventListener('hashchange', () => {
   const enlace = marcarDestino();
-  if (enlace) enfocarRegreso(enlace);
+  if (enlace) enfocarDestino(enlace);
 });
