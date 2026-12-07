@@ -23,14 +23,14 @@ const items = system ? [] : sectorDirectory(stories);
 <!doctype html>
 <html lang="es">
   <head>
-    <Head noindex={Boolean(system)} title={system ? system.name + ' por sector · ULTIMA MILLA' : 'Sectores · ULTIMA MILLA'} description="Aeropuertos, bodegas, constructoras, gobierno, industria, minería, salud, seguridad electrónica y software: los lugares donde ULTIMA MILLA trabaja, con los proyectos documentados en cada uno." image="/images/editorial/umsa-sector-aeropuertos.webp" />
+    <Head noindex={Boolean(system)} title={system ? system.name + ' por sector · ULTIMA MILLA' : 'Sectores · ULTIMA MILLA'} description="Comunicaciones, accesos y continuidad operativa en aeropuertos, bodegas, obras, organismos públicos, plantas, sitios mineros y hospitales. Obras y soluciones por actividad." image="/images/editorial/umsa-sector-aeropuertos.webp" />
   </head>
   <body>
     <Top current="sectores" />
     <main id="contenido" tabindex="-1" class="wrap">
       {system ? <SectoresPorSistema {system} {stories} /> : <CatalogoEditorial sector
         title="Servicios IT por sector"
-        intro="Portería en bodegas, telefonía en hospitales y enlaces para minería. Explorá las obras de tu actividad."
+        intro="¿Qué tiene que seguir funcionando en tu actividad? Recorré las tareas, los sistemas que las sostienen y las obras de referencia."
         items={items} feature={feature} hasWorks={obras.length > 0}
       >
         <FiltroSistema slot="comparador" />

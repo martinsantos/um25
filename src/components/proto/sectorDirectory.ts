@@ -1,6 +1,7 @@
 import { sectorDeclaredServices, sectorSystemTask } from '../../data/propuesta/sector-integration';
 import { miningRadioHref, sectorSystemAnchor } from '../../data/propuesta/workScenes';
 import { detailPhotographs } from '../../data/photography';
+import { getSectorVisualSpec } from '../../data/sectorVisualSystem';
 import { NAV_SECTORS } from '../../data/navigation';
 import { catalogResultsHref, matchesCatalogSector } from './catalogFilters';
 import { pageCaseCandidates, sectorReference } from './caseSelection';
@@ -36,7 +37,8 @@ export function sectorDirectory(stories: Story[]) {
       slug: sector.slug,
       name: sector.name,
       reference: reference && directoryReference(reference),
-      summary: sector.text,
+      subject: sector.slug === 'bodegas' ? 'Atender el portón y detectar humo en la nave' : task || sector.text,
+      summary: getSectorVisualSpec(sector.slug)?.operatingNeed || sector.text,
       photo: detailPhotographs[sector.slug]?.src || SECTOR_PHOTO[sector.slug] || SECTOR_PHOTO.constructoras,
       href: sector.href,
       detailHref: integration?.href || sector.href + (service ? '#provision' : '#integracion'),

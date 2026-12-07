@@ -369,6 +369,10 @@ jobs:
               [[ "$available" =~ ^[0-9]+$ ]]
             fi
           fi
+          if [[ "$GITHUB_EVENT_NAME" == push && "$PREVIOUS_MASTER" == 41cdc9369cb20e13080ff61b8a2b39d763cfa7c0 ]]; then
+            backup_floor=$((10 * 1024**3 + size + 64 * 1024**2))
+            if (( backup_floor > required )); then required=$backup_floor; fi
+          fi
           if (( available < required )); then
             echo "Available disk $available bytes is below the existing publisher requirement of $required bytes before transfer." >&2
             exit 1
@@ -380,7 +384,7 @@ jobs:
           PREVIOUS_MASTER: ${{ github.event.before }}
         run: |
           set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$PREVIOUS_MASTER" == b3ed33a178804c4f2776ae9d6ed4c7c944d4a179 ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == push && "$PREVIOUS_MASTER" == 41cdc9369cb20e13080ff61b8a2b39d763cfa7c0 ]]; then
             export UMSA_SHARE_NEW_ASSETS=1
           fi
           bash scripts/ops/hostinger-migration/ship-web-build.sh publish
