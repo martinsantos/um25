@@ -58,6 +58,13 @@ const supportHeading = 'Soporte de Infraestructura IT de Alta Disponibilidad';
 
 // Match the existing heading and description as well as the public identity.
 // A CMS edit to the scope takes precedence over the editorial heading.
+const eventSupport = {
+  client: 'Cela S.A.', heading: supportHeading,
+  summary: 'vento para 200 personas mas dos puestos fijos con soporte por 4 dias d',
+  title: 'Soporte en sitio para un evento de 200 personas',
+  introduction: 'Cubrimos las cuatro jornadas con dos puestos fijos de asistencia técnica, del 9 al 12 de abril.',
+};
+
 const scopeHeadings: Readonly<Record<number, { client: string; heading: string; summary: string; title: string }>> = {
   3112: {
     client: 'Hospital a Italo Perrupato', heading: 'Soporte técnico de detección de incendios',
@@ -119,11 +126,7 @@ const scopeHeadings: Readonly<Record<number, { client: string; heading: string; 
     summary: 'Alquiler de infraestructura de cableado estructurado.',
     title: 'Alquiler de infraestructura de cableado estructurado',
   },
-  3429: {
-    client: 'Cela S.A.', heading: supportHeading,
-    summary: 'vento para 200 personas mas dos puestos fijos con soporte por 4 dias d',
-    title: 'Soporte durante cuatro días para dos puestos fijos',
-  },
+  3429: eventSupport,
   3460: {
     client: 'La Agrícola S.A.', heading: networkHeading,
     summary: 'Cableado exterior por postes - 3 tendidos nuevos 4 - 1 a recuperar si es posible - switch 16b 150W ubiquiti 1 bandeja fija si no hay switch para contener las fuentes.',
@@ -187,6 +190,9 @@ export function caseAlternativesBySlug<T extends CaseHeading & { slug: string }>
 
 /** Legacy exports append the customer and classification to the job description. */
 export function caseIntroduction(summary: string, title: string, client: string): string {
+  if (title === eventSupport.title && samePublicClient(client, eventSupport.client) && summary.trim() === eventSupport.summary) {
+    return eventSupport.introduction;
+  }
   const footer = /(?:^|\s)Cliente:\s*(.+?)\.\s+Sector:\s*([\p{L}\p{N} &/-]+)\.?$/iu.exec(summary);
   const customer = identity(client);
   let body = summary.trim();

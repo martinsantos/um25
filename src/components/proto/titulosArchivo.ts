@@ -14,6 +14,7 @@ export const titulosArchivo = {
   10798: 'Datos, telefonía y seguridad en oficinas de Domaine Bousquet',
   10813: 'Trazabilidad de alimentos en Domaine Bousquet',
   10817: 'Portal de la Suprema Corte de Mendoza',
+  11152: 'Ingeniería de corrientes débiles para Emilio Civit 75',
 };
 
 export function tituloObraArchivo(caso: Caso) {

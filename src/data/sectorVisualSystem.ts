@@ -78,7 +78,7 @@ export const sectorVisualSystem: Record<string, SectorVisualSpec> = {
     image: editorialImages.sectors.industria,
     imageAlt: 'Sistemas técnicos en planta industrial',
     services: ['Redes', 'Telecomunicaciones', 'Soporte 24/7'],
-    operatingNeed: 'Cuando dos naves están separadas, producción necesita llevar datos y avisos de una a otra y poder localizar una falla en el enlace.'
+    operatingNeed: 'El puesto de red tiene que llegar adonde trabaja el equipo. Definimos el tendido según la ubicación de las máquinas y las áreas que necesitan comunicarse.'
   },
   mineria: {
     slug: 'mineria',

@@ -26,11 +26,11 @@ export type Project = {
 const homeFeatures: Partial<Record<string, { title: string; scope: string }>> = {
   aeropuerto: {
     title: 'Cómo se localiza una alarma de incendio en El Plumerillo',
-    scope: 'En balizamiento y Mantenimiento Central conectamos tres centrales Notifier en red. Cuando un detector da aviso, el personal puede identificar el punto de origen.',
+    scope: 'Conectamos tres centrales Notifier para que el personal pueda ubicar el detector que dio la alarma en balizamiento o en Mantenimiento Central.',
   },
   bodega: {
     title: 'Del centro de datos al registro de alimentos orgánicos',
-    scope: 'Pusimos en marcha el centro de datos y desarrollamos el software con el que la bodega puede documentar el recorrido de sus alimentos. En las oficinas integramos la red, la telefonía y la seguridad.',
+    scope: 'La bodega puede documentar el recorrido de sus alimentos con el software que desarrollamos. También pusimos en marcha el centro de datos y conectamos las oficinas.',
   },
   hospitales: {
     title: 'Puestos de red conectados en tres hospitales de Mendoza',
