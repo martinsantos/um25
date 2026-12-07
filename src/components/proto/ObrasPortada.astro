@@ -1,5 +1,5 @@
 ---
-import { ArrowDown, ArrowRight, ArrowUpRight, ChevronDown, Hospital, Plane, Wine } from 'lucide-astro';
+import { ArrowDown, ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-astro';
 import { featuredProjectLinks, type DirectoryWorkSource, type Project } from './portadaCases';
 import { catalogResultsHref } from './catalogFilters';
 import { srcsetDe } from './isoData';
@@ -33,11 +33,6 @@ const { obras, title = 'Obras destacadas', inset = false, compact = false, fold 
   jump = { label:'Todos los antecedentes', href:'/antecedentes' }, archiveJump } = Astro.props;
 const directory = source === 'obras-servicios' || source === 'obras-sectores';
 const showcase = home && !continuation;
-const featuredLabels: Partial<Record<string, { label: string; scope: string; icon: typeof Wine }>> = {
-  bodega: { label: 'Bousquet', scope: 'Datos y trazabilidad', icon: Wine },
-  aeropuerto: { label: 'AA2000', scope: 'El Plumerillo', icon: Plane },
-  hospitales: { label: 'FUESMEN', scope: 'Tres hospitales', icon: Hospital },
-};
 const interventionImages: Partial<Record<string, string>> = {
   'archivo-10771': bodegaRack,
   'archivo-10798': bodegaOficinas,
@@ -61,7 +56,7 @@ const ordered = continuation
   : obras;
 const disciplines = [
   { id: 'seguridad', label: 'Seguridad e incendios', keys: ['aeropuerto', 'marques'] },
-  { id: 'redes', label: 'Redes y comunicaciones', keys: ['estadio', 'compresoras', 'ferrocarril', 'fibra-municipal', 'wifi-mendoza', 'yaguar'] },
+  { id: 'redes', label: 'Redes y comunicaciones', keys: ['hospitales', 'estadio', 'compresoras', 'ferrocarril', 'fibra-municipal', 'wifi-mendoza', 'yaguar'] },
   { id: 'software', label: 'Software y datos', keys: ['justicia', 'gobierno'] },
   { id: 'energia', label: 'Ingeniería y energía', keys: ['energia', 'pasip'] },
 ];
@@ -87,13 +82,6 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
         {archiveJump && <a href={archiveJump.href}>{archiveJump.label}<ArrowUpRight size={16} aria-hidden="true" /></a>}
       </div>}
     </header>
-    {showcase && obras.length > 1 && <nav class="indice-destacadas" aria-label="Ir a una obra destacada">
-      {obras.map(obra => {
-        const shortcut = featuredLabels[obra.key];
-        const Icon = shortcut?.icon ?? ArrowDown;
-        return <a href={'#obra-'+obra.key} aria-controls={'obra-'+obra.key} data-archivo={homeArchive('obra-'+obra.key)}><Icon size={18} aria-hidden="true" /><span>{shortcut?.label ?? obra.client}{shortcut && <small>{shortcut.scope}</small>}</span></a>;
-      })}
-    </nav>}
     {themes.length > 1 && <>
       <span id={allDisciplinesAnchor} aria-hidden="true"></span>
       <div class="selector-disciplina">
@@ -126,20 +114,17 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
             const caseScope = obra.editorialScope;
             const evidence = obra.editorialEvidence;
             const position = i + offset;
-            const byIntervention = (showcase || directory) && obra.links.length > 1 && obra.links.every(link => link.detail);
+            const illustratedLinks = showcase || (home && obra.key === 'hospitales');
+            const byIntervention = (illustratedLinks || directory) && obra.links.length > 1 && obra.links.every(link => link.detail);
             const destinations = featuredProjectLinks(obra, home ? 'obras-inicio' : source).map(link => {
-              if (!showcase) return link;
+              if (!illustratedLinks) return link;
               const url = new URL(link.href, Astro.url);
               const work = url.hash.slice(1) || /^\/antecedentes\/(\d+)\//.exec(url.pathname)?.[1];
               return { ...link, image: work && interventionImages[work] || link.image };
             });
             const kind = continuation ? (image ? 'galeria' : 'archivo') :
               position === 0 ? 'principal' : position < 3 ? 'lateral' : position < 6 ? 'media' : 'breve';
-            // Mobile selections span the panel. In wide lateral cards the tall cover crop also needs a larger source.
-            const sizes = showcase && kind === 'principal'
-              ? '(max-width:850px) 94vw, (max-width:1500px) 49vw, 740px'
-              : showcase && kind === 'lateral'
-              ? '(max-width:850px) 94vw, (max-width:1219px) 45vw, 570px'
+            const sizes = showcase ? '(max-width:600px) 29vw, (max-width:1500px) 46vw, 680px'
               : kind === 'galeria'
               ? id ? '(max-width:700px) 94vw, (max-width:1500px) 46vw, 680px'
                 : '(max-width:700px) 94vw, (max-width:940px) 45vw, (max-width:1500px) 31vw, 448px'
@@ -150,7 +135,7 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
               : kind === 'principal' ? '(max-width:700px) 94vw, 53vw'
               : kind === 'breve' ? '(max-width:700px) 24vw, 130px' : '(max-width:700px) 50vw, 32vw';
             const avif = image && (home || source === 'obras-antecedentes') ? initialAvifSrcset(image) : undefined;
-            return <article tabindex={showcase ? -1 : undefined} id={'obra-'+obra.key} data-obra={obra.key} data-en-seleccion={id && i === 0 || undefined} class:list={[kind,{'por-intervencion':byIntervention,ilustrada:Boolean(image), directa:obra.links.length === 1, narrada:Boolean(caseScope)}]}>
+            return <article tabindex={showcase ? -1 : undefined} id={'obra-'+obra.key} data-obra={obra.key} data-en-seleccion={id && i === 0 || undefined} class:list={[showcase ? 'destacada' : kind,{'por-intervencion':byIntervention,ilustrada:Boolean(image), directa:obra.links.length === 1, narrada:Boolean(caseScope)}]}>
               {image && <figure><ResponsiveInitialPhoto avifSrcset={avif} src={image} srcset={srcsetDe(image)}
                 sizes={continuation ? "auto, " + sizes : sizes}
                 width="960" height="540" loading={kind === 'principal' && !deferFeaturedImage ? 'eager' : 'lazy'} decoding="async" alt="" /></figure>}
@@ -159,14 +144,19 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
                   <p class="cliente">{obra.client}</p>
                   {!image && !caseScope && obra.measure && <p class="medida"><b>{obra.measure[0]}</b> {obra.measure[1]}</p>}
                   <ProjectTitle>{obra.title}</ProjectTitle>
-                  {showcase && byIntervention && caseScope && <p class="alcance">{caseScope}</p>}
                 </div>
+                {byIntervention && illustratedLinks && caseScope && <p class="alcance">{caseScope}</p>}
                 {!caseScope && obra.fact && <p class="dato">{obra.fact}</p>}
                 {!byIntervention && (caseScope || kind === 'principal') && <p class="alcance">{caseScope || obra.scope}</p>}
                 {!byIntervention && evidence && <ProjectEvidence evidence={evidence} light={kind === 'principal'} /> }
                 <div class:list={['destinos', { 'destinos--lista': home && destinations.length > 1 && !byIntervention }]}>
                   {byIntervention
-                    ? <IntervencionesObra links={destinations} group={sectionId + '-' + obra.key} light={kind === 'principal'} showImages={showcase} imageBeside={showcase} />
+                    ? (illustratedLinks
+                      ? <details class="fichas-obra" data-obras-plegadas>
+                          <summary>Ver {destinations.length} intervenciones <ChevronDown size={17} aria-hidden="true" /></summary>
+                          <IntervencionesObra links={destinations} group={sectionId + '-' + obra.key} showImages imageBeside />
+                        </details>
+                      : <IntervencionesObra links={destinations} group={sectionId + '-' + obra.key} light={kind === 'principal'} />)
                     : destinations.map(({id, href, label}) =>
                       <a id={id} data-obra-destino={id} data-regreso-obra={sectionId + "-" + obra.key} href={href}
                         hreflang={destinationLanguage} aria-label={label+' · '+obra.title}>
@@ -184,57 +174,24 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
       </Group>;
     })}
     </div>
-    {showcase && !fold && <div class="enlaces-seccion enlaces-seccion--continuar">
-      <a href={jump.href} hreflang={destinationLanguage}>{jump.label}<JumpIcon size={16} aria-hidden="true" /></a>
-    </div>}
   </div>
 </section>}
 <script>
   import './regresoObraPortada';
 
   const featured = document.querySelector<HTMLElement>('.showcase');
-  const index = featured?.querySelector<HTMLElement>('.indice-destacadas');
-  if (featured && index) {
-    const choices = [...index.querySelectorAll<HTMLAnchorElement>('a')];
-    const projects = [...featured.querySelectorAll<HTMLElement>('article[data-obra]')];
-    const archive = featured.querySelector<HTMLAnchorElement>('[data-archivo-inicio]');
-    const select = (project: HTMLElement) => {
-      if (archive) {
-        const choice = choices.find(item => item.hash === '#' + project.id && location.hash === item.hash);
-        archive.href = choice?.dataset.archivo || archive.dataset.archivoInicio!;
-      }
-      for (const item of projects) item.toggleAttribute('data-elegida', item === project);
-      for (const choice of choices) {
-        if (choice.hash === '#' + project.id) choice.setAttribute('aria-current', 'location');
-        else choice.removeAttribute('aria-current');
-      }
-    };
-    const restore = () => {
+  const archive = featured?.querySelector<HTMLAnchorElement>('[data-archivo-inicio]');
+  if (featured && archive) {
+    const updateArchive = () => {
       const target = document.getElementById(location.hash.slice(1));
-      const project = projects.find(item => target && item.contains(target)) ?? projects[0];
-      if (project) select(project);
+      const project = target?.closest<HTMLElement>('[data-obra]');
+      const url = new URL(archive.dataset.archivoInicio!, location.href);
+      if (project && featured.contains(project)) url.searchParams.set('catalogo', 'inicio-obras:' + project.id);
+      archive.href = url.href;
     };
-    for (const choice of choices) {
-      choice.addEventListener('click', event => {
-        if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        const project = projects.find(item => '#' + item.id === choice.hash);
-        if (!project) return;
-        event.preventDefault();
-        if (location.hash !== choice.hash) {
-          const state = { ...history.state };
-          delete state.regresoObra;
-          history.pushState(state, '', choice.hash);
-        }
-        select(project);
-        choice.focus({ preventScroll: true });
-        index.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-      });
-    }
-    restore();
-    featured.dataset.seleccionLista = '';
-    window.addEventListener('hashchange', restore, { capture: true });
-    window.addEventListener('pageshow', restore, { capture: true });
-    window.addEventListener('popstate', restore);
+    updateArchive();
+    window.addEventListener('hashchange', updateArchive);
+    window.addEventListener('pageshow', updateArchive);
   }
 
   for (const section of document.querySelectorAll<HTMLElement>('[data-filtro-obras]')) {
@@ -331,16 +288,8 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
   }
   header { display:flex; align-items:baseline; justify-content:space-between; gap:2px 24px; flex-wrap:wrap; margin-bottom:clamp(14px,2vw,28px); }
   .enlaces-seccion { display:flex; flex-wrap:wrap; gap:0 20px; }
-  .enlaces-seccion--continuar {
-    margin-top:clamp(16px,2vw,28px);
-    padding-top:6px;
-    border-top:1px solid var(--line);
-    justify-content:space-between;
-  }
-  .enlaces-seccion--continuar a :global(svg) { flex:none; }
-  .enlaces-seccion--continuar > :first-child svg { color:var(--red-text); }
   h2 { font-size:clamp(1.7rem,3.2vw,3.3rem); line-height:1.04; letter-spacing:-.05em; }
-  header a,.destinos a,.enlaces-seccion--continuar a { display:inline-flex; align-items:center; gap:6px; min-height:44px; font-size:.92rem; font-weight:600; }
+  header a,.destinos a { display:inline-flex; align-items:center; gap:6px; min-height:44px; font-size:.92rem; font-weight:600; }
   a:hover { text-decoration:underline; text-underline-offset:4px; }
   a:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
   .obras { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:clamp(16px,2vw,30px); }
@@ -516,71 +465,6 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
     .narrada:is(.lateral,.media,.breve) .destinos { margin-top:-6px; }
     .medida b {font-size:2.4rem;}
   }
-  .indice-destacadas { display:none; }
-  .archivo-destacado { text-decoration:underline; text-underline-offset:4px; }
-  @container obras (max-width:850px) {
-    .indice-destacadas {
-      display:flex;
-      flex-wrap:wrap;
-      gap:1px;
-      margin-bottom:16px;
-      border-block:1px solid var(--line);
-    }
-    .indice-destacadas a {
-      display:flex;
-      flex:1 1 5.5rem;
-      align-items:center;
-      justify-content:center;
-      gap:6px;
-      min-height:44px;
-      padding:6px 4px;
-      background:var(--bg-2);
-      font-size:.875rem;
-      font-weight:600;
-    }
-    .indice-destacadas small { display:block; color:var(--ink-2); font-size:.875rem; font-weight:400; line-height:1.25; }
-    .indice-destacadas :global(svg) { flex:none; color:var(--red-text); }
-    .indice-destacadas a:focus-visible { outline-offset:-3px; }
-    .showcase header { margin-bottom:8px; }
-  }
-  @container obras (max-width:380px) {
-    .indice-destacadas a {
-      flex:1 1 0;
-      flex-direction:column;
-      justify-content:flex-start;
-      text-align:center;
-      min-width:0;
-      gap:3px;
-      overflow-wrap:anywhere;
-    }
-  }
-  .showcase .principal { grid-column:1 / -1; grid-row:auto; }
-  .showcase .principal figure { aspect-ratio:2.3; }
-  .showcase .principal .detalle {
-    display:grid;
-    align-content:center;
-    padding:clamp(18px,3.2vw,50px);
-  }
-  .showcase .principal .alcance { max-width:50ch; }
-  .showcase .lateral {
-    display:flex;
-    flex-direction:column;
-    grid-column:span 6;
-    padding:0;
-    background:var(--bg-2);
-  }
-  .showcase .lateral figure { width:100%; height:auto; min-height:0; aspect-ratio:2.35; }
-  .showcase .lateral .detalle {
-    display:flex;
-    flex:1;
-    flex-direction:column;
-    align-items:stretch;
-    padding:clamp(14px,1.8vw,26px);
-  }
-  .showcase .lateral .destinos { margin-top:auto; }
-  .showcase .lateral .destinos--lista { padding-top:12px; }
-  .showcase .lateral .alcance { margin-top:8px; }
-  .showcase .lateral :global(.evidencia) { margin-block:12px 4px; }
   .home .destinos--lista {
     display:grid;
     gap:0;
@@ -602,70 +486,36 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
     text-underline-offset:3px;
   }
   .por-intervencion .destinos { margin-top:10px; }
-  .showcase .principal.directa .destinos { margin-top:12px; }
-  .showcase .principal.directa .destinos a {
-    justify-content:space-between;
-    gap:18px;
-    padding:8px 14px;
-    border:1px solid #424e49;
-    text-decoration:none;
+  .archivo-destacado { text-decoration:underline; text-underline-offset:4px; }
+  .showcase { padding-bottom:0; }
+  .showcase .obras {
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));
+    align-items:stretch;
+    gap:clamp(18px,2.4vw,36px);
   }
-  .showcase .principal.directa .destinos a:is(:hover,:focus-visible) { background:#141818; color:#fff; }
-  .home .principal .destinos--lista { --line:#b2b9b3; --red-text:#9b1e22; }
-
-  .showcase .enlaces-seccion a:last-child {
-    text-decoration:underline;
-    text-decoration-color:var(--line);
-    text-underline-offset:4px;
-  }
-  .showcase .enlaces-seccion a:hover { text-decoration-color:currentColor; }
-  @container obras (min-width:851px) {
-    .showcase .principal.ilustrada {
-      display:grid;
-      grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);
-      grid-template-rows:auto;
-    }
-    .showcase .principal figure { position:relative; aspect-ratio:auto; min-height:clamp(320px,30vw,450px); }
-    .showcase .principal img { position:absolute; inset:0; }
-  }
-  @container obras (min-width:1220px) {
-    .showcase .lateral.ilustrada { display:grid; grid-template-columns:minmax(0,.7fr) minmax(0,1fr); gap:0; align-items:stretch; }
-    .showcase .lateral figure { position:relative; aspect-ratio:auto; }
-    .showcase .lateral img { position:absolute; inset:0; }
-  }
-  @container obras (max-width:640px) {
-    .showcase .lateral { grid-column:auto; }
-    .showcase:where(:not([data-seleccion-lista])) .por-intervencion.lateral.ilustrada {
-      display:grid; grid-template-columns:clamp(80px,26vw,145px) minmax(0,1fr);
-      gap:0 13px; padding:12px; align-items:center;
-    }
-    .showcase:where(:not([data-seleccion-lista])) .por-intervencion.lateral.ilustrada figure { grid-column:1; aspect-ratio:1; }
-    .showcase:where(:not([data-seleccion-lista])) .por-intervencion.lateral.ilustrada .detalle { display:contents; }
-    .showcase:where(:not([data-seleccion-lista])) .por-intervencion.lateral.ilustrada .identidad { grid-column:2; min-width:0; }
-    .showcase:where(:not([data-seleccion-lista])) .por-intervencion.lateral.ilustrada .destinos { grid-column:1/-1; margin-top:10px; padding-top:0; }
-
-    .showcase .principal figure { aspect-ratio:3/2; }
-  }
-
-  @media screen {
-    @container obras (max-width:850px) {
-      .showcase[data-seleccion-lista] article:not([data-elegida]) { display:none; }
-      .indice-destacadas a[aria-current="location"] {
-        color:var(--state-selected-ink); box-shadow:inset 0 -3px var(--red); background:var(--state-selected);
-      }
-      .indice-destacadas a[aria-current] :is(small,:global(svg)) { color:inherit; }
-      .indice-destacadas a:not([aria-current]) { background:var(--bg); }
-      .showcase[data-seleccion-lista] .obras { display:block; }
-      .showcase[data-seleccion-lista] article[data-elegida] { display:block; padding:0; border:0; outline:0; }
-      .showcase[data-seleccion-lista] article[data-elegida] figure {
-        width:100%; aspect-ratio:2.5; min-height:0; height:auto;
-      }
-      .showcase[data-seleccion-lista] article[data-elegida] .detalle {
-        display:block; padding:clamp(14px,3.5vw,26px);
-      }
-      .showcase[data-seleccion-lista] .identidad h3 { font-size:clamp(1.3rem,4.4vw,1.9rem); max-width:35ch; }
-      .showcase[data-seleccion-lista] article[data-elegida] .destinos { margin-top:12px; padding:0; }
-    }
+  .destacada { display:flex; flex-direction:column; border-top:1px solid var(--line); min-width:0; }
+  .destacada figure { aspect-ratio:3.3; }
+  .destacada .detalle { flex:1; display:flex; flex-direction:column; padding-top:14px; }
+  .destacada .cliente { font-size:1rem; font-weight:620; color:var(--ink-2); }
+  .destacada .identidad h3 { font-size:clamp(1.4rem,2.2vw,2.1rem); line-height:1.08; max-width:32ch; }
+  .destacada .alcance { margin:8px 0 0; max-width:62ch; color:var(--ink-2); }
+  .destacada .destinos { margin-top:auto; padding-top:12px; }
+  .showcase .obras:has(details[open]) { align-items:start; }
+  .fichas-obra { width:100%; border-top:1px solid var(--line); }
+  .fichas-obra summary { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px; font-weight:620; cursor:pointer; list-style:none; }
+  .fichas-obra summary::-webkit-details-marker { display:none; }
+  .fichas-obra summary svg { color:var(--red-text); flex:none; }
+  .fichas-obra[open] > summary svg { transform:rotate(180deg); }
+  .fichas-obra summary:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+  @container obras (max-width:600px) {
+    .showcase .obras { grid-template-columns:minmax(0,1fr); gap:18px; }
+    .destacada { display:grid; grid-template-columns:clamp(78px,26vw,138px) minmax(0,1fr); gap:0 14px; padding-top:14px; }
+    .destacada figure { align-self:start; aspect-ratio:1.18; }
+    .destacada .detalle { display:contents; }
+    .destacada .identidad { align-self:center; }
+    .destacada .cliente { font-size:.875rem; }
+    .destacada .identidad h3 { font-size:clamp(1.16rem,4.2vw,1.5rem); text-wrap:pretty; }
+    .destacada .alcance,.destacada .destinos { grid-column:1/-1; }
   }
 
   .selector-disciplina,.indice-obras a[hidden],

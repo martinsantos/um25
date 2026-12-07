@@ -1,5 +1,5 @@
 ---
-import { ArrowRight, ArrowUpRight } from 'lucide-astro';
+import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-astro';
 import { contactLink } from '../../lib/contactEntry';
 import { homeArchiveId } from '../../data/navigation';
 import { sectorChoiceGroups } from '../../data/sectorDirectoryRows';
@@ -12,21 +12,19 @@ const groups = sectorChoiceGroups(lugares, lugar => lugar.slug);
 ---
 <section id="lugares" class="sectores-home" tabindex="-1" aria-labelledby="sectores-home-title">
   <div class="sectores-head">
-    <h2 id="sectores-home-title">Sectores<span class="dot">.</span></h2>
+    <h2 id="sectores-home-title">Problemas por sector<span class="dot">.</span></h2>
     <a href="/sectores#catalogo">Ver todos los sectores <span aria-hidden="true">→</span></a>
   </div>
   <div class="sector-browser">
-  <nav class="sector-index" aria-label="Elegir sector">
+  <button class="sector-picker" type="button" aria-expanded="false" aria-controls="problemas-inicio">
+    Elegir problema <ChevronDown size={17} aria-hidden="true" />
+  </button>
+  <nav class="sector-index" id="problemas-inicio" aria-label="Elegir problema operativo">
     {groups.map(group => <div role="group" aria-label={group.label}>
       <p class="sector-group">{group.label}</p>
-      {group.items.map(l => <a href={`#sector-inicio-${l.slug}`}><span>{l.name}</span><ArrowRight size={15} aria-hidden="true" /></a>)}
+      {group.items.map(l => <a href={`#sector-inicio-${l.slug}`}><span>{l.subject}<small>{l.name}</small></span><ArrowRight size={15} aria-hidden="true" /></a>)}
     </div>)}
   </nav>
-  <label class="sector-picker">Elegí un sector
-    <select aria-controls="sectores-inicio-paneles">{groups.map(group => <optgroup label={group.label}>
-      {group.items.map(l => <option value={l.slug}>{l.name}</option>)}
-    </optgroup>)}</select>
-  </label>
   <ul id="sectores-inicio-paneles" class="lugares" role="list">{lugares.map(l => {
     const group = `inicio-sector-${l.slug}`;
     const titleId = `nombre-sector-inicio-${l.slug}`;
@@ -38,11 +36,11 @@ const groups = sectorChoiceGroups(lugares, lugar => lugar.slug);
     if (l.serviceCode) consultation.set('sistema', l.serviceCode);
     const archiveId = homeArchiveId('sector', l.slug);
     return <li id={`sector-inicio-${l.slug}`} data-sector-panel={l.slug}>
-      <a class="lugar" id={`detalle-sector-inicio-${l.slug}`} data-regreso-obra={group} href={l.href} aria-labelledby={titleId}>
+      <a class="lugar" id={`detalle-sector-inicio-${l.slug}`} data-regreso-obra={group} href={l.slug === 'bodegas' ? l.href + '#integracion' : l.detailHref} aria-labelledby={titleId}>
         <img src={l.photo} srcset={srcsetDe(l.photo)} sizes="auto, (max-width:800px) 92vw, 36vw" alt="" width="480" height="300" loading="lazy" decoding="async" />
         <div class="sector-intro">
-          <h3 id={titleId}>{l.name} <ArrowUpRight size={18} aria-hidden="true" /></h3>
-          <p class="lugar-alcance">{l.summary}</p>
+          <p class="sector-nombre">{l.name}</p>
+          <h3 id={titleId}>{l.subject} <ArrowUpRight size={18} aria-hidden="true" /></h3>
         </div>
       </a>
       <div class="sector-detalle">
@@ -67,7 +65,7 @@ const groups = sectorChoiceGroups(lugares, lugar => lugar.slug);
 </section>
 <script>
   const root = document.querySelector<HTMLElement>('#lugares');
-  const picker = root?.querySelector('select');
+  const picker = root?.querySelector<HTMLButtonElement>('.sector-picker');
   if (root && picker) {
     const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-sector-panel]'));
     const choices = Array.from(root.querySelectorAll<HTMLAnchorElement>('.sector-index a'));
@@ -77,7 +75,7 @@ const groups = sectorChoiceGroups(lugares, lugar => lugar.slug);
         if (link.hash === '#' + panel.id) link.setAttribute('aria-current', 'true');
         else link.removeAttribute('aria-current');
       }
-      picker.value = panel.dataset.sectorPanel!;
+      picker.setAttribute('aria-expanded', 'false');
     };
     const sync = () => {
       const target = document.getElementById(location.hash.slice(1));
@@ -90,9 +88,14 @@ const groups = sectorChoiceGroups(lugares, lugar => lugar.slug);
       history.replaceState({ ...history.state, homeSectorPanel: panel.id }, '', '#' + panel.id);
       window.dispatchEvent(new Event('umsa:home-sector-selected'));
     };
-    picker.addEventListener('change', () => {
-      const panel = panels.find(item => item.dataset.sectorPanel === picker.value);
-      if (panel) choose(panel);
+    picker.addEventListener('click', () => {
+      picker.setAttribute('aria-expanded', String(picker.getAttribute('aria-expanded') !== 'true'));
+    });
+    root.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && picker.getAttribute('aria-expanded') === 'true') {
+        picker.setAttribute('aria-expanded', 'false');
+        picker.focus();
+      }
     });
     for (const link of choices) {
       link.addEventListener('click', event => {
@@ -101,7 +104,7 @@ const groups = sectorChoiceGroups(lugares, lugar => lugar.slug);
         if (!panel) return;
         event.preventDefault();
         choose(panel);
-        if (event.detail === 0) panel.querySelector<HTMLAnchorElement>('.lugar')?.focus({ preventScroll: true });
+        if (picker.getClientRects().length || event.detail === 0) panel.querySelector<HTMLAnchorElement>('.lugar')?.focus({ preventScroll: true });
       });
     }
     sync();
@@ -127,8 +130,7 @@ const groups = sectorChoiceGroups(lugares, lugar => lugar.slug);
   .sector-intro,.sector-detalle { padding:clamp(14px,2vw,26px); }
   .sector-intro h3 { display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:clamp(1.25rem,2vw,1.85rem); line-height:1.12; }
   .sector-intro svg,.sector-detalle svg { flex:none; color:var(--red-text); }
-  .lugar-alcance { margin:6px 0 0; }
-  .lugar-alcance,.obra-cliente,.obra-tipo { color:var(--ink-2); line-height:1.4; }
+  .obra-cliente,.obra-tipo { color:var(--ink-2); line-height:1.4; }
   .sector-detalle { min-width:0; background:var(--bg); border-top:1px solid var(--line); }
   .obra-sector { display:grid; justify-items:start; gap:6px; }
   .obra-tipo,.obra-cliente { font-size:.9rem; }
@@ -141,28 +143,28 @@ const groups = sectorChoiceGroups(lugares, lugar => lugar.slug);
   .n { margin-inline-end:18px; }
   .consulta-sector:is(:hover,:focus-visible) { text-decoration:underline; text-underline-offset:4px; }
   .sectores-home a:is(:hover,:focus-visible) :is(h3,strong),.sectores-head a:hover,.n:hover { text-decoration:underline; text-underline-offset:4px; }
-  .sectores-home :is(a,select):focus-visible { outline:2px solid var(--ink); outline-offset:-2px; }
+  .sectores-home :is(a,button):focus-visible { outline:2px solid var(--ink); outline-offset:-2px; }
   [data-ready] .lugares { grid-template-columns:minmax(0,1fr); }
+  .sector-index small,.sector-nombre { display:block; color:var(--ink-2); font-weight:450; font-size:.875rem; }
+  .sector-nombre { margin:0 0 5px; }
+  .sector-group { padding:10px 16px 4px; color:var(--ink-2); font-size:.875rem; font-weight:600; }
+  .sector-index a { display:flex; align-items:center; justify-content:space-between; min-height:46px; gap:8px; padding:8px 16px; box-shadow:inset 0 -1px var(--line); color:var(--ink-2); }
+  .sector-index a[aria-current] { color:var(--ink); background:var(--bg-2); box-shadow:inset 3px 0 var(--red); font-weight:650; }
+  .sector-index a svg { opacity:0; flex:none; }
+  .sector-index a:is([aria-current],:hover,:focus-visible) svg { opacity:1; color:var(--red-text); }
   @media(min-width:801px) {
     [data-ready] .sector-browser { display:grid; grid-template-columns:minmax(200px, .85fr) minmax(0,2.4fr); align-items:stretch; }
     [data-ready] .sector-index { display:grid; align-content:start; }
-    .sector-group { padding:10px 16px 4px; color:var(--ink-2); font-size:.875rem; font-weight:600; }
-    .sector-index a { display:flex; align-items:center; justify-content:space-between; min-height:46px; gap:8px; padding:8px 16px; box-shadow:inset 0 -1px var(--line); color:var(--ink-2); }
-    .sector-index a[aria-current] { color:var(--ink); background:var(--bg-2); box-shadow:inset 3px 0 var(--red); font-weight:650; }
-    .sector-index a svg { opacity:0; flex:none; }
-    .sector-index a:is([aria-current],:hover,:focus-visible) svg { opacity:1; color:var(--red-text); }
     [data-ready] .lugares { align-content:start; }
     [data-ready] .lugares > li { display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); align-items:start; }
     [data-ready] .lugares > li[hidden] { display:none; }
     [data-ready] .sector-detalle { align-self:stretch; border-top:0; border-inline-start:1px solid var(--line); }
   }
   @media(max-width:800px) {
-    [data-ready] .sector-picker { display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; margin-bottom:10px; color:var(--ink-2); }
-    .sector-picker select { appearance:auto; flex:1 1 160px; min-width:0; min-height:44px; padding:8px 12px; background:var(--bg-2); color:var(--ink); border:1px solid var(--line-2); font:inherit; font-weight:600; }
+    [data-ready] .sector-picker { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; min-height:44px; padding:8px 14px; border:1px solid var(--line-2); background:var(--bg-2); color:var(--ink); font:inherit; font-weight:600; cursor:pointer; }
+    .sector-picker[aria-expanded="true"] svg { transform:rotate(180deg); }
+    .sector-picker[aria-expanded="true"] + .sector-index { display:block; border:1px solid var(--line-2); }
+    .lugares { margin-top:10px; }
     .lugar img { aspect-ratio:16/9; }
-  }
-  @media(max-width:560px) {
-    [data-ready] .sector-picker { display:grid; gap:4px; }
-    .sector-picker select { width:100%; }
   }
 </style>
