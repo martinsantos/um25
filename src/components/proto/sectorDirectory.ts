@@ -1,4 +1,4 @@
-import { sectorDeclaredServices, sectorSystemTask } from '../../data/propuesta/sector-integration';
+import { leadingSectorSystem, sectorDeclaredServices, sectorSystemTask } from '../../data/propuesta/sector-integration';
 import { miningRadioHref, sectorSystemAnchor } from '../../data/propuesta/workScenes';
 import { detailPhotographs } from '../../data/photography';
 import { getSectorVisualSpec } from '../../data/sectorVisualSystem';
@@ -8,23 +8,15 @@ import { pageCaseCandidates, sectorReference } from './caseSelection';
 import { directoryReference } from './casePresentation';
 import { SECTOR_PHOTO, type Story } from './isoData';
 
-const featuredSystems: Record<string, string> = {
-  aeropuertos: '107',
-  constructoras: '102',
-  gobiernosectorpublico: '104',
-  industria: '103',
-  mineria: '103',
-  salud: '103',
-};
-
 export function sectorDirectory(stories: Story[]) {
   return NAV_SECTORS.map((sector) => {
     const members = stories.filter(story => matchesCatalogSector(story.sectorSlug, story.serviceCodes, sector.slug));
     const service = sector.slug === 'software' ? '104' : sector.slug === 'seguridad-electronica' ? '102' : undefined;
     const reference = sectorReference(sector.slug, pageCaseCandidates(members, sector.slug, service));
-    const featured = featuredSystems[sector.slug];
+    const featured = leadingSectorSystem[sector.slug];
     const available = featured && (sectorDeclaredServices(sector.slug).includes(featured) || members.some(story => story.serviceCodes.includes(featured)));
     const task = available && sectorSystemTask(sector.slug, featured);
+    const specialtyTask = service === '104' ? 'Seguir un trámite entre áreas' : service === '102' ? 'Reconstruir un ingreso con cámaras y registros' : undefined;
     const systemLink = task
       ? { label: task, href: `${sector.href}?sistema=${featured}#${sectorSystemAnchor(sector.slug, featured)}` }
       : undefined;
@@ -37,7 +29,7 @@ export function sectorDirectory(stories: Story[]) {
       slug: sector.slug,
       name: sector.name,
       reference: reference && directoryReference(reference),
-      subject: sector.slug === 'bodegas' ? 'Atender el portón y detectar humo en la nave' : task || sector.text,
+      subject: sector.slug === 'bodegas' ? 'Atender el portón y detectar humo en la nave' : task || specialtyTask || sector.text,
       summary: getSectorVisualSpec(sector.slug)?.operatingNeed || sector.text,
       photo: detailPhotographs[sector.slug]?.src || SECTOR_PHOTO[sector.slug] || SECTOR_PHOTO.constructoras,
       href: sector.href,

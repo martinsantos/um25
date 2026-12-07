@@ -4,16 +4,16 @@ import { srcsetDe } from './isoData';
 import { featuredProjectLinks, type DirectoryWorkSource, type Project } from './portadaCases';
 import IntervencionesObra from './IntervencionesObra.astro';
 import ProjectEvidence from './ProjectEvidence.astro';
-interface Props { obra: Project; compact?: boolean; besideDirectory?: boolean; moreWorks?: boolean; source?: DirectoryWorkSource }
-const { obra, compact = false, besideDirectory = false, moreWorks = false, source } = Astro.props;
+interface Props { obra: Project; compact?: boolean; moreWorks?: boolean; source?: DirectoryWorkSource }
+const { obra, compact = false, moreWorks = false, source } = Astro.props;
 const image = obra.contextImage || obra.image;
 const links = featuredProjectLinks(obra, source);
-const interventions = besideDirectory && obra.links.length > 1 && obra.links.every(link => link.detail);
+const interventions = Boolean(source) && obra.links.length > 1 && obra.links.every(link => link.detail);
 const imageInIntervention = interventions && links.some(link => link.image === obra.image && link.image);
 const titleId = 'obra-destacada-' + obra.key;
 ---
-<article class:list={['principal', { compact, 'junto-al-directorio': besideDirectory, 'sin-imagen': !image }]} data-caso-catalogo={obra.key} aria-labelledby={titleId}>
-  {image && <div class="imagen"><img src={image} srcset={srcsetDe(image)} sizes={besideDirectory ? '(max-width:700px) calc(100vw - 40px), (max-width:960px) 52vw, 34vw' : compact ? '(max-width:700px) 100vw, 52vw' : '(max-width:700px) 38vw, 52vw'} width="960" height="540" alt="" fetchpriority="high" />
+<article class:list={['principal', { compact, 'portada-catalogo': Boolean(source), 'sin-imagen': !image }]} data-caso-catalogo={obra.key} aria-labelledby={titleId}>
+  {image && <div class="imagen"><img src={image} srcset={srcsetDe(image)} sizes={source ? '(max-width:700px) 92vw, (min-width:1530px) 728px, 48vw' : compact ? '(max-width:700px) 100vw, 52vw' : '(max-width:700px) 38vw, 52vw'} width="960" height="540" alt="" fetchpriority="high" />
     {obra.image && obra.contextImage && obra.image !== image && !imageInIntervention && <img class="detalle-foto" src={obra.image} srcset={srcsetDe(obra.image)} sizes="(max-width:700px) 16vw, 12vw" alt="" width="320" height="200" />}
   </div>}
   <div class="parte">
@@ -22,7 +22,7 @@ const titleId = 'obra-destacada-' + obra.key;
       <h2 id={titleId}>{obra.title}</h2>
     </header>
     <div class="explicacion">
-      {interventions ? <IntervencionesObra links={links} group={'principal-' + obra.key} showImages light /> : <>
+      {interventions ? <IntervencionesObra links={links} group={'principal-' + obra.key} showImages imageBeside light /> : <>
         {!obra.editorialEvidence && obra.measure && <p class="medida"><b>{obra.measure[0]}</b> {obra.measure[1]}</p>}
         {!compact && <p class="alcance">{obra.editorialScope || obra.scope}</p>}
         {obra.editorialEvidence && <ProjectEvidence evidence={obra.editorialEvidence} light />}
@@ -57,10 +57,11 @@ const titleId = 'obra-destacada-' + obra.key;
   .compact { grid-template-columns:1fr; border-top:4px solid var(--red); align-content:center; }
   .compact .medida { margin:20px 0; }
   .compact .medida b { font-size:clamp(3.8rem,7vw,7rem); }
-  @media(min-width:961px) {
-    .junto-al-directorio:not(.sin-imagen) { grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr); }
-    .junto-al-directorio .parte { padding:clamp(18px,2vw,32px); }
-    .junto-al-directorio h2 { font-size:clamp(1.65rem,2.35vw,2.65rem); }
+  @media(min-width:701px) {
+    .portada-catalogo:not(.sin-imagen) { grid-template-columns:minmax(0,1.08fr) minmax(0,1fr); }
+    .portada-catalogo .imagen > img:first-child { position:absolute; inset:0; }
+    .portada-catalogo .imagen { min-height:240px; }
+    .portada-catalogo .parte { padding:clamp(20px,2.6vw,40px); }
   }
   @media(max-width:700px) {
     .principal { grid-template-columns:1fr; }
@@ -80,31 +81,31 @@ const titleId = 'obra-destacada-' + obra.key;
     .parte :global(.evidencia) { margin-block:10px 4px; padding-block-start:8px; }
     .destinos { column-gap:14px; }
     .destinos a { font-size:.875rem; line-height:1.25; }
-    .junto-al-directorio:not(.compact,.sin-imagen) {
+    .portada-catalogo:not(.compact,.sin-imagen) {
       grid-template-columns: minmax(0,1fr);
       grid-template-areas: "apertura" "detalle";
     }
-    .junto-al-directorio:not(.sin-imagen) .imagen,
-    .junto-al-directorio:not(.sin-imagen) .identidad { grid-area: apertura; }
-    .junto-al-directorio:not(.sin-imagen) .imagen { background: #25292a; }
-    .junto-al-directorio:not(.sin-imagen) .identidad {
+    .portada-catalogo:not(.sin-imagen) .imagen,
+    .portada-catalogo:not(.sin-imagen) .identidad { grid-area: apertura; }
+    .portada-catalogo:not(.sin-imagen) .imagen { background: #25292a; }
+    .portada-catalogo:not(.sin-imagen) .identidad {
       position: relative;
       align-self: stretch;
       display: flex;
       flex-direction: column;
       justify-content: end;
-      --photo-headroom: clamp(72px,20vw,126px);
+      --photo-headroom: clamp(88px,25vw,150px);
       padding: var(--photo-headroom) 16px 16px;
       background: linear-gradient(to bottom, transparent, #0b1013ab var(--photo-headroom), #0b1013ed);
       color: #fff;
     }
-    .junto-al-directorio:not(.sin-imagen) .identidad h2 {
+    .portada-catalogo:not(.sin-imagen) .identidad h2 {
       max-width: 29ch;
       font-size: clamp(1.3rem,5.4vw,1.85rem);
       line-height: 1.08;
     }
-    .junto-al-directorio .explicacion { grid-area: detalle; }
-    .junto-al-directorio .detalle-foto {
+    .portada-catalogo .explicacion { grid-area: detalle; }
+    .portada-catalogo .detalle-foto {
       top: 8px; bottom: auto; right: 8px;
       z-index: 1;
       width: min(18%, 76px);
