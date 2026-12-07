@@ -141,8 +141,9 @@ const fromEnglishService = lang === 'en' && from === '/en/services' && /^10[1-8]
 const fromInlineSheet = dossier && params.get('desde') === 'fichas-portada'
   && ['/', '/nosotros', '/en/about'].includes(from) && /^10[1-8]$/.test(requestedService);
 const panelReturn = lang === 'es' ? contactPanelReturn(from, params, work, carriedSelection?.contact) : undefined;
-const documentationReturn = dossier && from === '/documentacion';
-const sampleDossier = documentationReturn && Boolean(panelReturn);
+const documentationReturn = dossier && (from === '/documentacion' ? '/documentacion#dossier'
+  : from === '/certificaciones' ? (params.get('desde') === 'cierre' ? '/certificaciones#dossier' : '/certificaciones#solicitud-dossier') : undefined);
+const sampleDossier = dossier && from === '/documentacion' && Boolean(panelReturn);
 const assessmentReturn = assessment && (from === '/' || from === '/en' || /^\/servicios\/10[1-8]$/.test(from));
 const detailReturn = contactDetailReturn(from, lang);
 const briefParams = new URLSearchParams();
@@ -158,7 +159,7 @@ const returnHref = scene && returnToWork ? returnToWork.split('#')[0] + '#' + sc
   ? '/servicios?' + new URLSearchParams({ equipo: catalogSearch }) + '#buscar-prestacion'
   : sheetCode ? from + (sheetQuery ? '?' + sheetQuery : '')
   : fromInlineSheet ? from + '?ficha=' + requestedService + '#documentacion-de-obra'
-  : documentationReturn ? '/documentacion#dossier'
+  : documentationReturn ? documentationReturn
   : homeSector ? '/#consulta-sector-' + homeSector.slug
   : fromHomeService ? homeServiceHref(requestedService)
   : fromEnglishService ? englishServiceOverviewHref(requestedService)

@@ -66,7 +66,8 @@ export const SERVICE_SPECS: Record<string, ServiceSpec> = {
       'Protocolos de prueba y registro del alcance ejecutado',
     ],
     serviceLevel: [
-      'Garantía extendida de 25 años en cableado certificado',
+      'Garantía de 5 años en materiales',
+      'Garantía extendida de 25 años para el cableado estructurado certificado',
       'Mantenimiento correctivo y preventivo con SLA por contrato',
       'Soporte 24/7 sobre lo instalado desde el frente 105',
     ],
