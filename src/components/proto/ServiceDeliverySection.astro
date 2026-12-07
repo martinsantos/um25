@@ -1,0 +1,24 @@
+---
+import type { ServiceSpec } from '../../data/serviceSpecs';
+import DeliveryDocuments from './DeliveryDocuments.astro';
+
+interface Props { spec: ServiceSpec; editorial: boolean; condiciones: string }
+const { spec, editorial, condiciones } = Astro.props;
+const limpio = (s: string) => s.replace(/(?:desde|con) el frente 105/gi, 'con el equipo de soporte').replace(/\bfrente 10\d\b/gi, 'equipo técnico');
+---
+<section class="sec" id="entregables" tabindex="-1">
+  <div class="wrap">
+    <DeliveryDocuments spec={spec} />
+    <div class="delivery-terms">
+      <div class="item"><h3>Alcance</h3><ul class="lista">{spec.scope.map((s) => <li>{s}</li>)}</ul></div>
+      <div class="item"><h3>Normas y criterios</h3><ul class="lista">{spec.standards.map((s) => <li>{s}</li>)}</ul></div>
+      <div class="item"><h3>{editorial ? 'Continuidad y acompañamiento' : 'Después de la obra'}</h3><ul class="lista">{spec.serviceLevel.map((s) => <li>{limpio(s)}</li>)}</ul></div>
+    </div>
+    {condiciones && <p class="condiciones">{condiciones}.</p>}
+  </div>
+</section>
+
+<style>
+  .delivery-terms { margin-top:var(--s4); display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:var(--s3) var(--s4); }
+  .condiciones { margin-top: var(--s4); color: var(--ink-3); }
+</style>

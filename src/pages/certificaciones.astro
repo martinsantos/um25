@@ -3,7 +3,10 @@ import LayoutV4 from '../layouts/LayoutV4.astro';
 import UMButton from '../components/um/UMButton.astro';
 import { SERVICE_SPEC_LIST } from '../data/serviceSpecs';
 import { getDatasheetPublicPath } from '../utils/datasheets';
+import { contactLink } from '../lib/contactEntry';
 
+const dossierHref = contactLink(Astro.url.pathname, '/contacto?intent=documentacion');
+const closingDossierHref = contactLink(Astro.url.pathname, '/contacto?intent=documentacion&desde=cierre');
 const fichas = SERVICE_SPEC_LIST.map((spec) => ({
   ...spec,
   pdf: getDatasheetPublicPath(spec.slug),
@@ -58,8 +61,8 @@ const blocks = [
           ULTIMA MILLA entrega con cada proyecto los protocolos, las mediciones y la documentación
           de obra que respaldan lo ejecutado, listos para compras, auditoría o pliego.
         </p>
-        <div class="cert-page__hero-actions">
-          <UMButton href="/contacto">Solicitar documentación</UMButton>
+        <div class="cert-page__hero-actions" id="solicitud-dossier" tabindex="-1">
+          <UMButton href={dossierHref}>Solicitar documentación</UMButton>
           <a href="/antecedentes">Ver antecedentes</a>
         </div>
       </div>
@@ -124,9 +127,9 @@ const blocks = [
       </div>
     </section>
 
-    <div class="cert-page__cta">
+    <div class="cert-page__cta" id="dossier" tabindex="-1">
       <p>¿Necesita un dossier para licitación, seguro o auditoría de proveedor?</p>
-      <UMButton href="/contacto">Solicitar documentación</UMButton>
+      <UMButton href={closingDossierHref}>Solicitar documentación</UMButton>
     </div>
   </section>
 </LayoutV4>

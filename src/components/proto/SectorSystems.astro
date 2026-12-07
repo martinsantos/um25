@@ -22,12 +22,12 @@ const delivery = Astro.url.searchParams.get('entrega');
 const requestedItem = items.find(item => item.code === delivery && SERVICE_SPECS[item.code]);
 const requestedSystem = Astro.url.searchParams.get('sistema');
 const requestedTask = requestedItem || items.find(item => item.code === requestedSystem);
-const initialItem = requestedTask || items[0];
+const initialItem = requestedTask || (slug === 'bodegas' && items.find(item => item.code === '101')) || items[0];
 const sourceService = Astro.url.searchParams.get('desde') === 'obras-por-sector'
   ? items.find(item => item.code === requestedSystem && item.count > 0) : undefined;
 const miningFromHome = slug === 'mineria' && requestedSystem === '103' && Astro.url.searchParams.get('desde') === 'inicio';
 const intros:Record<string,[string,string]>={
- bodegas:['Tecnología entre producción y administración','La misma operación, de la cava al despacho.'],
+ bodegas:['Sistemas de la bodega','Qué instalamos para cada tarea.'],
  industria:['Infraestructura para la planta','Cada sistema, al ritmo de la producción.'],
  mineria:['Comunicaciones en terreno','Conectar sitios. Sostener la operación.'],
  salud:['Infraestructura para el establecimiento','Sistemas que acompañan la atención.'],
