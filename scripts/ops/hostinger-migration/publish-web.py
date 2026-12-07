@@ -28,7 +28,7 @@ INITIAL = {'port': 4321, 'unit': 'umsa-clean-astro-ultimamilla.service',
 ROUTES = ('/', '/servicios', '/antecedentes', '/estilo/fuentes/plantilla', '/status/')
 PROC = Path('/proc')
 TRANSIENT_CURL_ERRORS = frozenset((7, 18, 28, 52, 55, 56, 92))
-REVIEWED_STATIC_SOURCE = 'cece4f1bf457dddf372b19318ea91d285c2be7ea-47850450330-1'
+REVIEWED_STATIC_SOURCE = '17a8832b3683350ea35e3ebe9f564f0edc1a60ae-47936376191-1'
 BACKUP_RESERVE = 10 * 1024**3
 DEDUPE_RANGE = 0xC0189436
 DEDUPE_CHUNK = 8 * 1024**2
@@ -130,10 +130,8 @@ def rehearsal_manifest(root):
 REHEARSAL_PAIRS = (
     ('umsa-public-archive', 'root/fumbling-field/public', 5502,
      'a5c7783aeb60a23efeea2db74303af3678e481b4389c591c20659d64f0850efa'),
-    ('directus-uploads', 'opt/directus-admin/uploads', 2141,
-     'd740c50a8e898a0da5d69d123b1508f44a26e005b71d71fbfc2545d694c2f23d'),
 )
-REHEARSAL_IDS = ('40586524354-1', '40593832809-1')
+REHEARSAL_IDS = ('40593832809-1',)
 
 
 def manifest_digest(manifest):
@@ -163,7 +161,7 @@ def share_reviewed_rehearsals(required):
         if available >= int(required):
             print('Rehearsal sharing unnecessary', available, flush=True)
             return
-        if available + 3179307008 < int(required):
+        if available + 614584320 < int(required):
             raise RuntimeError('Approved rehearsal cannot cover the shortfall')
         reviewed = []
         for scope, source_path, count, expected in REHEARSAL_PAIRS:
