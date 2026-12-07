@@ -668,7 +668,9 @@ describe('Information hub visual contracts', () => {
 
     expect(actionsIndex).toBeGreaterThan(heroIndex);
     expect(ledgerIndex).toBeGreaterThan(actionsIndex);
-    expect(certificaciones).toContain('<UMButton href="/contacto">Solicitar documentación</UMButton>');
+    expect(certificaciones).toContain("contactLink(Astro.url.pathname, '/contacto?intent=documentacion')");
+    expect(certificaciones).toContain('<UMButton href={dossierHref}>Solicitar documentación</UMButton>');
+    expect(certificaciones).toContain('<UMButton href={closingDossierHref}>Solicitar documentación</UMButton>');
     expect(cssBlock(certificaciones, '.cert-page__ledger article')).toMatch(/grid-template-columns:\s*64px minmax\(0, 1fr\);/);
     expect(cssBlock(certificaciones, '.cert-page__ledger strong')).toMatch(/display:\s*block/);
   });
