@@ -6,6 +6,7 @@ import { directoryReturnHref } from "../../data/navigation";
 import { pageContactLink } from "../../lib/caseJourney";
 import { hasReferenceThumbnail, isShowcaseProject, pageCaseCandidates, sectorReference } from '../proto/caseSelection';
 import { publicCaseFor, publicCaseTitle } from '../proto/casePresentation';
+import { specialtyScene } from '../proto/serviceReference';
 import SpecialtyProvision from '../proto/SpecialtyProvision.astro';
 import traceHistory from '../../assets/software-demos/environmental-trace-traza.webp?url';
 import { catalogPresentationFor } from '../../data/catalogCasePresentation';
@@ -45,6 +46,10 @@ const sectorAntecedentesHref = sectorSlug
   : '/antecedentes';
 const eligible = serviceCode ? pageCaseCandidates(stories.filter(story => story.serviceCodes.includes(serviceCode)), sectorDataSlug, serviceCode) : [];
 const reference = sectorReference(sectorDataSlug, eligible);
+const scene = serviceCode && specialtyScene(serviceCode, reference);
+const exampleLink = scene
+  ? { href: '#' + scene.id, label: scene.label }
+  : { href: '#casos-sector', label: isSecurity ? 'Ver obras de seguridad' : 'Ver sistemas en uso' };
 const selectedIds = isSoftware ? [3064, 3457, 3451, 3496, 3083] : isSecurity ? [3588, 3140, 3640, 3078, 3088] : [];
 const reviewed = selectedIds.flatMap(id => {
   const work = eligible.find(story => story.id === id);
@@ -98,7 +103,7 @@ const contactLabel = isSoftware ? 'Consultar por un desarrollo' : 'Pedir un rele
         <p>{sectorSummary}</p>
         <div class="sector26-context__actions">
           <a class="sector26-context__cta" href={contactHref}>Pedir un relevamiento</a>
-          <a class="sector26-context__jump" href="#casos-sector">Ver obras de seguridad</a>
+          <a class="sector26-context__jump" href={exampleLink.href}>{exampleLink.label}</a>
         </div>
       </div>
       <img srcset={srcsetDe(sectorImage)} sizes="(max-width: 900px) 100vw, 55vw" src={sectorImage || '/images/editorial/umsa-sector-seguridad-electronica.webp'} alt="" width="1672" height="941" fetchpriority="high" decoding="async" />
@@ -111,7 +116,7 @@ const contactLabel = isSoftware ? 'Consultar por un desarrollo' : 'Pedir un rele
     title={sectorTitle}
     lead={sectorSummary}
     primary={{ href: contactHref, label: contactLabel }}
-    secondary={serviceCode ? { href: '#casos-sector', label: 'Ver sistemas en uso' } : undefined}
+    secondary={serviceCode ? exampleLink : undefined}
     back={{ href: sectorDirectoryHref, label: '← Todos los sectores' }}
   />}
 
@@ -144,7 +149,7 @@ const contactLabel = isSoftware ? 'Consultar por un desarrollo' : 'Pedir un rele
   {serviceCode && <section id="provision" tabindex="-1" class="sector26-shell specialty-provision" aria-labelledby="sector26-provision-title">
     <CatalogResultsReturn />
     {Astro.locals.sectorWorkEnquiry && <WorkContextActions work={Astro.locals.sectorWorkEnquiry.story} />}
-    <SpecialtyProvision code={serviceCode} sector={sectorDataSlug} story={reference} />
+    <SpecialtyProvision code={serviceCode} sector={sectorDataSlug} {scene} />
   </section>}
 
   {isSoftware && <div id="demostracion-sector" tabindex="-1"><SoftwareExperience /></div>}

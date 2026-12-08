@@ -1,33 +1,27 @@
 ---
 import { Activity, ArrowRight, ArrowUpRight, Blocks, ChartNoAxesCombined, Cctv, CodeXml, Flame, ScanLine, Workflow } from 'lucide-astro';
-import { serviceJourney } from '../../data/propuesta/recorrido';
-import { panelActionId, provisionDestination, serviceWorkExamples, workScene } from '../../data/propuesta/workScenes';
-import { matchesServiceReference } from './serviceReference';
+import { provisionDestination } from '../../data/propuesta/workScenes';
+import { specialtyScenes, type specialtyScene } from './serviceReference';
 import { publicCaseTitle } from './casePresentation';
-import type { Story } from './isoData';
 import CredentialSequence from './CredentialSequence.astro';
 import EquipmentDemo from './EquipmentDemo.astro';
 import JourneyAction from './JourneyAction.astro';
 
-interface Props { code: '102' | '104'; sector: string; story?: Story }
-const { code, sector, story } = Astro.props;
+interface Props { code: '102' | '104'; sector: string; scene?: ReturnType<typeof specialtyScene> }
+const { code, sector, scene } = Astro.props;
 const security = code === '102';
 const options = security ? [
-  { group: 'Control de Acceso Biométrico', task: 'Controlar quién ingresa', Icon: ScanLine },
+  { group: specialtyScenes['102'].group, task: 'Controlar quién ingresa', Icon: ScanLine },
   { group: 'Videovigilancia IP', task: 'Ver y recuperar grabaciones', Icon: Cctv },
   { group: 'Detección de Intrusos PIR', task: 'Detectar aperturas y movimiento', Icon: Activity },
   { group: 'Integración con detección de incendios', task: 'Recibir avisos de incendio', Icon: Flame },
 ] : [
-  { group: 'Integración y automatización', task: 'Conectar dos sistemas', Icon: Workflow },
+  { group: specialtyScenes['104'].group, task: 'Conectar dos sistemas', Icon: Workflow },
   { group: 'Aplicaciones a medida', task: 'Digitalizar un proceso', Icon: CodeXml },
   { group: 'Sistemas ERP/CRM', task: 'Unificar datos de gestión', Icon: Blocks },
   { group: 'Business Intelligence', task: 'Construir un tablero de indicadores', Icon: ChartNoAxesCombined },
 ];
-const featureGroup = options[0]!.group;
-const identity = serviceJourney[code]!.groups[featureGroup]?.reference;
-const example = story && identity && matchesServiceReference(story, identity) ? story : undefined;
-const billing = !security && workScene(serviceWorkExamples[code]?.[featureGroup], example);
-const exampleId = panelActionId('provision', 'obra');
+const example = scene?.story;
 const caseHref = example && example.href + '?' + new URLSearchParams({ sistema: code, sector, desde: 'sector', retorno: 'obra' });
 ---
 <div class="specialty">
@@ -46,8 +40,8 @@ const caseHref = example && example.href + '?' + new URLSearchParams({ sistema: 
     </ul>
     <JourneyAction {code} {sector} panel="provision" />
   </div>
-  {example && caseHref && (security || billing) && <article class="example">
-    <a class="example-link" href={caseHref} id={exampleId} data-obra-destino={exampleId} data-regreso-obra={'sistema-' + code + '-' + sector}>
+  {scene && example && caseHref && <article class="example">
+    <a class="example-link" href={caseHref} id={scene.id} data-obra-destino={scene.id} data-regreso-obra={'sistema-' + code + '-' + sector}>
       <small>{example.client} · UM-{example.id}</small>
       <h3>{publicCaseTitle(example)}</h3>
       <span>Ver obra <ArrowUpRight size={16} aria-hidden="true" /></span>

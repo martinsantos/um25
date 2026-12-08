@@ -58,7 +58,12 @@ const situations = [
 </script>
 
 <style>
-  .exchange { container-type:inline-size; background:#f1f1ec; color:#23292b; }
+  .exchange {
+    --skin-muted: #4a5555;
+    container-type: inline-size;
+    background: #f1f1ec;
+    color: #23292b;
+  }
   .sheet { padding:clamp(16px,4cqi,38px); max-inline-size:58rem; margin-inline:auto; }
   header { display:grid; gap:4px; border-block-end:1px solid #b8bfbd; padding-block-end:14px; }
   header p,.record p,legend { margin:0; font-size:.9rem; line-height:1.45; }

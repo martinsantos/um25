@@ -14,6 +14,8 @@ export interface CasoDestacado {
   kicker: string;
   title: string;
   introduction: string;
+  scopeTitle?: string;
+  evidenceFormat?: 'equipment';
   scope: Array<{ label: string; description: string }>;
   evidence: ProjectMeasure[];
   parts: Parte[];
@@ -32,12 +34,14 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
     client: 'Aeropuertos Argentina 2000',
     kicker: 'Aeropuertos · detección de incendios',
     title: 'Detección de incendios en el balizamiento del aeropuerto',
-    introduction: 'La detección de incendios se instaló y montó en el balizamiento principal, los sectores norte y sur y el área de Mantenimiento Central del aeropuerto.',
+    introduction: 'Instalamos centrales Notifier, placas de red y detectores de incendio en las áreas de balizamiento y mantenimiento del aeropuerto.',
+    scopeTitle: 'Detección en el balizamiento y en Mantenimiento Central',
+    evidenceFormat: 'equipment',
     enquiryQuestion: preguntaBalizamiento,
     enquiryByService: { '107': preguntaBalizamiento },
     scope: [
-      { label: 'Detección', description: 'El montaje incluyó centrales, placas de red y detectores Notifier.' },
-      { label: 'Cobertura operativa', description: 'La intervención abarcó el balizamiento principal, los sectores norte y sur y Mantenimiento Central.' },
+      { label: 'Balizamiento', description: 'La instalación abarcó el balizamiento principal y los sectores norte y sur.' },
+      { label: 'Mantenimiento Central', description: 'El montaje de detección de incendios también incluyó esta área del aeropuerto.' },
     ],
     evidence: [
       { value: '3', label: 'centrales Notifier NFS-320-SP' },
@@ -146,7 +150,8 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
     client: 'FUESMEN · Fundación Escuela Medicina Nuclear',
     kicker: 'Salud · red de datos',
     title: 'Cableado estructurado para el Hospital General Las Heras',
-    introduction: 'En el Hospital General Las Heras, en Tupungato, el alcance de cableado de datos especifica Cat. 6 LSZH, puestos simples y dobles y racks de piso y murales.',
+    introduction: 'En el Hospital General Las Heras, en Tupungato, la red de datos combina puestos simples y dobles con racks de piso y murales.',
+    scopeTitle: 'Cómo se distribuyó la red entre los racks',
     enquiryQuestion: '¿En qué áreas necesitás puestos de red y cuántos estimás por área?',
     scope: [
       { label: 'Puestos de trabajo', description: 'El cableado de datos Cat. 6 LSZH distingue puestos simples y dobles.' },
@@ -205,7 +210,8 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
     client: 'FUESMEN · Fundación Escuela Medicina Nuclear',
     kicker: 'Salud · Hospital Uspallata',
     title: 'Cableado y puestos de datos para el Hospital Uspallata',
-    introduction: 'La red del Hospital Uspallata incluye puestos de datos Cat. 6 LSZH, canalización, cableado hacia los puestos de trabajo y un rack mural.',
+    introduction: 'La red del Hospital Uspallata concentra los puestos de datos en un rack mural. La obra incluyó la canalización y el tendido hasta cada puesto.',
+    scopeTitle: 'Del rack mural a los puestos de trabajo',
     enquiryQuestion: '¿En qué salas faltan tomas de red y qué equipos querés conectar?',
     scope: [
       { label: 'Puestos de trabajo', description: 'El cableado Cat. 6 LSZH llega a los puestos simples de datos por la canalización prevista.' },
@@ -228,7 +234,8 @@ export const CASOS_DESTACADOS: readonly CasoDestacado[] = [
     client: 'FUESMEN · Fundación Escuela Medicina Nuclear',
     kicker: 'Salud · Hospital Perrupato',
     title: 'Redes de datos y tableros para el Hospital Perrupato',
-    introduction: 'El proyecto del Hospital Perrupato reúne redes de datos y tableros eléctricos. El alcance de datos documenta puestos Cat. 6 LSZH simples y dobles.',
+    introduction: 'En el Hospital Perrupato, la obra abarcó los tableros eléctricos y la red de datos, con cableado Cat. 6 LSZH para los puestos simples y dobles.',
+    scopeTitle: 'Puestos de datos y tableros eléctricos',
     enquiryQuestion: '¿Qué sectores necesitan nuevos puestos de red y qué tableros los alimentan hoy?',
     enquiryByService: {
       '101': '¿Qué áreas necesitan puestos de red simples o dobles?',

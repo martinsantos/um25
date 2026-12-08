@@ -440,7 +440,7 @@ def main(mode, revision, run_id, attempt, expected, share_static='0'):
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     previous = json.loads(STATE.read_text()) if STATE.exists() else INITIAL.copy()
     validate_previous(previous)
-    reviewed_source = RELEASES / REVIEWED_STATIC_SOURCE / 'application/dist/client'
+    reviewed_source = RELEASES / 'd8e0b5a70ab072546026d5b74495da6ecc0d422f-48134972354-1' / 'application/dist/client'
     if share_static not in ('0', '1') or (share_static == '1' and
             (not production or Path(previous['assets']) != reviewed_source)):
         raise RuntimeError('Static sharing does not match this reviewed publication')

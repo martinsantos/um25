@@ -5,6 +5,7 @@ import { getSectorVisualSpec } from '../../data/sectorVisualSystem';
 import { NAV_SECTORS } from '../../data/navigation';
 import { catalogResultsHref, matchesCatalogSector } from './catalogFilters';
 import { pageCaseCandidates, sectorDirectoryReference } from './caseSelection';
+import { specialtyScene } from './serviceReference';
 import { directoryReference, sectorWorkSummary } from './casePresentation';
 import { SECTOR_PHOTO, type Story } from './isoData';
 
@@ -13,6 +14,7 @@ export function sectorDirectory(stories: Story[]) {
     const members = stories.filter(story => matchesCatalogSector(story.sectorSlug, story.serviceCodes, sector.slug));
     const service = sector.slug === 'software' ? '104' : sector.slug === 'seguridad-electronica' ? '102' : undefined;
     const reference = sectorDirectoryReference(sector.slug, pageCaseCandidates(members, sector.slug, service));
+    const scene = service && specialtyScene(service, reference);
     const featured = leadingSectorSystem[sector.slug];
     const available = featured && (sectorDeclaredServices(sector.slug).includes(featured) || members.some(story => story.serviceCodes.includes(featured)));
     const task = available && sectorSystemTask(sector.slug, featured);
@@ -22,7 +24,7 @@ export function sectorDirectory(stories: Story[]) {
       : undefined;
     const integration = sector.slug === 'bodegas'
       ? { label: 'Ver la detección en la nave', href: sector.href + '?zona=nave#integracion' }
-      : systemLink;
+      : systemLink || (scene ? { label: scene.label, href: sector.href + '#' + scene.id } : undefined);
     return {
       task: sector.slug === 'mineria' && task ? { title: task, href: miningRadioHref(true) } : undefined,
       serviceCode: service || (task ? featured : undefined),

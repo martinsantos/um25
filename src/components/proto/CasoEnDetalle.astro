@@ -9,10 +9,10 @@ const { caso, original } = Astro.props;
   <div class:list={['wrap caso-detalle__grid', { 'caso-detalle__grid--medidas': caso.evidence.length > 0 }]}>
     <header class="caso-detalle__resumen">
       <p class="caso-detalle__kicker">{caso.kicker}</p>
-      <h2 id="titulo-alcance-del-proyecto">Qué incluyó el trabajo<span class="dot">.</span></h2>
+      <h2 id="titulo-alcance-del-proyecto">{caso.scopeTitle || 'Qué incluyó el trabajo'}<span class="dot">.</span></h2>
       {caso.outcome && <p class="caso-detalle__resultado">{caso.outcome}</p>}
     </header>
-    {caso.evidence.length > 0 && <div class="caso-detalle__medidas"><PruebaProyecto items={caso.evidence} /></div>}
+    {caso.evidence.length > 0 && <div class="caso-detalle__medidas"><PruebaProyecto items={caso.evidence} equipment={caso.evidenceFormat === 'equipment'} /></div>}
     <div class="caso-detalle__contenido">
       <ul aria-label="Intervenciones">
         {caso.scope.map(({ label, description }) => (

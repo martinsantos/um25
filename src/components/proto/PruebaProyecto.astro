@@ -3,10 +3,16 @@ import type { ProjectMeasure } from '../../data/propuesta/casos-destacados';
 interface Props {
   items: readonly ProjectMeasure[];
   compact?: boolean;
+  equipment?: boolean;
 }
-const { items, compact = false } = Astro.props;
+const { items, compact = false, equipment = false } = Astro.props;
 ---
-{items.length > 0 && <dl class:list={['prueba-proyecto', { 'prueba-proyecto--compact': compact }]} aria-label="Dimensiones del proyecto">
+{equipment && items.length ? (
+  <table class="unidades" aria-label="Equipos instalados">
+    <thead><tr><th scope="col">Equipo</th><th scope="col">Cantidad</th></tr></thead>
+    <tbody>{items.map(item => <tr><th scope="row">{item.label}</th><td>{item.value}</td></tr>)}</tbody>
+  </table>
+) : items.length > 0 && <dl class:list={['prueba-proyecto', { 'prueba-proyecto--compact': compact }]} aria-label="Dimensiones del proyecto">
   {items.map(({ value, label, breakdown }) => breakdown ? (
     <div class="distribution" style={{ '--split-columns': breakdown.map(part => part.value + 'fr').join(' ') }}>
       <dt><b aria-hidden="true">{value}</b> {label}</dt>
@@ -23,6 +29,14 @@ const { items, compact = false } = Astro.props;
   ) : <div><dt>{label}</dt><dd>{value}</dd></div>)}
 </dl>}
 <style>
+  .unidades { width:100%; border-collapse:collapse; color:var(--ink); line-height:1.35; }
+  .unidades :is(th,td) { border-bottom:1px solid var(--line); padding:8px 0; text-align:start; }
+  .unidades thead th { color:var(--ink-2); font-size:.9rem; font-weight:500; }
+  .unidades tbody th { font-weight:500; padding-inline-end:12px; }
+  .unidades tbody th::first-letter { text-transform:uppercase; }
+  .unidades tr > :last-child { width:1%; white-space:nowrap; text-align:end; font-variant-numeric:tabular-nums; }
+  .unidades td { font-weight:650; }
+
   .prueba-proyecto { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 24px; margin: 0; padding-block: 24px; border-block: 1px solid var(--line); }
   .prueba-proyecto div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 8px; min-width: 0; }
   .prueba-proyecto div:only-child { grid-column:1/-1; }
