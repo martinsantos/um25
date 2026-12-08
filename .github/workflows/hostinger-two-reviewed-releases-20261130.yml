@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   share:
-    if: github.event.before == 'a7d4266d6c30c52ef02726596d3a28937a92eafb' && vars.UMSA_PRODUCTION_TARGET == 'hostinger'
+    if: github.event.before == '3a0c8b7b9b208400b7d6a3f0e4018ca849a898cf' && vars.UMSA_PRODUCTION_TARGET == 'hostinger'
     environment: production
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -32,6 +32,7 @@ jobs:
           set -euo pipefail
           ops=scripts/ops/hostinger-migration
           program="$ops/share-reviewed-blocks-20261130.py"
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ops/known_hosts" root@179.198.115.115 "systemd-run --quiet --wait --collect --pipe --service-type=exec -p ProtectSystem=strict -p PrivateNetwork=yes -p NoNewPrivileges=yes /usr/bin/python3 -IBu - check-open-files frio-20261208" < "$program"
           remote_command=$(python3 "$program" command frio-20261208)
           ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ops/known_hosts" -o ServerAliveInterval=30 root@179.198.115.115 "$remote_command" < "$program" | tee "$RUNNER_TEMP/umsa-two-receipts.jsonl"
           python3 "$program" verify frio-20261208 < "$RUNNER_TEMP/umsa-two-receipts.jsonl"
