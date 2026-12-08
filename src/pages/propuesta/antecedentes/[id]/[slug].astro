@@ -190,10 +190,10 @@ const sceneLabel = accessProject ? "Lectura de credencial"
   : reviewedTitle ?? sceneDescription?.kicker.replace(/ · UM-\d+$/, '') ?? technicalScene?.shortcut ?? technicalScene?.title ?? catalogScene?.subject;
 const leadingMeasure = caseDetail?.evidence[0];
 const sections = [
-  { show: Boolean(comparison), id: "obras-del-cliente", label: comparison?.shortcut },
   { show: Boolean(caseDetail && !leadingMeasure), id: "alcance-del-proyecto", label: "Qué se hizo" },
   { show: showEquipment, id: "alcance", label: scope.taskHeading || c.id === 3082 ? inventoryLabel : compactInventory ? "Componente" : "Componentes" },
   { show: Boolean(sceneLabel), id: "flujo", label: sceneLabel },
+  { show: Boolean(comparison), id: "obras-del-cliente", label: comparison?.shortcut },
   { show: related.length > 0, id: "obras-relacionadas", label: "Obras relacionadas" },
 ].filter(section => section.show);
 const briefRecord = !caseDetail && sections.length === 0;
@@ -564,7 +564,6 @@ const seoTitle = caseSeo.title.includes(ref)
 
         </div>
       </div>
-      {comparison && <div class="wrap"><WorkComparison group={comparison} /></div>}
       <>
         {caseDetail && <CasoEnDetalle caso={caseDetail} original={c.summary} />}
         {showEquipment && (
@@ -604,6 +603,7 @@ const seoTitle = caseSeo.title.includes(ref)
           !accessProject && catalogScene && <CatalogScene content={catalogScene} />
         )
       }
+      {comparison && <div class="wrap"><WorkComparison group={comparison} /></div>}
       {!briefRecord && <div class="wrap">
           <section id="contacto" class:list={["project-close", { "project-close--single": !svcs.length }]} aria-labelledby="consulta-obra">
             <div>
