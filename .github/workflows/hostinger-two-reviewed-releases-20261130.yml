@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   share:
-    if: github.event.before == 'e3ee14d73fdd71cdbcb287b8f5f1afc4f054ca38' && vars.UMSA_PRODUCTION_TARGET == 'hostinger'
+    if: github.event.before == 'a7d4266d6c30c52ef02726596d3a28937a92eafb' && vars.UMSA_PRODUCTION_TARGET == 'hostinger'
     environment: production
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -26,12 +26,12 @@ jobs:
       - uses: webfactory/ssh-agent@v0.10.0
         with:
           ssh-private-key: ${{ secrets.HOSTINGER_MIGRATION_KEY }}
-      - name: Share only identical blocks in the two reviewed directories
+      - name: Share only identical blocks in the five reviewed directories
         shell: bash
         run: |
           set -euo pipefail
           ops=scripts/ops/hostinger-migration
           program="$ops/share-reviewed-blocks-20261130.py"
-          remote_command=$(python3 "$program" command)
+          remote_command=$(python3 "$program" command frio-20261208)
           ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ops/known_hosts" -o ServerAliveInterval=30 root@179.198.115.115 "$remote_command" < "$program" | tee "$RUNNER_TEMP/umsa-two-receipts.jsonl"
-          python3 "$program" verify < "$RUNNER_TEMP/umsa-two-receipts.jsonl"
+          python3 "$program" verify frio-20261208 < "$RUNNER_TEMP/umsa-two-receipts.jsonl"

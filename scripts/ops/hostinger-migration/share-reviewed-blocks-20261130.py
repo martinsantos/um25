@@ -34,6 +34,16 @@ def require(condition, description):
 def system_state(unit, prop):
     return subprocess.check_output(['systemctl', 'show', unit, '-p', prop, '--value'], text=True).strip()
 
+STAGE = Path('/srv/umsa-migration')
+REHEARSALS = {'40586524354-1', '40593832809-1'}
+
+def directories(name, scope):
+    if name in REHEARSALS:
+        require(scope == 'directus-uploads', 'Unexpected rehearsal scope')
+        return (STAGE / 'source/opt/directus-admin/uploads',
+                STAGE / 'mutable-rehearsals' / name / scope)
+    return ROOT / ACTIVE / 'application' / scope, ROOT / name / 'application' / scope
+
 def guard():
     require(socket.gethostname() == 'srv2101069.hstgr.cloud', 'Wrong host')
     active = ROOT / ACTIVE / 'application/dist/client'
@@ -45,6 +55,11 @@ def guard():
     installed.sort(key=lambda p: p.stat().st_mtime_ns, reverse=True)
     require([p.parent.name for p in installed[:3]] == [ACTIVE, *RETURNS], 'Protected versions changed')
     for name, scope in TARGETS:
+        reference, target = directories(name, scope)
+        require(reference.is_dir() and reference.resolve() == reference and
+                target.is_dir() and target.resolve() == target, 'Unexpected target or reference')
+        if name in REHEARSALS:
+            continue
         unit = 'umsa-web-' + name + '.service'
         require(system_state(unit, 'ActiveState') == 'inactive' and system_state(unit, 'UnitFileState') == 'disabled', 'Target in use')
         require(name not in (ACTIVE, *RETURNS), 'Protected target')
@@ -116,12 +131,12 @@ def free():
     return s.f_bavail * s.f_frsize
 
 def release(name, scope, reference, active, apply):
-    target = ROOT / name / 'application' / scope
+    _, target = directories(name, scope)
     entries = manifest(target)
     initial = free()
     before = after = count = 0
     for k, (m, digest) in entries.items():
-        if k not in reference or not stat.S_ISREG(m[4]) or m[2] != 1 or not m[3] or m[5] != 0 or m[4] & 0o022:
+        if k not in reference or not stat.S_ISREG(m[4]) or m[2] != 1 or not m[3] or (m[5] != (1000 if name in REHEARSALS else 0)) or m[4] & 0o022:
             continue
         original, h = reference[k]
         if not stat.S_ISREG(original[4]) or original[2] != 1 or original[3:7] != m[3:7] or h != digest:
@@ -141,7 +156,7 @@ def release(name, scope, reference, active, apply):
     print(json.dumps(dict(target=name, scope=scope, mode='apply' if apply else 'inspect', pairs=count, exclusive_before=before, exclusive_after=after, recovered=before-after, free_before=initial, free_after=free(), checked_entries=len(entries))), flush=True)
 
 def command(profile=()):
-    writable = ' '.join(str(ROOT / name / 'application' / scope) for name, scope in TARGETS)
+    writable = ' '.join(str(directories(name, scope)[1]) for name, scope in TARGETS)
     properties = [
         'ProtectSystem=strict', 'ReadWritePaths=' + writable,
         'ProtectHome=yes', 'PrivateNetwork=yes', 'PrivateTmp=yes',
@@ -165,14 +180,24 @@ def run(apply):
             require(os.statvfs(ROOT / name / 'application').f_flag & os.ST_RDONLY,
                     'Expected read-only protected application')
         for name, scope in TARGETS:
-            require(not os.statvfs(ROOT / name / 'application' / scope).f_flag & os.ST_RDONLY,
+            require(not os.statvfs(directories(name, scope)[1]).f_flag & os.ST_RDONLY,
                     'Expected writable approved directory')
     with open('/run/umsa-web-publish.lock', 'rb') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         state = guard()
+        if apply and any(name in REHEARSALS for name, _ in TARGETS):
+            for name, scope in TARGETS:
+                source, target = directories(name, scope)
+                require(os.statvfs(source).f_flag & os.ST_RDONLY, 'Writable reference')
+                for fd in Path('/proc').glob('[0-9]*/fd/*'):
+                    try:
+                        used = Path(os.readlink(fd))
+                    except FileNotFoundError:
+                        continue
+                    require(used != target and target not in used.parents, 'Target in use')
         for name, scope in TARGETS:
             require(guard() == state, 'Publisher state changed')
-            active = ROOT / ACTIVE / 'application' / scope
+            active, _ = directories(name, scope)
             require(active.is_dir() and active.resolve() == active, 'Unexpected reference directory')
             release(name, scope, manifest(active), active, apply)
         require(guard() == state, 'Publisher state changed')
@@ -205,6 +230,17 @@ if __name__ == '__main__':
         RETURNS = ('17a8832b3683350ea35e3ebe9f564f0edc1a60ae-47936376191-1', 'cece4f1bf457dddf372b19318ea91d285c2be7ea-47850450330-1')
         name = '7451f7c704a8dac4b91fffa6df8bde2a52ec99d9-47713908670-1' if profile[0] == "aa2000-primera" else 'c5cc74da8411fee8fa88f45566174e68822c3ecd-47649639758-1'
         TARGETS = ((name, "dist/client"),)
+    elif profile == ['frio-20261208']:
+        UNIT = 'umsa-share-frio-20261208.service'
+        ACTIVE = 'a7d4266d6c30c52ef02726596d3a28937a92eafb-48050268836-1'
+        RETURNS = ('279237f182c51914ce672a05c75ac5e13bc543eb-47952742990-1', '17a8832b3683350ea35e3ebe9f564f0edc1a60ae-47936376191-1')
+        TARGETS = (
+            ('c5cc74da8411fee8fa88f45566174e68822c3ecd-47649639758-1', 'dist/client'),
+            ('40586524354-1', 'directus-uploads'),
+            ('40593832809-1', 'directus-uploads'),
+            ('7451f7c704a8dac4b91fffa6df8bde2a52ec99d9-47713908670-1', 'node_modules'),
+            ('c5cc74da8411fee8fa88f45566174e68822c3ecd-47649639758-1', 'node_modules'),
+        )
     elif profile:
         raise SystemExit('Unknown maintenance profile')
     if args[:1] == ['command']:
