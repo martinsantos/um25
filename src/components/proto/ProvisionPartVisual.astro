@@ -1,5 +1,7 @@
 ---
 import type { ProvisionPart } from '../../data/propuesta/service-provision-visuals';
+import patchPanel from '../../assets/operations-scenes/patch-panel-detail.webp?url';
+import networkSwitch from '../../assets/provision-parts/switch-enlace.webp?url';
 import copperTester from '../../assets/provision-parts/certificador-cobre.webp?url';
 import odf from '../../assets/provision-parts/odf.webp?url';
 import otdr from '../../assets/provision-parts/otdr.webp?url';
@@ -15,7 +17,7 @@ import Parte from './Parte.astro';
 
 interface Props { part: ProvisionPart; size: number }
 const { part, size } = Astro.props;
-const photos = { 'certificador-cobre': copperTester, odf, otdr, pulsador, 'sirena-baliza': sirenaBaliza, pbx, 'phone-ip': phoneIp, ups, 'bateria-ups': battery, 'grupo-electrogeno': generator, termografia: thermal };
+const photos = { 'patch-panel': patchPanel, 'switch-enlace': networkSwitch, 'certificador-cobre': copperTester, odf, otdr, pulsador, 'sirena-baliza': sirenaBaliza, pbx, 'phone-ip': phoneIp, ups, 'bateria-ups': battery, 'grupo-electrogeno': generator, termografia: thermal };
 ---
 {part.photo
   ? <img class="part-photo" src={photos[part.photo]} alt="" width="540" height="360" loading="lazy" decoding="async" />

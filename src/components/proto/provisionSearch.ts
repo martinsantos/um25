@@ -128,7 +128,8 @@ export const featuredServiceProvisions: Record<string, FeaturedProvision[]> = {
       { archive: 'trazabilidad', question: '¿Qué necesitás registrar y qué cambios tenés que poder reconstruir?', terms: ['Trazabilidad ambiental', 'Software de trazabilidad'] },
     ] },
     { group: 'Integración y automatización', topics: [
-      { archive: 'factura electrónica', question: '¿Qué sistema genera hoy los comprobantes y con cuál necesitás conectarlo?', terms: ['Factura electrónica', 'Facturas electrónicas', 'Facturación electrónica'] },
+      { archive: 'factura electrónica', question: '¿Qué sistema genera hoy los comprobantes y con cuál necesitás conectarlo?', terms: ['Factura electrónica', 'Facturas electrónicas', 'Facturación electrónica',
+        'Integrar facturación', 'Integrar facturación electrónica', 'Integración de facturación', 'Integración de facturación electrónica'] },
       { archive: 'servicio web', question: '¿Qué sistemas necesitás conectar y qué información intercambian?', terms: ['Servicio web', 'Servicios web', 'Web service', 'Web services'] },
     ] },
     { group: 'Business Intelligence', searchTerms: ['Tableros BI', 'Tablero BI', 'Tablero de indicadores', 'Tableros de indicadores', 'Power BI'] },

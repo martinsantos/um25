@@ -216,11 +216,11 @@ const explanations: Record<
     ],
   },
   detection: {
-    title: "Una señal que llega al punto de control.",
+    title: "Del detector al aviso en la central.",
     steps: [
-      ["Detección", "Un dispositivo reconoce una condición."],
-      ["Comunicación", "La señal llega al sistema de detección."],
-      ["Indicación", "La central identifica el evento."],
+      ["Detección", "En el ejemplo, el humo entra en la cámara óptica del detector."],
+      ["Señal", "El detector comunica la alarma a la central."],
+      ["Ubicación", "La zona indicada orienta al personal hacia el sector que debe revisar."],
     ],
   },
   capture: {

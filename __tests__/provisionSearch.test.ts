@@ -107,6 +107,8 @@ describe('alcance documentado de obras en la búsqueda de Servicios', () => {
     ['Cotizar 2 pulsadores manuales', 3660, 'pulsadores', '107'],
     ['Empalme por fusión', 3099, 'fusión', '101'],
     ['Cotizar facturación electrónica', 3348, 'factura electrónica', '104'],
+    ['Cotizar integración de facturación', 3348, 'factura electrónica', '104'],
+    ['integrar facturacion electronica', 3348, 'factura electrónica', '104'],
     ['Presupuesto de servicios web', 3348, 'servicio web', '104'],
     ['software de trazabilidad', 3064, 'trazabilidad', '104'],
   ])('conserva la obra y el término del archivo para %s', (query, id, archive, code) => {

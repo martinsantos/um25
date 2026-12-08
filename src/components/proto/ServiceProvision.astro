@@ -53,7 +53,7 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
     <h2 id="provision-title">Qué proveemos<span class="dot">.</span></h2>
     {originWork && <WorkContextActions work={originWork} />}
     {introduction && <p class="intro">{introduction}</p>}
-    <SystemPicker change="Cambiar sistema" id="sistemas-del-servicio" label="Sistemas y prestaciones" back="Ver opciones" fromQuery={Boolean(requestedGroup && !enquiry)}>
+    <SystemPicker change="Cambiar sistema" id="sistemas-del-servicio" label="Sistemas y prestaciones" compareLabel="Ver otras prestaciones" fromQuery={Boolean(requestedGroup && !enquiry)}>
     <div class="systems">
       {systems.map(system => {
         const guide = serviceJourney[props.code]?.groups[system.title];
@@ -73,6 +73,8 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
         const featuredPart = system.parts.find(part => part.key === featuredKey && part.photo);
         const componentFlow = system.title === props.sceneGroup && Boolean(featuredPart);
         const parts = featuredPart ? system.parts.filter(part => part.key !== featuredPart.key) : system.parts;
+        const panelAndSwitch = parts.some(part => part.photo === 'patch-panel') && parts.some(part => part.photo === 'switch-enlace');
+        const displayedParts = panelAndSwitch ? [...parts.filter(part => part.photo), ...parts.filter(part => !part.photo)] : parts;
         const members = selectedPart ? [...system.members].sort((a, b) =>
           Number(b.parts.some(part => part.key === selectedPart)) - Number(a.parts.some(part => part.key === selectedPart))) : system.members;
         const story = reference && (!topic || topic.archive) ? props.stories.find(item => matchesServiceReference(item, reference)) : undefined;
@@ -138,8 +140,8 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
                 {system.integration && <a class="u" href="/servicios/107#provision">Ver el servicio de incendios →</a>}
               </section>
               {hasParts && <div class="system-parts">
-                {openingContact ? <ContactoMagnetico /> : radioDispatch ? <RadioDispatch /> : cameraStages ? <slot name="cameraStages" /> : <div class:list={['parts', { 'parts--photos': system.parts.some(part => part.photo), 'parts--functions': system.parts.some(part => part.functionText) }]} aria-label={`Componentes de ${label}`}>
-                  {parts.map(part => <figure class:list={{ pictogram: !part.photo }} data-provision-part={part.key}>
+                {openingContact ? <ContactoMagnetico /> : radioDispatch ? <RadioDispatch /> : cameraStages ? <slot name="cameraStages" /> : <div class:list={['parts', { 'parts--photos': system.parts.some(part => part.photo), 'parts--functions': !panelAndSwitch && system.parts.some(part => part.functionText), 'parts--comparison': panelAndSwitch }]} aria-label={`Componentes de ${label}`}>
+                  {displayedParts.map(part => <figure class:list={{ pictogram: !part.photo }} data-provision-part={part.key}>
                     <ProvisionPartVisual {part} size={96} /><figcaption>{part.functionText ? <><strong>{part.label}</strong><span>{part.functionText}</span></> : part.label}</figcaption>
                   </figure>)}
                 </div>}
@@ -238,7 +240,7 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
   figcaption { text-align:center; font-size:.95rem; line-height:1.3; }
   .parts--functions { grid-template-columns:minmax(0,1fr); gap:0; }
   .parts--functions figure { grid-template-columns:minmax(88px,32%) minmax(0,1fr); align-items:center; gap:clamp(12px,2vw,20px); padding:12px 0; border-top:1px solid var(--line); }
-  .parts--functions figcaption span { display:block; color:var(--ink-2); margin-top:4px; line-height:1.4; }
+  .parts--comparison figcaption span, .parts--functions figcaption span { display:block; color:var(--ink-2); margin-top:4px; line-height:1.4; }
   .parts--functions:has(.pictogram) .pictogram { padding:6px 0; }
   .parts--functions:has(.pictogram) figure:not(.pictogram) {
     grid-template-columns:minmax(0, 46%) minmax(0, 1fr);

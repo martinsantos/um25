@@ -1,6 +1,6 @@
 ---
-interface Props { id: string; label: string; back: string; change: string; fromQuery?: boolean }
-const { id, label, back, change, fromQuery = false } = Astro.props;
+interface Props { id: string; label: string; compareLabel: string; change: string; fromQuery?: boolean }
+const { id, label, compareLabel, change, fromQuery = false } = Astro.props;
 ---
 <div class="picker" data-system-picker data-system-from-query={fromQuery || undefined}>
   <nav id={id} aria-label={label} hidden tabindex="-1">
@@ -11,10 +11,15 @@ const { id, label, back, change, fromQuery = false } = Astro.props;
     </button>
     <ul id={id + '-opciones'}></ul>
   </nav>
-  <div class="panels"><slot /></div>
+  <div class="panels">
+    <slot />
+    <details class="compare" hidden>
+      <summary class="disclosure-trigger">{compareLabel}<span class="disclosure-glyph" aria-hidden="true"></span></summary>
+      <ul aria-label={compareLabel}></ul>
+    </details>
+  </div>
   <template>
     <h3 class="panel-title" tabindex="-1"></h3>
-    <button class="panel-back" type="button">{back} <span aria-hidden="true">↑</span></button>
   </template>
 </div>
 <script>
@@ -24,6 +29,8 @@ const { id, label, back, change, fromQuery = false } = Astro.props;
     const button = nav.querySelector('button')!;
     const selectedTitle = button.querySelector('[data-selected-title]')!;
     const template = picker.querySelector('template')!;
+    const compare = picker.querySelector<HTMLDetailsElement>('.compare')!;
+    const alternatives = compare.querySelector('ul')!;
     const groups = [...picker.querySelectorAll<HTMLDetailsElement>('.panels > .systems > details')];
     if (groups.length < 2) continue;
     const compact = matchMedia('(max-width: 900px)');
@@ -40,14 +47,17 @@ const { id, label, back, change, fromQuery = false } = Astro.props;
       else link.textContent = title;
       row.append(link);
       list.append(row);
+      const alternativeRow = document.createElement('li');
+      const alternative = document.createElement('a');
+      alternative.href = link.hash;
+      alternative.textContent = title;
+      alternativeRow.append(alternative);
+      alternatives.append(alternativeRow);
 
-      const controls = template.content.cloneNode(true) as DocumentFragment;
-      const heading = controls.querySelector('h3')!;
+      const heading = template.content.querySelector('h3')!.cloneNode(true) as HTMLHeadingElement;
       heading.textContent = title;
-      controls.querySelector<HTMLButtonElement>('.panel-back')!.addEventListener('click', () => reveal(nav, true));
       summary.after(heading);
-      group.append(controls);
-      return { group, body, link, heading, title };
+      return { group, body, link, heading, title, alternative, alternativeRow };
     });
 
     function sizeOptions() {
@@ -82,6 +92,7 @@ const { id, label, back, change, fromQuery = false } = Astro.props;
     function select(group: HTMLDetailsElement) {
       for (const entry of entries) {
         const active = entry.group === group;
+        entry.alternativeRow.hidden = active;
         entry.group.hidden = !active;
         entry.group.open = active;
         if (active) {
@@ -89,6 +100,7 @@ const { id, label, back, change, fromQuery = false } = Astro.props;
           selectedTitle.textContent = entry.title;
         } else entry.link.removeAttribute('aria-current');
       }
+      compare.open = false;
       expand(false);
       measureChooser();
       keepActiveVisible();
@@ -115,6 +127,7 @@ const { id, label, back, change, fromQuery = false } = Astro.props;
       return true;
     }
     nav.hidden = false;
+    compare.hidden = false;
     picker.classList.add('enhanced');
     const initial = groups.find(group => group.open) || groups[0]!;
     const saved = history.state?.contactSystem;
@@ -166,14 +179,36 @@ const { id, label, back, change, fromQuery = false } = Astro.props;
       expand(false);
       button.focus({ preventScroll: true });
     });
+    compare.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !compare.open) return;
+      event.preventDefault();
+      compare.open = false;
+      compare.querySelector('summary')!.focus({ preventScroll: true });
+    });
     compact.addEventListener('change', () => {
+      if (!compact.matches) {
+        if (compare.contains(document.activeElement)) list.querySelector<HTMLAnchorElement>('a[aria-current]')?.focus({ preventScroll: true });
+        compare.open = false;
+      }
       if (compact.matches && list.contains(document.activeElement)) button.focus({ preventScroll: true });
       if (!compact.matches && document.activeElement === button) list.querySelector<HTMLAnchorElement>('a[aria-current]')?.focus({ preventScroll: true });
       expand(false);
     });
 
     let focusTarget: HTMLElement | undefined;
-    window.addEventListener('hashchange', () => {
+    window.addEventListener('hashchange', event => {
+      const previous = history.state?.systemComparison;
+      if (compact.matches && !focusTarget && previous?.picker === nav.id && new URL(event.oldURL).hash === previous.to) {
+        const origin = entries.find(entry => entry.body.id === previous.from);
+        const option = entries.find(entry => entry.alternative.hash === previous.to);
+        if (origin && option) {
+          select(origin.group);
+          compare.open = true;
+          option.alternative.focus({ preventScroll: true });
+          option.alternative.scrollIntoView({ block: 'center', behavior: 'instant' });
+          return;
+        }
+      }
       const el = target();
       if (!reveal(el, el === focusTarget) && (!el || el === picker.closest('section'))) select(initial);
       focusTarget = undefined;
@@ -182,7 +217,7 @@ const { id, label, back, change, fromQuery = false } = Astro.props;
       if (!(event instanceof MouseEvent) || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       const link = event.target instanceof Element ? event.target.closest('a') : null;
       if (!(link instanceof HTMLAnchorElement)) return;
-      const destination = entries.find(entry => entry.link === link ||
+      const destination = entries.find(entry => entry.link === link || entry.alternative === link ||
         (link.hasAttribute('data-system-choice') && link.hash === '#' + entry.body.id));
       if (!destination) return;
       if (location.hash === link.hash) {
@@ -190,6 +225,16 @@ const { id, label, back, change, fromQuery = false } = Astro.props;
         reveal(destination.body, true);
       } else {
         // Reveal the native fragment before navigation. The browser owns its history.
+        if (destination.alternative === link) {
+          const current = entries.find(entry => !entry.group.hidden);
+          if (current) history.replaceState({ ...history.state, systemComparison: {
+            picker: nav.id, from: current.body.id, to: link.hash,
+          } }, '');
+        } else if (history.state?.systemComparison?.picker === nav.id) {
+          const state = { ...history.state };
+          delete state.systemComparison;
+          history.replaceState(state, '');
+        }
         select(destination.group);
         focusTarget = destination.body;
       }
@@ -200,7 +245,7 @@ const { id, label, back, change, fromQuery = false } = Astro.props;
   .enhanced { display:grid;grid-template-columns:minmax(190px,1fr) minmax(0,3fr);gap:clamp(22px,3.5vw,58px);align-items:start;margin-top:var(--s3); }
   .panels { min-width:0; }
   nav { scroll-margin-top:0; }
-  .chooser,.panel-back { display:none; }
+  .chooser,.compare { display:none; }
   nav ul { margin:0;padding:0;list-style:none;border-top:1px solid var(--line); }
   nav :global(li) { border-bottom:1px solid var(--line); }
   nav :global(a) { display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:12px 14px;border-inline-start:3px solid transparent;gap:10px;line-height:1.35;font-weight:550;color:var(--ink-2);text-decoration:none; }
@@ -208,8 +253,8 @@ const { id, label, back, change, fromQuery = false } = Astro.props;
   nav :global(a[aria-current]) { background:var(--state-selected);border-inline-start-color:var(--red);color:var(--state-selected-ink); }
   nav :global(a[aria-current]::after) { width:7px;height:12px;border-width:0 2px 2px 0; }
   nav :global(a[aria-current] .task small) { color:inherit; }
-  nav :global(a:hover),.panel-back:hover { text-decoration:underline;text-underline-offset:4px; }
-  nav :global(:focus-visible),.panel-back:focus-visible { outline:2px solid currentColor;outline-offset:-2px; }
+  nav :global(a:hover),.compare :global(a:hover) { text-decoration:underline;text-underline-offset:4px; }
+  nav :global(:focus-visible),.compare :global(:focus-visible) { outline:2px solid currentColor;outline-offset:-2px; }
   .enhanced :global(.panels > .systems) { margin:0;border:0; }
   .enhanced :global(.panels > .systems > details) { border:0;padding:0;scroll-margin-top:0; }
   .enhanced :global([data-system-body]) { scroll-margin-top:64px; }
@@ -249,6 +294,13 @@ const { id, label, back, change, fromQuery = false } = Astro.props;
     .panels { padding-top:12px; }
     .enhanced :global([data-system-body]) { scroll-margin-top:calc(var(--chooser-height, 75px) + 12px); }
     .panel-title { position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0;border:0;margin:0; }
-    .panel-back { display:inline-flex;align-items:center;gap:6px;min-height:44px;text-decoration:underline;text-underline-offset:4px; }
+    .enhanced .compare:not([hidden]) { display:block; margin-block-start:var(--s3); border-block:1px solid var(--line); }
+    .compare summary { display:flex; align-items:center; justify-content:space-between; min-height:48px; gap:12px; padding:10px 12px; cursor:pointer; font-weight:600; }
+    .compare[open] { background:var(--state-panel); }
+    .compare[open] summary { background:var(--state-open); }
+    .compare ul { list-style:none; margin:0; padding:0; }
+    .compare :global(a) { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:48px; padding:10px 14px; border-block-start:1px solid var(--line); color:var(--ink); text-decoration:none; }
+    .compare :global(a::after) { content:''; width:6px; height:6px; border:solid currentColor; border-width:1.5px 1.5px 0 0; transform:rotate(45deg); flex:none; }
+
   }
 </style>

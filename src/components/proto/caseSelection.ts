@@ -1,3 +1,5 @@
+import { leadingSectorSystem } from '../../data/propuesta/sector-integration';
+import { sectorWorkExamples, workScene } from '../../data/propuesta/workScenes';
 import { approvedCaseImages } from '../../data/approvedImageAssets';
 import { matchesCatalogSector } from './catalogFilters';
 import type { Caso } from './relato';
@@ -122,6 +124,15 @@ export function sectorReference(slug: string, candidates: readonly Story[]) {
     software: 3348, 'seguridad-electronica': 3104,
   };
   return candidates.find(story => story.id === ids[slug] && matchesCatalogSector(story.sectorSlug, story.serviceCodes, slug) && isNamedClient(story.client));
+}
+
+/** Use the same documented intervention as the task shown in the directory. */
+export function sectorDirectoryReference(slug: string, candidates: readonly Story[]) {
+  const code = leadingSectorSystem[slug];
+  const example = code && sectorWorkExamples[slug]?.[code];
+  if (!code || !example) return sectorReference(slug, candidates);
+  return candidates.find(story => story.id === example.id && story.sectorSlug === slug
+    && story.serviceCodes.includes(code) && isNamedClient(story.client) && workScene(example, story));
 }
 
 /** Withhold ambiguous placements from the showcase, retaining their catalog record. */
