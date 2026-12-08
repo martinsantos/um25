@@ -180,27 +180,30 @@ def run(apply):
             require(os.statvfs(ROOT / name / 'application').f_flag & os.ST_RDONLY,
                     'Expected read-only protected application')
         for name, scope in TARGETS:
+            require(os.statvfs(directories(name, scope)[0]).f_flag & os.ST_RDONLY, "Expected read-only reference")
             require(not os.statvfs(directories(name, scope)[1]).f_flag & os.ST_RDONLY,
                     'Expected writable approved directory')
     with open('/run/umsa-web-publish.lock', 'rb') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         state = guard()
-        if apply and any(name in REHEARSALS for name, _ in TARGETS):
-            for name, scope in TARGETS:
-                source, target = directories(name, scope)
-                require(os.statvfs(source).f_flag & os.ST_RDONLY, 'Writable reference')
-                for fd in Path('/proc').glob('[0-9]*/fd/*'):
-                    try:
-                        used = Path(os.readlink(fd))
-                    except FileNotFoundError:
-                        continue
-                    require(used != target and target not in used.parents, 'Target in use')
         for name, scope in TARGETS:
             require(guard() == state, 'Publisher state changed')
             active, _ = directories(name, scope)
             require(active.is_dir() and active.resolve() == active, 'Unexpected reference directory')
             release(name, scope, manifest(active), active, apply)
         require(guard() == state, 'Publisher state changed')
+
+
+def check_open_files():
+    guard()
+    for name, scope in TARGETS:
+        source, target = directories(name, scope)
+        for fd in Path('/proc').glob('[0-9]*/fd/*'):
+            try:
+                used = Path(os.readlink(fd))
+            except FileNotFoundError:
+                continue
+            require(used != target and target not in used.parents, 'Target in use')
 
 
 def verify(stream):
@@ -243,7 +246,9 @@ if __name__ == '__main__':
         )
     elif profile:
         raise SystemExit('Unknown maintenance profile')
-    if args[:1] == ['command']:
+    if args == ['check-open-files', 'frio-20261208']:
+        check_open_files()
+    elif args[:1] == ['command']:
         print(command(profile))
     elif args[:1] == ['verify']:
         verify(sys.stdin)
