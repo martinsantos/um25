@@ -369,7 +369,7 @@ jobs:
               [[ "$available" =~ ^[0-9]+$ ]]
             fi
           fi
-          if [[ "$GITHUB_EVENT_NAME" == push && "$PREVIOUS_MASTER" == cece4f1bf457dddf372b19318ea91d285c2be7ea ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == push && "$PREVIOUS_MASTER" == 17a8832b3683350ea35e3ebe9f564f0edc1a60ae ]]; then
             installed=$(du -sc -B1 dist node_modules package.json package-lock.json | awk 'END {print $1}')
             if (( available < 10 * 1024**3 + size + installed + 64 * 1024**2 )); then
               echo 'UMSA_SHARE_NEW_ASSETS=1' >> "$GITHUB_ENV"
@@ -377,15 +377,9 @@ jobs:
             backup_floor=$((10 * 1024**3 + size + 64 * 1024**2))
             if (( backup_floor > required )); then required=$backup_floor; fi
             if (( available < required )); then
-              root=/srv/umsa-migration/mutable-rehearsals
-              allowed=()
-              for rehearsal in 40586524354-1 40593832809-1; do
-                for scope in umsa-public-archive directus-uploads; do
-                  allowed+=("-p ReadWritePaths=$root/$rehearsal/$scope")
-                done
-              done
+              target=/srv/umsa-migration/mutable-rehearsals/40593832809-1/umsa-public-archive
               ssh "${opts[@]}" root@179.198.115.115 \
-                "systemd-run --quiet --wait --pipe --collect --service-type=exec -p ProtectSystem=strict ${allowed[*]} -p NoNewPrivileges=yes -p Nice=15 -p IOSchedulingClass=idle /usr/bin/python3 -IBu - share-reviewed-rehearsals $required" \
+                "systemd-run --quiet --wait --pipe --collect --service-type=exec -p ProtectSystem=strict -p ReadWritePaths=$target -p NoNewPrivileges=yes -p Nice=15 -p IOSchedulingClass=idle /usr/bin/python3 -IBu - share-reviewed-rehearsals $required" \
                 < scripts/ops/hostinger-migration/publish-web.py
               available=$(ssh "${opts[@]}" root@179.198.115.115 "df -B1 --output=avail /srv | tail -n 1" | tr -d '[:space:]')
               [[ "$available" =~ ^[0-9]+$ ]]

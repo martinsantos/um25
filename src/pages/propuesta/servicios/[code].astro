@@ -33,7 +33,7 @@ import Cierre from '../../../components/proto/Cierre.astro';
 import { getServicioByCode } from '../../../lib/um26-directus';
 import { EDITORIAL_HERO_SIZES, loadStories, services, SERVICE_PHOTO } from '../../../components/proto/isoData';
 import { despieceAgregado, KIT_DE_SERVICIO } from '../../../components/proto/despiece';
-import { caseEquipmentFor, caseIntroduction, openingWorkFact, publicCaseTitle } from '../../../components/proto/casePresentation';
+import { caseEquipmentFor, caseIntroduction, openingWorkFact, publicCaseTitle, schestakowReference } from '../../../components/proto/casePresentation';
 import Partes from '../../../components/proto/Partes.astro';
 import { serviceCaseCollection, serviceCasesBySector } from '../../../components/proto/serviceCaseCollection';
 import ServiceDeliverySection from '../../../components/proto/ServiceDeliverySection.astro';
@@ -102,6 +102,7 @@ const openingWork = designRecord ? {
   fact: code === '105' && heroReference.id === 3429
     ? caseIntroduction(heroReference.summary, publicCaseTitle(heroReference), heroReference.client)
     : openingWorkFact(heroReference, code),
+  ...(code === '103' && schestakowReference(heroReference, 'telecomunicaciones')),
 };
 const otherCases = casos.filter(c => !softwareArchive.some(s => s.id === c.id));
 const { documentedCases, moreCases } = additionalCaseProjects(own, rankedCases, selectedCases);

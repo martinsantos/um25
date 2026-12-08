@@ -36,9 +36,10 @@ interface Props {
   }[];
 }
 const { title, intro, items, feature, hasWorks = false, sector = false, lang = 'es' } = Astro.props;
+const comparisonHref = Astro.slots.has('comparador') ? '#comparar-sectores' : '#catalogo';
 const choices = sector ? sectorChoiceGroups(items, item => item.href.split('/').at(-1)!) : [{ label: '', items }];
 const english = lang === 'en';
-const browseLabel = sector ? 'Elegir sector' : `Ver los ${items.length} servicios`;
+const browseLabel = sector ? 'Elegir por problema' : 'Elegir qué contratar';
 const directoryTitle = sector ? '¿Qué necesitás resolver?' : '¿Qué necesitás contratar?';
 const langOfDetails = english ? 'es-AR' : undefined;
 const archiveSource = english ? 'en-services' : sector ? 'sectores' : 'servicios';
@@ -65,16 +66,14 @@ const englishServiceIcons: Record<string, typeof Network> = {
       <p>{intro}</p></div>
     {!english && <div class="acciones-portada">
       <a class="cotizar-catalogo" id="cotizar-proyecto" href={contactLink(Astro.url.pathname, '/contacto?intent=presupuesto&desde=catalogo-cotizacion')}>Cotizar un proyecto</a>
-      <a class="ir-al-directorio" href="#fichas">{browseLabel} <ArrowDown size={16} aria-hidden="true" /></a>
+      <a class="ir-al-directorio" href="#titulo-fichas">{browseLabel} <ArrowDown size={16} aria-hidden="true" /></a>
     </div>}
   </div>
   {feature && !english && <div class="obra-apertura"><ObraPrincipal obra={feature} moreWorks={hasWorks} source={sector ? 'obras-sectores' : 'obras-servicios'} /></div>}
   <div class:list={['atajos', { 'atajos--sectores': sector }]} id={!english ? 'fichas' : undefined}
     tabindex={!english ? -1 : undefined} role={!english ? 'region' : undefined} aria-labelledby={!english ? 'titulo-fichas' : undefined}>
-    <div class="indice-acciones">
-      {!english && <h2 class="titulo-fichas" id="titulo-fichas">{directoryTitle}</h2>}
-      <a class="indice" href={Astro.slots.has('comparador') ? '#comparar-sectores' : '#catalogo'}>{directory.comparison} <ArrowDown size={17} aria-hidden="true" /></a>
-    </div>
+    {!english && <h2 class="titulo-fichas" id="titulo-fichas" tabindex="-1">{directoryTitle}</h2>}
+    {english && <a class="indice" href={comparisonHref}>{directory.comparison} <ArrowDown size={17} aria-hidden="true" /></a>}
     <nav aria-label={directory.browse}>
       {choices.map(group => <div class="grupo-fichas">
         {group.label && <p class="tipo-fichas">{group.label}</p>}
@@ -96,6 +95,7 @@ const englishServiceIcons: Record<string, typeof Network> = {
         </ul>
       </div>)}
     </nav>
+    {!english && <a class="indice" href={comparisonHref}>{directory.comparison} <ArrowDown size={17} aria-hidden="true" /></a>}
     <slot name="buscador" />
   </div>
 </header>
@@ -356,7 +356,6 @@ const englishServiceIcons: Record<string, typeof Network> = {
 
   }
 
-  .indice-acciones { display:flex; align-items:center; flex-wrap:wrap; gap:0 20px; }
   .portada-es { grid-template-columns:minmax(0,1fr); gap:clamp(18px,2.3vw,32px); }
   .portada-es .catalogo-intro { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px 24px; }
   .portada-es .catalogo-intro p { max-width:65ch; margin-top:10px; }
@@ -368,9 +367,8 @@ const englishServiceIcons: Record<string, typeof Network> = {
   #fichas { min-width:0; scroll-margin-top:calc(var(--top-h) + 12px); }
   #fichas:focus-visible { outline:0; }
   #fichas:focus-visible .titulo-fichas { text-decoration:underline; text-underline-offset:.15em; }
-  #fichas .indice-acciones { justify-content:space-between; margin-bottom:8px; }
-  .titulo-fichas { margin:0; font-size:clamp(1.4rem,2.6vw,2.4rem); line-height:1.12; letter-spacing:-.04em; }
-  #fichas .indice { margin-top:0; }
+  .titulo-fichas { scroll-margin-block-start:-12px; margin:0 0 8px; font-size:clamp(1.4rem,2.6vw,2.4rem); line-height:1.12; letter-spacing:-.04em; }
+  .titulo-fichas:focus-visible { outline-offset:4px; }
   #fichas .accesos { grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 clamp(18px,3vw,44px); }
   #fichas .acceso { grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:12px; padding:10px 4px; background:transparent; border:0; border-bottom:1px solid var(--line); }
   #fichas .acceso small { display:block; margin-top:3px; color:var(--ink-2); font-size:.875rem; line-height:1.3; font-weight:400; }
