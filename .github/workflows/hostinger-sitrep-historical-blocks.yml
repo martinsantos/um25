@@ -1,0 +1,38 @@
+name: Share reviewed SITREP historical blocks
+on:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/hostinger-sitrep-historical-blocks.yml'
+permissions:
+  contents: read
+concurrency:
+  group: hostinger-umsa-production
+  cancel-in-progress: false
+jobs:
+  share:
+    if: github.event.before == 'd3f0b318e59ef5aa1758918f01c3780b50dee12d' && vars.UMSA_PRODUCTION_TARGET == 'hostinger'
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /scripts/ops/hostinger-migration/
+          persist-credentials: false
+      - uses: webfactory/ssh-agent@v0.10.0
+        with:
+          ssh-private-key: ${{ secrets.HOSTINGER_MIGRATION_KEY }}
+      - name: Verify reviewed inventory and share identical blocks
+        shell: bash
+        run: |
+          set -euo pipefail
+          ops=scripts/ops/hostinger-migration
+          script="$ops/share-sitrep-historical-blocks.py"
+          ssh_opts=(-o BatchMode=yes -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$ops/known_hosts" -o ServerAliveInterval=30)
+          host=root@179.198.115.115
+          unit='systemd-run --quiet --wait --collect --pipe --service-type=exec -p ProtectSystem=strict -p PrivateNetwork=yes -p NoNewPrivileges=yes -p Nice=19 -p IOSchedulingClass=idle'
+          ssh "${ssh_opts[@]}" "$host" "$unit /usr/bin/python3 -IBu - check" < "$script"
+          base=/srv/umsa-migration/source/var/backups
+          ssh "${ssh_opts[@]}" "$host" "$unit -p ProtectHome=yes -p 'ReadWritePaths=$base/sitrep $base/sitrep-ui $base/sitrep-demo' /usr/bin/python3 -IBu - apply" < "$script"
