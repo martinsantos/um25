@@ -12,6 +12,8 @@ window.addEventListener('pagehide', () => {
   const enlace = salida || (foco instanceof HTMLAnchorElement && foco.hasAttribute('data-regreso-obra') ? foco : null);
   const state = { ...history.state };
   if (enlace) {
+    // Esta entrada recupera la posición del enlace, incluso si Inicio tiene un ancla.
+    history.scrollRestoration = 'manual';
     state.regresoObra = {
       grupo: enlace.dataset.regresoObra, id: enlace.id, href: enlace.getAttribute('href'),
       top: enlace.getBoundingClientRect().top, ancho: innerWidth,
@@ -82,6 +84,7 @@ const navegacion = performance.getEntriesByType('navigation')[0] as PerformanceN
 const regresoRestaurado = navegacion?.type === 'back_forward' && recuperarIntervencion();
 
 window.addEventListener('pageshow', (event) => {
+  if (history.state?.regresoObra) history.scrollRestoration = 'auto';
   const destino = marcarDestino();
   if (event.persisted && recuperarIntervencion()) return;
   if (!regresoRestaurado && destino) enfocarDestino(destino);
