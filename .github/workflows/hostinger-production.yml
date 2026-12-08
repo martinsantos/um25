@@ -386,6 +386,14 @@ jobs:
               [[ "$available" =~ ^[0-9]+$ ]]
             done
           fi
+          if [[ "$GITHUB_EVENT_NAME" == push && "$PREVIOUS_MASTER" == d8e0b5a70ab072546026d5b74495da6ecc0d422f ]]; then
+            installed=$(du -sc -B1 dist node_modules package.json package-lock.json | awk 'END {print $1}')
+            if (( available < 10 * 1024**3 + size + installed + 64 * 1024**2 )); then
+              echo 'UMSA_SHARE_NEW_ASSETS=1' >> "$GITHUB_ENV"
+            fi
+            backup_floor=$((10 * 1024**3 + size + 64 * 1024**2))
+            if (( backup_floor > required )); then required=$backup_floor; fi
+          fi
           if (( available < required )); then
             echo "Available disk $available bytes is below the existing publisher requirement of $required bytes before transfer." >&2
             exit 1

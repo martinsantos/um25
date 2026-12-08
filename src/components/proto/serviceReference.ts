@@ -1,3 +1,4 @@
+import { panelActionId, serviceWorkExamples, workScene } from '../../data/propuesta/workScenes';
 import { serviceJourney } from '../../data/propuesta/recorrido';
 import { isNamedClient } from './catalogEditorial';
 import { carriedCatalogCaseJourney } from './catalogCaseJourney';
@@ -18,6 +19,19 @@ export function matchesSearchedWork(story: Story, scope: NonNullable<ReturnType<
 export function matchesServiceReference(story: Story, reference: ServiceReference) {
   return story.id === reference.id && (samePublicClient(story.client, reference.client)
     || (story.client === reference.client && story.title === reference.title));
+}
+
+export const specialtyScenes = {
+  '102': { group: 'Control de Acceso Biométrico', label: 'Ver cómo se valida la credencial' },
+  '104': { group: 'Integración y automatización', label: 'Ver cómo responde el servicio de facturación' },
+} as const;
+
+export function specialtyScene(code: keyof typeof specialtyScenes, story: Story | undefined) {
+  const { group, label } = specialtyScenes[code];
+  const identity = serviceJourney[code]?.groups[group]?.reference;
+  if (!story || !identity || !matchesServiceReference(story, identity)) return;
+  if (code === '104' && !workScene(serviceWorkExamples[code]?.[group], story)) return;
+  return { story, label, id: panelActionId('provision', 'obra') };
 }
 
 /** An explicit provision reference must still match its recorded service and scope. */

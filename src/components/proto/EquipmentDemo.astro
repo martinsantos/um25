@@ -508,11 +508,12 @@ const scenes = {
 const selected = scenes[demo];
 const { label } = selected;
 const pairedViews = demo === "pa-speaker" || demo === "suite-wifi";
+const hospitalPair = demo === 'hospital-power' || demo === 'hospital-racks';
 const industrialMounting = demo === "industrial-camera-run";
 const steps = "exchange" in selected || "instruments" in selected ? [] : caseSteps ?? ("steps" in selected ? selected.steps : []);
 ---
 <div class="equipment-demo">
-<figure class:list={{ "with-steps": steps.length > 0 && !pairedViews && !industrialMounting, "paired-views": pairedViews, "industrial-mounting": industrialMounting }} data-equipment-demo={demo} aria-label={label}
+<figure class:list={{ "with-steps": steps.length > 0 && !pairedViews && !industrialMounting && !hospitalPair, "hospital-pair": hospitalPair, "paired-views": pairedViews || hospitalPair, "industrial-mounting": industrialMounting }} data-equipment-demo={demo} aria-label={label}
   {...(demo === "fire-zone" ? { "data-functional-scene": "detector-zone", "data-state": "complete", "data-phase": "2", "data-duration": "5200" } : {})}>
   {"instruments" in selected ? <PowerReadings /> : "exchange" in selected ? <BillingExchange /> : "zoneDisplay" in selected ? <DetectorZone photo={selected.photo} small={selected.small} alt={selected.alt} {sizes} /> : "motion" in selected
     ? <AnimatedPhoto photo={selected.photo} small={selected.small} wide={pairedViews || industrialMounting} preview={demo === "alignment" ? alignmentPreview : undefined} still={selected.still} motion={selected.motion} alt={selected.alt} {sizes} crop={demo === "power-panel" ? "panel" : undefined} />
@@ -525,7 +526,7 @@ const steps = "exchange" in selected || "instruments" in selected ? [] : caseSte
     </dl>
   </figcaption>}
   {steps.length > 0 && <figcaption>
-    {pairedViews ? <dl class="paired-key">
+    {pairedViews || hospitalPair ? <dl class="paired-key">
       {steps.map(([name, description]) => <div><dt>{name}</dt><dd>{description}</dd></div>)}
     </dl> : industrialMounting ? <dl class="mounting-key">
       {steps.map(([name, description]) => <div><dt>{name}</dt><dd>{description}</dd></div>)}
@@ -547,6 +548,13 @@ const steps = "exchange" in selected || "instruments" in selected ? [] : caseSte
   .paired-key div + div { border-inline-start: 1px solid var(--line); }
   .paired-key dt { color: var(--ink); font-weight: 650; }
   .paired-key dd { color: var(--ink-2); margin: .3em 0 0; line-height: 1.45; max-width: 32ch; }
+  .hospital-pair { --ink:#f3f5f5; --ink-2:#c8cecf; --line:#495051; max-width:48rem; }
+  .hospital-pair .paired-key { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .hospital-pair .paired-key div { padding:clamp(10px,2cqi,18px); border-top:3px solid #a8d9fa; }
+  .hospital-pair .paired-key div + div { border-top-color:#ffb36e; }
+  [data-equipment-demo="hospital-racks"] .paired-key div + div { border-top-color:#a1ecce; }
+  .hospital-pair .paired-key dt { line-height:1.3; }
+  .hospital-pair .paired-key dd { font-size:.95rem; }
   .industrial-mounting { max-width:64rem; margin-inline:auto; }
   .mounting-key { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:0; }
   .mounting-key div { padding:clamp(10px,2cqi,18px); border-top:1px solid var(--line); }
