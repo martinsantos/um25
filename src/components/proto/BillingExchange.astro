@@ -1,0 +1,101 @@
+---
+import replyIntro from '../../assets/software-demos/intercambio-respuesta-inicio.webp?url';
+import replyStill from '../../assets/software-demos/intercambio-respuesta-registro.webp?url';
+import replyMotion from '../../assets/software-demos/intercambio-respuesta.gif?url';
+import waitingIntro from '../../assets/software-demos/intercambio-pendiente-inicio.webp?url';
+import waitingStill from '../../assets/software-demos/intercambio-pendiente-registro.webp?url';
+import waitingMotion from '../../assets/software-demos/intercambio-pendiente.gif?url';
+
+import deskSmall from '../../assets/software-demos/puesto-facturacion-560.webp?url';
+import deskLarge from '../../assets/software-demos/puesto-facturacion-1000.webp?url';
+
+const group = 'respuesta-' + crypto.randomUUID();
+const situations = [
+  { value: 'received', name: 'Con respuesta', status: 'Respuesta recibida', intro: replyIntro, still: replyStill, motion: replyMotion,
+    description: 'La solicitud sale de la aplicación y la respuesta vuelve desde el servicio web.',
+    finding: 'La solicitud y su respuesta quedan asociadas al mismo comprobante.' },
+  { value: 'pending', name: 'Sin respuesta', status: 'Resultado sin confirmar', intro: waitingIntro, still: waitingStill, motion: waitingMotion,
+    description: 'La aplicación envía la solicitud. En su registro todavía falta la respuesta del servicio web.',
+    finding: 'El envío por sí solo no confirma el resultado. Antes de repetirlo, hay que verificar qué recibió el servicio.' },
+];
+---
+<div class="exchange">
+  <div class="sheet">
+    <header>
+      <p>Ejemplo de facturación electrónica</p>
+      <strong>¿Respondió el servicio?</strong>
+    </header>
+    <fieldset>
+      <legend>Comparar respuestas del servicio web</legend>
+      <div class="choices">
+        {situations.map((item, i) => <label>
+          <input type="radio" name={group} value={item.value} checked={i === 0} />
+          <span>{item.name}</span>
+        </label>)}
+      </div>
+    </fieldset>
+    {situations.map(item => <div class="scenario" data-scenario={item.value}>
+      <div class="route" data-flow-gif={item.motion}>
+        <img class="workstation" src={deskSmall} srcset={`${deskSmall} 560w, ${deskLarge} 1000w`} sizes="(max-width:600px) 95vw, 560px" width="1296" height="952" alt="" loading="lazy" decoding="async" />
+        <div class="picture" data-flow-art role="img" aria-label={item.description}>
+          <picture>
+            <source data-flow-intro media="(scripting: enabled) and (prefers-reduced-motion: no-preference)" srcset={item.intro} />
+            <img data-flow-photo src={item.still} alt="" width="760" height="442" loading="lazy" decoding="async" />
+          </picture>
+        </div>
+      </div>
+      <div class="record">
+        <strong>{item.status}</strong>
+        <p>{item.finding}</p>
+      </div>
+    </div>)}
+  </div>
+</div>
+
+<script>
+  import { initFlowMotion } from './service-motion';
+  initFlowMotion(document);
+</script>
+
+<style>
+  .exchange { container-type:inline-size; background:#f1f1ec; color:#23292b; }
+  .sheet { padding:clamp(16px,4cqi,38px); max-inline-size:58rem; margin-inline:auto; }
+  header { display:grid; gap:4px; border-block-end:1px solid #b8bfbd; padding-block-end:14px; }
+  header p,.record p,legend { margin:0; font-size:.9rem; line-height:1.45; }
+  header p,legend { color:#4a5555; }
+  header strong { font-size:clamp(1.45rem,4.4cqi,2.45rem); line-height:1.12; letter-spacing:-.035em; }
+  fieldset { border:0; padding:0; margin:16px 0 0; min-inline-size:0; }
+  legend { position:absolute; inline-size:1px; block-size:1px; padding:0; clip-path:inset(50%); overflow:hidden; }
+  .choices { display:inline-flex; flex-wrap:wrap; gap:4px; }
+  label { display:inline-flex; align-items:center; min-height:44px; position:relative; cursor:pointer; }
+  label span { padding:7px 12px; font-size:.94rem; font-weight:600; border:1px solid #85908f; border-radius:3px; }
+  input { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
+  input:checked + span { background:#242c2d; color:#fff; border-color:#242c2d; }
+  input:focus-visible + span { outline:2px solid #a62831; outline-offset:2px; }
+  .scenario[data-scenario="pending"],.sheet:has(input[value="pending"]:checked) .scenario[data-scenario="received"] { display:none; }
+  .sheet:has(input[value="pending"]:checked) .scenario[data-scenario="pending"] { display:block; }
+  .route { position:relative; margin:14px 0; }
+  .workstation { display:block; width:100%; height:auto; }
+  /* The generated photograph has a fixed camera. Register the animated interface to its display glass. */
+  .picture { position:absolute; inset:4.65% 4.95% 23.85% 4.95%; overflow:hidden; }
+  .picture picture { display:block; height:100%; }
+  .picture img,.picture :global(.flow-gif) { display:block; width:100%; height:100%; }
+  .picture :global(.flow-gif) { position:absolute; inset:0; visibility:hidden; }
+  [data-flow-running] .picture :global(.flow-gif) { visibility:visible; }
+  @media(prefers-reduced-motion:reduce) { [data-flow-running] .picture :global(.flow-gif) { visibility:hidden; } }
+  .record { border-block-start:1px solid #b8bfbd; padding-block-start:14px; }
+  .record strong { display:block; margin-block:4px; font-size:clamp(1.1rem,3cqi,1.45rem); line-height:1.2; }
+  .record p:last-child { max-width:63ch; }
+  @container (min-width:650px) {
+    .sheet { display:grid; grid-template-columns:1fr auto; align-items:end; column-gap:24px; }
+    header { border:0; padding:0; }
+    fieldset { margin:0; }
+    .scenario { grid-column:1/-1; border-block-start:1px solid #b8bfbd; margin-block-start:18px; padding-block-start:18px; }
+    .scenario[data-scenario="received"],.sheet:has(input[value="pending"]:checked) .scenario[data-scenario="pending"] {
+      display:grid; grid-template-columns:minmax(0, 2fr) minmax(0, 1fr); align-items:center; gap:24px;
+    }
+    .sheet:has(input[value="pending"]:checked) .scenario[data-scenario="received"] { display:none; }
+    .route { margin:0; }
+    .record { border:0; padding:0; }
+  }
+</style>

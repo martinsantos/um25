@@ -10,9 +10,9 @@ const { story, code, query, demo, anchor = "obra-de-la-busqueda" } = Astro.props
 const { href, client, title, measure } = directoryReference(story);
 const params = new URLSearchParams({ desde: 'directorio', sistema: code, equipo: query });
 ---
-<aside class:list={['ejemplo', { aplicacion: Astro.props.anchor }]} aria-label="Obra de referencia">
-  <a class:list={{ 'con-escena': demo }} id={anchor} href={href + '?' + params} aria-labelledby={anchor + '-titulo ' + anchor + '-cliente'}>
-    {demo ? <EquipmentDemo {demo} caseSteps={[]} /> : story.image && <img src={story.image} srcset={srcsetDe(story.image)} sizes="(min-width:961px) 36vw, (min-width:640px) 34vw, 100vw" width="960" height="540" alt="" loading="lazy" decoding="async" />}
+<aside class:list={['ejemplo', { aplicacion: Astro.props.anchor, 'con-escena': demo }]} aria-label="Obra de referencia">
+  <a id={anchor} href={href + '?' + params} aria-labelledby={anchor + '-titulo ' + anchor + '-cliente'}>
+    {!demo && story.image && <img src={story.image} srcset={srcsetDe(story.image)} sizes="(min-width:961px) 36vw, (min-width:640px) 34vw, 100vw" width="960" height="540" alt="" loading="lazy" decoding="async" />}
     <div class="resumen">
       <p class="registro">Obra UM-{story.id}{story.year > 0 && <> · {story.year}</>}</p>
       <p id={anchor + '-cliente'}>{client}</p>
@@ -21,14 +21,14 @@ const params = new URLSearchParams({ desde: 'directorio', sistema: code, equipo:
       <span>Ver la obra <ArrowUpRight size={17} aria-hidden="true" /></span>
     </div>
   </a>
+  {demo && <EquipmentDemo {demo} caseSteps={[]} />}
 </aside>
 <style>
   .ejemplo { margin:0; }
   a { display:block; scroll-margin-top:calc(var(--top-h) + 12px); background:#e8eae5; color:#151818; }
   img { display:block; width:100%; height:auto; aspect-ratio:2.15; object-fit:cover; }
   .resumen { padding:clamp(16px,2.3vw,32px); }
-  .con-escena { display:flex; flex-direction:column; }
-  .con-escena .resumen { order:-1; padding:clamp(14px,1.8vw,24px); display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:12px; }
+  .con-escena .resumen { padding:clamp(14px,1.8vw,24px); display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:12px; }
   .con-escena .registro,.con-escena h2 { grid-column:1/-1; }
   .con-escena h2 { margin-bottom:0; }
   .con-escena .resumen > span { grid-column:2; grid-row:2; align-self:center; min-height:0; font-size:.9rem; }
@@ -46,7 +46,7 @@ const params = new URLSearchParams({ desde: 'directorio', sistema: code, equipo:
     .aplicacion span { margin-top:auto; }
   }
   @media(min-width:640px) and (max-width:960px) {
-    a:not(.con-escena):has(img) { display:grid; grid-template-columns:1fr 2fr; }
+    a:has(> img) { display:grid; grid-template-columns:1fr 2fr; }
     img { height:100%; }
   }
 </style>

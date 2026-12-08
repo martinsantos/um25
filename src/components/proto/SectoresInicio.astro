@@ -17,7 +17,8 @@ const groups = sectorChoiceGroups(lugares, lugar => lugar.slug);
   </div>
   <div class="sector-browser">
   <button class="sector-picker" type="button" aria-expanded="false" aria-controls="problemas-inicio">
-    Elegir problema <ChevronDown size={17} aria-hidden="true" />
+    <span class="selector-identidad"><span>Sector elegido</span><strong data-sector-elegido>{lugares[0]?.name}</strong></span>
+    <span class="selector-accion">Cambiar <ChevronDown size={16} aria-hidden="true" /></span>
   </button>
   <nav class="sector-index" id="problemas-inicio" aria-label="Elegir problema operativo">
     {groups.map(group => <div role="group" aria-label={group.label}>
@@ -45,9 +46,10 @@ const groups = sectorChoiceGroups(lugares, lugar => lugar.slug);
       </a>
       <div class="sector-detalle">
         <a class="obra-sector" id={proofId} data-obra-destino={proofId} data-regreso-obra={group} href={proofHref}>
-          <span class="obra-tipo">{reference ? 'Obra de referencia' : 'Integración'}</span>
+          <span class="obra-tipo">{reference ? 'Obra UM-' + reference.id : 'Integración'}</span>
           <strong>{reference?.title || l.task?.title || l.detailLabel}</strong>
           {client && <span class="obra-cliente">{client}</span>}
+          {!reference?.measure && reference?.fact && <span class="obra-alcance">{reference.fact}</span>}
           {reference?.measure && <span class="obra-medida"><b>{reference.measure.value}</b> {reference.measure.label}</span>}
           <span class="abrir">{reference ? 'Ver obra' : 'Ver integración'} <ArrowRight size={16} aria-hidden="true" /></span>
         </a>
@@ -69,7 +71,10 @@ const groups = sectorChoiceGroups(lugares, lugar => lugar.slug);
   if (root && picker) {
     const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-sector-panel]'));
     const choices = Array.from(root.querySelectorAll<HTMLAnchorElement>('.sector-index a'));
+    const currentName = picker.querySelector('[data-sector-elegido]');
     const show = (panel: HTMLElement) => {
+      const name = panel.querySelector('.sector-nombre')?.textContent;
+      if (currentName && name) currentName.textContent = name;
       for (const item of panels) item.hidden = item !== panel;
       for (const link of choices) {
         if (link.hash === '#' + panel.id) link.setAttribute('aria-current', 'true');
@@ -133,6 +138,7 @@ const groups = sectorChoiceGroups(lugares, lugar => lugar.slug);
   .obra-cliente,.obra-tipo { color:var(--ink-2); line-height:1.4; }
   .sector-detalle { min-width:0; background:var(--bg); border-top:1px solid var(--line); }
   .obra-sector { display:grid; justify-items:start; gap:6px; }
+  .obra-alcance { max-width:42ch; color:var(--ink-2); font-size:1rem; line-height:1.5; margin-top:3px; }
   .obra-tipo,.obra-cliente { font-size:.9rem; }
   .obra-sector strong { font-size:clamp(1.18rem,1.7vw,1.6rem); line-height:1.2; text-wrap:pretty; }
   .obra-medida { margin-top:4px; font-size:1rem; color:var(--ink-2); }
@@ -149,7 +155,8 @@ const groups = sectorChoiceGroups(lugares, lugar => lugar.slug);
   .sector-nombre { margin:0 0 5px; }
   .sector-group { padding:10px 16px 4px; color:var(--ink-2); font-size:.875rem; font-weight:600; }
   .sector-index a { display:flex; align-items:center; justify-content:space-between; min-height:46px; gap:8px; padding:8px 16px; box-shadow:inset 0 -1px var(--line); color:var(--ink-2); }
-  .sector-index a[aria-current] { color:var(--ink); background:var(--bg-2); box-shadow:inset 3px 0 var(--red); font-weight:650; }
+  .sector-index a[aria-current] { background:var(--state-selected); color:var(--state-selected-ink); box-shadow:inset 3px 0 var(--red); font-weight:650; }
+  .sector-index a[aria-current] small { color:inherit; }
   .sector-index a svg { opacity:0; flex:none; }
   .sector-index a:is([aria-current],:hover,:focus-visible) svg { opacity:1; color:var(--red-text); }
   @media(min-width:801px) {
@@ -161,7 +168,10 @@ const groups = sectorChoiceGroups(lugares, lugar => lugar.slug);
     [data-ready] .sector-detalle { align-self:stretch; border-top:0; border-inline-start:1px solid var(--line); }
   }
   @media(max-width:800px) {
-    [data-ready] .sector-picker { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; min-height:44px; padding:8px 14px; border:1px solid var(--line-2); background:var(--bg-2); color:var(--ink); font:inherit; font-weight:600; cursor:pointer; }
+    [data-ready] .sector-picker { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; min-height:60px; padding:8px 14px; border:1px solid var(--line); border-inline-start:3px solid var(--red); background:var(--bg-2); color:var(--ink); font:inherit; font-weight:600; cursor:pointer; }
+    .selector-identidad { display:grid; gap:3px; text-align:start; }
+    .selector-identidad > span { font-size:.875rem; color:var(--ink-2); font-weight:450; }
+    .selector-accion { display:inline-flex; align-items:center; gap:6px; font-size:.9375rem; }
     .sector-picker[aria-expanded="true"] svg { transform:rotate(180deg); }
     .sector-picker[aria-expanded="true"] + .sector-index { display:block; border:1px solid var(--line-2); }
     .lugares { margin-top:10px; }

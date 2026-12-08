@@ -277,8 +277,11 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
 <div class="ctf" id={withOffice ? 'formulario' : undefined} data-ctf data-lang={lang} data-archivo={archivo ? archivo.id : undefined} data-subject={subject} data-college={college ? (draft ? 'quiz' : 'form') : undefined} data-origin-path={originPath} data-origin-title={(referenceHref || homeSector ? subject : sourceTitle) || subject || originPath} data-origin-label={sourceAction} data-origin-intent={assessment ? assessmentTitle : searchQuote ? 'presupuesto' : intent?.slice(0, 80)}>
   <noscript>
     <style is:inline>[data-ctf] .ctf__form { display:none; }</style>
-    {visibleSubject && <h2 class="ctf__subject">{visibleSubject}</h2>}
-    <p>{t('Enviá tu consulta por email a', 'Email your enquiry to')} <a class="ctf__email" href={emailLink}>{emailRecipient}</a>.</p>
+    {visibleSubject && <header class="ctf__context"><div>
+      {project && <small>{referenceLabel} · {project}</small>}
+      <h2 class="ctf__subject">{visibleSubject}</h2>
+    </div></header>}
+    <p>{t('Enviá tu consulta por email a', 'Email your enquiry to')}{' '}<a class="ctf__email" href={emailLink}>{emailRecipient}</a>.</p>
     {budget.length > 0 && <dl class="ctf__brief">{budget.map(item => <div><dt>{item.label}</dt><dd>{item.value}</dd></div>)}</dl>}
   </noscript>
   {(returnHref || returnToResults) && <nav class="ctf__context-links" aria-label={t('Volver desde la consulta', 'Return from the enquiry')}>

@@ -1,6 +1,7 @@
 ---
 import SequenceSteps from "./SequenceSteps.astro";
 import rack from "../../assets/operations-scenes/perrupato-rack.webp?url";
+import panel from "../../assets/operations-scenes/patch-panel-detail.webp?url";
 import EquipmentDemo from "./EquipmentDemo.astro";
 import type { ConnectionContent } from "../../data/connectionScenes";
 import "../../styles/functional-scene.css";
@@ -25,48 +26,20 @@ const headingId = embedded ? undefined : 'connection-heading';
     {content.kind === "optical-detail"
       ? <EquipmentDemo demo="fiber-termination" caseSteps={content.steps} />
       : <figure
-      class:list={["connection", `connection--${content.kind}`]}
-      style={`--equipment:url('${rack}')`}
+      class="connection"
       data-functional-scene={content.kind}
       data-state="complete"
       data-phase="2"
-      aria-label={content.title}
     >
-      <div
-        class="connection__stage"
-        data-functional-stage
-        data-scene-art
-        role="img"
-        aria-label={content.accessible}
-      >
-        <div class="connection__assembly" aria-hidden="true">
-          <div class="connection__object">
-            <div class="connection__focus"><i></i><i></i><i></i><i></i></div>
-          </div>
-          <span class="connection__assembly-label">Rack · vista del conjunto</span>
+      <div class="connection__stage" data-functional-stage data-scene-art role="img" aria-label={content.accessible}>
+        <div class="connection__overview" aria-hidden="true">
+          <img src={rack} width="720" height="480" loading="lazy" decoding="async" alt="" />
+          <span>Rack de distribución</span>
         </div>
-        <div class="connection__detail" aria-hidden="true">
-          <div class="connection__detail-heading">
-            <span>Una mirada más cerca</span><span>↗</span>
-          </div>
-          <div class="connection__crop"></div>
-          <div class="connection__labels">
-            {
-              content.steps.map(([title, description], i) => (
-                <div class={`connection__label connection__label--${i}`}>
-                  <>
-                    <span>0{i + 1}</span>
-                    <div>
-                      <>
-                        <strong>{title}</strong>
-                        <p>{description}</p>
-                      </>
-                    </div>
-                  </>
-                </div>
-              ))
-            }
-          </div>
+        <div class="connection__macro" aria-hidden="true">
+          <img src={panel} width="960" height="640" loading="lazy" decoding="async" alt="" />
+          <span class="connection__marker connection__marker--port">2</span>
+          <span class="connection__marker connection__marker--cord">3</span>
         </div>
       </div>
       <figcaption>
@@ -83,9 +56,4 @@ const headingId = embedded ? undefined : 'connection-heading';
 <style>
   .work-connection .connection-heading {display:block;margin-bottom:16px;}
   .work-connection h3 {font-size:clamp(1.35rem,3.8cqi,1.85rem);line-height:1.15;margin:6px 0;}
-  .work-connection .connection[data-state="complete"] * {transition:none;}
-  @media(max-width:600px) {
-    .work-connection .connection__stage {grid-template-columns:minmax(0,1fr);}
-    .work-connection .connection__assembly {display:none;}
-  }
 </style>

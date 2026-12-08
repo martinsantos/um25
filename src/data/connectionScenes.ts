@@ -32,15 +32,15 @@ export function connectionSceneForCase(story: {
     return {
       kind: "rack-detail",
       kicker: "Rack y patch panel · UM-3072",
-      title: "Una conexión que se puede seguir.",
+      title: "Dónde termina cada cable de red.",
       description:
-        "El rack concentra las conexiones. El patch panel organiza sus terminaciones y permite reconocer cada punto sin perder de vista el conjunto.",
+        "En el rack del Hospital Perrupato, el patch panel reúne los puntos de red. El cableado fijo termina en el panel. Desde el frente, un latiguillo permite cambiar la conexión al switch.",
       accessible:
-        "Un rack y su patch panel se ven completos y en detalle. El acercamiento recorre el soporte, los puertos del panel y la organización de los cables.",
+        "Vista de conjunto de un rack y detalle ilustrativo del frente de un patch panel. Se distingue un puerto libre junto al latiguillo rojo conectado.",
       steps: [
-        ["Estructura", "El rack reúne y sostiene los componentes."],
-        ["Terminación", "Los cables llegan a los puertos del patch panel."],
-        ["Organización", "Las conexiones quedan accesibles para trabajar."],
+        ["Rack", "Sostiene el panel y los equipos de red."],
+        ["Puerto", "Cada toma del frente corresponde a una terminación de cableado."],
+        ["Latiguillo", "Une ese punto con un puerto del switch."],
       ],
     };
   if (

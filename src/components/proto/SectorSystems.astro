@@ -47,7 +47,7 @@ const intro=intros[slug] || ['Integración por sistema',`Tecnología para ${name
     <p>{stories.length ? 'Elegí una tarea para ver cómo se integra el sistema.' : 'Elegí qué necesitás resolver en el sitio.'}</p>
   </header>
   {Astro.locals.sectorWorkEnquiry && <WorkContextActions work={Astro.locals.sectorWorkEnquiry.story} />}
-  <SystemPicker change="Cambiar tarea" id="tareas-del-sector" label="Tareas del sector" back="Ver tareas" fromQuery={Boolean(requestedTask && !Astro.locals.sectorWorkEnquiry)}>
+  <SystemPicker change="Cambiar tarea" id="tareas-del-sector" label="Tareas del sector" compareLabel="Ver otras tareas del sector" fromQuery={Boolean(requestedTask && !Astro.locals.sectorWorkEnquiry)}>
     <div class="systems">
   {items.map((item)=>{ const Icon=icons[item.code] || Network;
     const { story, caseScene, example } = sectorSystemEvidence(stories, slug, item.code);

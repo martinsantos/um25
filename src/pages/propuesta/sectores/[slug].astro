@@ -2,7 +2,6 @@
 import { directoryReturnHref, sectorComparisonHref } from "../../../data/navigation";
 import '../../../styles/pilot-fichas.css';
 import { pageContactLink, sectorWorkEnquiry } from '../../../lib/caseJourney';
-import { catalogPresentationFor } from '../../../data/catalogCasePresentation';
 import { sectorSystemEvidence } from '../../../components/proto/sectorSystemEvidence';
 /**
  * Sector (2026-10-30, v6). La prueba primero: la apertura con las cifras del sector, para quién,
@@ -29,7 +28,7 @@ import { sectorCaseCollection } from '../../../components/proto/sectorCaseCollec
 import Cierre from '../../../components/proto/Cierre.astro';
 import SectorEquipment from '../../../components/proto/SectorEquipment.astro';
 import { sectorEquipment } from '../../../components/proto/sectorEquipment';
-import { openingWorkFact, publicCaseTitle, schestakowReference } from '../../../components/proto/casePresentation';
+import { sectorWorkSummary } from '../../../components/proto/casePresentation';
 import { leadingSectorSystem, sectorDeclaredServices, sectorSystemTask } from '../../../data/propuesta/sector-integration';
 import { getSectorBySlug } from '../../../lib/um26-directus';
 import { EDITORIAL_HERO_SIZES, loadStories, services, SITE_OF, SECTOR_PHOTO } from '../../../components/proto/isoData';
@@ -101,11 +100,7 @@ if (desde) cifras.push([String(desde), 'primer registro']);
       {isWinery ? <p id="alcance-sector" tabindex="-1">Desde el portón hasta la nave, integramos la atención de visitas y la detección de incendios. {casos.some(work => work.id === 10771 && !work.publicado) && <>En Domaine Bousquet también pusimos en marcha el <a class="winery-work" href="#archivo-10771">centro de datos de la bodega</a>.</>}</p> : <p id="alcance-sector" tabindex="-1">{relato.need || relato.summary || sector.description}</p>}
       {reference && <ReferenciaFicha actionLabel="Ver obra" reference={{
         href: reference.href + '?' + new URLSearchParams({ desde: 'referencia-ficha', sector: slug }),
-        title: publicCaseTitle(reference), client: reference.client, year: reference.year,
-        fact: slug === 'industria' && reference.id === 3384 && catalogPresentationFor(reference)
-          ? 'Las selectoras de aceitunas necesitaban conexión a la red de planta. Tendimos el cableado y dejamos cuatro puestos de datos en esa línea.'
-          : openingWorkFact(reference),
-        ...(slug === 'salud' && schestakowReference(reference, 'salud')),
+        client: reference.client, year: reference.year, ...sectorWorkSummary(reference, slug),
       }} />}
       <div class="editorial-actions">
         {(isWinery || displayedServices.length > 0) && (

@@ -125,11 +125,8 @@ const distribution: Example = {
 };
 const powerContinuity: EquipmentExample = {
   id: 3178, anchor: 'prestacion-respaldo-de-energia', asset: 'fire-panel', kind: 'detection', equipmentDemo: 'ups-y-zonas',
-  title: 'Qué indica la UPS y qué indica la central de incendios',
-  steps: [
-    ['Alimentación', 'El visor de la UPS muestra si los equipos reciben energía de la red o de las baterías.'],
-    ['Detección', 'La central informa por separado en qué zona se registró una alarma.'],
-  ],
+  title: 'Cómo distinguir un corte de energía de una alarma de incendio',
+  steps: [],
 };
 const backup: EquipmentExample = {
   id: 3238, anchor: 'recuperacion-desde-una-copia', asset: 'server', kind: 'backup',
