@@ -376,6 +376,15 @@ jobs:
             fi
             backup_floor=$((10 * 1024**3 + size + 64 * 1024**2))
             if (( backup_floor > required )); then required=$backup_floor; fi
+            program=scripts/ops/hostinger-migration/share-reviewed-blocks-20261130.py
+            for profile in aa2000-primera aa2000-segunda; do
+              if (( available >= required )); then break; fi
+              remote_command=$(python3 "$program" command "$profile")
+              ssh "${opts[@]}" -o ServerAliveInterval=30 root@179.198.115.115 "$remote_command" < "$program" | tee "$RUNNER_TEMP/$profile.jsonl"
+              python3 "$program" verify "$profile" < "$RUNNER_TEMP/$profile.jsonl"
+              available=$(ssh "${opts[@]}" root@179.198.115.115 "df -B1 --output=avail /srv | tail -n 1" | tr -d '[:space:]')
+              [[ "$available" =~ ^[0-9]+$ ]]
+            done
           fi
           if (( available < required )); then
             echo "Available disk $available bytes is below the existing publisher requirement of $required bytes before transfer." >&2
