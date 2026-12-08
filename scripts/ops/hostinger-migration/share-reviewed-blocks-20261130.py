@@ -199,6 +199,12 @@ if __name__ == '__main__':
             ('0ed8cf04ff71339eda0daca1c8741944f5f55553-46729193245-2', 'dist/client'),
             ('9e21d0dfbe4293a9948cc25fe14716cd1eee8bbf-46863146985-1', 'dist/client'),
         )
+    elif profile in (["aa2000-primera"], ["aa2000-segunda"]):
+        UNIT = "umsa-share-" + profile[0] + ".service"
+        ACTIVE = '279237f182c51914ce672a05c75ac5e13bc543eb-47952742990-1'
+        RETURNS = ('17a8832b3683350ea35e3ebe9f564f0edc1a60ae-47936376191-1', 'cece4f1bf457dddf372b19318ea91d285c2be7ea-47850450330-1')
+        name = '7451f7c704a8dac4b91fffa6df8bde2a52ec99d9-47713908670-1' if profile[0] == "aa2000-primera" else 'c5cc74da8411fee8fa88f45566174e68822c3ecd-47649639758-1'
+        TARGETS = ((name, "dist/client"),)
     elif profile:
         raise SystemExit('Unknown maintenance profile')
     if args[:1] == ['command']:
