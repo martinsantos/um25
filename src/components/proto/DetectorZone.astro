@@ -1,0 +1,59 @@
+---
+interface Props { photo: string; small: string; sizes: string; alt: string }
+const { photo, small, sizes, alt } = Astro.props;
+---
+<div class="zone">
+  <div class="zone-layout" data-functional-stage>
+    <div class="detector">
+      <img src={photo} srcset={small + ' 540w, ' + photo + ' 960w'} {sizes} width="960" height="640" {alt} loading="lazy" decoding="async" />
+      <span class="indicator" aria-hidden="true"></span>
+    </div>
+    <div class="readout">
+      <p>Central de incendios · Ejemplo</p>
+      <div class="display" role="img" aria-label="Ejemplo de alarma en la zona 01">
+        <span class="standby">En vigilancia</span>
+        <span class="alarm">Alarma de incendio</span>
+        <strong class="standby">Sin avisos</strong>
+        <strong class="alarm">Zona 01</strong>
+      </div>
+      <p class="explanation">Una zona puede agrupar varios detectores.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { initFunctionalScenes } from './functional-motion';
+  initFunctionalScenes(document);
+</script>
+
+<style>
+  .zone { container-type: inline-size; }
+  .zone-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: stretch; }
+  .detector { position: relative; align-self: center; }
+  .detector img { display: block; width: 100%; height: auto; }
+  .indicator {
+    position: absolute; left: 72.2%; top: 57.2%; width: 1.6%; aspect-ratio: 1;
+    transform: translate(-50%, -50%); border-radius: 50%; background: #df3c28;
+    box-shadow: 0 0 .32em #d9342799; pointer-events: none;
+  }
+  .readout {
+    display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+    padding: clamp(14px, 4cqi, 44px); gap: clamp(8px, 2cqi, 20px);
+    background: #e6e9e7; color: #212829;
+  }
+  .readout p { margin: 0; font-size: .875rem; line-height: 1.45; }
+  .readout .explanation { color: #455052; max-width: 32ch; }
+  .display { display: grid; width: 100%; padding: .2rem 0 .2rem 12px; border-inline-start: 3px solid #b3292d; }
+  .display span { font-size: .875rem; }
+  .display strong { font-size: clamp(1.35rem, 4.5cqi, 2.65rem); line-height: 1.12; letter-spacing: -.03em; }
+  .standby { display: none; }
+  :global([data-functional-scene="detector-zone"][data-state="running"]:not([data-phase="2"])) .alarm { display: none; }
+  :global([data-functional-scene="detector-zone"][data-state="running"]:not([data-phase="2"])) .standby { display: block; }
+  :global([data-functional-scene="detector-zone"][data-state="running"]:not([data-phase="2"])) .display { border-color: #697574; }
+  :global([data-functional-scene="detector-zone"][data-state="running"][data-phase="0"]) .indicator { opacity: 0; }
+  @container (max-width: 510px) {
+    .zone-layout { grid-template-columns: minmax(0,1fr); }
+    .readout { padding: 14px 16px; gap: 6px; }
+    .display { margin-block: 2px; }
+  }
+</style>

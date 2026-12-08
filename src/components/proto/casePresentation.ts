@@ -256,6 +256,16 @@ export function openingWorkFact(story: Pick<Story, "id" | "client">, service?: s
   return measure ? `${measure.value} ${measure.label}` : detail.scope.at(-1)?.description;
 }
 
+/** Apply the same verified scope wherever the sector introduces its reference work. */
+export function sectorWorkSummary(story: Story, sector: string) {
+  const hospital = sector === 'salud' && schestakowReference(story, 'salud');
+  if (hospital) return hospital;
+  const fact = sector === 'industria' && story.id === 3384 && catalogPresentationFor(story)
+    ? 'Las selectoras de aceitunas necesitaban conexión a la red de planta. Tendimos el cableado y dejamos cuatro puestos de datos en esa línea.'
+    : openingWorkFact(story);
+  return { title: publicCaseTitle(story), fact };
+}
+
 /** Public archive titles remain searchable under their original CMS wording. */
 export function archiveIdentity(story: {
   id: number; client: string; title: string; sector: string; services: string[]; summary: string; documentedScope?: boolean;

@@ -5,7 +5,7 @@ import { sectorSystemEvidence } from '../components/proto/sectorSystemEvidence';
 import { NAV_SECTORS, NAV_SERVICES, directoryCardId, sectorComparisonHref, sectorFromServiceLink } from '../data/navigation';
 import { reviewedWifiWork } from '../components/proto/wifiWorks';
 import { matchesProvisionMember, matchesSearchedWork, matchesServiceReference, searchedWorkScope, serviceDetailReference, serviceOverview } from '../components/proto/serviceReference';
-import { additionalCaseId, additionalCaseProjects, pageCaseCandidates, sectorReference, showcaseCaseId } from '../components/proto/caseSelection';
+import { additionalCaseId, additionalCaseProjects, pageCaseCandidates, sectorDirectoryReference, sectorReference, showcaseCaseId } from '../components/proto/caseSelection';
 import { sectorEquipment, sectorEquipmentOrigin } from '../components/proto/sectorEquipment';
 import { sectorCaseCollection } from '../components/proto/sectorCaseCollection';
 import { serviceCaseCollection, serviceCasesBySector, serviceSectorWorkId } from '../components/proto/serviceCaseCollection';
@@ -159,7 +159,8 @@ export function caseJourney(story: Story, params: URLSearchParams, stories: Stor
     const scope = equipo ? searchedWorkScope(equipo) : undefined;
     const wifiWork = code === '101' && equipo && reviewedWifiWork(story, equipo);
     const scopedWork = wifiWork || scope && scope.code === code && matchesSearchedWork(story, scope);
-    const reference = slug ? sectorReference(slug, pageCaseCandidates([story], slug, technicalService))
+    const candidates = slug ? pageCaseCandidates([story], slug, technicalService) : [];
+    const reference = slug ? sectorDirectoryReference(slug, candidates) || sectorReference(slug, candidates)
       : scopedWork ? story : serviceOverview(stories, code).reference;
     if (reference?.id !== id) return;
     if (equipo && (scopedWork || namedService(quotationSubject(equipo) ?? equipo)?.code === code)) {

@@ -58,19 +58,16 @@ import lasherasSmall from "../../assets/equipment-demos/lasheras-540.webp?url";
 import lasherasStill from "../../assets/equipment-demos/lasheras-traza.webp?url";
 import lasherasMotion from "../../assets/equipment-demos/lasheras.gif?url";
 
-import billing from "../../assets/equipment-demos/facturacion.webp?url";
-import billingSmall from "../../assets/equipment-demos/facturacion-540.webp?url";
-import billingStill from "../../assets/equipment-demos/facturacion-traza.webp?url";
-import billingMotion from "../../assets/equipment-demos/facturacion.gif?url";
+import PowerReadings from './PowerReadings.astro';
+import BillingExchange from "./BillingExchange.astro";
 
 import mining from "../../assets/equipment-demos/mineria.webp?url";
 import miningSmall from "../../assets/equipment-demos/mineria-540.webp?url";
 import miningStill from "../../assets/equipment-demos/mineria-traza.webp?url";
 import miningMotion from "../../assets/equipment-demos/mineria.gif?url";
-import fireZone from "../../assets/equipment-demos/deteccion.webp?url";
-import fireZoneSmall from "../../assets/equipment-demos/deteccion-540.webp?url";
-import fireZoneStill from "../../assets/equipment-demos/deteccion-traza.webp?url";
-import fireZoneMotion from "../../assets/equipment-demos/deteccion.gif?url";
+import DetectorZone from "./DetectorZone.astro";
+import fireDetector from "../../assets/equipment-demos/detector-optico-960.webp?url";
+import fireDetectorSmall from "../../assets/equipment-demos/detector-optico-540.webp?url";
 
 import paging from "../../assets/equipment-demos/aviso-amplificado.webp?url";
 import pagingSmall from "../../assets/equipment-demos/aviso-amplificado-540.webp?url";
@@ -214,8 +211,7 @@ const scenes = {
     label: "Comparación de racks de 15U y 40U",
   },
   "billing-exchange": {
-    photo: billing, small: billingSmall, still: billingStill, motion: billingMotion,
-    alt: "Ejemplo de facturación. Al enviar un comprobante, la aplicación registra la solicitud y la respuesta del servicio web.",
+    exchange: true,
     label: "Intercambio de datos con el servicio de factura electrónica",
   },
   "mining-link": {
@@ -224,8 +220,8 @@ const scenes = {
     label: "Línea de vista entre base y campamento",
   },
   "fire-zone": {
-    photo: fireZone, small: fireZoneSmall, still: fireZoneStill, motion: fireZoneMotion,
-    alt: "El detector transmite un aviso. La central y un esquema del edificio señalan la misma zona.",
+    photo: fireDetector, small: fireDetectorSmall, zoneDisplay: true,
+    alt: "Detector óptico de humo con ranuras de entrada y un indicador de alarma en el lateral.",
     label: "Ubicación de un evento de detección",
   },
   "pa-speaker": {
@@ -319,8 +315,7 @@ const scenes = {
     label: "Ejemplo del respaldo eléctrico de la central de detección",
   },
   "ups-y-zonas": {
-    ...casePhotoMedia("ups-y-zonas", "power-demos"),
-    alt: "Dos equipos de ejemplo. El visor de la UPS cambia de red a batería. En el otro panel se enciende el indicador de la zona 2.",
+    instruments: true,
     label: "Lectura de los indicadores de energía y detección",
   },
   "plant-light": {
@@ -511,16 +506,17 @@ const scenes = {
   },
 } as const;
 const selected = scenes[demo];
-const { label, photo, small, alt } = selected;
+const { label } = selected;
 const pairedViews = demo === "pa-speaker" || demo === "suite-wifi";
 const industrialMounting = demo === "industrial-camera-run";
-const steps = caseSteps ?? ("steps" in selected ? selected.steps : []);
+const steps = "exchange" in selected || "instruments" in selected ? [] : caseSteps ?? ("steps" in selected ? selected.steps : []);
 ---
 <div class="equipment-demo">
-<figure class:list={{ "with-steps": steps.length > 0 && !pairedViews && !industrialMounting, "paired-views": pairedViews, "industrial-mounting": industrialMounting }} data-equipment-demo={demo} aria-label={label}>
-  {"motion" in selected
-    ? <AnimatedPhoto {photo} {small} wide={pairedViews || industrialMounting} preview={demo === "alignment" ? alignmentPreview : undefined} still={selected.still} motion={selected.motion} {alt} {sizes} crop={demo === "power-panel" ? "panel" : undefined} />
-    : <><img class="field-image" src={photo} srcset={`${small} 540w, ${photo} 1080w`} {sizes} width="1080" height="720" loading="lazy" decoding="async" {alt} />
+<figure class:list={{ "with-steps": steps.length > 0 && !pairedViews && !industrialMounting, "paired-views": pairedViews, "industrial-mounting": industrialMounting }} data-equipment-demo={demo} aria-label={label}
+  {...(demo === "fire-zone" ? { "data-functional-scene": "detector-zone", "data-state": "complete", "data-phase": "2", "data-duration": "5200" } : {})}>
+  {"instruments" in selected ? <PowerReadings /> : "exchange" in selected ? <BillingExchange /> : "zoneDisplay" in selected ? <DetectorZone photo={selected.photo} small={selected.small} alt={selected.alt} {sizes} /> : "motion" in selected
+    ? <AnimatedPhoto photo={selected.photo} small={selected.small} wide={pairedViews || industrialMounting} preview={demo === "alignment" ? alignmentPreview : undefined} still={selected.still} motion={selected.motion} alt={selected.alt} {sizes} crop={demo === "power-panel" ? "panel" : undefined} />
+    : <><img class="field-image" src={selected.photo} srcset={`${selected.small} 540w, ${selected.photo} 1080w`} {sizes} width="1080" height="720" loading="lazy" decoding="async" alt={selected.alt} />
         <figcaption class="field-caption">{selected.caption}</figcaption></>}
 
   {"readings" in selected && <figcaption>

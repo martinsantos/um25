@@ -1,6 +1,6 @@
 import type { ParteKey } from '../../components/proto/despiece';
 
-export type ProvisionPart = { key: ParteKey; label: string; photo?: 'odf' | 'otdr' | 'pulsador' | 'sirena-baliza' | 'pbx' | 'phone-ip' | 'ups' | 'bateria-ups' | 'grupo-electrogeno' | 'certificador-cobre' | 'termografia'; functionText?: string };
+export type ProvisionPart = { key: ParteKey; label: string; photo?: 'patch-panel' | 'switch-enlace' | 'odf' | 'otdr' | 'pulsador' | 'sirena-baliza' | 'pbx' | 'phone-ip' | 'ups' | 'bateria-ups' | 'grupo-electrogeno' | 'certificador-cobre' | 'termografia'; functionText?: string };
 type VisualEntry = [serviceCode: number, title: string, parts: [ParteKey, string, ProvisionPart['photo']?, string?][]];
 
 /**
@@ -10,9 +10,9 @@ type VisualEntry = [serviceCode: number, title: string, parts: [ParteKey, string
  */
 const entries: VisualEntry[] = [
   [101, 'Fibra Óptica de Alta Capacidad', [['fibra', 'Fibra óptica'], ['plano', 'Medición y documentación']]],
-  [101, 'Centro de Distribución de Red', [['rack', 'Racks'], ['patch', 'Patch panels']]],
+  [101, 'Centro de Distribución de Red', [['rack', 'Racks'], ['patch', 'Patch panel', 'patch-panel', 'Acá termina el cableado fijo de los puestos.']]],
   [101, 'Cableado Estructurado Certificado', [['cableado', 'Cableado de red'], ['patch', 'Terminaciones']]],
-  [101, 'Switching de Alto Rendimiento', [['switch', 'Switches'], ['pantalla', 'Configuración y monitoreo']]],
+  [101, 'Switching de Alto Rendimiento', [['switch', 'Switch', 'switch-enlace', 'Recibe las conexiones del panel y dirige los datos entre equipos.'], ['pantalla', 'Configuración y monitoreo']]],
   [101, 'Data Center Llave en Mano', [['rack', 'Racks'], ['tablero', 'Energía'], ['cableado', 'Cableado']]],
   [101, 'Radioenlaces Punto a Punto', [['antena', 'Radioenlaces'], ['plano', 'Estudio de factibilidad']]],
   [101, 'Certificación Profesional de Red', [['cableado', 'Puntos de red'], ['maletin', 'Certificador de cableado', 'certificador-cobre', 'La unidad principal y la remota se conectan en extremos opuestos del enlace.'], ['plano', 'Reportes de medición']]],

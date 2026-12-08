@@ -1,0 +1,64 @@
+---
+import normal from '../../assets/power-demos/ups-y-zonas.webp?url';
+import lastFrame from '../../assets/power-demos/ups-y-zonas-traza.webp?url';
+import events from '../../assets/power-demos/ups-y-zonas.gif?url';
+
+const group = 'instrumento-' + crypto.randomUUID();
+const readings = [
+  { key: 'supply', trigger: 'Corte eléctrico', device: 'Visor de la UPS', result: 'La UPS pasa a batería',
+    text: 'La batería alimenta los equipos conectados. El tiempo disponible depende de la carga y del estado de las baterías.',
+    alt: 'El visor de la UPS cambia de la indicación RED al símbolo de batería.' },
+  { key: 'alarm', trigger: 'Alarma por zona', device: 'Central de incendios', result: 'Alarma en zona 2',
+    text: 'El indicador identifica el sector que requiere atención. Una zona puede agrupar varios detectores.',
+    alt: 'El indicador de la zona 2 se enciende. Los indicadores de las otras tres zonas permanecen apagados.' },
+];
+---
+<div class="readings">
+  <fieldset>
+    <legend>Elegí el evento</legend>
+    <div class="choices">{readings.map((reading, i) =>
+      <label><input type="radio" name={group} value={reading.key} checked={i === 0} /><span>{reading.trigger}</span></label>
+    )}</div>
+  </fieldset>
+  {readings.map(reading => <div class="reading" data-event={reading.key}>
+    <div data-flow-gif={events} class="instrument">
+      <div class="window" data-flow-art role="img" aria-label={reading.alt}>
+        <picture>
+          <source data-flow-intro media="(scripting: enabled) and (prefers-reduced-motion: no-preference)" srcset={normal} />
+          <img data-flow-photo src={lastFrame} width="1080" height="720" loading="lazy" decoding="async" alt="" />
+        </picture>
+      </div>
+    </div>
+    <div class="explanation"><p>{reading.device}</p><strong>{reading.result}</strong><p>{reading.text}</p></div>
+  </div>)}
+</div>
+<script>
+  import { initFlowMotion } from './service-motion';
+  initFlowMotion(document);
+</script>
+<style>
+  .readings { background:#e8eae5; color:#172020; container-type:inline-size; }
+  fieldset { margin:0; padding:0 clamp(14px,3cqi,28px) 10px; border:0; min-inline-size:0; }
+  legend { float:inline-start; width:100%; padding:14px 0 4px; font-size:.9rem; font-weight:600; }
+  .choices { clear:both; display:flex; gap:6px; flex-wrap:wrap; }
+  label { position:relative; display:flex; align-items:center; min-height:44px; cursor:pointer; }
+  input { position:absolute; width:1px; height:1px; clip-path:inset(50%); }
+  label span { padding:7px 12px; border:1px solid #818b87; border-radius:3px; font-size:.95rem; font-weight:600; }
+  input:checked + span { color:white; background:#242c2d; border-color:#242c2d; }
+  input:focus-visible + span { outline:2px solid #a52b33; outline-offset:2px; }
+  .reading { border-top:1px solid #bec6bf; display:grid; }
+  [data-event="alarm"],.readings:has(input[value="alarm"]:checked) [data-event="supply"] { display:none; }
+  .readings:has(input[value="alarm"]:checked) [data-event="alarm"] { display:grid; }
+  .window { position:relative; aspect-ratio:1.38; overflow:hidden; background:#343b3a; }
+  /* Both instrument readings share the same photographic plate and transparent motion overlay. */
+  .window img,.window :global(.flow-gif) { position:absolute; width:200%; max-width:none; height:auto; left:0; top:-19%; pointer-events:none; }
+  [data-event="alarm"] .window img,[data-event="alarm"] .window :global(.flow-gif) { left:-100%; }
+  .window :global(.flow-gif) { visibility:hidden; }
+  [data-flow-running] .window :global(.flow-gif) { visibility:visible; }
+  .explanation { padding:clamp(14px,3cqi,30px); align-self:center; }
+  .explanation p { margin:0; font-size:1rem; line-height:1.45; max-width:42ch; }
+  .explanation p:first-child { font-size:.86rem; color:#465450; }
+  .explanation strong { display:block; font-size:clamp(1.25rem,3.6cqi,2.25rem); line-height:1.12; letter-spacing:-.03em; margin:4px 0 8px; }
+  @container (min-width:520px) { .reading { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+  @media(prefers-reduced-motion:reduce) { [data-flow-running] .window :global(.flow-gif) { visibility:hidden; } }
+</style>
