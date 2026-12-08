@@ -4,6 +4,8 @@ on:
     branches: [master]
     paths:
       - '.github/workflows/hostinger-sitrep-historical-blocks.yml'
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 permissions:
   contents: read
 concurrency:
