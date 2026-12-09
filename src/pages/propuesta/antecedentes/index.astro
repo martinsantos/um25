@@ -18,6 +18,7 @@ import Ficha from '../../../components/proto/Ficha.astro';
 import Cierre from '../../../components/proto/Cierre.astro';
 import { loadStories, services, posterOf, SCENE_OF, type Story } from '../../../components/proto/isoData';
 import { SECTORS } from '../../../data/cine/scenes';
+import { ARCHIVE_SECTORS } from '../../../data/propuesta/archiveSectors';
 import { sectorChoiceGroups } from '../../../data/sectorDirectoryRows';
 import { catalogImageSizes } from '../../../components/proto/catalogImageSizes';
 import { initialAvifSrcset } from '../../../components/proto/initialPhotoVariants';
@@ -47,7 +48,8 @@ const shortResults = n > 0 && n <= 2;
 const baseSector = stories.filter((c) => cumple(c, 'sector'));
 const baseService = stories.filter((c) => cumple(c, 'service'));
 const lente = (count: number, kind: 'sector' | 'service', value: string) => ({ count, zero: count === 0 && estado[kind] !== value, on: estado[kind] === value });
-const sectors = SECTORS.flatMap((sector) => {
+// Los sectores del archivo (curaduría) sólo existen como filtro: no tienen página en /sectores.
+const sectors = [...SECTORS, ...ARCHIVE_SECTORS].flatMap((sector) => {
   const inSector = catalogMatcher({ sector: sector.slug });
   if (!records.some(record => inSector(record))) return [];
   const count = baseSector.filter(story => inSector(indexStory(story))).length;

@@ -47,6 +47,7 @@ const verifiedClassificationSource = (id: number, client: string): string => {
 };
 
 import { resolverSector } from './sectorReal';
+import { archiveSectorFor } from '../../data/propuesta/archiveSectors';
 
 export type IsoSite = 'building' | 'winery' | 'terminal' | 'clinic' | 'mine' | 'plant';
 
@@ -328,6 +329,12 @@ function prepareStories(catalog: Catalog, includeExtraProjects = true) {
         story.sectorSlug = verified.sector;
         story.sector = verified.sector ? getAntecedenteSectorLabel(verified.sector === 'gobiernosectorpublico' ? 'gobierno' : verified.sector) || '' : '';
       }
+    }
+    // Sectores del archivo curados a mano: mandan sobre la inferencia si el cliente sigue siendo el mismo.
+    const archiveSector = archiveSectorFor(story.id, origin?.client || story.client);
+    if (archiveSector) {
+      story.sectorSlug = archiveSector;
+      story.sector = getAntecedenteSectorLabel(archiveSector) || '';
     }
     story.services = story.serviceCodes.map((code) => byCode.get(code) || '').filter(Boolean);
   });

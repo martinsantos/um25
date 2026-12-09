@@ -15,6 +15,8 @@ describe('antecedente sector presentation', () => {
       'salud',
       'seguridad-electronica',
       'software',
+      'hoteleria-turismo',
+      'comercio-retail',
     ]);
     expect(getAntecedenteSectorLabel('seguridad-electronica')).toBe('Seguridad electrónica');
   });

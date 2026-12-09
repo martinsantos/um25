@@ -31,7 +31,9 @@ export type SectorSlug =
   | "mineria"
   | "salud"
   | "seguridad-electronica"
-  | "software";
+  | "software"
+  | "hoteleria-turismo"
+  | "comercio-retail";
 
 export type ServiceCode =
   | 101
