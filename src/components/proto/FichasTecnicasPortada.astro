@@ -1,6 +1,7 @@
 ---
 import { Download, X } from 'lucide-astro';
 import { SERVICE_SPEC_LIST } from '../../data/serviceSpecs';
+import { SERVICE_SPECS_EN } from '../../data/serviceSpecsEn';
 import { contactLink } from '../../lib/contactEntry';
 import { getDatasheetPublicPath } from '../../utils/datasheets';
 import { shellServiceCopy, type ShellLang } from '../../config/i18nShell';
@@ -21,7 +22,7 @@ const nombresDeIndice: Record<string, string> = {
 <dialog id="fichas-tecnicas-portada" class="fichas-portada" aria-labelledby="fichas-portada-titulo">
   <div class="fichas-portada__panel">
     <header class="fichas-portada__cabecera">
-      <h2 id="fichas-portada-titulo">{t('Fichas técnicas', 'Technical sheets in Spanish')}<span class="dot">.</span></h2>
+      <h2 id="fichas-portada-titulo">{t('Fichas técnicas', 'Technical sheets')}<span class="dot">.</span></h2>
       <form method="dialog">
         <button type="submit" class="fichas-portada__cerrar" aria-label={t('Cerrar fichas técnicas', 'Close technical sheets')} autofocus>
           <X size={22} aria-hidden="true" />
@@ -45,8 +46,14 @@ const nombresDeIndice: Record<string, string> = {
           </button>
         ))}
       </div>
-      <div class="fichas-portada__contenido" id="fichas-contenido" data-fichas-contenido lang={lang === 'en' ? 'es-AR' : undefined}>
-        {SERVICE_SPEC_LIST.map(({ code, name, deliverables, scope, standards }, index) => {
+      <div class="fichas-portada__contenido" id="fichas-contenido" data-fichas-contenido>
+        {SERVICE_SPEC_LIST.map(({ code, name: nombre, deliverables: entregas, scope: alcance, standards: normas }, index) => {
+          // En inglés, la ficha se lee traducida; el PDF sigue en castellano.
+          const en = lang === 'en' ? SERVICE_SPECS_EN[code] : undefined;
+          const name = lang === 'en' ? shellServiceCopy(lang, code, nombre, '').name : nombre;
+          const deliverables = en?.deliverables ?? entregas;
+          const scope = en?.scope ?? alcance;
+          const standards = en?.standards ?? normas;
           const pdf = getDatasheetPublicPath(code);
           const consult = contactLink(Astro.url.pathname, t('/contacto', '/en/contact') + '?intent=documentacion&desde=fichas-portada&sistema=' + code);
           return (
@@ -54,16 +61,16 @@ const nombresDeIndice: Record<string, string> = {
               <h3 id={`fichas-titulo-${code}`}>{name}</h3>
               <div class="fichas-portada__grupos">
                 <div>
-                  <h4>Documentación que recibís</h4>
+                  <h4>{t('Documentación que recibís', 'Documentation you receive')}</h4>
                   <ul class="lista">{deliverables.map((item) => <li>{item}</li>)}</ul>
                 </div>
                 <div>
-                  <h4>Alcance técnico</h4>
+                  <h4>{t('Alcance técnico', 'Technical scope')}</h4>
                   <ul class="lista">{scope.map((item) => <li>{item}</li>)}</ul>
                 </div>
               </div>
               <div class="fichas-portada__referencias">
-                <h4>Normas y criterios</h4>
+                <h4>{t('Normas y criterios', 'Standards and criteria')}</h4>
                 <ul class="lista">{standards.map((item) => <li>{item}</li>)}</ul>
               </div>
               <div class="fichas-portada__acciones" lang={lang}>
