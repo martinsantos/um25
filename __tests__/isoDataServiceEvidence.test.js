@@ -142,7 +142,8 @@ describe('service tags after curating generic CMS titles', () => {
     }]);
     const { descripcionDeOrigen } = await import('../src/components/proto/relato');
     const { loadStories } = await import('../src/components/proto/isoData');
-    const story = (await loadStories()).stories.find((item) => item.id === 3552);
+    // 3552 es un registro (nivel C): no se lista, pero su ficha sigue existiendo en el archivo.
+    const story = (await loadStories()).archive.find((item) => item.id === 3552);
     expect(descripcionDeOrigen(3552)).not.toBe('');
     expect(story.summary).toContain('infraestructura');
     expect(story.summary).not.toBe(descripcionDeOrigen(3552));

@@ -18,6 +18,7 @@ import Ficha from '../../../components/proto/Ficha.astro';
 import Cierre from '../../../components/proto/Cierre.astro';
 import { loadStories, services, posterOf, SCENE_OF, type Story } from '../../../components/proto/isoData';
 import { SECTORS } from '../../../data/cine/scenes';
+import { ARCHIVE_SECTORS } from '../../../data/propuesta/archiveSectors';
 import { sectorChoiceGroups } from '../../../data/sectorDirectoryRows';
 import { catalogImageSizes } from '../../../components/proto/catalogImageSizes';
 import { initialAvifSrcset } from '../../../components/proto/initialPhotoVariants';
@@ -25,7 +26,8 @@ import { catalogContext } from '../../../components/proto/catalogContext';
 import { catalogFieldChoices, catalogCardFacts, caseContextQuery, catalogBatch, catalogWindow, catalogNavigationHref, catalogNextHref, toggleCatalogHref, clientKey, catalogCount, catalogResultAction, catalogDateLabel, catalogPeriods, catalogPeriodLabel, catalogEmptyMessage, catalogRecoveryOptions, catalogCriteria, catalogRefinements, catalogRefinementLabel, catalogHref, catalogState, catalogMatcher, orderCatalog, showCatalogHighlights } from '../../../components/proto/catalogFilters';
 
 export const prerender = false;
-const { stories: sourceStories } = await loadStories();
+// La cifra de antecedentes registrados cuenta todo el archivo; el listado muestra sólo las obras publicadas.
+const { stories: sourceStories, total: registrados } = await loadStories();
 const estado = catalogState(Astro.url.searchParams);
 const records = sourceStories.map(archiveRecord);
 const byId = new Map(records.map((item) => [item.story.id, item]));
@@ -47,7 +49,8 @@ const shortResults = n > 0 && n <= 2;
 const baseSector = stories.filter((c) => cumple(c, 'sector'));
 const baseService = stories.filter((c) => cumple(c, 'service'));
 const lente = (count: number, kind: 'sector' | 'service', value: string) => ({ count, zero: count === 0 && estado[kind] !== value, on: estado[kind] === value });
-const sectors = SECTORS.flatMap((sector) => {
+// Los sectores del archivo (curaduría) sólo existen como filtro: no tienen página en /sectores.
+const sectors = [...SECTORS, ...ARCHIVE_SECTORS].flatMap((sector) => {
   const inSector = catalogMatcher({ sector: sector.slug });
   if (!records.some(record => inSector(record))) return [];
   const count = baseSector.filter(story => inSector(indexStory(story))).length;
@@ -94,7 +97,7 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
 <!doctype html>
 <html lang="es">
   <head>
-    <Head title="Antecedentes · ULTIMA MILLA" description={`${total} antecedentes registrados de ULTIMA MILLA, filtrables por sector, servicio y año.`} image="/cine/media/cine-fachada-poster.jpg" />
+    <Head title="Antecedentes · ULTIMA MILLA" description={`${registrados} antecedentes registrados de ULTIMA MILLA. ${total} obras publicadas, filtrables por sector, servicio y año.`} image="/cine/media/cine-fachada-poster.jpg" />
     <style>
       .catalog-jump { display:inline-flex; align-items:center; gap:7px; min-height:44px; justify-self:start; color:var(--ink-2); text-decoration:underline; text-underline-offset:.22em; }
       .salto-cantidad { display:none; }
@@ -363,13 +366,13 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
   <body>
     <Top current="antecedentes" />
 
-    <main class="wrap muro" id="contenido" tabindex="-1" data-muro data-scoped={scoped || undefined} data-tanda={catalogBatch} data-total={total} data-visible-limit={INICIAL}>
+    <main class="wrap muro" id="contenido" tabindex="-1" data-muro data-scoped={scoped || undefined} data-tanda={catalogBatch} data-total={total} data-registrados={registrados} data-visible-limit={INICIAL}>
       <aside class="panel">
         <div>
           <h1 class="catalog-title">Proyectos y antecedentes<span class="dot">.</span></h1>
           <div class="catalog-summary" aria-live="polite" aria-atomic="true">
-            <p class="count"><span data-count>{n}</span><i aria-hidden="true">.</i></p>
-            <p class="sentence" data-sentence>{n === 1 ? 'antecedente' : 'antecedentes'}{activos.length ? '' : n === 1 ? ' registrado' : ' registrados'}</p>
+            <p class="count"><span data-count>{activos.length ? n : registrados}</span><i aria-hidden="true">.</i></p>
+            <p class="sentence" data-sentence>{activos.length ? (n === 1 ? 'obra publicada' : 'obras publicadas') : `antecedentes registrados · ${n} obras publicadas`}</p>
           </div>
         </div>
         <form class="catalog-form" id="filtros-archivo" tabindex="-1" method="get" action="/antecedentes#obras-filtradas">
@@ -824,8 +827,8 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
         resetFilters.hidden = !showReset;
         updateScope(n);
         resultsAction.textContent = catalogResultAction(n);
-        root.querySelector('[data-count]')!.textContent = String(n);
-        root.querySelector('[data-sentence]')!.textContent = `${n === 1 ? 'antecedente' : 'antecedentes'}${keys.length ? '' : n === 1 ? ' registrado' : ' registrados'}`;
+        root.querySelector('[data-count]')!.textContent = keys.length ? String(n) : (root.dataset.registrados || String(n));
+        root.querySelector('[data-sentence]')!.textContent = keys.length ? (n === 1 ? 'obra publicada' : 'obras publicadas') : `antecedentes registrados · ${n} obras publicadas`;
         empty.classList.toggle('on', n === 0);
         emptyMessage.textContent = catalogEmptyMessage(state);
         emptyReset.hidden = keys.length === 0;

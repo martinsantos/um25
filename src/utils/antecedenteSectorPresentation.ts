@@ -14,6 +14,8 @@ export const ANTECEDENTE_SECTOR_LABELS: Record<SectorSlug, string> = {
   salud: 'Salud',
   'seguridad-electronica': 'Seguridad electrónica',
   software: 'Software',
+  'hoteleria-turismo': 'Hotelería y turismo',
+  'comercio-retail': 'Comercio y retail',
 };
 
 /** Returns null for missing/unrecognized slugs instead of inventing a label. */

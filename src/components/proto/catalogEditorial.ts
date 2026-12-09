@@ -302,5 +302,5 @@ export function catalogImageLabel(id: number): string | undefined {
 /** Anonymous labels are not a single identifiable customer. Keep their projects in the catalog. */
 export const isNamedClient = (name: string): boolean => {
   const value = normalize(name);
-  return Boolean(value) && !['cliente confidencial', 'confidencial', 'cliente no identificado', 'sin cliente', 'sin datos'].includes(value);
+  return Boolean(value) && !['cliente confidencial', 'confidencial', 'cliente reservado', 'cliente particular', 'cliente no identificado', 'sin cliente', 'sin datos'].includes(value);
 };

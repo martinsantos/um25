@@ -67,7 +67,7 @@ const editorial = ['104', '105', '106'].includes(code) || functionalPilot || Boo
 const Hero = ServiceEditorialHero;
 const security = code === '102';
 const Provision = security ? SecurityProvision : ServiceProvision;
-const { stories } = await loadStories();
+const { stories, archive } = await loadStories();
 const { own, casos, rankedCases, selectedCases } = serviceCaseCollection(stories, code);
 const heroReference = serviceDetailReference(stories, code);
 const radioProject = code === '103' ? own.find(isServiceRadioExample) : undefined;
@@ -109,7 +109,8 @@ const { documentedCases, moreCases } = additionalCaseProjects(own, rankedCases, 
 const additionalCaseQuery = '?' + new URLSearchParams({ desde: 'mas-proyectos', sistema: code });
 const lower = servicio.name.toLowerCase().replace(/\bit\b/g, 'IT');
 const bySector = serviceCasesBySector(own, rankedCases, code);
-const clientes = clientsForStories(own);
+// El directorio cuenta la trayectoria completa del cliente en este servicio.
+const clientes = clientsForStories(archive.filter(story => story.serviceCodes.includes(code)));
 const desde = primerAnioDocumentado(own, casos);
 const cifras: [string, string, string?][] = own.length ? [[String(own.length), 'antecedentes registrados', archiveHref], [String(clientes.length), clientes.length === 1 ? 'cliente identificado' : 'clientes identificados', clientes.length ? '#clientes' : undefined], [String(bySector.length), bySector.length === 1 ? 'sector' : 'sectores', bySector.length ? '#obras-por-sector' : undefined]] : [];
 if (desde) cifras.push([String(desde), 'primer registro']);

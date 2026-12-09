@@ -49,17 +49,18 @@ export const geoVersion = PUBLIC_CONTENT_REVIEWED;
 export const geoCasesReviewed = '2026-12-04';
 
 export const geoCaseReferences = [
+  // Curaduría del 9/12/2026: se citan las fichas de grupo, que reúnen los registros del mismo trabajo.
   {
-    id: 3094,
-    title: 'UM-3094 · Telefonía IP por Wi-Fi',
-    url: canonicalUrl('/antecedentes/3094/telefonia-ip-wifi'),
-    summary: 'Provisión de un teléfono IP por Wi-Fi para la Cooperadora del Hospital Schestakow. La escena muestra el recorrido de una llamada entre dos internos.',
+    id: 3282,
+    title: 'UM-3282 · Telefonía IP del Hospital Schestakow',
+    url: canonicalUrl('/antecedentes/3282/puesta-en-marcha-trama-sip-central-telefonica'),
+    summary: 'Seis registros entre 2021 y 2023 para la telefonía del Hospital Teodoro Schestakow: puesta en marcha de la trama SIP de la central, teléfonos IP, licencias y soporte técnico.',
   },
   {
-    id: 3238,
-    title: 'UM-3238 · Servidor de backup',
-    url: canonicalUrl('/antecedentes/3238/aeropuertos-telecomunicaciones-servidor-de-backup-jose-nucete-e-hijos-sa'),
-    summary: 'Servidor de copias de seguridad para José Nucete e Hijos S.A. La escena muestra un ejemplo de recuperación de un archivo en un destino de prueba.',
+    id: 3249,
+    title: 'UM-3249 · Soporte IT y servidores para José Nucete e Hijos',
+    url: canonicalUrl('/antecedentes/3249/soporte-de-infraestructura-it-de-alta-disponibilidad-jose-nucete-e-hijos-sa-mayo-2022'),
+    summary: 'Cinco registros entre 2020 y 2023 para José Nucete e Hijos S.A.: soporte y mantenimiento IT, un servidor de copias de seguridad y un servidor para la planta de La Rioja.',
   },
 ];
 

@@ -36,12 +36,13 @@ const cover = {
   avifSrcset: `${plantaSmallAvif} 720w, ${plantaAvif} 1440w`,
 };
 export const prerender = false;
-const [{ total, stories }, catalog] = await Promise.all([loadStories(), getServicios()]);
+const [{ total, stories, archive }, catalog] = await Promise.all([loadStories(), getServicios()]);
 const obrasPortada = portadaCases(stories, 'inicio');
 const destacadas = new Set(['aeropuerto', 'bodega']);
 const principales = obrasPortada.filter(obra => destacadas.has(obra.key));
 const masObras = obrasPortada.filter(obra => !destacadas.has(obra.key));
-const clientes = clientsForStories(stories);
+// El directorio cuenta la trayectoria completa de cada cliente, como la cifra de antecedentes.
+const clientes = clientsForStories(archive);
 const lugares = sectorDirectory(stories);
 // A calendar-year difference is the conservative count; the founding year
 // itself is not a completed year of experience.

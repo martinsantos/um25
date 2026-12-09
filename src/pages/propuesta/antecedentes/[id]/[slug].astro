@@ -10,6 +10,7 @@ import { getServicios } from "../../../../lib/um26-directus";
 import { serviceProvisionItems, groupServiceProvision, securityProvisionGroups } from "../../../../utils/serviceProvision";
 import { matchesServiceReference } from "../../../../components/proto/serviceReference";
 import "../../../../styles/case-presentation.css";
+import { retiredCaseResponse } from "../../../../utils/retiredCaseResponse";
 /**
  * Ficha de trabajo (2026-10-31). Cada antecedente como hoja de trabajo: cabecera con la referencia
  * UM, la imagen y los datos; alcance documentado, inventario y sistemas; y otros proyectos del
@@ -69,14 +70,26 @@ import {
 } from "../../../../utils/seoMetaPolicy";
 export const prerender = false;
 const id = Number(Astro.params.id);
-const { stories } = await loadStories();
-const index = stories.findIndex((c) => c.id === id);
+const { stories, archive } = await loadStories();
+// La ficha existe para todo el archivo; los listados y las obras relacionadas usan sólo las publicadas.
+const index = archive.findIndex((c) => c.id === id);
 if (index < 0) {
   const matches = caseAlternativesBySlug(stories, Astro.params.slug || '');
   if (matches.length) Astro.locals.caseRecoveryMatches = matches;
   return Astro.rewrite('/404');
 }
-const c = stories[index];
+const c = archive[index];
+// Curaduría: presupuestos y registros internos ya no son obras publicadas.
+if (c.curation?.level === 'D') {
+  return retiredCaseResponse();
+}
+const unlisted = Boolean(c.curation && !c.curation.listed);
+const groupHead = c.curation?.group && !c.curation.groupHead
+  ? archive.find(story => story.group?.key === c.curation?.group)
+  : undefined;
+// La fecha va en su columna: el título no la repite.
+const sinFecha = (title: string) => title.replace(/\s*·\s*(?:\d{1,2}\s+de\s+)?(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)(?:\s+de)?\s+\d{4}\s*$/i, '');
+const monthName = (m: number) => ['', 'ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'][m] || '';
 const caseDetail = publicCaseFor(c);
 const pageTitle = publicCaseTitle(c);
 if (Astro.params.slug !== c.slug) return Astro.redirect(c.href + Astro.url.search, 301);
@@ -129,7 +142,8 @@ function projectPeriod() {
   const from = c.year === endYear && months[c.month] && months[endMonth] ? months[c.month] : start;
   return `${from} a ${end}`;
 }
-const periodo = projectPeriod();
+// Un trabajo continuo se fecha por el período de todo el grupo.
+const periodo = c.group && c.group.firstYear !== c.group.lastYear ? `${c.group.firstYear} a ${c.group.lastYear}` : projectPeriod();
 const estadoVisible = enCurso ? "En curso" : c.documentedScope && c.estado === "finalizado" ? "Finalizado" : "";
 const client = clientKey(c.client);
 const clientArchive = isNamedClient(c.client) && stories.some(s => s.id !== c.id && clientKey(s.client) === client)
@@ -238,6 +252,7 @@ const seoTitle = caseSeo.title.includes(ref)
       description={caseSeo.description}
       image={c.image}
       imageAlt={photoAlt}
+      noindex={unlisted}
     />
     {photo && <link rel="preload" as="image" href={c.image}
       imagesrcset={imageSrcset} imagesizes={imageSrcset ? imageSizes : undefined} fetchpriority="high" />}
@@ -301,6 +316,15 @@ const seoTitle = caseSeo.title.includes(ref)
         .project-sections li:nth-child(n+3) { border-top:1px solid var(--line); }
         .project-sections a { display:flex; justify-content:space-between; padding-block:6px; }
       }
+      .grupo-aviso > .wrap { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px 20px; margin-block:var(--s3); padding:12px 0; border-block:1px solid var(--line); }
+      .grupo-aviso p { color:var(--ink-2); }
+      .grupo-aviso a { display:inline-flex; align-items:center; gap:6px; min-height:44px; font-weight:600; text-decoration:underline; text-decoration-color:var(--red); text-underline-offset:4px; }
+      .grupo-obra__lista { list-style:none; margin:0; padding:0; border-top:1px solid var(--line); columns:2 22rem; column-gap:clamp(24px,4vw,56px); }
+      .grupo-obra__lista li { display:grid; grid-template-columns:5.5rem minmax(0,1fr) auto; gap:4px 14px; align-items:baseline; padding-block:10px; border-bottom:1px solid var(--line); break-inside:avoid; }
+      .grupo-obra__lista span, .grupo-obra__lista small { color:var(--ink-2); font-variant-numeric:tabular-nums; font-size:.9375rem; }
+      .grupo-obra__lista a { text-decoration:underline; text-decoration-color:var(--line); text-underline-offset:4px; }
+      .grupo-obra__lista a:is(:hover,:focus-visible) { text-decoration-color:var(--red); }
+      @media (max-width:600px) { .grupo-obra__lista li { grid-template-columns:4.5rem minmax(0,1fr); } .grupo-obra__lista small { grid-column:2; } }
       .inventario-breve { margin-block:var(--s3) var(--s4); scroll-margin-top:12px; }
       .inventario-breve > .wrap {
         display:grid;
@@ -565,6 +589,25 @@ const seoTitle = caseSeo.title.includes(ref)
         </div>
       </div>
       <>
+        {groupHead && (
+          <aside class="grupo-aviso" aria-label="Trabajo continuo">
+            <div class="wrap"><p>Este registro forma parte de un trabajo continuo para el mismo cliente.</p>
+            <a href={groupHead.href}>{groupHead.title} <ArrowRight size={16} aria-hidden="true" /></a></div>
+          </aside>
+        )}
+        {c.group && (
+          <section class="sec grupo-obra" id="intervenciones" aria-labelledby="titulo-intervenciones">
+            <div class="wrap">
+              <div class="sec__head">
+                <h2 id="titulo-intervenciones">{c.group.members.length} intervenciones{c.group.firstYear !== c.group.lastYear ? ` entre ${c.group.firstYear} y ${c.group.lastYear}` : ` en ${c.group.firstYear}`}<span class="dot">.</span></h2>
+                <p>Registros del mismo trabajo para {c.client}, ordenados por fecha.</p>
+              </div>
+              <ol class="grupo-obra__lista">
+                {c.group.members.map(m => <li><span>{[monthName(m.month), m.year || ''].filter(Boolean).join(' ')}</span>{m.id === c.id ? <b>{sinFecha(m.title)}</b> : <a href={m.href}>{sinFecha(m.title)}</a>}<small>UM-{m.id}</small></li>)}
+              </ol>
+            </div>
+          </section>
+        )}
         {caseDetail && <CasoEnDetalle caso={caseDetail} original={c.summary} />}
         {showEquipment && (
           <section class={compactInventory ? "inventario-breve" : "sec"} id="alcance" tabindex="-1" aria-labelledby="titulo-equipos">

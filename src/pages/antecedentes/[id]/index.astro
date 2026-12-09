@@ -7,9 +7,9 @@ const segment = Astro.params.id || '';
 const reference = /^(?:um[ -]?)?(\d+)$/i.exec(segment);
 const id = reference?.[1];
 if (!id && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(segment)) return Astro.rewrite('/404');
-const { stories } = await loadStories();
+const { stories, archive } = await loadStories();
 if (id) {
-  const story = stories.find(item => item.id === Number(id));
+  const story = archive.find(item => item.id === Number(id));
   if (!story) return Astro.rewrite('/404');
   return Astro.redirect(story.href + Astro.url.search, 301);
 }
