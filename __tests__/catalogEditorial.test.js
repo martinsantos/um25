@@ -119,15 +119,16 @@ describe('evidence-backed catalog enrichments', () => {
       ['102'], caseWithCctv.Descripcion)).toEqual(['102']);
   });
 
-  test('prefers a reviewed contextual photo for SGI 9002 and preserves the previous school image', () => {
+  test('prefers the approved illustrative image for SGI 9002 over stock and preserves the previous school image', () => {
+    // 9/12/2026: las fotos de stock dejan de presentarse como obra; 9002 usa su imagen aprobada.
     const image = curateCatalogImage(9002, '/images/editorial/umsa-sector-gobierno.webp');
-    expect(image).toMatch(/^\/images\/photography\/[a-f0-9]+\.webp$/);
+    expect(image).toBe('/images/aprobadas-20261209/9002-1600.webp');
     expect(fs.existsSync(path.join(__dirname, '..', 'public', image.slice(1)))).toBe(true);
     const school = curateCatalogImage(9001, '/images/editorial/umsa-sector-gobierno.webp');
     expect(school).toBe('/images/editorial/umsa-sector-constructoras.webp');
     expect(fs.existsSync(path.join(__dirname, '..', 'public', school.slice(1)))).toBe(true);
     expect(catalogImageLabel(9001)).toMatch(/Imagen editorial/);
-    expect(catalogImageLabel(9002)).toBe('Fotografía de contexto');
+    expect(catalogImageLabel(9002)).not.toBe('Fotografía de contexto');
   });
 });
 
