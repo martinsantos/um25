@@ -1,4 +1,6 @@
 import { publicCaseRecord } from './publicCaseRecord';
+import { curationFor } from '../data/propuesta/curaduria';
+import { nombreCliente } from '../components/proto/titulos';
 /**
  * Antecedentes reales por cluster temático (snapshot del CMS) y resumen por
  * cluster para GEO. Separado de blogTopicMap.ts para que las rutas que sólo
@@ -57,6 +59,9 @@ export function getTopicCaseIndex(): TopicCase[] {
     .map((record) => {
       const curated = curateAntecedente(record as Record<string, any>);
       if (!curated.curation.isPromotable) return null;
+      // Curaduría del 9/12/2026: sólo se citan obras publicadas (no registros ni miembros de un grupo).
+      const archiveCuration = curationFor(Number(record.id), String(record.Cliente || ''), nombreCliente(String(record.Cliente || '')));
+      if (archiveCuration && !archiveCuration.listed) return null;
       // El título y la descripción definen el tipo de trabajo; el área del CMS sólo acompaña.
       const topics = classifyTopicDocument({
         title: record.Titulo || '',

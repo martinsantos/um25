@@ -10,8 +10,8 @@ import { publicStructuredData } from '../../utils/publicStructuredData';
 import { trimAtWordBoundary } from '../../utils/seoMetaPolicy';
 import { publicDespiecePath } from '../../lib/despieceRoutes';
 import { srcsetDe, variantes } from './isoData';
-interface Props { title: string; description?: string; shareTitle?: string; image?: string; imageAlt?: string; lang?: string; precargar?: boolean; imageSizes?: string; canonicalPath?: string; noindex?: boolean }
-const { title, shareTitle = title, imageAlt, description: rawDescription = '', image = '/images/editorial/umsa-home-operations.webp', lang = 'es', precargar = false, imageSizes = '100vw', canonicalPath, noindex = false } = Astro.props;
+interface Props { title: string; description?: string; shareTitle?: string; image?: string; imageAlt?: string; lang?: string; precargar?: boolean; imageSizes?: string; canonicalPath?: string; noindex?: boolean; extraStructuredData?: Record<string, unknown>[] }
+const { title, shareTitle = title, imageAlt, description: rawDescription = '', image = '/images/editorial/umsa-home-operations.webp', lang = 'es', precargar = false, imageSizes = '100vw', canonicalPath, noindex = false, extraStructuredData = [] } = Astro.props;
 const description = trimAtWordBoundary(rawDescription, 160);
 const avif = /^\/cine\/media\/cine-.+-poster\.jpg$/.test(image) ? image.replace(/\.jpg$/, '.avif') : '';
 const avifSet = variantes(image).avif;
@@ -22,7 +22,11 @@ const languagePair = [['/', '/en'], ['/servicios', '/en/services'], ['/nosotros'
   .find(([es, en]) => publicPath === es || publicPath === en);
 const previewOrError = process.env.UMSA_PREVIEW === '1' || Astro.response.status >= 400;
 const abs = (p: string) => (p ? new URL(p, SITE_URL).href : '');
-const structuredData = publicStructuredData(canonicalPath || publicPath, title, description, lang);
+const baseStructuredData = publicStructuredData(canonicalPath || publicPath, title, description, lang);
+// Las fichas suman nodos propios (la obra) al mismo grafo de la página.
+const structuredData = extraStructuredData.length && Array.isArray((baseStructuredData as { '@graph'?: unknown[] })['@graph'])
+  ? { ...baseStructuredData, '@graph': [...(baseStructuredData as { '@graph': unknown[] })['@graph'], ...extraStructuredData] }
+  : baseStructuredData;
 ---
 <meta charset="utf-8" />
 {!previewOrError && <>
