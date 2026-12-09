@@ -1,4 +1,4 @@
-import { leadingSectorSystem, sectorDeclaredServices, sectorSystemTask } from '../../data/propuesta/sector-integration';
+import { leadingSectorSystem, sectorAnchorCase, sectorDeclaredServices, sectorSystemTask } from '../../data/propuesta/sector-integration';
 import { miningRadioHref, sectorSystemAnchor } from '../../data/propuesta/workScenes';
 import { detailPhotographs } from '../../data/photography';
 import { getSectorVisualSpec } from '../../data/sectorVisualSystem';
@@ -13,7 +13,8 @@ export function sectorDirectory(stories: Story[]) {
   return NAV_SECTORS.map((sector) => {
     const members = stories.filter(story => matchesCatalogSector(story.sectorSlug, story.serviceCodes, sector.slug));
     const service = sector.slug === 'software' ? '104' : sector.slug === 'seguridad-electronica' ? '102' : undefined;
-    const reference = sectorDirectoryReference(sector.slug, pageCaseCandidates(members, sector.slug, service));
+    const reference = members.find(story => story.id === sectorAnchorCase[sector.slug])
+      || sectorDirectoryReference(sector.slug, pageCaseCandidates(members, sector.slug, service));
     const scene = service && specialtyScene(service, reference);
     const featured = leadingSectorSystem[sector.slug];
     const available = featured && (sectorDeclaredServices(sector.slug).includes(featured) || members.some(story => story.serviceCodes.includes(featured)));

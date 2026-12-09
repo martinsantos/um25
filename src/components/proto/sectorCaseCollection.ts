@@ -1,4 +1,4 @@
-import { leadingSectorSystem } from '../../data/propuesta/sector-integration';
+import { leadingSectorSystem, sectorAnchorCase } from '../../data/propuesta/sector-integration';
 import { sectorSystemEvidence } from './sectorSystemEvidence';
 import { pageCaseCandidates, sectorReference, selectCaseProjects } from './caseSelection';
 import { destacados, type Story } from './isoData';
@@ -14,5 +14,6 @@ export function sectorCaseCollection(stories: Story[], slug: string) {
   const catalogReference = directoryReference || selectedCases[0]?.pub;
   const system = leadingSectorSystem[slug];
   const taskReference = system && sectorSystemEvidence(own, slug, system).story;
-  return { own, casos, rankedCases, reference: taskReference || catalogReference, catalogReference, selectedCases };
+  const anchor = own.find(story => story.id === sectorAnchorCase[slug]);
+  return { own, casos, rankedCases, reference: anchor || taskReference || catalogReference, catalogReference, selectedCases };
 }

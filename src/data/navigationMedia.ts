@@ -19,6 +19,8 @@ export const SECTOR_PHOTO: Record<string, string> = {
   bodegas: '/images/editorial/umsa-sector-bodegas.webp',
   aeropuertos: '/images/editorial/umsa-sector-aeropuertos.webp',
   salud: '/images/editorial/umsa-sector-salud.webp',
+  'hoteleria-turismo': '/images/aprobadas-20261209/3396-1600.webp',
+  'comercio-retail': '/images/aprobadas-20261209/3099-1600.webp',
   mineria: '/images/editorial/umsa-sector-mineria.webp',
   industria: '/images/editorial/umsa-sector-industria.webp',
   constructoras: '/images/editorial/umsa-sector-constructoras.webp',
