@@ -11,8 +11,8 @@ import { serviceOverview } from './serviceReference';
 import { publicCaseTitle } from './casePresentation';
 import { contactLink } from '../../lib/contactEntry';
 
-interface Props { stories: Story[]; catalog: Servicio[] }
-const { stories, catalog } = Astro.props;
+interface Props { stories: Story[]; catalog: Servicio[]; archive?: Story[] }
+const { stories, catalog, archive } = Astro.props;
 const visuales: Record<string, { icono: typeof Network; corto: string }> = {
   '101': { icono: Network, corto: 'Redes' }, '102': { icono: Cctv, corto: 'Seguridad' },
   '103': { icono: RadioTower, corto: 'Telecom' }, '104': { icono: CodeXml, corto: 'Software' },
@@ -22,7 +22,7 @@ const visuales: Record<string, { icono: typeof Network; corto: string }> = {
 const requested = Astro.url.searchParams.get('servicio');
 const selected = NAV_SERVICES.find(service => service.code === requested) || NAV_SERVICES[0]!;
 const frentes = NAV_SERVICES.map((servicio) => {
-  const { count, reference } = serviceOverview(stories, servicio.code);
+  const { count, reference } = serviceOverview(stories, servicio.code, archive);
   const products = catalog.find(entry => entry.code === Number(servicio.code))?.products ?? [];
   const items = serviceProvisionItems(products, Number(servicio.code));
   const systems = servicio.code === '102' ? securityProvisionGroups(items) : groupServiceProvision(items);

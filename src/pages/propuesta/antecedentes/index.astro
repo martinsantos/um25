@@ -57,7 +57,7 @@ const sectors = [...SECTORS, ...ARCHIVE_SECTORS.filter((extra) => !SECTORS.some(
   return [{ slug: sector.slug, name: sector.name, ...lente(count, 'sector', sector.slug) }];
 });
 const svcs = services.map((s) => ({ code: s.code, name: s.name, ...lente(baseService.filter((c) => c.serviceCodes.includes(s.code)).length, 'service', s.code) }));
-if (stories.some(c => !c.sectorSlug)) sectors.push({ slug: 'sin-clasificar', name: 'Sin sector asignado', ...lente(baseSector.filter(c => !c.sectorSlug).length, 'sector', 'sin-clasificar') });
+if (stories.some(c => !c.sectorSlug)) sectors.push({ slug: 'sin-clasificar', name: 'Sector no informado', ...lente(baseSector.filter(c => !c.sectorSlug).length, 'sector', 'sin-clasificar') });
 if (stories.some(c => !c.serviceCodes.length)) svcs.push({ code: 'sin-clasificar', name: 'Otros alcances del archivo', ...lente(baseService.filter(c => !c.serviceCodes.length).length, 'service', 'sin-clasificar') });
 const years = [...new Set(stories.map((c) => c.year).filter(Boolean))].sort((a, b) => b - a);
 const activos = catalogCriteria.filter((key) => estado[key]);

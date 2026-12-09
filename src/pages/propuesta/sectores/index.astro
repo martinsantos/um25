@@ -15,10 +15,10 @@ import ObrasPortada from '../../../components/proto/ObrasPortada.astro';
 import { portadaCases } from '../../../components/proto/portadaCases';
 
 export const prerender = false;
-const { stories } = await loadStories();
+const { stories, archive } = await loadStories();
 const [feature, ...obras] = portadaCases(stories, 'sectores');
 const system = NAV_SERVICES.find(item => item.code === Astro.url.searchParams.get('servicio'));
-const items = system ? [] : sectorDirectory(stories);
+const items = system ? [] : sectorDirectory(stories, archive);
 ---
 <!doctype html>
 <html lang="es">

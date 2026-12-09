@@ -62,14 +62,16 @@ const featuredGroup: Record<string, string> = {
   '108': 'Distribución y puesta a tierra',
 };
 
-export function serviceOverview(stories: Story[], code: string) {
+export function serviceOverview(stories: Story[], code: string, archive?: Story[]) {
   const related = stories.filter(story => story.serviceCodes.includes(code));
+  // La cifra cuenta antecedentes registrados (todo el archivo); la obra de referencia sale de las publicadas.
+  const registered = archive ? archive.filter(story => story.serviceCodes.includes(code)).length : related.length;
   const eligible = pageCaseCandidates(related, undefined, code).filter(story => isNamedClient(story.client));
   const group = featuredGroup[code];
   const preferred = group && serviceJourney[code]?.groups[group]?.reference;
   const match = preferred && eligible.find(story => story.id === preferred.id && samePublicClient(story.client, preferred.client));
   const reference = match || eligible.find(story => publicCaseFor(story)) || destacados(eligible, 1)[0];
-  return { count: related.length, reference };
+  return { count: registered, reference };
 }
 
 export function serviceDetailReference(stories: Story[], code: string) {
