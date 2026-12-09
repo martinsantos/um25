@@ -86,8 +86,8 @@ export const geoCommercialHubs: Record<string, GeoCommercialHub> = {
     ],
     cases: [
       { title: 'Digitalización de procesos', client: 'Gobierno de Mendoza', href: '/antecedentes/3064/desarrollo-de-software-y-digitalizacion-de-procesos-para-el-gobierno-de-la-provincia-de-mendoza', sector: 'Gobierno' },
-      { title: 'Cámara de CCTV', client: 'Aeropuertos Argentina 2000', href: '/antecedentes/3065/camara-de-cctv-aeropuerto-de-mendoza', sector: 'Aeropuertos' },
-      { title: 'Detección y mantenimiento crítico', client: 'Consorcio Torre Thays', href: '/antecedentes/3066/torre-thays-dispositivos-de-deteccion', sector: 'Seguridad' }
+      { title: 'Mantenimiento y ampliación del CCTV en aeropuertos', client: 'Aeropuertos Argentina 2000', href: '/antecedentes/3122/desarrollo-de-software-y-digitalizacion-de-procesos-aeropuertos-argentina-2000', sector: 'Aeropuertos' },
+      { title: 'Detección de incendios en Torre Thays', client: 'Consorcio Torre Thays', href: '/antecedentes/3066/torre-thays-dispositivos-de-deteccion', sector: 'Constructoras' }
     ],
     process: ['Relevamiento de sitio y criticidad', 'Arquitectura técnica y alcance', 'Implementación verificable', 'Soporte, medición y mejora'],
     faqs: [
@@ -130,8 +130,8 @@ export const geoCommercialHubs: Record<string, GeoCommercialHub> = {
       { title: 'Construcción', href: '/sectores/constructoras', summary: 'Infraestructura IT planificada desde obra.' }
     ],
     cases: [
-      { title: 'Instalación eléctrica para data center', client: 'Hospital A. Italo Perrupato', href: '/antecedentes/3069/instalacion-electrica-para-data-center', sector: 'Salud' },
-      { title: 'Mantenimiento crítico de detección', client: 'Torre Thays', href: '/antecedentes/3067/mantenimiento-critico-de-sistemas-de-deteccion-torre-thays', sector: 'Seguridad' },
+      { title: 'Instalación eléctrica para data center', client: 'Hospital Ítalo Perrupato', href: '/antecedentes/3069/instalacion-electrica-para-data-center', sector: 'Salud' },
+      { title: 'Tableros eléctricos para circuitos de informática', client: 'Poder Judicial Mendoza', href: '/antecedentes/3119/diseno-y-desarrollo-de-tableros-electricos-para-circuitos-de-informatica', sector: 'Gobierno' },
       { title: 'Digitalización de procesos', client: 'Gobierno de Mendoza', href: '/antecedentes/3064/desarrollo-de-software-y-digitalizacion-de-procesos-para-el-gobierno-de-la-provincia-de-mendoza', sector: 'Gobierno' }
     ],
     process: ['Definir necesidad y criticidad', 'Relevar sitio, sedes y restricciones', 'Separar alcance, entregables y SLA', 'Presentar propuesta comparable'],
@@ -175,9 +175,9 @@ export const geoCommercialHubs: Record<string, GeoCommercialHub> = {
       { title: 'Aeropuertos', href: '/sectores/aeropuertos', summary: 'Operación continua, comunicaciones y seguridad.' }
     ],
     cases: [
-      { title: 'Cámara de CCTV', client: 'Aeropuertos Argentina 2000', href: '/antecedentes/3065/camara-de-cctv-aeropuerto-de-mendoza', sector: 'Aeropuertos' },
-      { title: 'Instalación eléctrica para data center', client: 'Hospital A. Italo Perrupato', href: '/antecedentes/3069/instalacion-electrica-para-data-center', sector: 'Salud' },
-      { title: 'Dispositivos de detección', client: 'Consorcio Torre Thays', href: '/antecedentes/3066/torre-thays-dispositivos-de-deteccion', sector: 'Seguridad' }
+      { title: 'Mantenimiento y ampliación del CCTV en aeropuertos', client: 'Aeropuertos Argentina 2000', href: '/antecedentes/3122/desarrollo-de-software-y-digitalizacion-de-procesos-aeropuertos-argentina-2000', sector: 'Aeropuertos' },
+      { title: 'Instalación eléctrica para data center', client: 'Hospital Ítalo Perrupato', href: '/antecedentes/3069/instalacion-electrica-para-data-center', sector: 'Salud' },
+      { title: 'Adecuación de la red de datos del Estadio Malvinas', client: 'Secretaría de Deporte', href: '/antecedentes/3436/adecuacion-de-red-de-datos-estadio-malvinas', sector: 'Gobierno' }
     ],
     process: ['Relevamiento técnico y restricciones', 'Arquitectura y documentación', 'Ejecución con ventanas operativas', 'Pruebas, entrega y soporte'],
     faqs: [
@@ -220,9 +220,9 @@ export const geoCommercialHubs: Record<string, GeoCommercialHub> = {
       { title: 'Salud', href: '/sectores/salud', summary: 'Disponibilidad y seguridad para edificios sensibles.' }
     ],
     cases: [
-      { title: 'Digitalización de procesos', client: 'Gobierno de Mendoza', href: '/antecedentes/3064/desarrollo-de-software-y-digitalizacion-de-procesos-para-el-gobierno-de-la-provincia-de-mendoza', sector: 'Gobierno' },
-      { title: 'CCTV aeroportuario', client: 'Aeropuertos Argentina 2000', href: '/antecedentes/3065/camara-de-cctv-aeropuerto-de-mendoza', sector: 'Aeropuertos' },
-      { title: 'Mantenimiento crítico de sistemas', client: 'Torre Thays', href: '/antecedentes/3067/mantenimiento-critico-de-sistemas-de-deteccion-torre-thays', sector: 'Seguridad' }
+      { title: 'Redes de datos y tableros para el Hospital Perrupato', client: 'FUESMEN', href: '/antecedentes/3085/cableado-estructurado-redes-de-datos-tableros-electricos-para-hospital-perrupato-escuela-de-medicina', sector: 'Salud' },
+      { title: 'Mantenimiento y ampliación del CCTV en aeropuertos', client: 'Aeropuertos Argentina 2000', href: '/antecedentes/3122/desarrollo-de-software-y-digitalizacion-de-procesos-aeropuertos-argentina-2000', sector: 'Aeropuertos' },
+      { title: 'Detección de incendios en Torre Thays', client: 'Consorcio Torre Thays', href: '/antecedentes/3066/torre-thays-dispositivos-de-deteccion', sector: 'Constructoras' }
     ],
     process: ['Diagnóstico remoto o presencial', 'Arquitectura por sedes y criticidad', 'Ejecución local o coordinada', 'Soporte y entregables reutilizables'],
     faqs: [
