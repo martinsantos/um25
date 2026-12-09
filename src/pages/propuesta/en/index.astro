@@ -12,7 +12,8 @@ import { englishProjects } from '../../../components/proto/englishProjects';
 import { contactLink } from '../../../lib/contactEntry';
 export const prerender = false;
 const { stories } = await loadStories();
-const airport = englishProjects(stories).filter(project => project.key === 'aeropuerto');
+// The three projects with an English version: airport fire detection, court IT boards and court portal.
+const projects = englishProjects(stories);
 const image = filmOf('constructoras').poster;
 ---
 <!doctype html>
@@ -27,10 +28,10 @@ const image = filmOf('constructoras').poster;
       <p>Networks, electronic security, telecom, custom software, energy and on-site support for organizations that need continuity, evidence and accountable delivery.</p>
       <div class="action-links">
         <a class="btn" id="consulta-principal" href={contactLink(Astro.url.pathname, '/en/contact?intent=relevamiento')}>Request assessment</a>
-        {airport.length > 0 ? <a class="u" href="#casos">Explore the El Plumerillo project</a> : <a class="u" href="/en/services">Explore our services</a>}
+        {projects.length > 0 ? <a class="u" href="#casos">See selected projects</a> : <a class="u" href="/en/services">Explore our services</a>}
       </div>
     </Apertura>
-    <ObrasPortada obras={airport} title="A project in Mendoza" destinationLanguage="es-AR" fold deferFeaturedImage />
+    <ObrasPortada obras={projects} title="Selected projects" destinationLanguage="es-AR" fold deferFeaturedImage />
     <TrustStrip locale="en" dark stories={stories} />
     </main>
     <Cierre lang="en" />
