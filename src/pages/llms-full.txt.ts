@@ -26,10 +26,10 @@ export const GET: APIRoute = async () => {
     console.error('[LLMS-FULL] Antecedentes no disponibles, se publica sin lista de casos:', error);
   }
 
+  // El catálogo ya llega ordenado por solidez editorial y sólo con obras publicadas.
   const selectedCases = caseResources.filter((item) =>
-    item.priority === 'high' || item.quality === 'strong-case'
-      || geoCaseReferences.some((reference) => reference.id === item.id),
-  ).slice(0, 32);
+    item.featured || item.interventions || geoCaseReferences.some((reference) => reference.id === item.id),
+  ).concat(caseResources).filter((item, index, all) => all.findIndex((other) => other.id === item.id) === index).slice(0, 32);
   const count = getAntecedentesCatalogCount();
   const topicDigest = buildTopicClusterDigest(3, 3);
 
@@ -98,7 +98,7 @@ export const GET: APIRoute = async () => {
       ...item.keyCases.map((caseItem) => `- Antecedente: ${caseItem.client ? `${caseItem.client}: ` : ''}${caseItem.title} (${caseItem.url})`),
       '',
     ]),
-    `## Antecedentes (selección de ${selectedCases.length} sobre ${count})`,
+    `## Antecedentes (selección de ${selectedCases.length} de ${caseResources.length} obras publicadas; ${count} antecedentes registrados)`,
     `Catálogo completo: ${SITE_URL}/antecedentes`,
     ...selectedCases.map((item) => `- ${item.client ? `${item.client}: ` : ''}${item.title} (${item.url})`),
     '',

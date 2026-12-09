@@ -68,14 +68,18 @@ describe('antecedentes curation', () => {
     ]);
   });
 
-  test('exports the complete public catalog while preserving evidence quality and priority', () => {
+  test('exports the complete public catalog without internal editorial grading', () => {
     const cases = buildGeoCasesResource(buildGeoCaseResourcesFromAntecedentes(antecedentes as any)).cases;
 
     expect(cases).toHaveLength(antecedentes.length);
     expect(new Set(cases.map((item) => item.id))).toEqual(new Set(antecedentes.map((item) => item.id)));
     expect(cases.every((item) => item.title && item.url.startsWith('https://www.ultimamilla.com.ar/antecedentes/'))).toBe(true);
-    expect(cases.find((item) => item.id === 3064)?.quality).toBe('strong-case');
-    expect(cases.find((item) => item.id === 3623)).toMatchObject({ quality: 'low-value-candidate', priority: 'supporting' });
-    expect(cases.find((item) => item.id === 3591)?.priority).toBe('supporting');
+    // 9/12/2026: la calificación editorial ordena el catálogo, pero no se publica.
+    for (const item of cases) {
+      expect(item).not.toHaveProperty('quality');
+      expect(item).not.toHaveProperty('issues');
+      expect(item).not.toHaveProperty('priority');
+    }
+    expect(typeof cases.find((item) => item.id === 3064)?.featured).toBe('boolean');
   });
 });
