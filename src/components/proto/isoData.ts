@@ -47,6 +47,8 @@ const verifiedClassificationSource = (id: number, client: string): string => {
 };
 
 import { resolverSector } from './sectorReal';
+import { archiveSectorFor } from '../../data/propuesta/archiveSectors';
+import { curationFor, type Curation } from '../../data/propuesta/curaduria';
 
 export type IsoSite = 'building' | 'winery' | 'terminal' | 'clinic' | 'mine' | 'plant';
 
@@ -102,7 +104,8 @@ export const PLACES: { slug: string; site: IsoSite; image: string }[] = [
 
 const cleanText = (value: unknown) => String(value ?? '').replace(/\b(Rubro|Cliente|Sector|Área|Area)\s*:\s*/gi, '').replace(/\s*(\.{3}|…)\s*$/u, '').replace(/\s+/g, ' ').trim();
 
-export type Story = { id: number; slug: string; href: string; client: string; title: string; year: number; month: number; sourceTitleDate?: string; inicio?: string; cierre?: string; estado?: Estado; sgiId?: string; sector: string; sectorSlug: string; serviceCodes: string[]; services: string[]; image: string; summary: string; status: string; documentedScope?: true };
+export type StoryGroup = { key: string; title: string; firstYear: number; lastYear: number; members: { id: number; title: string; href: string; year: number; month: number }[] };
+export type Story = { id: number; slug: string; href: string; client: string; title: string; year: number; month: number; sourceTitleDate?: string; inicio?: string; cierre?: string; estado?: Estado; sgiId?: string; sector: string; sectorSlug: string; serviceCodes: string[]; services: string[]; image: string; summary: string; status: string; documentedScope?: true; curation?: Curation; group?: StoryGroup };
 
 const SOFTWARE_GENERIC_TITLE = /^desarrollo de software y digitalizacion de procesos\b/i;
 const SOFTWARE_SCOPE_EVIDENCE = /\b(software|digitalizaci[oó]n|aplicaci[oó]n|plataforma|erp|web|api|programaci[oó]n|desarrollos? y actualizaci[oó]n (?:del )?sistema de ventas)\b/i;
@@ -213,7 +216,7 @@ export async function loadStories(): Promise<ReturnType<typeof prepareStories>> 
 
 export async function loadCatalogStory(id: number) {
   const row = await getAntecedenteById(id);
-  return row ? prepareStories([row], false).stories[0] : undefined;
+  return row ? prepareStories([row], false).archive[0] : undefined;
 }
 
 function prepareStories(catalog: Catalog, includeExtraProjects = true) {
@@ -329,6 +332,12 @@ function prepareStories(catalog: Catalog, includeExtraProjects = true) {
         story.sector = verified.sector ? getAntecedenteSectorLabel(verified.sector === 'gobiernosectorpublico' ? 'gobierno' : verified.sector) || '' : '';
       }
     }
+    // Sectores del archivo curados a mano: mandan sobre la inferencia si el cliente sigue siendo el mismo.
+    const archiveSector = archiveSectorFor(story.id, origin?.client || story.client);
+    if (archiveSector) {
+      story.sectorSlug = archiveSector;
+      story.sector = getAntecedenteSectorLabel(archiveSector) || '';
+    }
     story.services = story.serviceCodes.map((code) => byCode.get(code) || '').filter(Boolean);
   });
   // Si la descripción no dice más que el título, la ficha no la repite.
@@ -337,11 +346,44 @@ function prepareStories(catalog: Catalog, includeExtraProjects = true) {
     story.summary = story.summary.replace(/(?:^|\s+)Unidad SGI-Import\.?$/i, '').trimEnd();
     if (comparable(story.summary) === comparable(story.title)) story.summary = '';
   }
-  const countOf = (slug: string) => stories.filter((c) => c.sectorSlug === slug).length;
+  // Curaduría del archivo (9/12/2026): nombre público del cliente, sector faltante y trabajos continuos.
+  for (const story of stories) {
+    const curation = curationFor(story.id, story.client, origenPorId.get(story.id)?.client || '');
+    if (!curation) continue;
+    story.curation = curation;
+    if (curation.publicClient) story.client = curation.publicClient;
+    if (!story.sectorSlug && curation.sector) {
+      story.sectorSlug = curation.sector;
+      story.sector = getAntecedenteSectorLabel(curation.sector === 'gobiernosectorpublico' ? 'gobierno' : curation.sector) || '';
+    }
+  }
+  const groups = new Map<string, Story[]>();
+  for (const story of stories) {
+    const key = story.curation?.group;
+    if (key) groups.set(key, [...(groups.get(key) || []), story]);
+  }
+  for (const [key, members] of groups) {
+    const head = members.find((story) => story.curation?.groupHead);
+    if (!head?.curation?.groupTitle) continue;
+    const ordered = [...members].sort((a, b) => (a.year - b.year) || (a.month - b.month) || (a.id - b.id));
+    const years = ordered.map((story) => story.year).filter(Boolean);
+    head.group = {
+      key,
+      title: head.curation.groupTitle,
+      firstYear: Math.min(...years),
+      lastYear: Math.max(...years),
+      members: ordered.map(({ id, title, href, year, month }) => ({ id, title, href, year, month })),
+    };
+    head.title = head.curation.groupTitle;
+  }
+  // Todas las fichas siguen existiendo y contando; los listados sólo muestran las publicadas.
+  const archive = stories;
+  const listed = stories.filter((story) => !story.curation || story.curation.listed);
+  const countOf = (slug: string) => archive.filter((c) => c.sectorSlug === slug).length;
   const places = PLACES.map((p) => {
     const row = SECTORS.find((s) => s.slug === p.slug)!;
-    return { ...p, name: row.name, text: row.text, href: `/sectores/${p.slug}`, count: countOf(p.slug), stories: stories.filter((s) => s.sectorSlug === p.slug).slice(0, 3) };
+    return { ...p, name: row.name, text: row.text, href: `/sectores/${p.slug}`, count: countOf(p.slug), stories: listed.filter((s) => s.sectorSlug === p.slug).slice(0, 3) };
   });
   const years = catalog.map((c) => c.year).filter(Boolean);
-  return { total: Math.max(totalCatalogo, stories.length), stories, places, firstYear: Math.min(...years), lastYear: Math.max(...years) };
+  return { total: Math.max(totalCatalogo, archive.length), stories: listed, archive, places, firstYear: Math.min(...years), lastYear: Math.max(...years) };
 }

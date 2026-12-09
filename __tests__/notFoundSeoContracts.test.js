@@ -51,7 +51,8 @@ describe('404 SEO contracts', () => {
       .toBeLessThan(detailRoute.indexOf('antecedente = await getUm26AntecedenteFallback(id)'));
     const catalogDetail = source('src/pages/propuesta/antecedentes/[id]/[slug].astro');
     for (const route of [catalogDetail, indexRoute]) expect(route).toContain('await loadStories()');
-    expect(indexRoute).toContain('stories.find(item => item.id === Number(id))');
+    // La redirección por número alcanza todo el archivo, incluidas las fichas fuera de los listados.
+    expect(indexRoute).toContain('archive.find(item => item.id === Number(id))');
     expect(indexRoute).toContain('Astro.redirect(story.href + Astro.url.search, 301)');
   });
 

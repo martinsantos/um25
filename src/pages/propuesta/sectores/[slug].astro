@@ -46,7 +46,7 @@ if (SERVICIO_DE[String(Astro.params.slug)]) return Astro.redirect(`/${Astro.para
 const slug = Astro.params.slug === 'gobierno' ? 'gobiernosectorpublico' : String(Astro.params.slug);
 const sector = await getSectorBySlug(slug === 'gobiernosectorpublico' ? 'gobierno' : slug);
 if (!sector) return Astro.rewrite('/404');
-const { stories } = await loadStories();
+const { stories, archive } = await loadStories();
 const { own, casos, rankedCases, reference, selectedCases } = sectorCaseCollection(stories, slug);
 Astro.locals.sectorWorkEnquiry = sectorWorkEnquiry(slug, Astro.url.searchParams, stories);
 // Gobierno es una operación distribuida: no se representa con un edificio genérico.
@@ -73,7 +73,8 @@ const targetSystem = displayedServices.find(item => item.code === requestedCode)
 const miningReference = slug === 'mineria' ? sectorSystemEvidence(stories, 'industria', '103').story : undefined;
 const hasMoreCases = moreCases.length > 0 || documentedCases.length > 0;
 const worksHref = selectedCases.length || casos.some(c => !c.publicado) ? '#casos' : hasMoreCases ? '#mas-proyectos' : '';
-const clientes = clientsForStories(own);
+// El directorio cuenta la trayectoria completa del cliente en este sector.
+const clientes = clientsForStories(archive.filter(story => story.sectorSlug === slug));
 const equipment = sectorEquipment(own);
 const sectionLinks = [
   ...(isWinery ? [{ href: '#integracion', label: 'Zonas de la bodega' }] : []),

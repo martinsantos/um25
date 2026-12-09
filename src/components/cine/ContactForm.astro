@@ -71,8 +71,10 @@ const assessmentTitle = t('Relevamiento técnico', 'Technical assessment');
 const reference = params.get('antecedente') || '';
 const hasReference = /^\d{1,8}$/.test(reference);
 const featuredContext = featuredWorkContext(incoming);
-const stories = hasReference || (featuredContext && params.has('archivo')) ? (await loadStories()).stories : [];
-const work = hasReference ? stories.find(item => item.id === Number(reference)) : undefined;
+const catalogo = hasReference || (featuredContext && params.has('archivo')) ? await loadStories() : { stories: [], archive: [] };
+const stories = catalogo.stories;
+// Una consulta puede citar cualquier ficha del archivo, aunque no esté en los listados.
+const work = hasReference ? catalogo.archive.find(item => item.id === Number(reference)) : undefined;
 const archivo = work ? undefined : casoDeConsulta(from, params.get('archivo')) || undefined;
 const archiveParams = archivo && contextualParams(new URLSearchParams(), from);
 if (archivo && archiveParams && archiveParams.get('sector') === archivo.sector && archivo.servicios.length === 1) {

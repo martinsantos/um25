@@ -8,6 +8,18 @@ export const approvedServiceImages = {
   "108": "/images/aprobadas-20261111/energia-2048.webp"
 } as const;
 export const approvedCaseImages: Record<number, string> = {
+  "3104": "/images/aprobadas-20261209/3104-1600.webp",
+  "3103": "/images/aprobadas-20261209/3103-1600.webp",
+  "3099": "/images/aprobadas-20261209/3099-1600.webp",
+  "3396": "/images/aprobadas-20261209/3396-1600.webp",
+  "3471": "/images/aprobadas-20261209/3471-1600.webp",
+  "3348": "/images/aprobadas-20261209/3348-1600.webp",
+  "3064": "/images/aprobadas-20261209/3064-1600.webp",
+  "3273": "/images/aprobadas-20261209/3273-1600.webp",
+  "3138": "/images/aprobadas-20261209/3138-1600.webp",
+  "3496": "/images/aprobadas-20261209/3496-1600.webp",
+  "3201": "/images/aprobadas-20261209/3201-1600.webp",
+  "9002": "/images/aprobadas-20261209/9002-1600.webp",
   "3085": "/images/aprobadas-20261113-b/3085-1600.webp",
   "3116": "/images/aprobadas-20261113-b/3116-1600.webp",
   "3640": "/images/aprobadas-20261113-b/3640-1600.webp",
@@ -27,6 +39,90 @@ export const approvedCaseImages: Record<number, string> = {
   "3547": "/images/antecedentes/generated/aprobadas-20261111/3547-editorial-20261104-principal.webp"
 };
 export const approvedImageVariants: Record<string, Variants> = {
+  "/images/aprobadas-20261209/3104-1600.webp": {
+    "w480": "/images/aprobadas-20261209/3104-480.webp",
+    "w960": "/images/aprobadas-20261209/3104-960.webp",
+    "full": "/images/aprobadas-20261209/3104-1600.webp",
+    "ancho": 1600,
+    "avif": ""
+  },
+  "/images/aprobadas-20261209/3103-1600.webp": {
+    "w480": "/images/aprobadas-20261209/3103-480.webp",
+    "w960": "/images/aprobadas-20261209/3103-960.webp",
+    "full": "/images/aprobadas-20261209/3103-1600.webp",
+    "ancho": 1600,
+    "avif": ""
+  },
+  "/images/aprobadas-20261209/3099-1600.webp": {
+    "w480": "/images/aprobadas-20261209/3099-480.webp",
+    "w960": "/images/aprobadas-20261209/3099-960.webp",
+    "full": "/images/aprobadas-20261209/3099-1600.webp",
+    "ancho": 1600,
+    "avif": ""
+  },
+  "/images/aprobadas-20261209/3396-1600.webp": {
+    "w480": "/images/aprobadas-20261209/3396-480.webp",
+    "w960": "/images/aprobadas-20261209/3396-960.webp",
+    "full": "/images/aprobadas-20261209/3396-1600.webp",
+    "ancho": 1600,
+    "avif": ""
+  },
+  "/images/aprobadas-20261209/3471-1600.webp": {
+    "w480": "/images/aprobadas-20261209/3471-480.webp",
+    "w960": "/images/aprobadas-20261209/3471-960.webp",
+    "full": "/images/aprobadas-20261209/3471-1600.webp",
+    "ancho": 1600,
+    "avif": ""
+  },
+  "/images/aprobadas-20261209/3348-1600.webp": {
+    "w480": "/images/aprobadas-20261209/3348-480.webp",
+    "w960": "/images/aprobadas-20261209/3348-960.webp",
+    "full": "/images/aprobadas-20261209/3348-1600.webp",
+    "ancho": 1600,
+    "avif": ""
+  },
+  "/images/aprobadas-20261209/3064-1600.webp": {
+    "w480": "/images/aprobadas-20261209/3064-480.webp",
+    "w960": "/images/aprobadas-20261209/3064-960.webp",
+    "full": "/images/aprobadas-20261209/3064-1600.webp",
+    "ancho": 1600,
+    "avif": ""
+  },
+  "/images/aprobadas-20261209/3273-1600.webp": {
+    "w480": "/images/aprobadas-20261209/3273-480.webp",
+    "w960": "/images/aprobadas-20261209/3273-960.webp",
+    "full": "/images/aprobadas-20261209/3273-1600.webp",
+    "ancho": 1600,
+    "avif": ""
+  },
+  "/images/aprobadas-20261209/3138-1600.webp": {
+    "w480": "/images/aprobadas-20261209/3138-480.webp",
+    "w960": "/images/aprobadas-20261209/3138-960.webp",
+    "full": "/images/aprobadas-20261209/3138-1600.webp",
+    "ancho": 1600,
+    "avif": ""
+  },
+  "/images/aprobadas-20261209/3496-1600.webp": {
+    "w480": "/images/aprobadas-20261209/3496-480.webp",
+    "w960": "/images/aprobadas-20261209/3496-960.webp",
+    "full": "/images/aprobadas-20261209/3496-1600.webp",
+    "ancho": 1600,
+    "avif": ""
+  },
+  "/images/aprobadas-20261209/3201-1600.webp": {
+    "w480": "/images/aprobadas-20261209/3201-480.webp",
+    "w960": "/images/aprobadas-20261209/3201-960.webp",
+    "full": "/images/aprobadas-20261209/3201-1600.webp",
+    "ancho": 1600,
+    "avif": ""
+  },
+  "/images/aprobadas-20261209/9002-1600.webp": {
+    "w480": "/images/aprobadas-20261209/9002-480.webp",
+    "w960": "/images/aprobadas-20261209/9002-960.webp",
+    "full": "/images/aprobadas-20261209/9002-1600.webp",
+    "ancho": 1600,
+    "avif": ""
+  },
   "/images/aprobadas-20261113-b/3085-1600.webp": {
     "w480": "/images/aprobadas-20261113-b/3085-480.webp",
     "w960": "/images/aprobadas-20261113-b/3085-960.webp",
