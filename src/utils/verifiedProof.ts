@@ -17,7 +17,7 @@ type SnapshotCase = {
 type Snapshot<T> = { data?: T[] } | T[];
 
 function isPresentableClient(name: string): boolean {
-  return name.length >= 3 && !/confidencial|reservad[oa]|^sin cliente$/i.test(name);
+  return name.length >= 3 && !/confidencial|reservad[oa]|^cliente particular$|^sin cliente$/i.test(name);
 }
 
 function snapshotCases(): SnapshotCase[] {

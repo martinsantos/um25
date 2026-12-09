@@ -9,7 +9,7 @@ import { specialtyScene } from './serviceReference';
 import { directoryReference, sectorWorkSummary } from './casePresentation';
 import { SECTOR_PHOTO, type Story } from './isoData';
 
-export function sectorDirectory(stories: Story[]) {
+export function sectorDirectory(stories: Story[], archive?: Story[]) {
   return NAV_SECTORS.map((sector) => {
     const members = stories.filter(story => matchesCatalogSector(story.sectorSlug, story.serviceCodes, sector.slug));
     const service = sector.slug === 'software' ? '104' : sector.slug === 'seguridad-electronica' ? '102' : undefined;
@@ -39,7 +39,8 @@ export function sectorDirectory(stories: Story[]) {
       detailHref: integration?.href || sector.href + (service ? '#provision' : '#integracion'),
       detailLabel: integration?.label || (service ? 'Qué proveemos' : 'Ver integración'),
       archiveHref: catalogResultsHref({ sector: sector.slug }),
-      count: members.length,
+      // Antecedentes registrados del sector; sin archivo, las obras publicadas.
+      count: archive ? archive.filter(story => matchesCatalogSector(story.sectorSlug, story.serviceCodes, sector.slug)).length : members.length,
     };
   });
 }

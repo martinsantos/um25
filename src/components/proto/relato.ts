@@ -21,7 +21,7 @@ export const EMPRESA = {
     ['2003', 'Fundación en Mendoza', 'ULTIMA MILLA S.A. se constituye en Mendoza para trabajar en infraestructura y telecomunicaciones.'],
     ['2013', 'Primeros proyectos documentados', 'El centro de datos de Domaine Bousquet y un sistema de gestión de riego abren el archivo de obras.'],
     ['2016', 'Aeropuerto de Mendoza', 'Empieza el trabajo con Aeropuertos Argentina 2000: detección de incendios, CCTV y redes, con 43 antecedentes hasta 2025.'],
-    ['Hoy', 'Obras en Cuyo y otras provincias', '520 antecedentes registrados en Mendoza, San Juan y San Luis, y mantenimiento en aeropuertos de Tucumán, Jujuy y La Pampa.'],
+    ['Hoy', 'Obras en Cuyo y otras provincias', '520 antecedentes registrados en Mendoza, San Juan, San Luis y Córdoba, y mantenimiento en aeropuertos de Tucumán, Jujuy y La Pampa.'],
   ],
   sedes: [
     { name: 'Mendoza', role: 'Sede central', detail: 'Houssay 1159, Guaymallén' },

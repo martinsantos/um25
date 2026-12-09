@@ -23,7 +23,7 @@ const COPY = {
     title: 'Clientes, escala y evidencia antes de contratar.',
     lead: 'Proyectos, organizaciones y sectores donde ULTIMA MILLA ya operó, con alcance y trazabilidad.',
     archive: 'Archivo de proyectos',
-    archiveNote: 'antecedentes técnicos documentados.',
+    archiveNote: 'antecedentes técnicos registrados.',
     archiveLink: 'Ver antecedentes',
     ledger: 'Clientes con más proyectos',
     client: 'Cliente',
@@ -42,7 +42,7 @@ const COPY = {
     title: 'Clients, scale and evidence before you hire.',
     lead: 'Projects, organizations and sectors where ULTIMA MILLA has operated, with scope and traceability.',
     archive: 'Project archive',
-    archiveNote: 'documented technical projects.',
+    archiveNote: 'registered technical projects.',
     archiveLink: 'View projects (ES)',
     ledger: 'Clients with the most projects',
     client: 'Client',
@@ -58,9 +58,11 @@ const COPY = {
   },
 }[locale];
 
-const stories = Astro.props.stories ?? (await loadStories()).stories;
-const catalogCount = stories.length;
-const clientRecords = getTopClienteRecords(stories).map(client => {
+// Igual que en castellano: la cifra y el ranking de clientes cuentan todos los antecedentes registrados.
+const catalog = await loadStories();
+const registered = catalog.archive;
+const catalogCount = registered.length;
+const clientRecords = getTopClienteRecords(registered).map(client => {
   const sector = NAV_SECTORS.find(item => item.slug === client.sectorSlug);
   return { ...client, area: sector ? shellSectorCopy(locale, sector.slug, sector.name, '').name : COPY.unassigned };
 });
