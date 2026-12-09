@@ -11,6 +11,7 @@ import { serviceVisualOrder, serviceVisualSystem } from './serviceVisualSystem';
 import serviciosSnapshot from './snapshots/servicios.json';
 import { getInstitutionalProofLines } from '../utils/verifiedProof';
 import { buildTopicClusterDigest } from '../utils/blogTopicCases';
+import { caseSeoDescription } from '../utils/caseSeo';
 import {
   getBlogTopicEntries,
   latestBlogTopicDate,
@@ -39,6 +40,9 @@ interface GeoCaseInput {
   Cliente?: string;
   Area?: string;
   Fecha?: string;
+  Servicios?: string[];
+  /** Trabajo continuo: cantidad de intervenciones y período del grupo. */
+  Grupo?: { count: number; firstYear: number; lastYear: number };
 }
 
 const snapshotData = <T>(snapshot: Snapshot<T>): T[] => (
@@ -125,18 +129,22 @@ export function buildGeoCaseResourcesFromAntecedentes(items: GeoCaseInput[]) {
     return { ...curated, canonicalPath: item.canonicalPath || curated.canonicalPath };
   });
 
-  return sortAntecedentesForPublicList(curatedCases).map((item) => ({
-    id: item.id,
-    title: item.displayTitle,
-    client: item.Cliente || null,
-    sector: item.Area || 'Servicios IT',
-    url: canonicalUrl(item.canonicalPath),
-    summary: item.displayDescription || '',
-    date: item.Fecha || null,
-    quality: item.curation.quality,
-    issues: item.curation.issues,
-    priority: prioritizedCaseIds.has(item.id) ? 'high' : 'supporting',
-  }));
+  // El orden conserva la calificación editorial, pero el catálogo público no la expone.
+  return sortAntecedentesForPublicList(curatedCases).map((item) => {
+    const source = items.find((input) => input.id === item.id);
+    return {
+      id: item.id,
+      title: item.displayTitle,
+      client: item.Cliente && !/^cliente\s+(reservado|particular|confidencial)$/i.test(String(item.Cliente).trim()) ? item.Cliente : null,
+      sector: item.Area || null,
+      url: canonicalUrl(item.canonicalPath),
+      summary: item.displayDescription || '',
+      date: item.Fecha || null,
+      ...(source?.Servicios?.length ? { services: source.Servicios } : {}),
+      ...(source?.Grupo ? { interventions: source.Grupo.count, period: source.Grupo.firstYear === source.Grupo.lastYear ? String(source.Grupo.firstYear) : `${source.Grupo.firstYear}/${source.Grupo.lastYear}` } : {}),
+      featured: prioritizedCaseIds.has(item.id),
+    };
+  });
 }
 
 export async function getGeoCaseResources() {
@@ -144,8 +152,14 @@ export async function getGeoCaseResources() {
   // Use the same public stories and canonical paths as sitemap-antecedentes.xml.
   const { stories } = await loadStories();
   return buildGeoCaseResourcesFromAntecedentes(stories.map(story => ({
-    id: story.id, Titulo: story.title, Descripcion: story.summary, Cliente: story.client,
+    id: story.id, Titulo: story.title, Cliente: story.client,
+    // Una ficha de grupo se resume por el trabajo completo, no por el registro que la encabeza.
+    Descripcion: story.group
+      ? caseSeoDescription({ title: story.title, client: story.client, sector: story.sector, services: story.services, group: { count: story.group.members.length, firstYear: story.group.firstYear, lastYear: story.group.lastYear, titles: story.group.members.map(m => m.title) } })
+      : story.summary,
     Area: story.sector || '', Fecha: story.inicio || (story.year ? String(story.year) : undefined), canonicalPath: story.href,
+    Servicios: story.services,
+    Grupo: story.group ? { count: story.group.members.length, firstYear: story.group.firstYear, lastYear: story.group.lastYear } : undefined,
   })));
 }
 

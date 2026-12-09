@@ -11,6 +11,7 @@ import { serviceProvisionItems, groupServiceProvision, securityProvisionGroups }
 import { matchesServiceReference } from "../../../../components/proto/serviceReference";
 import "../../../../styles/case-presentation.css";
 import { retiredCaseResponse } from "../../../../utils/retiredCaseResponse";
+import { caseSeoDescription, caseSeoTitle, caseStructuredData, isAnonymousClient } from "../../../../utils/caseSeo";
 /**
  * Ficha de trabajo (2026-10-31). Cada antecedente como hoja de trabajo: cabecera con la referencia
  * UM, la imagen y los datos; alcance documentado, inventario y sistemas; y otros proyectos del
@@ -64,10 +65,6 @@ import {
   caseEquipmentFor,
 } from "../../../../components/proto/casePresentation";
 
-import {
-  buildCaseSeoMeta,
-  trimAtWordBoundary,
-} from "../../../../utils/seoMetaPolicy";
 export const prerender = false;
 const id = Number(Astro.params.id);
 const { stories, archive } = await loadStories();
@@ -172,10 +169,11 @@ const photo = Boolean(c.image);
 const imageSet = variantes(c.image);
 const imageSrcset = srcsetDe(c.image);
 const imageSizes = "(max-width: 500px) calc(100vw - 40px), (max-width: 900px) 92vw, (max-width: 1521px) 44vw, (max-width: 1800px) calc(700px - 2vw), 664px";
+// Sin descripción curada, la imagen principal se nombra por la obra y se declara ilustrativa.
 const photoAlt =
   photographForCase(c.id)?.context ||
   (caseImageDescriptions as Record<string, string>)[String(c.id)] ||
-  "";
+  (c.image ? `Imagen ilustrativa: ${pageTitle.charAt(0).toLowerCase()}${pageTitle.slice(1)}.` : "");
 const scope = caseEquipmentFor(c);
 const technicalScene = technicalSceneForCase(c);
 const operationsScene =
@@ -229,18 +227,29 @@ const closingQuestion = featuredJourney ? caseDetail?.enquiryQuestion
     ? projectEnquiryQuestion(c, chosenTask?.get('sistema') || '', Boolean(taskContext), 'es', origin) || taskContext?.question
     : undefined);
 const contactHref = pageContactLink(Astro, `/contacto?antecedente=${c.id}#formulario`);
-const introduction = caseDetail?.introduction || caseIntroduction(c.summary, pageTitle, c.client);
-const caseSeo = buildCaseSeoMeta({
-  title: pageTitle,
-  description: introduction,
-  client: c.client,
-  area: c.sector,
-  date: String(c.year),
-  identifier: c.id,
+// Una ficha de grupo se presenta por el trabajo completo, no por el registro que la encabeza.
+const groupSummary = c.group
+  ? `${c.group.members.length} intervenciones ${c.client && !isAnonymousClient(c.client) ? `para ${c.client} ` : ''}${c.group.firstYear !== c.group.lastYear ? `entre ${c.group.firstYear} y ${c.group.lastYear}` : `en ${c.group.firstYear}`}, ordenadas por fecha más abajo.`
+  : '';
+const introduction = groupSummary || caseDetail?.introduction || caseIntroduction(c.summary, pageTitle, c.client);
+const duplicateTitle = stories.some(other => other.id !== c.id && publicCaseTitle(other).toLowerCase() === pageTitle.toLowerCase());
+const seoTitle = caseSeoTitle({ title: pageTitle, reference: ref, client: c.client, duplicate: duplicateTitle });
+const caseSeo = {
+  description: caseSeoDescription({
+    title: pageTitle,
+    introduction: caseDetail?.introduction || caseIntroduction(c.summary, pageTitle, c.client),
+    client: c.client,
+    sector: c.sector,
+    services: c.services,
+    year: c.year,
+    group: c.group ? { count: c.group.members.length, firstYear: c.group.firstYear, lastYear: c.group.lastYear, titles: c.group.members.map(m => m.title) } : undefined,
+  }),
+};
+const caseNode = caseStructuredData({
+  path: c.href, title: pageTitle, description: caseSeo.description, client: c.client, sector: c.sector,
+  services: c.services, year: c.year, image: c.image, imageAlt: photoAlt,
+  group: c.group ? { count: c.group.members.length, firstYear: c.group.firstYear, lastYear: c.group.lastYear, members: c.group.members } : undefined,
 });
-const seoTitle = caseSeo.title.includes(ref)
-  ? caseSeo.title
-  : `${trimAtWordBoundary(caseSeo.title, 60 - ref.length - 3)} · ${ref}`;
 ---
 
 <!doctype html>
@@ -253,6 +262,7 @@ const seoTitle = caseSeo.title.includes(ref)
       image={c.image}
       imageAlt={photoAlt}
       noindex={unlisted}
+      extraStructuredData={unlisted ? [] : [caseNode]}
     />
     {photo && <link rel="preload" as="image" href={c.image}
       imagesrcset={imageSrcset} imagesizes={imageSrcset ? imageSizes : undefined} fetchpriority="high" />}
