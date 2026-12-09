@@ -54,8 +54,8 @@ const groups = sectorChoiceGroups(lugares, lugar => lugar.slug);
           <span class="abrir">{reference ? 'Ver obra' : 'Ver integración'} <ArrowRight size={16} aria-hidden="true" /></span>
         </a>
         {l.count > 0 && <a class="n" id={archiveId} data-obra-destino={archiveId} data-regreso-obra={group}
-          href={catalogResultsHref({ sector:l.slug, catalogo:'inicio-sector:' + l.slug })} aria-label={`Ver ${l.count} ${l.count === 1 ? 'obra' : 'obras'} de ${l.name}`}>
-          {l.count} {l.count === 1 ? 'obra' : 'obras'} <ArrowRight size={15} aria-hidden="true" />
+          href={catalogResultsHref({ sector:l.slug, catalogo:'inicio-sector:' + l.slug })} aria-label={`Ver ${l.count} ${l.count === 1 ? 'antecedente' : 'antecedentes'} de ${l.name}`}>
+          {l.count} {l.count === 1 ? 'antecedente' : 'antecedentes'} <ArrowRight size={15} aria-hidden="true" />
         </a>}
         <a class="consulta-sector" data-sector-enquiry data-regreso-obra={group} id={'consulta-sector-' + l.slug}
           data-obra-destino={'consulta-sector-' + l.slug} aria-label={'Consultar por ' + l.name}

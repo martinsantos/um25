@@ -72,7 +72,9 @@ const { own, casos, rankedCases, selectedCases } = serviceCaseCollection(stories
 const heroReference = serviceDetailReference(stories, code);
 const radioProject = code === '103' ? own.find(isServiceRadioExample) : undefined;
 const archiveHref = `/antecedentes?service=${code}#obras-filtradas`;
-const archiveText = own.length > 0 ? `Ver los ${own.length} antecedentes` : 'Ver todos los antecedentes';
+const registered = archive.filter(story => story.serviceCodes.includes(code));
+// El enlace dice cuántas obras publicadas muestra el listado; las cifras cuentan antecedentes registrados.
+const archiveText = own.length > 0 ? `Ver ${own.length === 1 ? 'la obra publicada' : `las ${own.length} obras publicadas`}` : 'Ver todos los antecedentes';
 const agregado = new Map((editorial ? [] : despieceAgregado(own, caseEquipmentFor, code)).map((p) => [p.key, p]));
 const kit = (KIT_DE_SERVICIO[code] || []).map(([key, label]) => ({ key, label, n: agregado.get(key)?.proyectos || 0, u: agregado.get(key)?.unidades || 0 }));
 const detailPhoto = detailPhotographs[code];
@@ -112,7 +114,7 @@ const bySector = serviceCasesBySector(own, rankedCases, code);
 // El directorio cuenta la trayectoria completa del cliente en este servicio.
 const clientes = clientsForStories(archive.filter(story => story.serviceCodes.includes(code)));
 const desde = primerAnioDocumentado(own, casos);
-const cifras: [string, string, string?][] = own.length ? [[String(own.length), 'antecedentes registrados', archiveHref], [String(clientes.length), clientes.length === 1 ? 'cliente identificado' : 'clientes identificados', clientes.length ? '#clientes' : undefined], [String(bySector.length), bySector.length === 1 ? 'sector' : 'sectores', bySector.length ? '#obras-por-sector' : undefined]] : [];
+const cifras: [string, string, string?][] = own.length ? [[String(registered.length), 'antecedentes registrados', archiveHref], [String(clientes.length), clientes.length === 1 ? 'cliente identificado' : 'clientes identificados', clientes.length ? '#clientes' : undefined], [String(bySector.length), bySector.length === 1 ? 'sector' : 'sectores', bySector.length ? '#obras-por-sector' : undefined]] : [];
 if (desde) cifras.push([String(desde), 'primer registro']);
 const meta = Object.fromEntries(servicio.metadata.map((m) => [m.label, m.value]));
 const condiciones = (isNetworks ? ['Implementación', 'Cobertura'] : ['Implementación', 'Garantía', 'Cobertura']).filter((k) => meta[k]).map((k) => `${k}: ${meta[k]}`).join('. ');

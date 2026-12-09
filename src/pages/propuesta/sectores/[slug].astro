@@ -59,6 +59,8 @@ const additionalCaseQuery = '?' + new URLSearchParams({ desde: 'mas-proyectos', 
 const name = SECTORS.find((s) => s.slug === slug)?.name || sector.name;
 const lower = name.toLowerCase();
 const declared = new Set([...sector.services.map(String), ...sectorDeclaredServices(slug)]);
+const registered = archive.filter(story => story.sectorSlug === slug);
+// Los conteos por sistema enlazan al listado: cuentan obras publicadas.
 const byService = services.map((s) => ({ ...s, count: own.filter((c) => c.serviceCodes.includes(s.code)).length })).filter((s) => s.count > 0 || declared.has(s.code)).sort((a, b) => b.count - a.count);
 const comparison = Astro.url.searchParams.get('desde') === 'catalogo-sistemas' && byService.find(s => s.code === Astro.url.searchParams.get('sistema'));
 const physicalCodes = new Set(['101', '102', '103', '107', '108']);
@@ -84,7 +86,7 @@ const sectionLinks = [
   { href: '#metodo-sector', label: 'Cómo trabajamos' },
 ];
 const desde = primerAnioDocumentado(own, casos);
-const cifras: [string, string, string?][] = own.length ? [[String(own.length), own.length === 1 ? 'antecedente' : 'antecedentes', `/antecedentes?sector=${slug}#obras-filtradas`], [String(clientes.length), clientes.length === 1 ? 'cliente identificado' : 'clientes identificados', clientes.length ? '#clientes' : undefined], [String(byService.filter((s) => s.count > 0).length), 'servicios con obras']] : [];
+const cifras: [string, string, string?][] = own.length ? [[String(registered.length), registered.length === 1 ? 'antecedente registrado' : 'antecedentes registrados', `/antecedentes?sector=${slug}#obras-filtradas`], [String(clientes.length), clientes.length === 1 ? 'cliente identificado' : 'clientes identificados', clientes.length ? '#clientes' : undefined], [String(byService.filter((s) => s.count > 0).length), 'servicios con obras']] : [];
 if (desde) cifras.push([String(desde), 'primer registro']);
 ---
 <!doctype html>
@@ -132,7 +134,7 @@ if (desde) cifras.push([String(desde), 'primer registro']);
           <div class="sec__head"><h2>Más proyectos en {lower}<span class="dot">.</span></h2></div>
           <CaseLinks stories={documentedCases} query={additionalCaseQuery} />
           {moreCases.length > 0 && <ol class:list={["fichas", { "fichas--short": moreCases.length < 3 }]}>{moreCases.map(c => <Ficha story={c} href={c.href + additionalCaseQuery} linkId={additionalCaseId(c.id)} imageSizes={moreCases.length < 3 ? shortCaseImageSizes : undefined} showSector={false} />)}</ol>}
-          <a class="u more" href={`/antecedentes?sector=${slug}#obras-filtradas`}>Ver los {own.length} antecedentes</a>
+          <a class="u more" href={`/antecedentes?sector=${slug}#obras-filtradas`}>Ver {own.length === 1 ? 'la obra publicada' : `las ${own.length} obras publicadas`}</a>
         </div>
       </section>
     )}

@@ -30,15 +30,15 @@ if (caseId !== undefined) return Astro.redirect(catalogResultsHref({ q: 'UM-' + 
 const service = query ? namedService(quotationSubject(query) ?? query) : undefined;
 const scope = !service && query ? searchedWorkScope(query) : undefined;
 const partScope = scope ?? (!service && query ? searchedProvisionScope(query) : undefined);
-const [{ stories }, definitions] = await Promise.all([
-  !query || service ? loadStories() : { stories: [] },
+const [{ stories, archive }, definitions] = await Promise.all([
+  !query || service ? loadStories() : { stories: [], archive: [] },
   getServicios(),
 ]);
 const [feature, ...obras] = query ? [] : portadaCases(stories, 'servicios');
 const searchGroups: SearchableProvision[] = [];
 const componentPreviews = new Map<string, ProvisionPart>();
 const items = services.map(service => {
-  const { reference, count } = query ? { reference: undefined, count: 0 } : serviceOverview(stories, service.code);
+  const { reference, count } = query ? { reference: undefined, count: 0 } : serviceOverview(stories, service.code, archive);
   const definition = definitions.find(item => item.code === Number(service.code));
   const provision = serviceProvisionItems(definition?.products ?? [], Number(service.code));
   const groups = service.code === '102' ? securityProvisionGroups(provision) : groupServiceProvision(provision);

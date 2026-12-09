@@ -43,7 +43,7 @@ const principales = obrasPortada.filter(obra => destacadas.has(obra.key));
 const masObras = obrasPortada.filter(obra => !destacadas.has(obra.key));
 // El directorio cuenta la trayectoria completa de cada cliente, como la cifra de antecedentes.
 const clientes = clientsForStories(archive);
-const lugares = sectorDirectory(stories);
+const lugares = sectorDirectory(stories, archive);
 // A calendar-year difference is the conservative count; the founding year
 // itself is not a completed year of experience.
 const anios = yearsOfExperience();
@@ -73,7 +73,7 @@ const anios = yearsOfExperience();
 
     <ExplorarInicio>
       <section id="servicios" tabindex="-1" aria-labelledby="explorador-titulo">
-        <ExploradorServicios stories={stories} catalog={catalog} />
+        <ExploradorServicios stories={stories} catalog={catalog} archive={archive} />
       </section>
       <SectoresInicio lugares={lugares} />
     </ExplorarInicio>
