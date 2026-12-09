@@ -14,6 +14,28 @@ export interface SectorVisualSpec {
 }
 
 export const sectorVisualSystem: Record<string, SectorVisualSpec> = {
+  'hoteleria-turismo': {
+    slug: 'hoteleria-turismo',
+    label: 'Hotelería y turismo',
+    headline: 'Infraestructura para hoteles y casinos en operación',
+    summary: 'Detección de incendios, redes y soporte para establecimientos que atienden huéspedes todos los días del año.',
+    proof: 'Mantenimiento de detección en un casino y hotel desde 2019, centrales en hoteles de Mendoza y Tunuyán y cableado estructurado para un casino.',
+    image: '/images/aprobadas-20261209/3396-1600.webp',
+    imageAlt: 'Detector de humo en el cielorraso de una sala de juego de casino',
+    services: ['Detección de incendios', 'Redes', 'Soporte 24/7'],
+    operatingNeed: 'Las salas, los pasillos y las habitaciones siguen abiertos mientras se prueban y se mantienen los detectores.'
+  },
+  'comercio-retail': {
+    slug: 'comercio-retail',
+    label: 'Comercio y retail',
+    headline: 'Infraestructura para sucursales y oficinas comerciales',
+    summary: 'Redes, sistemas de venta, seguridad y soporte para comercios con varias sucursales y oficinas de atención al público.',
+    proof: 'Red de datos y fibra para sucursales de un mayorista en Mendoza y San Juan, módulos del sistema de ventas de una cadena y portería, videowall y UPS para oficinas comerciales.',
+    image: '/images/aprobadas-20261209/3099-1600.webp',
+    imageAlt: 'Rack de red con fibra óptica en la trastienda de un mayorista',
+    services: ['Redes', 'Software a medida', 'Seguridad electrónica'],
+    operatingNeed: 'Cada sucursal nueva tiene que quedar conectada con la red de la empresa y con los puntos Wi-Fi del salón.'
+  },
   aeropuertos: {
     slug: 'aeropuertos',
     label: 'Aeropuertos',

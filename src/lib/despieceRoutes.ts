@@ -1,5 +1,5 @@
 /** Exact public route scope for the reviewed Despiece delivery. */
-const sectors = new Set(['aeropuertos', 'bodegas', 'constructoras', 'gobiernosectorpublico', 'industria', 'mineria', 'salud']);
+const sectors = new Set(['aeropuertos', 'bodegas', 'constructoras', 'gobiernosectorpublico', 'industria', 'mineria', 'salud', 'hoteleria-turismo', 'comercio-retail']);
 const fixed = new Set(['/', '/servicios', '/sectores', '/antecedentes', '/nosotros', '/contacto', '/documentacion', '/privacidad', '/blog', '/en', '/en/services', '/en/about', '/en/contact', '/antecedentes/datos.json']);
 // Archive IDs 10991, 10980 and 10942 match the current records by client, SGI start date and scope.
 const historicalCaseRedirects = new Map([

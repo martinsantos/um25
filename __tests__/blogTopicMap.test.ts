@@ -28,9 +28,9 @@ describe('taxonomía temática', () => {
     });
   });
 
-  it('cubre los nueve sectores públicos', () => {
+  it('cubre los once sectores públicos', () => {
     expect(TOPIC_SECTORS.map((cluster) => cluster.key).sort()).toEqual([
-      'aeropuertos', 'bodegas', 'constructoras', 'gobiernosectorpublico', 'industria',
+      'aeropuertos', 'bodegas', 'comercio-retail', 'constructoras', 'gobiernosectorpublico', 'hoteleria-turismo', 'industria',
       'mineria', 'salud', 'seguridad-electronica', 'software',
     ]);
   });

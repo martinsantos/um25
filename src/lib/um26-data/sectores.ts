@@ -132,6 +132,42 @@ export const SECTORES: Sector[] = [
     ],
   },
   {
+    id: "sec-hoteleria-turismo",
+    slug: "hoteleria-turismo",
+    name: "Hotelería y turismo",
+    shortName: "Hotelería",
+    icon: "Hotel",
+    description:
+      "Detección de incendios, redes y soporte para hoteles y casinos que atienden todos los días del año: pruebas y mantenimiento coordinados con la operación.",
+    accentColor: "#DC2626",
+    antecedentesCount: 31,
+    services: [107, 101, 105, 103],
+    cover: "🏨",
+    highlights: [
+      "Mantenimiento de detección en un casino y hotel desde 2019",
+      "Centrales de detección en hoteles de Mendoza y Tunuyán",
+      "Cableado estructurado para un casino",
+    ],
+  },
+  {
+    id: "sec-comercio-retail",
+    slug: "comercio-retail",
+    name: "Comercio y retail",
+    shortName: "Comercio",
+    icon: "Store",
+    description:
+      "Redes de sucursales, sistemas de venta, seguridad y soporte para comercios con varias sucursales y oficinas de atención al público.",
+    accentColor: "#1A56C0",
+    antecedentesCount: 33,
+    services: [101, 104, 102, 105, 108, 107],
+    cover: "🏬",
+    highlights: [
+      "Red de datos y fibra para sucursales en Mendoza y San Juan",
+      "Módulos del sistema de ventas de una cadena",
+      "Portería, videowall y respaldo de energía para oficinas",
+    ],
+  },
+  {
     id: "sec-seguridad-electronica",
     slug: "seguridad-electronica",
     name: "Seguridad Electrónica",
