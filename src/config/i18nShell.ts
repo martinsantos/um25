@@ -63,6 +63,8 @@ const SECTOR_EN: Record<string, { name: string; text: string }> = {
   industria: { name: 'Industry', text: 'Site-to-site radio links and camera cabling' },
   mineria: { name: 'Mining', text: 'Connectivity between base and camp' },
   salud: { name: 'Healthcare', text: 'Data cabling and electrical panels in hospitals' },
+  'hoteleria-turismo': { name: 'Hospitality and tourism', text: 'Fire detection and networks for hotels and casinos' },
+  'comercio-retail': { name: 'Retail and commerce', text: 'Branch networks and commercial offices' },
   'seguridad-electronica': { name: 'Electronic security', text: 'IP cameras and access control' },
   software: { name: 'Software', text: 'Traceability and electronic invoicing' },
 };

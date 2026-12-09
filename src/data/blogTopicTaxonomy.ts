@@ -257,6 +257,32 @@ export const TOPIC_SECTORS: TopicCluster[] = [
   },
   {
     kind: 'sector',
+    key: 'hoteleria-turismo',
+    label: 'Hotelería y turismo',
+    href: '/sectores/hoteleria-turismo',
+    schemaName: 'Tecnología para hotelería y turismo',
+    terms: [
+      { t: 'hotel', w: 3 }, { t: 'hoteles', w: 3 }, { t: 'hoteleria', w: 3 }, { t: 'casino', w: 3 }, { t: 'casinos', w: 3 },
+      { t: 'huesped', w: 2 }, { t: 'huespedes', w: 2 }, { t: 'turismo', w: 2 }, { t: 'habitaciones', w: 2 },
+      { t: 'salon de eventos', w: 2 }, { t: 'complejo turistico', w: 3 },
+    ],
+    anchors: [],
+  },
+  {
+    kind: 'sector',
+    key: 'comercio-retail',
+    label: 'Comercio y retail',
+    href: '/sectores/comercio-retail',
+    schemaName: 'Tecnología para comercio y retail',
+    terms: [
+      { t: 'retail', w: 3 }, { t: 'sucursal', w: 2 }, { t: 'sucursales', w: 3 }, { t: 'supermercado', w: 3 }, { t: 'supermercados', w: 3 },
+      { t: 'mayorista', w: 3 }, { t: 'local comercial', w: 3 }, { t: 'locales comerciales', w: 3 }, { t: 'punto de venta', w: 3 },
+      { t: 'cadena de locales', w: 3 }, { t: 'gran superficie', w: 3 },
+    ],
+    anchors: [],
+  },
+  {
+    kind: 'sector',
     key: 'salud',
     label: 'Salud',
     href: '/sectores/salud',

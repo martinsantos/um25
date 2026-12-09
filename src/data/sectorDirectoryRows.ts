@@ -27,6 +27,8 @@ export const SECTOR_ROWS = [
   { slug: 'industria', name: 'Industria', text: 'Radioenlaces entre sitios y cableado de cámaras', scene: 'planta' },
   { slug: 'mineria', name: 'Minería', text: 'Conectividad entre base y campamento', scene: 'planta' },
   { slug: 'salud', name: 'Salud', text: 'Cableado de datos y tableros en hospitales', scene: 'hospital' },
+  { slug: 'hoteleria-turismo', name: 'Hotelería y turismo', text: 'Detección de incendios y redes en hoteles y casinos', scene: 'fachada' },
+  { slug: 'comercio-retail', name: 'Comercio y retail', text: 'Redes de sucursales y oficinas comerciales', scene: 'fachada' },
   { slug: 'seguridad-electronica', name: 'Seguridad Electrónica', text: 'Cámaras IP y control de accesos', scene: 'aeropuerto' },
   { slug: 'software', name: 'Software', text: 'Trazabilidad y facturación electrónica', scene: 'fachada' },
 ] as const;

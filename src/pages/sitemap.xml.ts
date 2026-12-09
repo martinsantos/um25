@@ -37,6 +37,8 @@ function generateSitemapXml(): string {
         { loc: '/sectores/gobiernosectorpublico', priority: '0.7', changefreq: 'monthly' },
 
         { loc: '/sectores/mineria', priority: '0.7', changefreq: 'monthly' },
+        { loc: '/sectores/hoteleria-turismo', priority: '0.7', changefreq: 'monthly' },
+        { loc: '/sectores/comercio-retail', priority: '0.7', changefreq: 'monthly' },
         { loc: '/sectores/industria', priority: '0.7', changefreq: 'monthly' },
 
         // English public pages

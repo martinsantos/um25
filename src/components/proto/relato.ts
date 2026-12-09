@@ -17,10 +17,11 @@ export const EMPRESA = {
     ['Continuidad como criterio', 'El soporte, el mantenimiento y la trazabilidad forman parte del diseño desde el primer día.'],
   ],
   historia: [
-    ['2003', 'Origen en infraestructura y telecomunicaciones', 'Instalación, tendidos y continuidad para organizaciones con operación presencial.'],
-    ['2010', 'Integración de seguridad electrónica y software operativo', 'Un solo criterio para red, monitoreo, accesos y sistemas que sostienen el negocio.'],
-    ['2018', 'Soporte 24/7 y archivo de proyectos', 'Respuesta en incidentes y registro verificable por sector y servicio.'],
-    ['Hoy', 'Servicios IT integrales en Argentina', 'Mendoza, Cuyo, Patagonia y proyectos nacionales con evidencia en campo.'],
+    // 9/12/2026: cada hito después de la fundación se apoya en obras del archivo publicado.
+    ['2003', 'Fundación en Mendoza', 'ULTIMA MILLA S.A. se constituye en Mendoza para trabajar en infraestructura y telecomunicaciones.'],
+    ['2013', 'Primeros proyectos documentados', 'El centro de datos de Domaine Bousquet y un sistema de gestión de riego abren el archivo de obras.'],
+    ['2016', 'Aeropuerto de Mendoza', 'Empieza el trabajo con Aeropuertos Argentina 2000: detección de incendios, CCTV y redes, con 43 antecedentes hasta 2025.'],
+    ['Hoy', 'Obras en Cuyo y otras provincias', '520 antecedentes registrados en Mendoza, San Juan y San Luis, y mantenimiento en aeropuertos de Tucumán, Jujuy y La Pampa.'],
   ],
   sedes: [
     { name: 'Mendoza', role: 'Sede central', detail: 'Houssay 1159, Guaymallén' },

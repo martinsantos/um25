@@ -62,6 +62,8 @@ export const sectorJourney: Record<string, {name:string; site:string; question:s
   industria: {name:'Industria', site:'la planta', question:'¿Qué línea o área de planta necesita la intervención y cuándo puede detenerse?'},
   mineria: {name:'Minería', site:'la operación minera', question:'¿Dónde está la operación y qué conectividad y energía hay disponibles en el sitio?'},
   salud: {name:'Salud', site:'el establecimiento de salud', question:'¿En qué áreas hay que intervenir y qué servicios deben seguir atendiendo?'},
+  'hoteleria-turismo': {name:'Hotelería y turismo', site:'el hotel', question:'¿Qué áreas del hotel o de la sala hay que intervenir y en qué horarios se puede trabajar?'},
+  'comercio-retail': {name:'Comercio y retail', site:'la sucursal', question:'¿Cuántas sucursales u oficinas hay que conectar y qué sistemas usan hoy?'},
   'seguridad-electronica': {name:'Seguridad electrónica', site:'la instalación', question:'¿Qué ingreso o área necesitás supervisar y desde qué puesto?'},
   software: {name:'Software', site:'la organización', question:'¿Qué tarea hace hoy tu equipo y con qué sistema necesita intercambiar datos?'},
 };

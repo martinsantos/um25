@@ -53,6 +53,20 @@ const scope: Record<string, Record<string, string>> = {
     '107': 'Integramos detección y avisos para las áreas técnicas definidas en el proyecto.',
     '108': 'Dimensionamos alimentación y respaldo eléctrico para los equipos de comunicaciones y seguridad.',
   },
+  'hoteleria-turismo': {
+    '101': 'Tendemos el cableado estructurado de salones, áreas de juego y oficinas, con racks y puntos documentados.',
+    '103': 'Integramos las corrientes débiles del edificio: datos, telefonía y señales de los sistemas del hotel.',
+    '105': 'Sostenemos el mantenimiento periódico y la asistencia técnica cuando un sistema da aviso.',
+    '107': 'Probamos detectores y centrales por sector y coordinamos cada intervención con la operación del hotel o la sala.',
+  },
+  'comercio-retail': {
+    '101': 'Unimos los racks de cada sucursal con fibra y dejamos puntos de red para los puestos y los equipos Wi-Fi.',
+    '102': 'Integramos portería, cámaras y relojes biométricos para el ingreso a las oficinas.',
+    '104': 'Desarrollamos módulos del sistema de ventas, como el de descuentos, y los integramos con la operación de los locales.',
+    '105': 'Atendemos los puestos de trabajo y la infraestructura de cada sucursal.',
+    '107': 'Instalamos detección de incendios en locales comerciales según el ambiente.',
+    '108': 'Dimensionamos las UPS para el centro de datos y los puestos que no pueden apagarse.',
+  },
   salud: {
     '101': 'Conectamos consultorios, áreas de atención y sistemas de información con una red documentada.',
     '102': 'Integramos cámaras y accesos para las áreas de circulación y los espacios restringidos.',
@@ -103,6 +117,14 @@ const tasks: Record<string, Record<string, string>> = {
     '101':'Llevar la red al campamento', '102':'Supervisar instalaciones remotas', '103':'Enlazar la base y el campamento',
     '105':'Asistir a un sitio remoto', '107':'Recibir avisos de áreas técnicas', '108':'Alimentar equipos en terreno',
   },
+  'hoteleria-turismo': {
+    '101':'Cablear salones y áreas de juego', '103':'Integrar las corrientes débiles del hotel',
+    '105':'Atender un aviso del sistema de detección', '107':'Mantener la detección con el hotel abierto',
+  },
+  'comercio-retail': {
+    '101':'Conectar una sucursal nueva', '102':'Controlar el ingreso a las oficinas', '104':'Integrar el sistema de ventas',
+    '105':'Sostener los puestos de las sucursales', '107':'Proteger un local comercial', '108':'Respaldar el centro de datos',
+  },
   salud: {
     '101':'Organizar la red en el rack', '102':'Supervisar circulaciones restringidas', '103':'Comunicar áreas de atención',
     '104':'Integrar sistemas de gestión', '105':'Atender incidentes por criticidad', '106':'Coordinar las corrientes débiles', '107':'Localizar avisos por ambiente', '108':'Respaldar la infraestructura IT',
@@ -115,6 +137,14 @@ export const leadingSectorSystem: Partial<Record<string, string>> = {
   industria: '101',
   mineria: '103',
   salud: '103',
+  'hoteleria-turismo': '107',
+  'comercio-retail': '101',
 };
 
 export const sectorSystemTask = (slug:string, code:string) => tasks[slug]?.[code];
+
+/** Obra ancla acordada con Martín (9/12/2026) para los sectores nuevos: abre la página y la tarjeta del inicio. */
+export const sectorAnchorCase: Partial<Record<string, number>> = {
+  'hoteleria-turismo': 3090,
+  'comercio-retail': 3099,
+};
