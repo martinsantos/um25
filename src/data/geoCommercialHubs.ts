@@ -311,9 +311,9 @@ export function buildGeoHubStructuredData(hub: GeoCommercialHub) {
       hasPart: [
         {
           '@type': 'CollectionPage',
-          name: 'Centro GEO / LLM',
+          name: 'Índice técnico de ULTIMA MILLA',
           url: `${SITE_URL}/geo`,
-          description: 'Mapa de descubrimiento GEO para compradores, buscadores y modelos de lenguaje.',
+          description: 'Servicios, sectores y obras de ULTIMA MILLA en formato abierto para buscadores y asistentes.',
         },
         ...linkedPages,
       ]
@@ -393,8 +393,8 @@ export function buildGeoHubStructuredData(hub: GeoCommercialHub) {
         {
           '@type': 'ListItem',
           position: 2,
-          name: 'Centro GEO',
-          item: `${SITE_URL}/geo`
+          name: 'Servicios',
+          item: `${SITE_URL}/servicios`
         },
         {
           '@type': 'ListItem',

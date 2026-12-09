@@ -14,6 +14,39 @@ interface Props {
 const { hub } = Astro.props;
 const hubH1 = resolveReplicaH1(`/${hub.slug}`, hub.h1);
 const isBudget = hub.slug === 'presupuesto-servicios-it-empresas';
+// Cada página de captación responde a una búsqueda distinta: sus títulos también son propios.
+type HubCopy = { buyer: string; services: string; cases: string; casesText: string; sectors: string; process: string; faq: string; final: string };
+const HUB_COPY: Record<string, HubCopy> = {
+  'presupuesto-servicios-it-empresas': {
+    buyer: 'Qué tiene que incluir un presupuesto comparable', services: 'Qué se cotiza en cada servicio',
+    cases: 'Obras con alcance cotizado y ejecutado', casesText: 'Cada una con cliente, sector y lo que se instaló.',
+    sectors: 'Cómo cambia el presupuesto según el sector', process: 'Cómo armamos el presupuesto',
+    faq: 'Dudas antes de pedir un presupuesto', final: 'Contanos qué necesitás cotizar.',
+  },
+  'proyectos-ingenieria-it-mendoza': {
+    buyer: 'Qué tiene que definir la ingeniería antes de la obra', services: 'Disciplinas que coordinamos en un mismo proyecto',
+    cases: 'Proyectos de ingeniería ejecutados', casesText: 'De la definición técnica a la instalación probada.',
+    sectors: 'Dónde cambia el proyecto según el sector', process: 'De la ingeniería a la obra',
+    faq: 'Preguntas sobre proyectos de ingeniería', final: 'Contanos en qué etapa está tu proyecto.',
+  },
+  'servicios-it-empresas-mendoza': {
+    buyer: 'Qué necesita una empresa de Mendoza de su proveedor IT', services: 'Servicios con equipo propio en Mendoza',
+    cases: 'Obras para empresas y organismos de Mendoza', casesText: 'Con cliente, sector y alcance de cada trabajo.',
+    sectors: 'Sectores donde más trabajamos', process: 'Cómo trabajamos con tu empresa',
+    faq: 'Preguntas frecuentes de empresas de Mendoza', final: 'Contanos qué tiene que seguir funcionando.',
+  },
+  'servicios-it-empresas-argentina': {
+    buyer: 'Qué pedirle a un proveedor IT fuera de tu ciudad', services: 'Servicios que coordinamos en sitio y a distancia',
+    cases: 'Obras en distintas provincias', casesText: 'Trabajos ejecutados fuera de la ciudad del cliente y mantenimiento sostenido.',
+    sectors: 'Sectores con obras fuera de Mendoza', process: 'Cómo trabajamos a distancia',
+    faq: 'Preguntas sobre cobertura nacional', final: 'Contanos dónde está tu operación.',
+  },
+};
+const copy: HubCopy = HUB_COPY[hub.slug] ?? {
+  buyer: 'Qué tiene que resolver el proveedor', services: 'Alcance técnico conectado a la operación',
+  cases: 'Proyectos comparables', casesText: 'Obras y servicios ejecutados, con cliente, sector y alcance técnico.',
+  sectors: 'Sectores relacionados', process: 'Cómo trabajamos', faq: 'Preguntas frecuentes', final: 'Contanos qué necesitás.',
+};
 const contactHref = pageContactLink(Astro, isBudget ? '/contacto?intent=presupuesto' : '/contacto?intent=relevamiento');
 const sectionLinks = [
   { href: '#alcance-tecnico', label: 'Alcance técnico' },
@@ -123,7 +156,7 @@ const relatedHubGroups = [
     <div class="um-container geo-dossier-two">
       <div>
         <p class="geo-dossier-kicker">Criterio de compra</p>
-        <h2>Qué debe resolver el proveedor</h2>
+        <h2>{copy.buyer}</h2>
       </div>
       <div class="geo-dossier-copy">
         <p>{hub.buyerNeed}</p>
@@ -139,8 +172,7 @@ const relatedHubGroups = [
     <div class="um-container">
       <div class="geo-section-head">
         <p class="geo-dossier-kicker">Servicios conectados</p>
-        <h2 id="alcance-tecnico" tabindex="-1">Alcance técnico conectado a la operación</h2>
-        <p>La decisión se ordena por alcance, criticidad, documentación y soporte.</p>
+        <h2 id="alcance-tecnico" tabindex="-1">{copy.services}</h2>
       </div>
 
       <div class="geo-service-ledger">
@@ -160,8 +192,8 @@ const relatedHubGroups = [
     <div class="um-container geo-evidence-grid">
       <div class="geo-evidence-main">
         <p class="geo-dossier-kicker">Evidencia operativa</p>
-        <h2 id="obras-comparables" tabindex="-1">Proyectos comparables</h2>
-        <p>Obras y servicios ejecutados, con cliente, sector y alcance técnico.</p>
+        <h2 id="obras-comparables" tabindex="-1">{copy.cases}</h2>
+        <p>{copy.casesText}</p>
         <a class="um-btn-secondary" href="/antecedentes">Explorar antecedentes</a>
       </div>
 
@@ -185,7 +217,7 @@ const relatedHubGroups = [
       <div>
         <div class="geo-section-head geo-section-head--compact">
           <p class="geo-dossier-kicker">Sectores relacionados</p>
-          <h2>Contextos donde cambia el riesgo</h2>
+          <h2>{copy.sectors}</h2>
         </div>
         <div class="geo-sector-list">
           {hub.sectors.map((sector, index) => (
@@ -199,7 +231,7 @@ const relatedHubGroups = [
       </div>
 
       <aside class="geo-process-card">
-        <p class="geo-dossier-kicker">Método UMSA</p>
+        <p class="geo-dossier-kicker">{copy.process}</p>
         <ol>
           {hub.process.map((step) => <li>{step}</li>)}
         </ol>
@@ -211,7 +243,7 @@ const relatedHubGroups = [
     class="geo-dossier-link-graph"
     kicker="Para avanzar"
     title="Ver también"
-    text="Presupuesto, ingeniería y cobertura, en páginas dedicadas."
+    text="Otras formas de empezar, según lo que necesitás resolver."
     groups={relatedHubGroups}
   />
 
@@ -219,7 +251,7 @@ const relatedHubGroups = [
     <div class="um-container geo-faq__grid">
       <div>
         <p class="geo-dossier-kicker">Preguntas frecuentes</p>
-        <h2 id="consultas-frecuentes" tabindex="-1">Respuestas breves para decidir</h2>
+        <h2 id="consultas-frecuentes" tabindex="-1">{copy.faq}</h2>
       </div>
       <div>
         {hub.faqs.map((faq) => (
@@ -257,7 +289,7 @@ const relatedHubGroups = [
     <div class="um-container geo-final__inner">
       <div>
         <p class="geo-dossier-kicker">Próximo paso</p>
-        <h2>Su operación, en un alcance técnico concreto.</h2>
+        <h2>{copy.final}</h2>
       </div>
       <div>
         <a class="um-btn-primary" href={contactHref}>{hub.primaryCta}</a>

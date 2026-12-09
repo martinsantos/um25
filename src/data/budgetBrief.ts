@@ -15,6 +15,8 @@ export const budgetFields: BudgetField[] = [
     { value: "industria", es: "Industria", en: "Industry" },
     { value: "mineria", es: "Minería", en: "Mining" },
     { value: "constructoras", es: "Constructoras", en: "Construction" },
+    { value: "hoteleria-turismo", es: "Hotelería y turismo", en: "Hospitality and tourism" },
+    { value: "comercio-retail", es: "Comercio y retail", en: "Retail and commerce" },
     { value: "software", es: "Software", en: "Software" },
     { value: "seguridad-electronica", es: "Seguridad electrónica", en: "Electronic security" },
     { value: "otro", es: "Otro", en: "Other" },
