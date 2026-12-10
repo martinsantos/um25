@@ -133,8 +133,8 @@ const sections = [
         <p class="cctvai-kicker">Comparación comercial</p>
         <h2>Analítica de fabricante frente a UMSA CCTV AI.</h2>
         <p>
-          Costo, alcance y funciones de UMSA CCTV AI frente a una analítica cerrada de fabricante,
-          lado a lado, para decidir con números.
+          Alcance y funciones de UMSA CCTV AI frente a una analítica cerrada de fabricante,
+          lado a lado.
         </p>
       </div>
 
@@ -163,7 +163,6 @@ const sections = [
         <div class="cctvai-options-table__head" role="row">
           <span role="columnheader">Alternativa</span>
           <span role="columnheader">Solución</span>
-          <span role="columnheader">Inversión</span>
           <span role="columnheader">Funciones incluidas</span>
           <span role="columnheader">Lectura comercial</span>
         </div>
@@ -177,7 +176,6 @@ const sections = [
           >
             <span role="cell" data-label="Alternativa">{optionLabel(option.model)}</span>
             <strong role="cell" data-label="Solución">{option.name}</strong>
-            <span role="cell" data-label="Inversión">{option.price}</span>
             <p role="cell" data-label="Funciones incluidas">{option.scope}</p>
             <p role="cell" data-label="Lectura comercial">{option.fit}</p>
           </div>
@@ -772,7 +770,7 @@ const sections = [
   .cctvai-options-table__head,
   .cctvai-options-row {
     display: grid;
-    grid-template-columns: 0.95fr 1.15fr 0.85fr 1.82fr 1.42fr;
+    grid-template-columns: 0.95fr 1.15fr 1.82fr 1.42fr;
     gap: 0;
   }
 
