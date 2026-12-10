@@ -36,4 +36,26 @@ describe('Despiece public routing', () => {
     expect(despieceRoute(path, 'POST')).toBeNull();
     expect(despieceRoute(path + '-otro')).toEqual({ rewrite: '/propuesta' + path + '-otro' });
   });
+
+  test.each([
+    ['/servicios/redes-de-datos', '/servicios/101'],
+    ['/servicios/telefonia-y-citofonia/', '/servicios/103'],
+    ['/servicios/software-a-medida', '/servicios/104'],
+    ['/sector', '/sectores'],
+    ['/sector/constructoras', '/sectores/constructoras'],
+    ['/sector/desarrollos-inmobiliarios', '/sectores/constructoras'],
+    ['/blog/categoria/', '/blog'],
+    ['/ultima-milla', '/nosotros'],
+    ['/en/mineria', '/sectores/mineria'],
+    ['/en/antecedentes', '/antecedentes'],
+    ['/en/antecedentes/3282/puesta-en-marcha-trama-sip-central-telefonica', '/antecedentes/3282/puesta-en-marcha-trama-sip-central-telefonica'],
+    ['/en/blog', '/blog'],
+    ['/en/blog/fleetdm-en-concesionarias-inventario-parches-y-salida', '/blog/fleetdm-en-concesionarias-inventario-parches-y-salida'],
+  ])('lleva la dirección vieja %s a %s', (path, destination) => {
+    expect(despieceRoute(path)).toEqual({ redirect: destination });
+  });
+
+  test('no inventa destino para obras de prueba que nunca existieron', () => {
+    expect(despieceRoute('/antecedentes/3017')).toBeNull();
+  });
 });
