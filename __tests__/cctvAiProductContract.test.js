@@ -27,8 +27,10 @@ describe('CCTV AI product contract', () => {
     expect(product.contenido_producto.options).toHaveLength(2);
     expect(product.contenido_producto.options[0].model).toBe('Referencia de mercado');
     expect(product.contenido_producto.options[1].model).toBe('Producto publicado');
-    expect(product.contenido_producto.options[0].price).toBe('USD 72k+');
-    expect(product.contenido_producto.options[1].price).toBe('desde USD 24k');
+    // Sin precios publicados desde el 10/12/2026: ni en el contenido ni en las opciones comerciales.
+    expect(JSON.stringify(product)).not.toMatch(/USD|price|precio_desde/);
+    // El texto le habla de «vos» a quien lee.
+    expect(JSON.stringify(product.contenido_producto)).not.toMatch(/\b(su|sus) (operación|cámaras)/);
     expect(product.contenido_producto.options[0].fit).toContain('menos integración');
     expect(product.contenido_producto.options[1].scope).toContain('dashboard e informe forense');
     expect(product.contenido_producto.demoEvents).toHaveLength(5);
@@ -86,6 +88,8 @@ describe('CCTV AI product contract', () => {
     expect(page).not.toMatch(/Demo con imágenes|Planta demo|Confianza demo|se muestra como referencia/);
     expect(page).not.toContain('Imagen ilustrativa');
     expect(page).toContain('cctvai-options-row--recommended');
+    expect(page).not.toMatch(/Inversión|option\.price|USD/);
+    expect(helper).not.toMatch(/price|USD|'Product'/);
     expect(page).toContain('data-cctvai-demo');
     expect(helper).toContain('contenido_producto');
     expect(helper).toContain('Producto publicado');
