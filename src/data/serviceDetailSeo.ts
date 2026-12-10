@@ -25,7 +25,7 @@ export const serviceDetailSeo: Readonly<Partial<Record<string, ServiceSeo>>> = {
   },
   '106': {
     title: 'Consultoría IT y auditoría de redes en Mendoza | ULTIMA MILLA',
-    description: 'Relevamos redes, sistemas y riesgos de empresas y organismos de Mendoza, San Juan y San Luis. Entregamos hallazgos priorizados y etapas de renovación o migración.',
+    description: 'Relevamos redes, sistemas y riesgos de empresas y organismos de Mendoza, San Juan y San Luis. Entregamos hallazgos priorizados y un plan de renovación por etapas.',
   },
   '107': {
     title: 'Sistemas de detección de incendios en Mendoza | ULTIMA MILLA',
