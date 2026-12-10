@@ -3,7 +3,6 @@ import type { ProductoV4 } from '../types/directus-v4';
 type ProductOption = {
   model: string;
   name: string;
-  price: string;
   scope: string;
   fit: string;
 };
@@ -49,7 +48,7 @@ const defaultContent: Required<TemplateContent> = {
     kicker: 'Producto UMSA · CCTV + IA + evidencia operativa',
     title: 'UMSA CCTV AI convierte las cámaras instaladas en evidencia accionable.',
     lead:
-      'Alertas útiles, clips revisables, dashboard, trazabilidad e informes forenses sobre las cámaras que su operación ya tiene instaladas.',
+      'Alertas útiles, clips revisables, dashboard, trazabilidad e informes forenses sobre las cámaras que tu operación ya tiene instaladas.',
     image: cctvAiProductDefaults.heroImage,
     imageAlt: 'Dashboard CCTV AI integrado sobre entorno industrial',
     modeLabel: 'Imagen ilustrativa',
@@ -64,7 +63,7 @@ const defaultContent: Required<TemplateContent> = {
     kicker: 'Producto UMSA',
     title: 'Menos búsqueda manual. Más eventos útiles y evidencia defendible.',
     text:
-      'UMSA CCTV AI opera sobre sus cámaras reales: ajusta reglas útiles, separa falsos positivos y entrega evidencia revisable. Se contrata por resultado operativo, medido durante el piloto.',
+      'UMSA CCTV AI opera sobre tus cámaras reales: ajusta reglas útiles, separa falsos positivos y entrega evidencia revisable. Se contrata por resultado operativo, medido durante el piloto.',
     cards: [
       {
         title: 'Detecta',
@@ -110,14 +109,12 @@ const defaultContent: Required<TemplateContent> = {
     {
       model: 'Referencia de mercado',
       name: 'Analítica cerrada de fabricante',
-      price: 'USD 72k+',
       scope: 'Servidor, licencias y reglas estándar limitadas al ecosistema del fabricante.',
       fit: 'Más inversión inicial, menos integración operativa, sin reporte forense UMSA.',
     },
     {
       model: 'UMSA CCTV AI',
       name: 'Forense UMSA',
-      price: 'desde USD 24k',
       scope: 'Piloto de 30 días, IA sobre 6 cámaras críticas, alertas, clips, ajuste de reglas, dashboard e informe forense.',
       fit: 'Menor inversión inicial, más funciones útiles y escalamiento por evidencia real.',
     },
@@ -266,14 +263,6 @@ function mergeArray<T>(fallback: T[], value: unknown): T[] {
   return Array.isArray(value) && value.length > 0 ? (value as T[]) : fallback;
 }
 
-function priceToNumber(price: string): number | null {
-  const match = price.match(/(\d+),?(\d+)?k/i);
-  if (!match) return null;
-  const whole = Number(match[1]);
-  const decimal = Number(match[2] || 0) / 10;
-  return Math.round((whole + decimal) * 1000);
-}
-
 // Directus conserva el rótulo histórico "Producto publicado"; en pantalla se muestra como UMSA CCTV AI.
 export function isUmsaOption(model: string): boolean {
   return model === 'UMSA CCTV AI' || model === 'Producto publicado';
@@ -300,35 +289,8 @@ export function buildCctvAiProductTemplate(product?: ProductoV4 | null) {
   const heroImage = product?.imagen_publica || hero.image || cctvAiProductDefaults.heroImage;
   const publishedOptions = options.filter((option) => isUmsaOption(option.model));
   const productOffers = publishedOptions.length > 0 ? publishedOptions : options;
-  const lowPrices = productOffers
-    .map((option) => priceToNumber(option.price))
-    .filter((value): value is number => value !== null);
-
+  // Sin precios publicados (10/12/2026): la página describe alcance y no lleva nodo Product, que exige una oferta con precio.
   const structuredData = [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'Product',
-      name: product?.titulo || 'CCTV AI Integrado',
-      alternateName: 'CCTV inteligente con alertas, evidencia e integraciones UMSA',
-      description:
-        product?.destacado ||
-        'Producto de inteligencia artificial para cámaras de seguridad existentes: alertas operativas, clips, evidencia forense, reportes e integraciones UMSA.',
-      image: `https://www.ultimamilla.com.ar${heroImage}`,
-      brand: {
-        '@type': 'Brand',
-        name: 'ULTIMA MILLA',
-      },
-      category: product?.categoria_informacion || product?.categoria_comercial || 'PRODUCTO',
-      offers: {
-        '@type': 'AggregateOffer',
-        priceCurrency: 'USD',
-        lowPrice: Math.min(...lowPrices, 24000).toString(),
-        highPrice: Math.max(...lowPrices, 24000).toString(),
-        offerCount: productOffers.length,
-        availability: 'https://schema.org/InStock',
-        url: productUrl,
-      },
-    },
     {
       '@context': 'https://schema.org',
       '@type': 'Service',
