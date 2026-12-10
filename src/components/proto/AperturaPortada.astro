@@ -24,7 +24,7 @@ const { cover, obrasHref } = Astro.props;
       <p class="intro">Integramos redes, seguridad, comunicaciones, software y energía para empresas y organismos públicos.</p>
       <div class="consultas">
         <a class="btn" id="cotizar-proyecto" href={contactLink(Astro.url.pathname, '/contacto?intent=presupuesto&desde=inicio-cotizacion')}>Cotizar un proyecto</a>
-        <a class="consulta-secundaria" id="consulta-principal" href={contactLink(Astro.url.pathname, '/contacto?intent=relevamiento')}>Pedir relevamiento</a>
+        <a class="consulta-secundaria" id="consulta-principal" href={contactLink(Astro.url.pathname, '/contacto?intent=relevamiento')}>Pedir un relevamiento</a>
       </div>
       <nav class="rutas-portada" aria-label="Explorar ULTIMA MILLA">
         <a href={obrasHref}>Obras {obrasHref.startsWith("#") ? <ArrowDown size={15} aria-hidden="true" /> : <ArrowRight size={15} aria-hidden="true" />}</a>
