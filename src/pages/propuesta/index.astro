@@ -81,7 +81,7 @@ const anios = yearsOfExperience();
     <ReferenciasInicio obras={obrasPortada} />
 
     {masObras.length > 0 && <ObrasPortada home obras={masObras} continuation title="Obras por disciplina"
-      jump={{label: `Ver los ${total} antecedentes`, href: catalogResultsHref({ catalogo:'inicio-obras:mas-obras' })}} />}
+      jump={{label: `Ver las ${stories.length} obras publicadas`, href: catalogResultsHref({ catalogo:'inicio-obras:mas-obras' })}} />}
 
     <ClientDirectory title="Para quién lo hicimos" clients={clientes} archiveLabel="Ver todos los antecedentes" />
 
