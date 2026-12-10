@@ -1,6 +1,7 @@
 import { BUSINESS_ADDRESS, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '../config/seo';
 import { FOUNDING_DATE } from '../config/publicFacts';
 import { NAV_SERVICES, NAV_SECTORS } from '../data/navigation';
+import { SERVICE_FAQS } from '../data/serviceFaqs';
 
 /** One organization identity and canonical route graph for all public templates. */
 export function publicStructuredData(path: string, title: string, description: string, lang = 'es') {
@@ -35,6 +36,9 @@ export function publicStructuredData(path: string, title: string, description: s
     { '@type': 'WebPage', '@id': url + '#webpage', url, name: title, description, inLanguage: english ? 'en' : 'es-AR', publisher: { '@id': organizationId }, isPartOf: { '@id': SITE_URL + '/#website' }, ...(service ? { mainEntity: { '@id': url + '#service' } } : {}) },
   ];
   if (service) graph.push({ '@type': 'Service', '@id': url + '#service', url, name: service.name, serviceType: service.name, description, provider: { '@id': organizationId }, areaServed: organization.areaServed });
+  // Las mismas preguntas y respuestas que se leen en la página del servicio.
+  const faqs = service && parts.length === 2 ? SERVICE_FAQS[service.code] : undefined;
+  if (faqs?.length) graph.push({ '@type': 'FAQPage', '@id': url + '#preguntas', inLanguage: 'es-AR', isPartOf: { '@id': url + '#webpage' }, mainEntity: faqs.map(faq => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })) });
   const home = english ? '/en' : '/';
   if (path !== home && path !== home + '/') {
     const crumbs = [{ name: english ? 'Home' : 'Inicio', path: home }];
