@@ -26,15 +26,24 @@ import { sectorDirectory } from '../../components/proto/sectorDirectory';
 
 
 import { yearsOfExperience } from '../../config/publicFacts';
+import { PORTADA_COVERS, portadaCoverSources } from '../../data/portadaCovers';
 
-const cover = {
+const plantaCover = {
+  slug: 'planta',
+  alt: 'Técnico con casco y ropa de trabajo revisa un gabinete de comunicaciones en una planta industrial.',
   large: planta,
   small: plantaSmall,
   smallMedia: '(max-width: 440px)',
   srcset: `${plantaSmall} 720w, ${planta} 1440w`,
   avifSmall: plantaSmallAvif,
+  avifLarge: plantaAvif,
   avifSrcset: `${plantaSmallAvif} 720w, ${plantaAvif} 1440w`,
 };
+// La apertura rota entre varias imágenes: una al azar en cada visita.
+// `?portada=<nombre>` fija una, para revisarlas.
+const covers = [plantaCover, ...PORTADA_COVERS.map(item => ({ ...item, ...portadaCoverSources(item.slug) }))];
+const cover = covers.find(item => item.slug === Astro.url.searchParams.get('portada'))
+  ?? covers[Math.floor(Math.random() * covers.length)]!;
 export const prerender = false;
 const [{ total, stories, archive }, catalog] = await Promise.all([loadStories(), getServicios()]);
 const obrasPortada = portadaCases(stories, 'inicio');
@@ -53,7 +62,7 @@ const anios = yearsOfExperience();
   <head>
     <Head title="Infraestructura IT, redes y seguridad electrónica en Mendoza · ULTIMA MILLA" description={`Redes, seguridad electrónica, telecomunicaciones, software a medida, soporte 24/7 y energía IT. ${anios} años y ${total} antecedentes registrados desde Mendoza.`} image={planta} />
     <link rel="preload" as="image" type="image/avif" href={cover.avifSmall} media={cover.smallMedia} fetchpriority="high" />
-    <link rel="preload" as="image" type="image/avif" href={plantaAvif} media="(width > 440px)" imagesrcset={cover.avifSrcset} imagesizes="100vw" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/avif" href={cover.avifLarge} media="(width > 440px)" imagesrcset={cover.avifSrcset} imagesizes="100vw" fetchpriority="high" />
     <style>
       /* The works section already has padding above its heading. */
       :global(html:has(#casos.showcase:target)) { scroll-padding-top:max(var(--top-h),var(--um-ops-header-h,0px)); }
