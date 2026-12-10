@@ -13,7 +13,7 @@ import { EMPRESA } from '../../components/proto/relato';
 import { portadaCases } from '../../components/proto/portadaCases';
 
 export const prerender = false;
-const { total, stories } = await loadStories();
+const { stories } = await loadStories();
 const works = portadaCases(stories, 'nosotros');
 const dossier = stories.find(({id}) => id === 3102);
 const cover = '/images/editorial/umsa-about-engineering.webp';
@@ -37,7 +37,7 @@ const cover = '/images/editorial/umsa-about-engineering.webp';
       </Apertura>
 
       <ObrasPortada obras={works} title="Obras de referencia"
-        jump={{ label: `Ver los ${total} antecedentes`, href: '/antecedentes' }} />
+        jump={{ label: `Ver las ${stories.length} obras publicadas`, href: '/antecedentes' }} />
 
       <section class="sec" aria-labelledby="metodo-titulo">
         <div class="wrap">
@@ -52,7 +52,7 @@ const cover = '/images/editorial/umsa-about-engineering.webp';
       <div class="sec">
         <div class="wrap empresa-base">
           <section aria-labelledby="historia-titulo">
-            <h2 id="historia-titulo">Fundada en 2003, con obras documentadas desde 2013<span class="dot">.</span></h2>
+            <h2 id="historia-titulo">Fundada en 2003, con registro continuo de obras desde 2013<span class="dot">.</span></h2>
             <ol class="historia">
               {EMPRESA.historia.map(([year, title, description]) => <li>
                 {year === 'Hoy' ? <span class="hito">{year}</span> : <time class="hito" datetime={year}>{year}</time>}

@@ -18,8 +18,8 @@ export const EMPRESA = {
   ],
   historia: [
     // 9/12/2026: cada hito después de la fundación se apoya en obras del archivo publicado.
-    ['2003', 'Fundación en Mendoza', 'ULTIMA MILLA S.A. se constituye en Mendoza para trabajar en infraestructura y telecomunicaciones.'],
-    ['2013', 'Primeros proyectos documentados', 'El centro de datos de Domaine Bousquet y un sistema de gestión de riego abren el archivo de obras.'],
+    ['2003', 'Fundación en Mendoza', 'ULTIMA MILLA S.A. se constituye en Mendoza para trabajar en infraestructura y telecomunicaciones. De ese año es el tendido de 6,5 km de fibra óptica aérea para la Municipalidad de San Martín.'],
+    ['2013', 'Registro continuo de obras', 'El centro de datos de Domaine Bousquet y un sistema de gestión de riego abren el registro continuo del archivo.'],
     ['2016', 'Aeropuerto de Mendoza', 'Empieza el trabajo con Aeropuertos Argentina 2000: detección de incendios, CCTV y redes, con 43 antecedentes hasta 2025.'],
     ['Hoy', 'Obras en Cuyo y otras provincias', '520 antecedentes registrados en Mendoza, San Juan, San Luis y Córdoba, y mantenimiento en aeropuertos de Tucumán, Jujuy y La Pampa.'],
   ],

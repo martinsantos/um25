@@ -15,7 +15,7 @@ const pasos = [
   { icono: ClipboardCheck, titulo: 'Verificar', texto: 'Probar la instalación y entregar documentación útil para operarla.' },
   { icono: Headset, titulo: 'Sostener', texto: 'Acompañar la operación con soporte, mantenimiento y trazabilidad.' },
 ];
-const hitos = ['Fundación en Mendoza', 'Primeros proyectos documentados', 'Aeropuerto de Mendoza', 'Cuyo y otras provincias'];
+const hitos = ['Fundación en Mendoza', 'Registro continuo de obras', 'Aeropuerto de Mendoza', 'Cuyo y otras provincias'];
 ---
 <section class="sec empresa" id="empresa" aria-labelledby="empresa-titulo">
   <div class="wrap">
@@ -35,7 +35,7 @@ const hitos = ['Fundación en Mendoza', 'Primeros proyectos documentados', 'Aero
     <DocumentacionDeObra story={obra} />
 
     <div class="trayectoria">
-      <div class="trayectoria__cabecera"><h3>Desde 2003. Obras documentadas desde 2013.</h3><a href="/nosotros">Conocé la empresa <ArrowUpRight size={18} aria-hidden="true" /></a></div>
+      <div class="trayectoria__cabecera"><h3>Desde 2003. Registro continuo de obras desde 2013.</h3><a href="/nosotros">Conocé la empresa <ArrowUpRight size={18} aria-hidden="true" /></a></div>
       <ol aria-label="Trayectoria de ULTIMA MILLA">
         {EMPRESA.historia.map(([year], i) => <li><span>{year}</span><p>{hitos[i]}</p></li>)}
       </ol>
