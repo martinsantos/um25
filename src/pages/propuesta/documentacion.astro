@@ -1,5 +1,5 @@
 ---
-/** Documentación técnica (2026-10-30): lo que entrega cada obra (página de certificaciones) y las fichas técnicas de cada servicio. No indexable. */
+/** Documentación técnica: lo que entrega cada obra, las fichas técnicas y las normas de cada servicio. Desde el 10/12/2026 reúne también la antigua página /certificaciones, que redirige acá. */
 import '../../styles/proto-despiece.css';
 import { ArrowRight, ArrowUpRight, Download } from 'lucide-astro';
 import Head from '../../components/proto/Head.astro';
@@ -15,6 +15,12 @@ import { contactLink } from '../../lib/contactEntry';
 
 export const prerender = false;
 const fichas = SERVICE_SPEC_LIST.map((s) => ({ ...s, pdf: getDatasheetPublicPath(s.slug) }));
+const entregas = [
+  { titulo: 'Protocolos y entregables de obra', texto: 'Cada proyecto cierra con protocolos de prueba, entregables y documentación de obra según el alcance contratado, listos para recepción técnica y auditoría.' },
+  { titulo: 'Certificación de puntos de cableado', texto: 'El cableado estructurado y las canalizaciones se certifican punto por punto con equipamiento Fluke, con reporte de mediciones por canal.' },
+  { titulo: 'Seguridad de la información por proyecto', texto: 'Accesos, respaldos y continuidad se acuerdan con cada cliente, sea corporativo, sector público o planta, y quedan documentados como parte del proyecto.' },
+  { titulo: 'Ingeniería de detección de incendios', texto: 'Ingeniería, instalación y mantenimiento de sistemas de detección en aeropuertos, salud, industria y edificios corporativos, según las normas aplicables a cada obra (IRAM, NFPA 72) y los requisitos del cliente.' },
+];
 const { stories } = await loadStories();
 const obra = stories.find(story => story.id === 3102 && Boolean(publicCaseFor(story)));
 const dossierHref = contactLink(Astro.url.pathname, '/contacto?intent=documentacion');
@@ -71,7 +77,16 @@ const sampleDossierHref = obra
       .dossier-request h2 { font-size:clamp(1.25rem,2vw,1.65rem); }
       .dossier-request p { margin:8px 0; }
       .dossier-request .btn { margin-top:8px; max-width:100%; }
+      .entregas { margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 clamp(28px,5vw,76px); border-top:1px solid var(--line); }
+      .entregas li { display:grid; align-content:start; gap:8px; padding-block:var(--s3); border-bottom:1px solid var(--line-2); }
+      .entregas h3,.normas h3 { font-size:clamp(1.1rem,1.6vw,1.4rem); line-height:1.2; }
+      .entregas p { margin:0; max-width:52ch; color:var(--ink-2); line-height:1.5; }
+      .normas { margin:0; padding:0; list-style:none; border-top:1px solid var(--line); }
+      .normas > li { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2.1fr); gap:var(--s3); padding-block:var(--s2); border-bottom:1px solid var(--line-2); }
+      .normas ul { margin:0; padding:0; list-style:none; display:grid; gap:4px; line-height:1.45; }
       @media (max-width:860px) {
+        .entregas { grid-template-columns:minmax(0,1fr); }
+        .normas > li { grid-template-columns:minmax(0,1fr); gap:8px; }
         .doc-apertura__grid { grid-template-columns:minmax(0,1fr); grid-template-areas:"intro" "muestra" "dossier"; grid-template-rows:auto; }
       }
       @media (max-width: 780px) {
@@ -108,6 +123,17 @@ const sampleDossierHref = obra
         </div>
       </div>
     </section>
+    <section class="sec" id="entregables" tabindex="-1" aria-labelledby="titulo-entregables">
+      <div class="wrap">
+        <div class="sec__head"><h2 id="titulo-entregables">Qué entrega cada obra<span class="dot">.</span></h2></div>
+        <ul class="entregas" role="list">{entregas.map((e) => (
+          <li>
+            <h3>{e.titulo}</h3>
+            <p>{e.texto}</p>
+          </li>
+        ))}</ul>
+      </div>
+    </section>
     <section class="sec indice" id="fichas-tecnicas" tabindex="-1" aria-labelledby="titulo-fichas">
       <div class="wrap">
         <div class="sec__head"><h2 id="titulo-fichas">Fichas por servicio<span class="dot">.</span></h2></div>
@@ -122,6 +148,17 @@ const sampleDossierHref = obra
               <div><dt>Criterio técnico</dt><dd>{f.keyStandard}</dd></div>
             </dl>
             {f.pdf && <a class="pdf" href={f.pdf} download aria-label={`Descargar PDF de ${f.name}`}><Download size={17} aria-hidden="true" />PDF</a>}
+          </li>
+        ))}</ol>
+      </div>
+    </section>
+    <section class="sec" id="normas" tabindex="-1" aria-labelledby="titulo-normas">
+      <div class="wrap">
+        <div class="sec__head"><h2 id="titulo-normas">Normas y criterios por servicio<span class="dot">.</span></h2></div>
+        <ol class="normas" role="list">{fichas.map((f) => (
+          <li>
+            <h3>{f.name}</h3>
+            <ul role="list">{f.standards.map((n) => <li>{n}</li>)}</ul>
           </li>
         ))}</ol>
       </div>
