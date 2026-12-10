@@ -7,6 +7,19 @@ const historicalCaseRedirects = new Map([
   ['/antecedentes/10980/hospital-a-italo-perrupato-sdi', '/antecedentes/3332/infraestructura-hospitalaria-servicio-tecnico-hospital-a-italo-perrupato'],
   ['/antecedentes/10942/hospital-a-italo-perrupato-sdi', '/antecedentes/3373/soporte-de-infraestructura-it-de-alta-disponibilidad-hospital-a-italo-perrupato-febrero-2020'],
 ]);
+const legacyRedirects = new Map([
+  ['/servicios/redes-de-datos', '/servicios/101'],
+  ['/servicios/telefonia-y-citofonia', '/servicios/103'],
+  ['/servicios/software-a-medida', '/servicios/104'],
+  ['/servicios/web', '/servicios/104'],
+  ['/servicios/web-services-servicios-web', '/servicios/104'],
+  ['/sector', '/sectores'],
+  ['/sector/desarrollos-inmobiliarios', '/sectores/constructoras'],
+  ['/blog/categoria', '/blog'],
+  ['/ultima-milla', '/nosotros'],
+  ['/uma', '/nosotros'],
+  ['/en/mineria', '/sectores/mineria'],
+]);
 /** Resolve only URLs that identify a public project, including verified historical aliases. */
 export function caseLinkReference(input: string): string | undefined {
   const match = /^(?:(?:https?:\/\/)?(?:www\.)?ultimamilla\.com\.ar)?(\/(?:propuesta\/)?antecedentes\/[^?#\s]+)(?:[?#]\S*)?$/i.exec(input.trim());
@@ -38,6 +51,16 @@ export function despieceRoute(path: string, method = 'GET'): { redirect?: string
   if (p === '/sectores/seguridad-electronica') return { redirect: '/seguridad-electronica' };
   if (p === '/sectores/gobierno') return { redirect: '/sectores/gobiernosectorpublico' };
   if (p === '/en/contacto') return { redirect: '/en/contact' };
+  // Direcciones viejas que Google sigue rastreando (Search Console, 10/12/2026): se llevan a la página vigente.
+  const legacy = legacyRedirects.get(p);
+  if (legacy) return { redirect: legacy };
+  const oldSector = p.match(/^\/sector\/([^/]+)$/);
+  if (oldSector) return { redirect: sectors.has(oldSector[1]!) ? '/sectores/' + oldSector[1] : '/sectores' };
+  // No hay versión en inglés del archivo ni del blog: se lleva a la ficha o nota en castellano.
+  const englishCase = p.match(/^\/en\/antecedentes(\/\d+\/[^/]+)?$/);
+  if (englishCase) return { redirect: '/antecedentes' + (englishCase[1] ?? '') };
+  const englishPost = p.match(/^\/en\/blog(\/[a-z0-9-]+)?$/);
+  if (englishPost) return { redirect: '/blog' + (englishPost[1] ?? '') };
   const printedCase = /^\/antecedentes\/um-?(\d{1,8})\/[^/]+$/i.exec(p);
   if (printedCase) return { rewrite: '/antecedentes/' + printedCase[1] };
   const oldService = p.match(/^\/servicios\/(10[1-8])\/([^/]+)$/);
