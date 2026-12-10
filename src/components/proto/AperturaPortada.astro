@@ -15,7 +15,7 @@ const { cover, obrasHref } = Astro.props;
     <source media={cover.smallMedia} type="image/avif" srcset={cover.avifSmall} />
     <source media={cover.smallMedia} srcset={cover.small} />
     <source type="image/avif" srcset={cover.avifSrcset} sizes="100vw" />
-    <img class="opening-image" src={cover.large} srcset={cover.srcset} sizes="100vw" width="1440" height="960" alt="" fetchpriority="high" />
+    <img class="opening-image" src={cover.large} srcset={cover.srcset} sizes="100vw" width="1440" height="960" alt="Técnico con casco y ropa de trabajo revisa un gabinete de comunicaciones en una planta industrial." fetchpriority="high" />
   </picture>
   <div class="wrap opening-grid">
     <header>
@@ -24,7 +24,7 @@ const { cover, obrasHref } = Astro.props;
       <p class="intro">Integramos redes, seguridad, comunicaciones, software y energía para empresas y organismos públicos.</p>
       <div class="consultas">
         <a class="btn" id="cotizar-proyecto" href={contactLink(Astro.url.pathname, '/contacto?intent=presupuesto&desde=inicio-cotizacion')}>Cotizar un proyecto</a>
-        <a class="consulta-secundaria" id="consulta-principal" href={contactLink(Astro.url.pathname, '/contacto?intent=relevamiento')}>Pedir relevamiento</a>
+        <a class="consulta-secundaria" id="consulta-principal" href={contactLink(Astro.url.pathname, '/contacto?intent=relevamiento')}>Pedir un relevamiento</a>
       </div>
       <nav class="rutas-portada" aria-label="Explorar ULTIMA MILLA">
         <a href={obrasHref}>Obras {obrasHref.startsWith("#") ? <ArrowDown size={15} aria-hidden="true" /> : <ArrowRight size={15} aria-hidden="true" />}</a>

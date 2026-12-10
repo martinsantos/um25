@@ -95,7 +95,7 @@ export const geoCommercialHubs: Record<string, GeoCommercialHub> = {
       { question: '¿Se puede contratar un solo servicio?', answer: 'Sí. El relevamiento define si conviene resolver una necesidad puntual o construir un plan integrado de red, seguridad, soporte, energía o software.' },
       { question: '¿Cómo se pide una cotización seria?', answer: 'Conviene enviar sede, cantidad de usuarios o puntos, criticidad, ventanas de trabajo, documentación disponible y resultado esperado.' }
     ],
-    primaryCta: 'Solicitar diagnóstico',
+    primaryCta: 'Pedir un relevamiento',
     contactQuestion: '¿Qué sistema necesitás revisar y en qué sede de Mendoza o Cuyo?',
     secondaryCta: 'Ver antecedentes',
     secondaryHref: '#obras-comparables'
@@ -140,7 +140,7 @@ export const geoCommercialHubs: Record<string, GeoCommercialHub> = {
       { question: '¿Qué información acelera una cotización?', answer: 'Sedes, cantidad de usuarios o puntos, planos, fotos de racks, servicios esperados, ventanas de trabajo y criticidad del negocio.' },
       { question: '¿Se puede empezar con un diagnóstico?', answer: 'Sí. Un diagnóstico permite ordenar riesgos, mejoras rápidas, inversión inicial y fases antes de comprometer una implementación mayor.' }
     ],
-    primaryCta: 'Cotizar alcance',
+    primaryCta: 'Cotizar un proyecto',
     contactQuestion: '¿Qué necesitás cotizar, en cuántas sedes y para cuándo?',
     secondaryCta: 'Preparar el alcance',
     secondaryHref: '#presupuesto-brief'
@@ -185,7 +185,7 @@ export const geoCommercialHubs: Record<string, GeoCommercialHub> = {
       { question: '¿Trabajan con obras en curso?', answer: 'Sí. La planificación debe coordinar canalizaciones, racks, energía, tableros, seguridad y puesta en marcha con obra civil y mantenimiento.' },
       { question: '¿Entregan cierre técnico?', answer: 'Sí. Cada proyecto cierra con la infraestructura funcionando, probada y documentada para operación y mantenimiento.' }
     ],
-    primaryCta: 'Solicitar relevamiento',
+    primaryCta: 'Pedir un relevamiento',
     contactQuestion: '¿Qué necesitás instalar o integrar y en qué etapa está la obra?',
     secondaryCta: 'Ver proyectos',
     secondaryHref: '#obras-comparables'
@@ -230,7 +230,7 @@ export const geoCommercialHubs: Record<string, GeoCommercialHub> = {
       { question: '¿Qué tipo de empresas encajan mejor?', answer: 'Organizaciones medianas con infraestructura, sedes, sistemas, seguridad o soporte que requieren continuidad operativa y trazabilidad.' },
       { question: '¿Cómo se evita depender de una sola persona?', answer: 'Con trazabilidad, tablero de soporte, transferencia, procedimientos y arquitectura entendible para operación.' }
     ],
-    primaryCta: 'Hablar con un especialista',
+    primaryCta: 'Pedir un relevamiento',
     contactQuestion: '¿Qué sedes querés atender y en qué ciudades están?',
     secondaryCta: 'Ver servicios',
     secondaryHref: '#alcance-tecnico'
