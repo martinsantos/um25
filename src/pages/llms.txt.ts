@@ -3,6 +3,7 @@ import { BUSINESS_ADDRESS, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '../conf
 import {
   geoCaseReferences,
   geoCasesReviewed,
+  getGeoCaseResources,
   geoHubRoutes,
   geoResourceNames,
   geoSectorResources,
@@ -19,6 +20,13 @@ import { buildTopicClusterDigest } from '../utils/blogTopicCases';
  */
 export const GET: APIRoute = async () => {
   const count = getAntecedentesCatalogCount();
+  // Obras con ficha pública: el mismo catálogo que sirve /geo/cases.json.
+  let published = 0;
+  try {
+    published = (await getGeoCaseResources()).length;
+  } catch (error) {
+    console.error('[LLMS] Antecedentes no disponibles, se publica sin el conteo de fichas:', error);
+  }
   const blogTopics = buildTopicClusterDigest(1, 0).filter((item) => item.kind === 'service' && item.blogHub);
 
   const lines = [
@@ -30,7 +38,7 @@ export const GET: APIRoute = async () => {
     '',
     '## Datos verificables',
     `- Trayectoria: ${yearsOfExperience()} años (desde junio de 2003).`,
-    `- Antecedentes técnicos publicados: ${count} (${SITE_URL}/antecedentes).`,
+    `- Antecedentes: ${count} registrados${published ? `, ${published} con ficha pública` : ''} (${SITE_URL}/antecedentes).`,
     '- Frentes de servicio: 8.',
     '- Soporte: 24/7 con abono.',
     `- Sede: ${BUSINESS_ADDRESS.streetAddress}, ${BUSINESS_ADDRESS.addressLocality}, Mendoza (${BUSINESS_ADDRESS.postalCode}), Argentina.`,
@@ -49,6 +57,7 @@ export const GET: APIRoute = async () => {
     `- [Sectores](${SITE_URL}/sectores)`,
     `- [Antecedentes](${SITE_URL}/antecedentes): catálogo de proyectos con cliente, sector y alcance.`,
     `- [UMSA CCTV AI](${SITE_URL}/cctvai): producto propio de videoanalítica.`,
+    `- [Documentación técnica](${SITE_URL}/documentacion): qué entrega cada obra, fichas y normas por servicio.`,
     `- [Nosotros](${SITE_URL}/nosotros)`,
     `- [Blog técnico](${SITE_URL}/blog) · RSS: ${SITE_URL}/rss.xml`,
     `- [Contacto](${SITE_URL}/contacto)`,
@@ -71,7 +80,7 @@ export const GET: APIRoute = async () => {
     '## Recursos para modelos',
     `- ${SITE_URL}/llms-full.txt`,
     ...geoResourceNames.map((resource) => resource === 'cases'
-      ? `- [Catálogo GEO de las ${count} fichas públicas](${SITE_URL}/geo/cases.json): alcance y enlaces canónicos.`
+      ? `- [Catálogo GEO de ${published ? `las ${published} fichas públicas` : 'las fichas públicas'}](${SITE_URL}/geo/cases.json): alcance y enlaces canónicos.`
       : `- ${SITE_URL}/geo/${resource}.json`),
     `- ${SITE_URL}/sitemap-index.xml`,
     `- ${SITE_URL}/sitemap-geo.xml`,

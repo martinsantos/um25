@@ -21,7 +21,16 @@ export function publicStructuredData(path: string, title: string, description: s
     contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', email: 'contacto@ultimamilla.com.ar', url: SITE_URL + (english ? '/en/contact' : '/contacto'), availableLanguage: ['es', 'en'] },
     sameAs: ['https://www.linkedin.com/company/ultimamilla', 'https://x.com/ultimamilla'],
   };
-  const graph: Record<string, unknown>[] = [organization,
+  // La sede física: mismos datos que declara la plantilla anterior (sin teléfono publicado).
+  const office = {
+    '@type': 'LocalBusiness', '@id': SITE_URL + '/#sede-mendoza', name: SITE_NAME + ' · Sede Mendoza',
+    url: SITE_URL, image: SITE_URL + '/images/um-logo.png', parentOrganization: { '@id': organizationId },
+    email: 'contacto@ultimamilla.com.ar', address: { '@type': 'PostalAddress', ...BUSINESS_ADDRESS },
+    geo: { '@type': 'GeoCoordinates', latitude: -32.8908, longitude: -68.8272 },
+    areaServed: ['Mendoza', 'San Juan', 'San Luis', 'Neuquén', 'Patagonia'],
+    openingHoursSpecification: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '08:00', closes: '18:00' },
+  };
+  const graph: Record<string, unknown>[] = [organization, office,
     { '@type': 'WebSite', '@id': SITE_URL + '/#website', url: SITE_URL, name: SITE_NAME, publisher: { '@id': organizationId }, inLanguage: ['es-AR', 'en'] },
     { '@type': 'WebPage', '@id': url + '#webpage', url, name: title, description, inLanguage: english ? 'en' : 'es-AR', publisher: { '@id': organizationId }, isPartOf: { '@id': SITE_URL + '/#website' }, ...(service ? { mainEntity: { '@id': url + '#service' } } : {}) },
   ];

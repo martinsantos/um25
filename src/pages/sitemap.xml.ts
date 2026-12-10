@@ -1,10 +1,11 @@
 import type { APIRoute } from 'astro';
 import { canonicalUrl, escapeXml, formatSitemapDate } from '../utils/seoUrl';
 import serviciosSnapshot from '../data/snapshots/servicios.json';
+import { PUBLIC_CONTENT_REVIEWED } from '../config/publicFacts';
 
 type SitemapPage = { loc: string; priority: string; changefreq: string; lastmod?: string };
 
-const STATIC_CONTENT_LASTMOD = '2026-11-04';
+const STATIC_CONTENT_LASTMOD = PUBLIC_CONTENT_REVIEWED;
 
 function getSnapshotServices(): Array<{ id: number; Titulo: string; slug?: string }> {
     const snapshot = serviciosSnapshot as { data?: Array<{ id: number; Titulo: string; slug?: string }> };
