@@ -45,8 +45,6 @@ const routes = [
   { path: '/constructoras', label: 'vertical-constructoras-default' },
   { path: '/nosotros', label: 'nosotros-default' },
   { path: '/nosotros?skin=white', label: 'nosotros' },
-  { path: '/certificaciones', label: 'certificaciones-default' },
-  { path: '/certificaciones?skin=white', label: 'certificaciones' },
   { path: '/privacidad', label: 'legal-privacidad' },
   { path: '/terminos', label: 'legal-terminos' },
   { path: '/blog', label: 'blog-default' },

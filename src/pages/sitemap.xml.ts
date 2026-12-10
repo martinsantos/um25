@@ -28,7 +28,6 @@ function generateSitemapXml(): string {
         { loc: '/documentacion', priority: '0.6', changefreq: 'monthly' },
         { loc: '/privacidad', priority: '0.3', changefreq: 'yearly' },
         { loc: '/contacto', priority: '0.7', changefreq: 'monthly' },
-        { loc: '/certificaciones', priority: '0.6', changefreq: 'monthly' },
         // Sector verticals
         { loc: '/sectores/aeropuertos', priority: '0.7', changefreq: 'monthly' },
         { loc: '/sectores/bodegas', priority: '0.7', changefreq: 'monthly' },

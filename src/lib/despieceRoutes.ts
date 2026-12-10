@@ -19,6 +19,8 @@ const legacyRedirects = new Map([
   ['/ultima-milla', '/nosotros'],
   ['/uma', '/nosotros'],
   ['/en/mineria', '/sectores/mineria'],
+  // La página de certificaciones se fusionó con Documentación técnica (10/12/2026).
+  ['/certificaciones', '/documentacion'],
 ]);
 /** Resolve only URLs that identify a public project, including verified historical aliases. */
 export function caseLinkReference(input: string): string | undefined {

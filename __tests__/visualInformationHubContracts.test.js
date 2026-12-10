@@ -660,19 +660,21 @@ describe('Information hub visual contracts', () => {
     expect(blogCategory).toMatch(/@media \(max-width: 680px\) \{ \.bx-grid \{ grid-template-columns: minmax\(0, 1fr\);/);
   });
 
-  test('certifications page exposes first-fold action and avoids unsafe ledger columns', () => {
-    const certificaciones = read('src/pages/certificaciones.astro');
-    const heroIndex = certificaciones.indexOf('class="cert-page__hero"');
-    const actionsIndex = certificaciones.indexOf('cert-page__hero-actions');
-    const ledgerIndex = certificaciones.indexOf('class="cert-page__ledger"');
+  test('technical documentation carries the merged certification content and first-fold action', () => {
+    const documentacion = read('src/pages/propuesta/documentacion.astro');
+    const actionsIndex = documentacion.indexOf('class="doc-actions"');
+    const entregasIndex = documentacion.indexOf('id="entregables"');
+    const fichasIndex = documentacion.indexOf('id="fichas-tecnicas"');
+    const normasIndex = documentacion.indexOf('id="normas"');
 
-    expect(actionsIndex).toBeGreaterThan(heroIndex);
-    expect(ledgerIndex).toBeGreaterThan(actionsIndex);
-    expect(certificaciones).toContain("contactLink(Astro.url.pathname, '/contacto?intent=documentacion')");
-    expect(certificaciones).toContain('<UMButton href={dossierHref}>Solicitar documentación</UMButton>');
-    expect(certificaciones).toContain('<UMButton href={closingDossierHref}>Solicitar documentación</UMButton>');
-    expect(cssBlock(certificaciones, '.cert-page__ledger article')).toMatch(/grid-template-columns:\s*64px minmax\(0, 1fr\);/);
-    expect(cssBlock(certificaciones, '.cert-page__ledger strong')).toMatch(/display:\s*block/);
+    expect(actionsIndex).toBeGreaterThan(-1);
+    expect(entregasIndex).toBeGreaterThan(actionsIndex);
+    expect(fichasIndex).toBeGreaterThan(entregasIndex);
+    expect(normasIndex).toBeGreaterThan(fichasIndex);
+    expect(documentacion).toContain("contactLink(Astro.url.pathname, '/contacto?intent=documentacion')");
+    expect(documentacion).toContain('Certificación de puntos de cableado');
+    expect(documentacion).toContain('f.standards.map');
+    expect(fs.existsSync(path.join(__dirname, '..', 'src/pages/certificaciones.astro'))).toBe(false);
   });
 
   test('footer utility links resolve to real utility pages instead of sector fallback', () => {

@@ -225,14 +225,16 @@ describe('GEO discovery and commercial hub contracts', () => {
     expect(blogSitemap).not.toContain('<image:title>');
   });
 
-  test('public certification route stays discoverable through sitemap and SEO audit gates', () => {
+  test('technical documentation absorbs the certification route and stays discoverable', () => {
     const footer = fs.readFileSync(path.join(repoRoot, 'src/components/v4/FooterV4.astro'), 'utf8');
     const sitemap = fs.readFileSync(path.join(repoRoot, 'src/pages/sitemap.xml.ts'), 'utf8');
     const seoAudit = fs.readFileSync(path.join(repoRoot, 'scripts/seo-audit.mjs'), 'utf8');
 
-    expect(footer).toContain("href: '/certificaciones'");
-    expect(sitemap).toContain("{ loc: '/certificaciones'");
-    expect(seoAudit).toContain("'/certificaciones'");
+    expect(footer).toContain("{ href: '/documentacion', label: 'Documentación técnica' }");
+    expect(footer).not.toContain('/certificaciones');
+    expect(sitemap).toContain("{ loc: '/documentacion'");
+    expect(sitemap).not.toContain('/certificaciones');
+    expect(seoAudit).toContain("'/documentacion'");
   });
 
   test('public English pages stay in the main sitemap and lab pages stay out', () => {
@@ -254,7 +256,7 @@ describe('GEO discovery and commercial hub contracts', () => {
     // la misma: cada hub GEO comercial queda enlazado con <a href> rastreable.
     expect(footer).toContain("import { commercialHubLinkItems } from '../../data/strategicLinkGraph'");
     expect(footer).toMatch(/const solutions = lang === 'en'\s*\? commercialHubLinkItems\.map\(\(link\) => \(\{\s*href: link\.href/);
-    expect(footer).toContain("{ href: '/certificaciones', label: 'Certificaciones' }");
+    expect(footer).toContain("{ href: '/documentacion', label: 'Documentación técnica' }");
     expect(footer).not.toContain("href: '/geo'");
 
     expect(commercialHubLinkItems.map((item) => item.href)).toEqual(
