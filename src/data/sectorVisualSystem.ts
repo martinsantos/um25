@@ -144,6 +144,8 @@ export const sectorVisualOrder = [
   'salud',
   'constructoras',
   'industria',
+  'hoteleria-turismo',
+  'comercio-retail',
   'mineria',
   'seguridad-electronica',
   'software'
