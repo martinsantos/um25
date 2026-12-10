@@ -60,18 +60,15 @@ describe('Visual audit runner contracts', () => {
     expect(snapshots).toContain("{ path: '/blog/categoria/tecnico', label: 'blog-categoria-default' }");
   });
 
-  test('public certification page is covered by visual gates because it is linked from the commercial footer', () => {
+  test('merged certification page leaves the visual gates and the commercial footer', () => {
     const labels = read('scripts/e2e-commercial-labels.mjs');
     const visualAudit = read('scripts/visual-contrast-audit.mjs');
     const snapshots = read('scripts/capture-visual-snapshots.mjs');
     const footer = read('src/components/v4/FooterV4.astro');
 
-    expect(footer).toContain("href: '/certificaciones'");
-    expect(labels).toContain("'certificaciones default'");
-    expect(labels).toContain("'/certificaciones'");
-    expect(visualAudit).toContain("{ path: '/certificaciones', label: 'certificaciones default', requiresFirstViewportCta: true }");
-    expect(visualAudit).toContain("'certificaciones default'");
-    expect(snapshots).toContain("{ path: '/certificaciones', label: 'certificaciones-default' }");
+    // /certificaciones redirige a /documentacion desde el 10/12/2026: no queda página propia que auditar.
+    for (const source of [footer, labels, visualAudit, snapshots]) expect(source).not.toContain('/certificaciones');
+    expect(footer).toContain("href: '/documentacion'");
   });
 
   test('heuristic visual scanner recognizes documentation requests as commercial CTAs', () => {

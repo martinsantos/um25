@@ -1,6 +1,6 @@
 /**
  * El relato de la empresa con datos del sitio (2026-10-30). Nada inventado: la presentación y
- * los principios vienen de /nosotros, la documentación de /certificaciones, los casos y los
+ * los principios vienen de /nosotros, la documentación de /documentacion, los casos y los
  * clientes del catálogo real de antecedentes (registro completo de Directus, con descripción).
  */
 import { antecedentesReales as antecedentesCompletos } from '../../data/antecedentes_completos.js';

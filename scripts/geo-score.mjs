@@ -18,7 +18,7 @@ const CATEGORY_WEIGHTS = {
   platformOptimization: 10,
 };
 
-const CORE_HTML_PATHS = ['/', '/servicios', '/antecedentes', '/blog', '/contacto', '/certificaciones', '/geo'];
+const CORE_HTML_PATHS = ['/', '/servicios', '/antecedentes', '/blog', '/contacto', '/documentacion', '/geo'];
 const ENGLISH_HTML_PATHS = ['/en', '/en/services', '/en/about', '/en/contacto'];
 const GEO_COMMERCIAL_HUB_PATHS = [
   '/servicios-it-empresas-mendoza',

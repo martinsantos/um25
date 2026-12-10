@@ -1,9 +1,9 @@
 // Fichas técnicas por frente de servicio (101–108). Alimentan el bloque
 // "Ficha técnica" del detalle, el comparador del índice, el centro de
-// descargas de /certificaciones y la versión imprimible/PDF.
+// descargas de /documentacion y la versión imprimible/PDF.
 //
 // Regla: sólo normas, garantías y alcances que ya figuran en el contenido
-// publicado (Directus, /certificaciones, resúmenes de servicio). Ninguna cifra
+// publicado (Directus, /documentacion, resúmenes de servicio). Ninguna cifra
 // de marketing. Los valores finales se ajustan por sitio en el relevamiento.
 import { NAV_SECTORS, NAV_SERVICES } from './navigation';
 

@@ -18,6 +18,9 @@ describe('Despiece public routing', () => {
     ['/propuesta/bodegas', '/sectores/bodegas'],
     ['/propuesta/servicios/101/redes', '/servicios/101'],
     ['/propuesta/en/contacto', '/en/contact'],
+    ['/certificaciones', '/documentacion'],
+    ['/certificaciones/', '/documentacion'],
+    ['/propuesta/certificaciones', '/documentacion'],
   ])('redirects %s directly to its public destination', (path, destination) => {
     expect(despieceRoute(path)).toEqual({ redirect: destination });
   });

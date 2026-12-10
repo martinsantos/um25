@@ -10,7 +10,7 @@ const LEGACY_SERVICE_REDIRECTS = [
   ['/servicios/107/sistemas-de-deteccion-y-alarma-de-incendios', '/servicios/107'],
 ];
 
-const CORE_HTML_PATHS = ['/', '/servicios', '/antecedentes', '/blog', '/contacto', '/certificaciones', '/privacidad', ...Array.from({ length: 8 }, (_, i) => `/servicios/${101 + i}`)];
+const CORE_HTML_PATHS = ['/', '/servicios', '/antecedentes', '/blog', '/contacto', '/documentacion', '/privacidad', ...Array.from({ length: 8 }, (_, i) => `/servicios/${101 + i}`)];
 const ENGLISH_HTML_PATHS = ['/en', '/en/services', '/en/about', '/en/contact'];
 const GEO_COMMERCIAL_HUB_PATHS = [
   '/servicios-it-empresas-mendoza',

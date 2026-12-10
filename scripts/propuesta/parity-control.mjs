@@ -25,7 +25,7 @@ try {
   assert.equal(await services.getAttribute('aria-expanded'), 'false');
   await page.getByRole('button', { name: 'Abrir sectores', exact: true }).click();
   assert.equal(await page.locator('#um-mega-sectores .um-ops-mega__grid a:visible').count(), 9);
-  const productionLinks = ['/software', '/seguridad-electronica', '/certificaciones', '/terminos', '/servicios-it-empresas-mendoza', '/presupuesto-servicios-it-empresas', '/proyectos-ingenieria-it-mendoza', '/servicios-it-empresas-argentina', '/cctvai'];
+  const productionLinks = ['/software', '/seguridad-electronica', '/documentacion', '/terminos', '/servicios-it-empresas-mendoza', '/presupuesto-servicios-it-empresas', '/proyectos-ingenieria-it-mendoza', '/servicios-it-empresas-argentina', '/cctvai'];
   for (const href of productionLinks) assert.ok(await page.locator(`a[href="${href}"]`).count(), `Missing navigation ${href}`);
   await overflow();
   // The production quick-contact flow must survive the shell integration.
