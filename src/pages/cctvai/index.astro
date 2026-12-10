@@ -31,6 +31,7 @@ const sections = [
 ---
 
 <LayoutV4
+  skin="black"
   title={seo.title}
   description={seo.description}
   keywords={seo.keywords}
@@ -432,7 +433,7 @@ const sections = [
 
   .cctvai-kicker {
     margin: 0 0 12px;
-    color: #dc2626;
+    color: #b9bbc0;
     font-size: 1rem;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -561,13 +562,13 @@ const sections = [
   }
 
   .cctvai-section {
-    background: #fff;
-    color: #121212;
+    background: #0a0b0d;
+    color: #f4f4f5;
     padding: 74px 0;
   }
 
   .cctvai-section + .cctvai-section {
-    border-top: 1px solid #e5e5e5;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
   }
 
   .cctvai-jump {
@@ -590,7 +591,7 @@ const sections = [
   .cctvai-section-head h2,
   .cctvai-final h2 {
     margin: 0;
-    color: #111;
+    color: #f4f4f5;
     font-family: var(--um-font-display);
     font-size: 2.55rem;
     font-weight: 600;
@@ -602,7 +603,7 @@ const sections = [
   .cctvai-section-head p:not(.cctvai-kicker) {
     max-width: 780px;
     margin: 16px 0 0;
-    color: #62666d;
+    color: #b9bbc0;
     font-size: 1.08rem;
     line-height: 1.64;
   }
@@ -622,8 +623,8 @@ const sections = [
   .cctvai-integration-item {
     min-width: 0;
     padding: 24px;
-    border: 1px solid #e2e2e2;
-    background: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: #14161a;
     border-radius: 6px;
   }
 
@@ -632,14 +633,14 @@ const sections = [
   .cctvai-limits__list article:hover,
   .cctvai-pilot__steps article:hover,
   .cctvai-integration-item:hover {
-    border-color: #c64a37;
-    background: #fff8f6;
+    border-color: #dc2626;
+    background: #1a1d22;
   }
 
   .cctvai-value__grid span,
   .cctvai-pilot__steps span,
   .cctvai-integration-item span {
-    color: #dc2626;
+    color: #b9bbc0;
     font-size: 1rem;
     font-weight: 700;
     line-height: 1.2;
@@ -651,7 +652,7 @@ const sections = [
   .cctvai-pilot__steps h3,
   .cctvai-integration-item h3 {
     margin: 14px 0 0;
-    color: #111;
+    color: #f4f4f5;
     font-family: var(--um-font-display);
     font-size: 1.34rem;
     font-weight: 600;
@@ -665,13 +666,13 @@ const sections = [
   .cctvai-pilot__steps p,
   .cctvai-integration-item p {
     margin: 12px 0 0;
-    color: #62666d;
+    color: #b9bbc0;
     font-size: 1rem;
     line-height: 1.58;
   }
 
   .cctvai-integrations {
-    background: #f6f6f6;
+    background: #0e1013;
   }
 
   .cctvai-integrations__grid,
@@ -704,10 +705,10 @@ const sections = [
   }
 
   .cctvai-mode-grid .cctvai-mode-card--market {
-    --skin-muted: #535a62;
-    background: #f4f4f4;
-    color: #111;
-    border-color: #d9d9d9;
+    --skin-muted: #b9bbc0;
+    background: #14161a;
+    color: #f4f4f5;
+    border-color: rgba(255, 255, 255, 0.12);
   }
 
   .cctvai-mode-card.cctvai-mode-card--market li {
@@ -716,23 +717,23 @@ const sections = [
 
   .cctvai-mode-grid .cctvai-mode-card--umsa {
     --skin-muted: #c4c7cc;
-    background: #0b0b0b;
-    border-color: #0b0b0b;
+    background: #1a0f0d;
+    border-color: rgba(220, 38, 38, 0.55);
   }
 
   .cctvai-mode-grid .cctvai-mode-card--market:hover {
-    background: #fff;
-    border-color: #9a9a9a;
+    background: #1a1d22;
+    border-color: rgba(255, 255, 255, 0.3);
   }
 
   .cctvai-mode-grid .cctvai-mode-card--umsa:hover {
-    background: #111;
+    background: #20110f;
     border-color: #dc2626;
   }
 
   .cctvai-mode-grid article > p {
     margin: 0;
-    color: #dc2626;
+    color: #b9bbc0;
     font-weight: 700;
     text-transform: uppercase;
   }
@@ -761,10 +762,10 @@ const sections = [
   }
 
   .cctvai-options-table {
-    border: 1px solid #dedede;
+    border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 6px;
     overflow: hidden;
-    background: #fff;
+    background: #14161a;
   }
 
   .cctvai-options-table__head,
@@ -775,7 +776,7 @@ const sections = [
   }
 
   .cctvai-options-table__head {
-    background: #111;
+    background: #1a1d22;
     color: #fff;
   }
 
@@ -789,11 +790,11 @@ const sections = [
   }
 
   .cctvai-options-row {
-    border-top: 1px solid #e5e5e5;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
   }
 
   .cctvai-options-row--recommended {
-    background: #fff7f5;
+    background: #1a0f0d;
     box-shadow: inset 4px 0 0 #dc2626;
   }
 
@@ -801,8 +802,8 @@ const sections = [
     min-width: 0;
     margin: 0;
     padding: 16px;
-    border-right: 1px solid #ededed;
-    color: #4f535a;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    color: #b9bbc0;
     font-size: 1rem;
     line-height: 1.48;
   }
@@ -813,22 +814,22 @@ const sections = [
   }
 
   .cctvai-options-row > span:first-child {
-    color: #6b7078;
+    color: #9a9ea6;
     font-weight: 700;
     text-transform: uppercase;
   }
 
   .cctvai-options-row--recommended > span:first-child {
-    color: #dc2626;
+    color: #f4f4f5;
   }
 
   .cctvai-options-row strong {
-    color: #111;
+    color: #f4f4f5;
     font-weight: 700;
   }
 
   .cctvai-pilot {
-    background: #fafafa;
+    background: #0e1013;
   }
 
   .cctvai-pilot__steps {
@@ -1137,7 +1138,7 @@ const sections = [
   }
 
   .cctvai-limits {
-    background: #f7f7f7;
+    background: #0e1013;
   }
 
   .cctvai-limits__list {
@@ -1145,7 +1146,7 @@ const sections = [
   }
 
   .cctvai-limits__list article {
-    background: #fff;
+    background: #14161a;
   }
 
   .cctvai-final {
@@ -1239,16 +1240,16 @@ const sections = [
     .cctvai-options-row {
       display: block;
       margin-bottom: 12px;
-      border: 1px solid #e1e1e1;
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 6px;
-      background: #fff;
+      background: #14161a;
       overflow: hidden;
     }
 
     .cctvai-options-row > * {
       display: block;
       border-right: 0;
-      border-top: 1px solid #ededed;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
       padding: 12px 14px;
     }
 
@@ -1256,7 +1257,7 @@ const sections = [
       content: attr(data-label);
       display: block;
       margin-bottom: 4px;
-      color: #7a7d83;
+      color: #9a9ea6;
       font-size: 1rem;
       font-weight: 700;
       text-transform: uppercase;
