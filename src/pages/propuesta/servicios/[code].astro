@@ -272,8 +272,8 @@ const cierre = cierrePorServicio[code];
         <span aria-hidden="true">←</span> Back to services in English
       </a>}
       <h1 class:list={['service-detail-title', { 'redes-titulo': isNetworks }]} style={code === '103' ? 'font-size:clamp(2rem,3.6vw,3.5rem)' : undefined}>{servicio.name}<span class="dot">.</span></h1>
-      {code === '104' ? <p class="tag">Desarrollamos software a medida desde Mendoza: portales, trámites e integraciones. Entregamos el repositorio, la documentación técnica y el manual de operación según el alcance del proyecto.</p> :
-        <p>{isNetworks ? <>Instalamos cableado estructurado, fibra óptica, redes LAN/WAN y <a href="/servicios?equipo=Wi-Fi" class="enlace-wifi">Wi-Fi corporativo</a> desde Mendoza. Medimos los enlaces y documentamos la instalación.</> : security ? 'Instalamos cámaras de seguridad IP, control de accesos y alarmas de intrusión para empresas de Mendoza y Cuyo. Tu equipo recibe el plano de cobertura y las pruebas de grabación, accesos y alarmas según el alcance contratado.' : pageSeo.description}</p>}
+      {code === '104' ? <p class="tag">Desarrollamos software a medida desde Mendoza para empresas y organismos de Cuyo: portales, trámites e integraciones. Entregamos el repositorio, la documentación técnica y el manual de operación según el alcance del proyecto.</p> :
+        <p>{isNetworks ? <>Instalamos cableado estructurado, fibra óptica, redes LAN/WAN y <a href="/servicios?equipo=Wi-Fi" class="enlace-wifi">Wi-Fi corporativo</a> en Mendoza, San Juan y San Luis. Medimos los enlaces y documentamos la instalación.</> : security ? 'Instalamos cámaras de seguridad IP, control de accesos y alarmas de intrusión para empresas de Mendoza y Cuyo. Tu equipo recibe el plano de cobertura y las pruebas de grabación, accesos y alarmas según el alcance contratado.' : pageSeo.description}</p>}
       {openingWork && <ReferenciaFicha actionLabel="Ver obra" reference={openingWork} />}
       {code === '104' && !openingWork && <p>{copy.paragraph}</p>}
       <div class="editorial-actions">

@@ -5,7 +5,7 @@ type ServiceSeo = { title: string; description: string };
 export const serviceDetailSeo: Readonly<Partial<Record<string, ServiceSeo>>> = {
   '101': {
     title: 'Cableado estructurado y fibra óptica en Mendoza | ULTIMA MILLA',
-    description: 'Cableado estructurado y fibra óptica para empresas en Mendoza. Instalación, certificación por punto y documentación de obra según el alcance.',
+    description: 'Cableado estructurado y fibra óptica para empresas en Mendoza, San Juan y San Luis. Instalación, certificación por punto y documentación de obra.',
   },
   '102': {
     title: 'Cámaras y sistemas de seguridad electrónica en Mendoza | ULTIMA MILLA',
@@ -13,11 +13,11 @@ export const serviceDetailSeo: Readonly<Partial<Record<string, ServiceSeo>>> = {
   },
   '103': {
     title: 'Radioenlaces y telefonía IP para empresas en Mendoza | ULTIMA MILLA',
-    description: 'Conectamos sedes con radioenlaces y enlaces de datos desde Mendoza. Integramos telefonía IP y comunicaciones de respaldo según las condiciones de cada sitio.',
+    description: 'Conectamos sedes con radioenlaces y enlaces de datos en Mendoza, San Juan y San Luis. Integramos telefonía IP y comunicaciones de respaldo según cada sitio.',
   },
   '104': {
     title: 'Desarrollo de software a medida en Mendoza | ULTIMA MILLA',
-    description: 'Desarrollamos software a medida desde Mendoza: aplicaciones, integraciones con ERP y tableros. Automatizamos procesos sobre los datos de tu operación.',
+    description: 'Desarrollamos software a medida desde Mendoza para empresas de todo Cuyo: aplicaciones, integraciones con ERP y tableros sobre los datos de tu operación.',
   },
   '105': {
     title: 'Soporte IT 24/7 y mesa de ayuda en Mendoza | ULTIMA MILLA',
@@ -25,7 +25,7 @@ export const serviceDetailSeo: Readonly<Partial<Record<string, ServiceSeo>>> = {
   },
   '106': {
     title: 'Consultoría IT y auditoría de redes en Mendoza | ULTIMA MILLA',
-    description: 'Relevamos redes, sistemas y riesgos de empresas y organismos desde Mendoza. Entregamos hallazgos priorizados y etapas de renovación o migración.',
+    description: 'Relevamos redes, sistemas y riesgos de empresas y organismos de Mendoza, San Juan y San Luis. Entregamos hallazgos priorizados y etapas de renovación o migración.',
   },
   '107': {
     title: 'Sistemas de detección de incendios en Mendoza | ULTIMA MILLA',

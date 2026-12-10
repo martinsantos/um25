@@ -6,7 +6,7 @@
 // plazos ni datos de contacto.
 export type ServiceFaq = { question: string; answer: string };
 
-const COBERTURA = 'Trabajamos desde la sede de Guaymallén en toda la provincia, y también en San Juan, San Luis y la Patagonia.';
+const COBERTURA = 'Trabajamos desde la sede de Guaymallén en toda la provincia y en el resto de Cuyo, con obras en San Juan y San Luis, y también en la Patagonia.';
 
 export const SERVICE_FAQS: Readonly<Record<string, readonly ServiceFaq[]>> = {
   '101': [
@@ -25,7 +25,7 @@ export const SERVICE_FAQS: Readonly<Record<string, readonly ServiceFaq[]>> = {
     { question: '¿Tienen soporte para las comunicaciones instaladas?', answer: 'El soporte técnico especializado 24/7 se contrata con el servicio. La redundancia y la contingencia se definen para cada sitio.' },
   ],
   '104': [
-    { question: '¿Desarrollan software a medida para empresas de Mendoza?', answer: 'Desarrollamos aplicaciones, portales e integraciones para empresas y organismos públicos con un equipo propio en Argentina, con sede en Mendoza.' },
+    { question: '¿Desarrollan software a medida para empresas de Mendoza?', answer: 'Desarrollamos aplicaciones, portales e integraciones para empresas y organismos públicos de Mendoza, San Juan y San Luis, con un equipo propio y sede en Mendoza.' },
     { question: '¿De quién es el código fuente del sistema?', answer: 'El código fuente es propiedad del cliente. Entregamos el repositorio, la documentación técnica y el manual de operación, con capacitación para el equipo que lo usa.' },
     { question: '¿Pueden integrar el software con un ERP que ya está en uso?', answer: 'Integramos el desarrollo con ERP, bases de datos y otros sistemas existentes mediante API, y armamos tableros operativos con esos datos.' },
   ],
