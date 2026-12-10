@@ -1,6 +1,7 @@
 type Variants = { w480: string; w960: string; full: string; ancho: number; avif: string };
 export const approvedServiceImages = {
   "106": "/images/aprobadas-20261112/106-1600.webp",
+  "105": "/images/aprobadas-20261210/105-1600.webp",
   "102": "/images/aprobadas-20261111/seguridad-2048.webp",
   "103": "/images/aprobadas-flujos-20261111/servicio-103-1600.webp",
   "104": "/images/aprobadas-flujos-20261111/servicio-104-1600.webp",

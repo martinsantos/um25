@@ -1,42 +1,88 @@
-# Datos para completar las obras de referencia · 9 de diciembre de 2026
+# Preguntas concretas sobre 10 obras · 10 de diciembre de 2026
 
-Las fuentes disponibles (snapshot de Directus, `catalogCasePresentation.json` y `antecedentes_completos.js`) registran sólo el título, el cliente, la fecha y, a veces, un componente. No dicen qué necesitaba el cliente ni qué se decidió. Para no inventar, esos datos tienen que venir de quien hizo la obra.
+Estas 10 obras aparecen en la web como ejemplo de un servicio, pero el CMS sólo guarda el título. Para cada una hay preguntas cortas: respondé con una cifra, un nombre o «no sé». Lo que no quieras publicar, marcalo con «no publicar».
 
-Alcanza con 1 a 3 líneas por pregunta. Si un dato no se puede publicar, indicarlo y la ficha lo omite. Las cantidades exactas (cámaras, puestos, metros) son lo que más le sirve a quien contrata.
+Podés responder en el chat, por ejemplo: «3065: 1 cámara domo, plataforma, reemplazo, sí al VMS».
 
-## Preguntas por obra
+---
 
-1. **Necesidad.** ¿Qué problema o pedido tenía el cliente? ¿Qué no funcionaba o qué tenía que empezar a funcionar?
-2. **Decisión.** ¿Qué decidió ULTIMA MILLA y por qué? Por ejemplo, el equipo elegido, la ubicación, el recorrido o una alternativa descartada.
-3. **Entrega.** ¿Qué quedó instalado, probado o entregado? ¿Con qué cantidades y qué documentación?
-4. **Publicación.** ¿Hay algo que no se pueda mostrar, como la ubicación exacta de una cámara o el nombre del cliente?
+## UM-3065 · Cámara de CCTV · Aeropuerto de Mendoza (AA2000, agosto 2025)
 
-## Obras, en orden de uso en la web
+1. ¿Cuántas cámaras? ¿Domo, bullet o PTZ?
+2. ¿Dónde: terminal, plataforma, estacionamiento o perímetro?
+3. ¿Reemplazaba una cámara rota o sumaba cobertura nueva?
+4. ¿Se conectó al sistema de grabación existente del aeropuerto?
 
-| Ficha | Dónde se cita | Lo único que dice hoy la fuente |
-|---|---|---|
-| UM-3065 · Cámara de CCTV, Aeropuerto de Mendoza (AA2000, ago. 2025) | Archivo y obras relacionadas de Aeropuertos | «Cámara de CCTV». Un solo componente sin cantidad. |
-| UM-3624 · Enlace punto a punto Nucete y Chalet | Industria (escena publicada) | «enlace punto a punto entre nucete y chalet» |
-| UM-3238 · Servidor de backup, José Nucete e Hijos | Soporte 105 e Industria | «Servidor de Backup» |
-| UM-3415 · Soporte de infraestructura, AA2000 | Soporte 105 | Título genérico de soporte |
-| UM-3410 · Soporte de infraestructura, Bodega Caro | Soporte 105 | Título genérico de soporte |
-| UM-3489 · Soporte de infraestructura, PROCON | Soporte 105 | Título genérico de soporte |
-| UM-3373 · Soporte, Hospital Italiano | Soporte 105 | Título genérico de soporte |
-| UM-3220 · Soporte, Mendoza Fiduciaria | Soporte 105 | Título genérico de soporte |
-| UM-3477 · Ingeniería de corrientes débiles del hospital (PROCON-Laugero) | Consultoría 106 | «Ingeniería de corrientes débiles del hospital» |
-| UM-3672 · Diagnóstico de infraestructura IT (cliente confidencial) | Consultoría 106 | Sólo la frase de plantilla del CMS |
+## UM-3624 · Enlace punto a punto Nucete–Chalet (José Nucete e Hijos)
 
-## Para Soporte 105 en particular
+1. ¿Qué distancia hay entre los dos sitios?
+2. ¿Qué radios se usaron? Marca y modelo, si lo recordás.
+3. ¿Qué pasa por el enlace: datos, telefonía, cámaras?
+4. ¿Antes cómo se conectaban (o no se conectaban)?
 
-La auditoría del 6/12 pide un episodio que muestre cómo se sostiene la operación. Si existe uno publicable, incluir:
+## UM-3238 · Servidor de backup · José Nucete e Hijos
 
-- qué falla se reportó;
-- cómo se diagnosticó;
-- si hubo que escalar y a quién;
-- cómo se cerró y en cuánto tiempo.
+1. ¿Qué se respalda: servidores, puestos, sistema contable?
+2. ¿Cada cuánto se hace la copia (diaria, semanal)?
+3. ¿Hay copia fuera del edificio o en la nube?
+4. ¿Se probó restaurar una copia al entregarlo?
 
-Puede presentarse anonimizado. No conviene publicar mejoras de disponibilidad sin una medición.
+## UM-3415 · Soporte de infraestructura · AA2000
 
-## Cómo se carga después
+1. ¿Qué cubre el soporte: redes, cámaras, incendio, energía?
+2. ¿En qué aeropuertos?
+3. ¿Es abono mensual o por pedido?
+4. Un ejemplo de pedido típico, en una línea.
 
-Cada obra completada se agrega a `src/data/propuesta/casos-destacados.ts`, con `sourceRefs` que indiquen de dónde salió cada dato (por ejemplo, «respuesta de Martín del 9/12» o el número de orden de SGI). La ficha publicada ya muestra ese bloque en `CasoEnDetalle`. El control de identidad de `publicCaseFor` impide aplicarlo si en el CMS cambia el cliente.
+## UM-3410 · Soporte de infraestructura · Bodega Caro
+
+1. ¿Qué cubre: red, Wi-Fi, servidores, puestos, cámaras?
+2. ¿Es abono mensual o por pedido?
+3. ¿Hay guardia en vendimia o en temporada alta?
+4. Un ejemplo de pedido típico, en una línea.
+
+## UM-3489 · Soporte de infraestructura · PROCON
+
+1. ¿Qué cubre: red de obra, campamento, oficinas?
+2. ¿En qué obra o lugar?
+3. ¿Es abono mensual o por pedido?
+
+## UM-3373 · Soporte · Hospital Italiano
+
+1. ¿Qué cubre: red, telefonía, cámaras, incendio?
+2. ¿Hay guardia 24/7?
+3. Un ejemplo de pedido típico, en una línea.
+
+## UM-3220 · Soporte · Mendoza Fiduciaria
+
+1. ¿Qué cubre: puestos, servidores, red, backup?
+2. ¿Cuántos puestos atendemos, aproximadamente?
+3. ¿Es abono mensual o por pedido?
+
+## UM-3477 · Ingeniería de corrientes débiles · Hospital (PROCON-Laugero)
+
+1. ¿Qué hospital?
+2. ¿Qué sistemas entraron en la ingeniería: datos, cámaras, incendio, llamado de enfermería, accesos?
+3. ¿Qué se entregó: planos, pliego, cómputo de materiales?
+4. ¿La obra la ejecutamos nosotros después?
+
+## UM-3672 · Diagnóstico de infraestructura IT (cliente reservado)
+
+1. ¿De qué rubro es el cliente (sin nombrarlo)?
+2. ¿Qué se revisó: red, servidores, seguridad, backup?
+3. ¿Qué fue lo más importante que encontramos?
+4. ¿El cliente avanzó con alguna mejora a partir del informe?
+
+---
+
+## Un caso de soporte, si existe (opcional)
+
+Si te acordás de una falla real que resolvimos y se puede contar sin nombrar al cliente:
+
+- qué dejó de funcionar;
+- cuánto tardamos en llegar o en resolverlo;
+- qué hicimos.
+
+---
+
+Uso interno: cada respuesta se carga en `src/data/propuesta/casos-destacados.ts` con `sourceRefs` que indican de dónde salió el dato (por ejemplo, «respuesta de Martín del 10/12»).

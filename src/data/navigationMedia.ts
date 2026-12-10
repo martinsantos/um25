@@ -8,8 +8,7 @@ export const SERVICE_PHOTO: Record<string, string> = {
   '102': approvedServiceImages['102'],
   '103': approvedServiceImages['103'],
   '104': `/cine/media/cine-${SOFTWARE_FILM}-poster.avif`,
-  // 9/12/2026: la foto de stock (Pexels) se reemplaza por la imagen aprobada de una obra de soporte (UM-3249).
-  '105': '/images/antecedentes/generated/lote_019/3249-editorial-20261104-principal.webp',
+  '105': approvedServiceImages['105'],
   '106': approvedServiceImages['106'],
   '107': approvedServiceImages['107'],
   '108': approvedServiceImages['108']
