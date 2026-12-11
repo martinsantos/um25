@@ -27,7 +27,7 @@ const GEO_COMMERCIAL_HUB_PATHS = [
   '/servicios-it-empresas-argentina',
 ];
 const EVIDENCE_HTML_PATHS = [
-  '/servicios/101/infraestructura-de-redes-cableado-fibra-optica-radioenlaces',
+  '/servicios/101',
 ];
 const REQUIRED_HTML_PATHS = [
   ...CORE_HTML_PATHS,
@@ -272,7 +272,9 @@ function scoreTechnicalFoundations(snapshot, canonicalBaseUrl) {
   });
   const ogImagesOk = REQUIRED_HTML_PATHS.every((path) => snapshot.pages[path]?.ogImage?.startsWith(canonicalBaseUrl));
   const imageEntries = countMatches(snapshot.text['/sitemap-images.xml']?.text || '', /<image:image>/g);
-  const imageSitemapOk = imageEntries >= 518 && !(snapshot.text['/sitemap-images.xml']?.text || '').includes('<image:title>');
+  // El sitemap de imágenes debe cubrir cada ficha pública de antecedentes.
+  const publishedCases = (snapshot.json['/geo/cases.json']?.json?.cases || []).length;
+  const imageSitemapOk = publishedCases >= 100 && imageEntries >= publishedCases && !(snapshot.text['/sitemap-images.xml']?.text || '').includes('<image:title>');
 
   addCheck(checks, 3, textOk, 'Discovery resources return HTTP 2xx', { required: TEXT_RESOURCE_PATHS.length });
   addCheck(checks, 3, noDiscoveryLeaks, 'No apex/non-canonical URL leaks in discovery surfaces');
@@ -358,20 +360,20 @@ function scoreCitability(snapshot, canonicalBaseUrl) {
   const faqs = snapshot.json['/geo/faqs.json']?.json?.faqs || [];
   const intents = snapshot.json['/geo/buyer-intents.json']?.json?.intents || [];
   const authority = snapshot.json['/geo/authority.json']?.json || {};
-  const service101 = snapshot.pages['/servicios/101/infraestructura-de-redes-cableado-fibra-optica-radioenlaces']?.text || '';
+  const service101 = snapshot.pages['/servicios/101']?.text || '';
 
-  const llmsSections = ['Brand Facts', 'Discovery', 'Commercial Hubs', 'Services', 'Sectors', 'Prioritized Cases']
+  const llmsSections = ['## Empresa', '## Descubrimiento', '## Cobertura comercial', '## Servicios', '## Sectores', '## Antecedentes']
     .every((section) => llmsFull.includes(section));
   const strongCaseCorpus = cases.length >= 100 && cases.every((item) => String(item.url || '').startsWith(canonicalBaseUrl));
   const associatedImages = Number(coverage.associatedImages ?? coverage.generatedImages ?? 0);
   const missingImages = Number(coverage.missingImages ?? coverage.missingGeneratedImages ?? 0);
-  const imageCoverage = associatedImages >= 518 &&
+  const imageCoverage = associatedImages >= 100 && associatedImages >= cases.length &&
     associatedImages === Number(coverage.totalAntecedentes || 0) && missingImages === 0;
   const faqAnswers = faqs.length >= 12 && faqs.every((faq) => String(faq.answer || '').length >= 55 && String(faq.source || '').startsWith(canonicalBaseUrl));
   const buyerIntentQueries = intents.length >= 3 && intents.every((intent) => (intent.queryFamilies || []).length >= 3 && String(intent.page || '').startsWith(canonicalBaseUrl));
   const hubEvidence = (authority.canonicalHubs || []).length >= 4 &&
     (authority.canonicalHubs || []).every((hub) => (hub.evidence || []).length >= 3 && (hub.linkedServices || []).length >= 4);
-  const serviceEvidence = service101.includes('Equipamiento aplicado') && countMatches(service101, /product-sheet|producto|Producto/gi) >= 8;
+  const serviceEvidence = service101.includes('Qué proveemos') && countMatches(service101, /cableado|fibra óptica|Wi-Fi|rack|switch/gi) >= 8;
 
   addCheck(checks, 4, llmsSections, 'llms-full exposes citation-ready sections');
   addCheck(checks, 5, strongCaseCorpus, 'GEO cases expose a large canonical evidence corpus', { cases: cases.length });

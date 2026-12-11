@@ -40,13 +40,13 @@ describe('GEO scoring contracts', () => {
       '/llms-full.txt',
       '/sitemap-geo.xml',
       '/servicios-it-empresas-mendoza',
-      '/servicios/101/infraestructura-de-redes-cableado-fibra-optica-radioenlaces',
+      '/servicios/101',
     ]) {
       expect(scorer).toContain(route);
     }
 
     expect(scorer).toContain('generatedImages');
-    expect(scorer).toContain('Equipamiento aplicado');
+    expect(scorer).toContain('Qué proveemos');
     expect(scorer).toContain('Claude-SearchBot');
     expect(scorer).toContain('OAI-SearchBot');
   });
