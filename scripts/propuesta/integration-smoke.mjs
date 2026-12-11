@@ -25,7 +25,9 @@ for (const [from, to] of [['/propuesta', '/'], ['/propuesta/servicios/101', '/se
   assert.equal(response.headers.get('location'), to + '?origen=control', from);
 }
 const catalogue = await (await request('/antecedentes/datos.json')).json();
-assert.ok(catalogue.fichas.length >= 500, 'complete catalogue');
+// Desde la curaduría del 9/12/2026 el catálogo lista sólo obras publicadas (153 al 11/12),
+// no los 520 registros: el piso detecta un catálogo vacío o truncado.
+assert.ok(catalogue.fichas.length >= 120, `complete catalogue (${catalogue.fichas.length} fichas)`);
 const sitemapResponse = await request('/sitemap-antecedentes.xml');
 assert.equal(sitemapResponse.status, 200);
 const sitemap = await sitemapResponse.text();
