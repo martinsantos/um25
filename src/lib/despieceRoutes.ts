@@ -78,3 +78,19 @@ export function despieceRoute(path: string, method = 'GET'): { redirect?: string
   // FAQ/BlogPosting metadata and editorial normalization are already integrated there.
   return null;
 }
+
+/** Parámetros del archivo anterior (paginado, orden y vista) que el catálogo actual ya no usa. */
+const LEGACY_ARCHIVE_PARAMS = ['page', 'sort', 'view', 'reset'];
+/**
+ * Google sigue rastreando variantes viejas del archivo (/antecedentes?sector=…&sort=…&page=…):
+ * Search Console las informa como «rastreadas, sin indexar» (593 al 11/12/2026). Se redirigen a la
+ * misma búsqueda sin los parámetros viejos; los filtros vigentes se conservan.
+ */
+export function legacyArchiveRedirect(pathname: string, search: string): string | null {
+  if ((pathname.replace(/\/$/, '') || '/') !== '/antecedentes' || !search) return null;
+  const params = new URLSearchParams(search);
+  if (!LEGACY_ARCHIVE_PARAMS.some(key => params.has(key))) return null;
+  for (const key of LEGACY_ARCHIVE_PARAMS) params.delete(key);
+  const rest = params.toString();
+  return '/antecedentes' + (rest ? '?' + rest : '');
+}
