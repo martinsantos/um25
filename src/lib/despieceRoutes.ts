@@ -13,6 +13,7 @@ const legacyRedirects = new Map([
   ['/servicios/software-a-medida', '/servicios/104'],
   ['/servicios/web', '/servicios/104'],
   ['/servicios/web-services-servicios-web', '/servicios/104'],
+  ['/servicios-live', '/servicios'],
   ['/sector', '/sectores'],
   ['/sector/desarrollos-inmobiliarios', '/sectores/constructoras'],
   ['/blog/categoria', '/blog'],
