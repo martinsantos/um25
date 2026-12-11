@@ -195,20 +195,30 @@ export const posterOf = (sectorSlug: string, code?: string) => {
 };
 
 type Catalog = Awaited<ReturnType<typeof getAntecedentes>>;
-let preparedCatalog: { revision: string; data: Buffer } | undefined;
+let preparedCatalog: { revision: string; data: Buffer; readAt: number } | undefined;
 let readingCatalog: Promise<Buffer> | undefined;
+/** Cada página del sitio usa el catálogo: se relee del CMS como mucho una vez por minuto.
+ *  Sin esto, el tráfico pedía el catálogo completo ~15 veces por segundo (11/12/2026). */
+let storyCatalogTtlMs = process.env.NODE_ENV === 'test' ? 0 : 60_000;
+/** Sólo para tests: los casos cambian el CMS simulado entre lecturas. */
+export function setStoryCatalogTtlForTests(ms: number) { storyCatalogTtlMs = ms; preparedCatalog = undefined; }
 
 async function readStoryCatalog() {
   const catalog = await getAntecedentes({ limit: 1000 });
   const revision = createHash('sha256').update(JSON.stringify(catalog)).digest('hex');
   if (revision !== preparedCatalog?.revision) {
-    preparedCatalog = { revision, data: serialize(prepareStories(catalog)) };
+    preparedCatalog = { revision, data: serialize(prepareStories(catalog)), readAt: Date.now() };
+  } else {
+    preparedCatalog.readAt = Date.now();
   }
   return preparedCatalog.data;
 }
 
 export async function loadStories(): Promise<ReturnType<typeof prepareStories>> {
-  // Overlapping requests can share a CMS read. A later request checks the CMS again.
+  if (preparedCatalog && Date.now() - preparedCatalog.readAt < storyCatalogTtlMs) {
+    return deserialize(preparedCatalog.data);
+  }
+  // Overlapping requests can share a CMS read.
   readingCatalog ??= readStoryCatalog().finally(() => { readingCatalog = undefined; });
   // Each caller owns its arrays and records, including references shared with places.
   return deserialize(await readingCatalog);

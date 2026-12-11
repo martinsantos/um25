@@ -1,0 +1,63 @@
+name: Vaciar los logs de acceso de Directus para liberar espacio
+# 11/12/2026: el disco de producción quedó en 12,1 GB libres y el publicador exige 12,8 GB.
+# Los dos logs de acceso de Directus (stdout de Docker y PM2 dentro del contenedor) crecían
+# ~800 MB por día porque el sitio pedía el catálogo completo en cada página (ver la caché de
+# loadStories). Este workflow sólo vacía esos dos archivos: no borra archivos, no reinicia
+# contenedores ni toca la base. Se ejecuta a mano y muestra el espacio antes y después.
+on:
+  workflow_dispatch:
+    inputs:
+      confirmar:
+        description: 'Escribir VACIAR para confirmar'
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+concurrency:
+  group: hostinger-umsa-production
+  cancel-in-progress: false
+
+jobs:
+  vaciar:
+    if: inputs.confirmar == 'VACIAR' && vars.UMSA_PRODUCTION_TARGET == 'hostinger'
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /scripts/ops/hostinger-migration/known_hosts
+      - uses: webfactory/ssh-agent@v0.10.0
+        with:
+          ssh-private-key: ${{ secrets.HOSTINGER_MIGRATION_KEY }}
+      - name: Vaciar sólo los dos logs de acceso de Directus
+        run: |
+          set -euo pipefail
+          opts=(-o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=scripts/ops/hostinger-migration/known_hosts -o ConnectTimeout=15 -o ServerAliveInterval=30)
+          ssh "${opts[@]}" root@179.198.115.115 bash -s <<'REMOTE'
+          set -euo pipefail
+          container=directus-admin-directus-app-1
+          echo "antes: $(df -B1 --output=avail /srv | tail -n 1) bytes libres"
+          docker inspect "$container" >/dev/null
+          log=$(docker inspect -f '{{.LogPath}}' "$container")
+          case "$log" in
+            /var/lib/docker/containers/*-json.log) ;;
+            *) echo "ruta de log inesperada: $log" >&2; exit 1 ;;
+          esac
+          echo "log de Docker: $(stat -c %s "$log") bytes"
+          truncate -s 0 "$log"
+          docker exec "$container" sh -c '
+            set -e
+            for f in /home/node/.pm2/logs/directus-out-0.log /home/node/.pm2/logs/directus-error-0.log; do
+              [ -f "$f" ] || continue
+              echo "log de PM2 $f: $(wc -c < "$f") bytes"
+              : > "$f"
+            done'
+          docker ps --filter "name=^${container}$" --format '{{.Names}} {{.Status}}'
+          echo "después: $(df -B1 --output=avail /srv | tail -n 1) bytes libres"
+          REMOTE
