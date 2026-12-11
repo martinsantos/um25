@@ -10,8 +10,8 @@
  * El gesto que distingue al sitio: la foto real del lugar se abre y deja ver su despiece.
  */
 :root {
-  --bg: #0a0b0d; --bg-2: #101215;
-  --ink: #f4f4f5; --ink-2: #b9bbc0; --ink-3: #7a7e86;
+  --bg: var(--um-negro); --bg-2: var(--um-carbon);
+  --ink: var(--um-tinta); --ink-2: var(--um-tinta-2); --ink-3: var(--um-tinta-3);
   --line: rgba(255, 255, 255, .12); --line-2: rgba(255, 255, 255, .07);
   --red: #dc2626; --red-text: #ef4444; /* el rojo de marca no llega a 4,5:1 como texto; éste sí (5,3:1) */
   --state-panel: #171b20;
@@ -30,7 +30,7 @@
   --x-ink: var(--bg); --x-panel-2: var(--bg-2); --x-line: var(--line); --x-line-strong: var(--ink-3);
   --x-red: var(--red); --x-red-hover: var(--red-text); --x-ease: var(--ease);
   --x-fs-kicker: var(--um-t-interfaz); --x-fs-meta: var(--um-t-interfaz);
-  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 40px; --s5: 64px; --s6: clamp(56px, 8vh, 88px);
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 40px; --s5: 64px; --s6: var(--um-sec);
   --gutter: clamp(20px, 4vw, 64px); --max: 1400px;
   --ease: cubic-bezier(.22, 1, .36, 1);
 }
@@ -84,7 +84,11 @@ p { margin: 0; }
 .wrap { width: min(var(--max), 100% - var(--gutter) * 2); margin-inline: auto; }
 .sec { padding-block: var(--s6); }
 .sec + .sec { border-top: 1px solid var(--line-2); }
-.sec__head { margin-bottom: var(--s3); max-width: 60ch; }
+/* Ritmo: las secciones alternan negro y carbón; el papel se reserva para evidencia (cifras, documentos). */
+.sec--carbon, .banda-carbon { background: var(--bg-2); }
+.sec--carbon, .sec--carbon + .sec, .banda-carbon, .banda-carbon + .sec { border-top: 0; }
+.banda-papel { background: var(--um-papel); color: var(--um-papel-tinta); }
+.sec__head { margin-bottom: var(--um-sec-cabecera); max-width: 60ch; }
 .sec__head p { color: var(--ink-2); font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); }
 .cols { display: grid; gap: var(--s4) clamp(28px, 4vw, 72px); }
 .cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
