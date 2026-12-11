@@ -340,7 +340,7 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-re
       <h1 id="bp-title" class="article-title bp-title">{articleTitle}</h1>
       {articleLead && <p class="article-lead bp-lead">{articleLead}</p>}
       <dl class="bp-meta">
-        <div class="bp-byline"><dt>Autor</dt><dd><a href="/nosotros">ULTIMA MILLA · Equipo técnico</a></dd></div>
+        <div class="bp-byline"><dt>Autor</dt><dd><a href="/nosotros">ULTIMA MILLA</a></dd></div>
         {publishedLabel && <div><dt>Publicado</dt><dd><time datetime={publishedIso}>{publishedLabel}</time></dd></div>}
         {modifiedLabel && <div><dt>Actualizado</dt><dd><time datetime={modifiedIso}>{modifiedLabel}</time></dd></div>}
         {post.tiempo_lectura ? <div><dt>Lectura</dt><dd>{post.tiempo_lectura} min</dd></div> : null}
@@ -373,7 +373,7 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-re
         {hasApplication && <ArticleProject title={applicationTitle} project={project} services={topicServiceLinks} sectors={topicSectorLinks} />}
 
         <section class="bp-author" aria-label="Sobre el autor">
-          <a class="bp-author__name" href="/nosotros">ULTIMA MILLA · Equipo técnico <span aria-hidden="true">↗</span></a>
+          <a class="bp-author__name" href="/nosotros">ULTIMA MILLA <span aria-hidden="true">↗</span></a>
           <p class="bp-author__bio">
             Servicios IT desde {FOUNDING_DATE.slice(0, 4)}. Guaymallén, Mendoza · {catalogCount} antecedentes documentados.
           </p>
