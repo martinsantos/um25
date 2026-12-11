@@ -1,6 +1,6 @@
 ---
 import type { CasoDestacado } from '../../data/propuesta/casos-destacados';
-import { ArrowUpRight } from 'lucide-astro';
+import { ArrowRight } from 'lucide-astro';
 import { catalogCardExcerpt } from './catalogFilters';
 import { publicCaseTitle } from './casePresentation';
 import { variantes, type Story } from './isoData';
@@ -26,8 +26,7 @@ const excerpt = catalogCardExcerpt(scope, [archiveTitle, c.client, meta,
     </figure>
     <b>{archiveTitle || publicCaseTitle(c)}</b>
     <span class="t">{c.client}</span>
-    <span class="small">{facts?.length ? <span class="case-scope">{facts.map(fact => <span><strong>{fact.value}</strong> {fact.label}</span>)}</span> : null}{archiveTitle && <span class="case-excerpt" hidden={!excerpt}>{excerpt}</span>}<span class="case-meta">{meta}</span></span>
-    {archiveTitle && <span class="case-action" aria-hidden="true"><span>Ver ficha</span> <ArrowUpRight size={16} /></span>}
+    <span class="small">{facts?.length ? <span class="case-scope">{facts.map(fact => <span><strong>{fact.value}</strong> {fact.label}</span>)}</span> : null}{archiveTitle && <span class="case-excerpt" hidden={!excerpt}>{excerpt}</span>}<span class="case-foot"><span class="case-meta">{meta}</span>{archiveTitle && <span class="case-action" aria-hidden="true"><span>Ver ficha</span> <ArrowRight size={16} /></span>}</span></span>
   </a>
 </li>
 

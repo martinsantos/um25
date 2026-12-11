@@ -25,36 +25,37 @@ const referentes = homeReferenceKeys.flatMap(key => {
   import './regresoObraPortada';
 </script>
 <style>
+  /* Cifras de obra sobre papel. La página que la usa puede extender el papel a todo el ancho. */
   .referencias {
+    --papel-linea:color-mix(in srgb, var(--um-papel-tinta) 22%, transparent);
     position:relative;
     display:grid;
     grid-template-columns:repeat(3,minmax(0,1fr));
-    background:#eceee8;
-    color:#131818;
+    background:var(--um-papel);
+    color:var(--um-papel-tinta);
   }
   .referencias a {
     display:flex;
     align-items:center;
     justify-content:space-between;
     min-width:0;
-    gap:12px;
-    padding:clamp(14px,1.6vw,24px);
+    gap:var(--um-e3);
+    padding:var(--um-e6) var(--um-e5);
   }
-  .referencias a + a { border-inline-start:1px solid #b5bbb6; }
-  .referencia-texto { display:grid; gap:5px; min-width:0; }
-  .referencia-texto small { color:#424c49; font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); }
+  .referencias a:first-child { padding-inline-start:0; }
+  .referencias a:last-child { padding-inline-end:0; }
+  .referencias a + a { border-inline-start:1px solid var(--papel-linea); }
+  .referencia-texto { display:grid; gap:var(--um-e1); min-width:0; }
+  .referencia-texto small { color:var(--um-papel-tinta-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
   .prueba { font-weight: 600; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); text-wrap:pretty; }
-  .valor { margin-inline-end:.08em; font-weight: 600; font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); white-space:nowrap; }
+  .valor { margin-inline-end:.12em; font-weight: 600; font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-variant-numeric:tabular-nums; white-space:nowrap; }
   .referencias svg { flex:none; }
   .referencias a:hover .prueba { text-decoration:underline; text-underline-offset:3px; }
   .referencias a:target { box-shadow:inset 0 -3px var(--red); }
   .referencias a:focus-visible { outline:2px solid currentColor; outline-offset:-4px; }
-  @media (max-width:640px) {
-    .referencias { grid-template-columns:1fr; }
-    .referencias a { min-height:48px; padding:7px 12px; }
-    .referencias a + a { border-inline-start:0; border-block-start:1px solid #b5bbb6; }
-    .referencia-texto { gap:2px; }
-    .valor { font-size:1.19em; }
-    .referencias svg { width:16px; height:16px; }
+  @media (max-width:760px) {
+    .referencias { grid-template-columns:1fr; padding-block:var(--um-e2); }
+    .referencias a,.referencias a:first-child,.referencias a:last-child { min-height:48px; padding:var(--um-e4) 0; }
+    .referencias a + a { border-inline-start:0; border-block-start:1px solid var(--papel-linea); }
   }
 </style>

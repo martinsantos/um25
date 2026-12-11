@@ -1,11 +1,9 @@
 ---
-import { ArrowRight, ArrowUpRight } from 'lucide-astro';
+import { ArrowRight } from 'lucide-astro';
 import { worksArchiveEntry } from '../../data/navigation';
 import { sectorSystemHref, serviceSectorIntegrationId } from '../../data/propuesta/workScenes';
 import { catalogResultsHref } from './catalogFilters';
 import { publicCaseTitle, residentialSystemLink } from './casePresentation';
-import { hasReferenceThumbnail } from './caseSelection';
-import { thumbOf } from './isoData';
 import { serviceSectorWorkId, type serviceCasesBySector } from './serviceCaseCollection';
 
 interface Props {
@@ -20,10 +18,10 @@ function archiveLink(slug: string) {
   return { id: anchor, href: catalogResultsHref({ service, sector: slug, catalogo: key }) };
 }
 ---
-{(sectors.length > 0 || unclassified > 0) && <section class="sec sector-works" id="obras-por-sector" tabindex="-1" aria-labelledby="sector-works-title">
+{(sectors.length > 0 || unclassified > 0) && <section class="obras-bloque sector-works" id="obras-por-sector" tabindex="-1" aria-labelledby="sector-works-title">
   <div class="wrap">
-    <header>
-      <h2 id="sector-works-title">Dónde lo hicimos<span class="dot">.</span></h2>
+    <header class="obras-bloque__head">
+      <h3 id="sector-works-title">Dónde lo hicimos<span class="dot">.</span></h3>
       <p id="referencias-sector-title">Antecedentes de {name} por sector</p>
     </header>
     {sectors.length > 0 && <ul class="sectors" aria-label="Antecedentes por sector">
@@ -32,7 +30,7 @@ function archiveLink(slug: string) {
         return <li>
         <a class="sector" id={serviceSectorIntegrationId(slug)} href={sectorSystemHref(slug, service, 'obras-por-sector')}
           aria-label={`Ver integración de ${name} en ${market}`}>
-          {market}<ArrowUpRight size={15} aria-hidden="true" />
+          {market}
         </a>
         <a class="works" {...archiveLink(slug)} aria-label={`Ver ${count} ${count === 1 ? 'antecedente' : 'antecedentes'} de ${name} en ${market}`}>
           <span><b>{count}</b>{count === 1 ? ' antecedente' : ' antecedentes'}</span>
@@ -40,7 +38,6 @@ function archiveLink(slug: string) {
         </a>
         {reference && <a class="reference" id={serviceSectorWorkId(slug)} data-sector-work={reference.id}
           href={reference.href + '?' + new URLSearchParams({ desde:'obras-por-sector', sistema:service, sector:slug }) + (residential ? '#' + residential.anchor : '')}>
-          {hasReferenceThumbnail(reference) && <img src={thumbOf(reference.image)} loading="lazy" decoding="async" width="128" height="84" alt="" />}
           <span><strong>{residential?.title || publicCaseTitle(reference)}</strong><small>{reference.client} · UM-{reference.id}</small></span>
           <ArrowRight size={17} aria-hidden="true" />
         </a>}
@@ -53,35 +50,29 @@ function archiveLink(slug: string) {
   </div>
 </section>}
 <style>
-  .sector-works { background:var(--bg-2); }
-  header { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:8px 24px; margin-bottom:var(--s3); }
-  header p { margin:0; color:var(--ink-2); }
+  /* Lista densa: filas parejas de sector, cantidad y obra de referencia, sin miniaturas. */
   .sectors { list-style:none; margin:0; padding:0; border-top:1px solid var(--line); }
-  li { display:grid; grid-template-columns:minmax(0,.85fr) auto minmax(0,1.8fr); gap:0 clamp(16px,3vw,48px);
-    align-items:center; padding-block:8px; border-bottom:1px solid var(--line); }
-  a { min-height:44px; color:inherit; display:inline-flex; align-items:center; gap:8px; }
-  .sector { grid-column:1; grid-row:1; width:fit-content; font-weight:600; line-height:1.3; }
-  .reference { grid-column:3; grid-row:1; padding:4px 0; gap:clamp(10px,1.4vw,24px); }
-  .reference img { width:clamp(84px,9vw,128px); height:auto; aspect-ratio:3/2; object-fit:cover; flex:none; }
-  .reference span { min-width:0; display:grid; gap:4px; }
-  .reference strong { font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); overflow-wrap:anywhere; }
-  .reference small { color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
+  li { display:grid; grid-template-columns:minmax(0,.7fr) minmax(10.5rem,auto) minmax(0,1.9fr); gap:0 var(--um-e6);
+    align-items:center; min-height:68px; padding-block:var(--um-e2); border-bottom:1px solid var(--line); }
+  a { min-height:44px; color:inherit; display:inline-flex; align-items:center; gap:var(--um-e2);
+    font-size:var(--um-t-interfaz); line-height:var(--um-lh-interfaz); font-weight:var(--um-w-interfaz); }
+  .sector { grid-column:1; grid-row:1; width:fit-content; font-weight:var(--um-w-enfasis); text-decoration:underline; text-decoration-color:var(--line); text-underline-offset:.25em; }
+  .sector:hover { text-decoration-color:currentColor; }
+  .works { grid-column:2; grid-row:1; justify-self:start; color:var(--ink-2); font-variant-numeric:tabular-nums; }
+  .works b { color:var(--ink); font-weight:var(--um-w-enfasis); }
+  .reference { grid-column:3; grid-row:1; gap:var(--um-e4); }
+  .reference span { min-width:0; display:grid; gap:2px; }
+  .reference strong { font-weight:var(--um-w-enfasis); overflow-wrap:anywhere; }
+  .reference small { color:var(--ink-2); font-size:var(--um-t-interfaz); line-height:var(--um-lh-interfaz); font-weight:var(--um-w-interfaz); font-variant-numeric:tabular-nums; }
   .reference :global(svg) { margin-left:auto; }
-  .works { grid-column:2; grid-row:1; justify-self:end; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; color:var(--ink-2); }
-  .works b { color:var(--ink); font-variant-numeric:tabular-nums; }
-  .unclassified { margin-top:8px; color:var(--ink-2); }
+  .unclassified { margin-top:var(--um-e2); color:var(--ink-2); font-weight:var(--um-w-enfasis); }
   a :global(svg) { flex:none; color:var(--red-text); }
-  a { scroll-margin-block-start:calc(var(--top-h,66px) + 12px); }
+  a { scroll-margin-block-start:calc(var(--top-h,66px) + 60px); }
   .sector:hover,.works:hover,.unclassified:hover,.reference:hover strong { text-decoration:underline; text-underline-offset:.2em; }
   a:is(:focus-visible,:target) { outline:2px solid currentColor; outline-offset:3px; }
-  @media (max-width:800px) {
-    li { grid-template-columns:minmax(0,1fr) auto; gap:0 10px; padding-block:4px; }
-    .reference { grid-row:2; grid-column:1/-1; padding-block:0 12px; }
-    .reference img { width:clamp(78px,22vw,112px); }
-    .reference strong { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
-  }
-  @media (max-width:380px) {
-    .sector,.works { gap:4px; }
-    .works { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
+  @media (max-width:900px) {
+    li { grid-template-columns:minmax(0,1fr) auto; gap:0 var(--um-e3); min-height:0; padding-block:var(--um-e1); }
+    .works { justify-self:end; }
+    .reference { grid-row:2; grid-column:1/-1; padding-block:0 var(--um-e3); }
   }
 </style>

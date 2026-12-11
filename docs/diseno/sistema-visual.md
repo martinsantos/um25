@@ -20,6 +20,8 @@ Los seis roles de la guía pública (`/estilo/fuente`, «Sistema de estilos»), 
 - Los títulos no llevan interletrado negativo ni versales con tracking decorativo.
 - Un título nunca es más chico que el párrafo que encabeza.
 - Las cifras de tablas y fichas usan `font-variant-numeric: tabular-nums`.
+- Única excepción de tamaño: la barra inferior del celular usa `--um-t-interfaz-compacta` (16 px) en
+  pantallas de menos de 380 px, porque las cuatro etiquetas no entran a 18 px.
 
 ## Espacios
 

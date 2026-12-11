@@ -12,8 +12,10 @@ interface Props {
   casos: Caso[]; stories: Story[]; title?: string; max?: number; candidates?: Story[];
   selection?: SelectedCase[]; textOnly?: boolean; portada?: boolean;
   source?: { sector: string } | { sistema: string };
+  /** Dentro de la zona única de obras de una ficha: sin sección ni título propios, tarjetas de obra. */
+  zona?: boolean;
 }
-const { casos, stories, title, max = 4, candidates = [], selection, textOnly = false, portada = false, source } = Astro.props;
+const { casos, stories, title, max = 4, candidates = [], selection, textOnly = false, portada = false, source, zona = false } = Astro.props;
 const origin = source && new URLSearchParams({ desde: 'obras-realizadas', ...source });
 // The live public identity wins over historical editorial records.
 const safeCases = casos.filter((c) => {
@@ -39,7 +41,31 @@ const archive = safeCases.filter(c => !c.publicado).slice(0, max)
   .map(obra => ({ obra, returnTo: featuredWorkReturn(Astro.url, stories, obra.id), directComparison: directWorkComparison(Astro.url, stories, obra.id, true) }));
 
 ---
-{(items.length > 0 || archive.length > 0) && (
+{(items.length > 0 || archive.length > 0) && (zona ? (
+  <div class="wrap obras-seleccion">
+    {items.length > 0 && <div class:list={["casos", "casos--zona", "casos--n" + Math.min(items.length, 4), { "casos--text": textOnly }]}>
+      {items.map((c, i) => (
+        <article class:list={["caso", { "caso--documentado": c.destacado }]} data-case-id={c.publicado}
+          id={source ? showcaseCaseId(c.publicado) : undefined} tabindex={source ? -1 : undefined}>
+          {!textOnly && <figure><img src={c.image} srcset={srcsetDe(c.image)} sizes={i === 0 && items.length !== 2 && items.length !== 3 ? '(max-width: 1099px) calc(100vw - 40px), 48vw' : '(max-width: 699px) calc(100vw - 40px), (max-width: 1099px) 48vw, 31vw'} alt="" width="1200" height="800" loading="lazy" decoding="async" /></figure>}
+          <div class="caso__copy">
+            <div class="quien">{c.cliente}{c.year > 0 && <span> · {c.year}</span>}</div>
+            <h3><a class="caso__titulo" href={c.href}>{c.titulo}</a></h3>
+            {c.texto && <p>{c.texto}</p>}
+            {i === 0 && c.destacado && c.destacado.evidence.length > 0 && <PruebaProyecto items={c.destacado.evidence.slice(0, 2)} compact />}
+            <span class="caso__accion" aria-hidden="true">Ver obra <span>→</span></span>
+          </div>
+        </article>
+      ))}
+    </div>}
+    {archive.length > 0 && <details class="casos-archivo" open={archive.some(entry => entry.returnTo)}>
+      <summary>Más proyectos del archivo <span>{archive.length}</span></summary>
+      <div class="casos-archivo__grid">{archive.map(({ obra, returnTo, directComparison }) =>
+        <ObraArchivo obra={obra} returnTo={returnTo} directComparison={directComparison} />
+      )}</div>
+    </details>}
+  </div>
+) : (
   <section class="sec" id="casos" tabindex="-1">
     <div class="wrap">
       {title && <div class="sec__head"><h2>{title}<span class="dot">.</span></h2></div>}
@@ -50,7 +76,7 @@ const archive = safeCases.filter(c => !c.publicado).slice(0, max)
             {!textOnly && <figure><img src={c.image} srcset={srcsetDe(c.image)} sizes={i === 0 || portada ? '(max-width: 900px) calc(100vw - 40px), 48vw' : '(max-width: 600px) 84px, 150px'} alt="" width="1200" height="750" loading="lazy" decoding="async" /></figure>}
             <div class="caso__copy">
               <div class="quien">{c.cliente}{c.year > 0 && <span> · {c.year}</span>}</div>
-              <h3><a class="caso__titulo" href={c.href}>{c.titulo} <span aria-hidden="true">↗</span></a></h3>
+              <h3><a class="caso__titulo" href={c.href}>{c.titulo} <span aria-hidden="true">→</span></a></h3>
               {(!portada || i === 0) && c.texto && <p>{c.texto}</p>}
               {i === 0 && c.destacado && c.destacado.evidence.length > 0 && <PruebaProyecto items={c.destacado.evidence.slice(0, 2)} compact />}
             </div>
@@ -66,10 +92,114 @@ const archive = safeCases.filter(c => !c.publicado).slice(0, max)
       </details>}
     </div>
   </section>
-)}
+))}
 
 <style>
   .caso[id]:is(:target,:focus-visible) { outline: 1px solid var(--line); outline-offset: 4px; }
   .caso:target .caso__titulo { text-decoration: underline; text-underline-offset: .2em; }
   .al-archivo { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--s3); }
+
+  /*
+   * Zona única de obras de una ficha de servicio o de sector (docs/diseno/sistema-visual.md):
+   * una sección, un título, y debajo la selección en tarjetas y las listas densas en filas.
+   */
+  :global(.obras-zona .obras-bloque),
+  :global(.obras-zona > #clientes) { margin-top: var(--um-e8); }
+  :global(.obras-zona > .obras-zona__titulo + .obras-bloque),
+  :global(.obras-zona > .obras-zona__titulo + #clientes) { margin-top: 0; }
+  :global(.obras-zona .obras-bloque__head) {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    gap: var(--um-e2) var(--um-e5); margin-bottom: var(--um-e5);
+  }
+  :global(.obras-zona .obras-bloque__head p) { margin: 0; color: var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: var(--um-w-interfaz); }
+  :global(.obras-zona .obras-bloque__head .more) { margin-top: 0; display: inline-flex; align-items: center; min-height: 44px; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); }
+  /* El directorio de clientes es un bloque de la zona: sin aire ni línea de sección, título de grupo. */
+  :global(.obras-zona > #clientes) { padding-block: 0; border-top: 0; background: none; }
+  :global(.obras-zona > #clientes h2) { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: var(--um-w-subtitulo); }
+
+  /* Listas densas: filas con título en Interfaz 600 y datos en Interfaz. */
+  :global(.obras-zona .project-link-list a),
+  :global(.obras-zona ol.fichas li.ficha > a) {
+    display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .62fr) minmax(0, .38fr) 24px;
+    gap: var(--um-e1) var(--um-e5); align-items: baseline; min-height: 60px; padding-block: var(--um-e4);
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: var(--um-w-interfaz);
+  }
+  :global(.obras-zona .project-link-list a span:nth-child(2)) { grid-column: 2 / 4; }
+  :global(.obras-zona .project-link-list a span:last-child) { color: var(--red-text); justify-self: end; }
+  :global(.obras-zona .project-link-list strong),
+  :global(.obras-zona ol.fichas li.ficha b) { font-weight: var(--um-w-enfasis); color: var(--ink); padding: 0; margin: 0; border: 0; }
+  :global(.obras-zona ol.fichas) { display: block; }
+  :global(.obras-zona ol.fichas li.ficha) { display: block; border-top: 1px solid var(--line); }
+  :global(.obras-zona .project-link-list + ol.fichas li.ficha:first-child) { border-top: 1px solid var(--line); }
+  :global(.obras-zona ol.fichas li.ficha:last-child),
+  :global(.obras-zona .project-link-list:last-child li:last-child) { border-bottom: 1px solid var(--line); }
+  :global(.obras-zona ol.fichas li.ficha figure) { display: none; }
+  :global(.obras-zona ol.fichas li.ficha .t),
+  :global(.obras-zona ol.fichas li.ficha .small) { display: block; color: var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: var(--um-w-interfaz); overflow: visible; -webkit-line-clamp: none; }
+  :global(.obras-zona ol.fichas li.ficha > a)::after { content: '→'; color: var(--red-text); justify-self: end; }
+  :global(.obras-zona ol.fichas li.ficha > a:is(:hover, :focus-visible) b) { text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: 4px; }
+  :global(.obras-zona :is(.project-link-list a, ol.fichas li.ficha > a)[id]) { scroll-margin-top: calc(var(--top-h, 66px) + 60px); }
+  :global(.obras-zona :is(.project-link-list a, ol.fichas li.ficha > a):target) { background: var(--bg); outline: 1px solid var(--line); outline-offset: 0; }
+  @media (max-width: 900px) {
+    :global(.obras-zona .project-link-list a),
+    :global(.obras-zona ol.fichas li.ficha > a) { grid-template-columns: minmax(0, 1fr) 24px; gap: var(--um-e1) var(--um-e3); }
+    :global(.obras-zona .project-link-list a > *),
+    :global(.obras-zona ol.fichas li.ficha > a > *) { grid-column: 1; }
+    :global(.obras-zona ol.fichas li.ficha > a) { display: flex; flex-wrap: wrap; column-gap: var(--um-e2); position: relative; padding-right: 36px; }
+    :global(.obras-zona ol.fichas li.ficha b) { flex: 1 1 100%; }
+    :global(.obras-zona ol.fichas li.ficha .t:not(:empty))::after { content: ' ·'; }
+    :global(.obras-zona ol.fichas li.ficha > a)::after { position: absolute; right: 0; top: var(--um-e4); }
+    :global(.obras-zona .project-link-list a span:nth-child(2)) { grid-column: 1; grid-row: auto; }
+    :global(.obras-zona .project-link-list a span:last-child),
+    :global(.obras-zona ol.fichas li.ficha > a)::after { grid-column: 2; grid-row: 1; }
+  }
+
+  /* Selección: tarjeta de obra, una sola anatomía (imagen, cliente, título, cifras, acción). */
+  .casos--zona { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--um-e6); }
+  .casos--zona.casos--n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .casos--zona .caso {
+    display: flex; flex-direction: column; gap: 0; align-items: stretch; min-width: 0;
+    padding: 0; border: 0; background: var(--bg);
+  }
+  .casos--zona .caso figure { order: 0; margin: 0; align-self: stretch; }
+  .casos--zona .caso img { aspect-ratio: var(--um-card-ratio); object-fit: cover; }
+  .casos--zona .caso__copy { flex: 1; display: flex; flex-direction: column; gap: var(--um-card-gap); padding: var(--um-card-pad); }
+  .casos--zona .quien, .casos--zona .quien span { color: var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: var(--um-w-interfaz); }
+  .casos--zona .caso h3 { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: var(--um-w-subtitulo); }
+  .casos--zona .caso p { display: none; max-width: var(--um-medida); }
+  .casos--zona .caso :global(.prueba-proyecto) { padding-block: var(--um-e4); gap: var(--um-e4) var(--um-e5); }
+  .caso__accion {
+    display: inline-flex; align-items: center; gap: var(--um-e2); min-height: 44px; margin-top: auto;
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: var(--um-w-enfasis);
+  }
+  .caso__accion span { color: var(--red-text); }
+  .casos--zona .caso:has(.caso__titulo:hover) h3 { text-decoration: none; }
+  .casos--zona .caso:has(.caso__titulo:hover) .caso__accion { text-decoration: underline; text-underline-offset: 4px; }
+  /* Sin foto no hay caja: la tarjeta es texto sobre la banda, con su resumen. */
+  .casos--zona.casos--text { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--um-e6); }
+  .casos--zona.casos--text .caso { border-top: 1px solid var(--line); background: none; }
+  .casos--zona.casos--text .caso__copy { padding: var(--um-e5) 0; }
+  .casos--zona.casos--text .caso p { display: block; overflow: visible; -webkit-line-clamp: none; color: var(--ink-2); font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); }
+  :global(.obras-seleccion) .casos-archivo { margin-top: var(--um-e6); }
+  /* La obra principal va apaisada cuando encabeza la selección (una o cuatro obras). */
+  @media (min-width: 1100px) {
+    .casos--zona:not(.casos--text):is(.casos--n1, .casos--n4) .caso:first-child { grid-column: 1 / -1; flex-direction: row; }
+    .casos--zona:not(.casos--text):is(.casos--n1, .casos--n4) .caso:first-child figure { flex: 0 0 50%; }
+    .casos--zona:not(.casos--text):is(.casos--n1, .casos--n4) .caso:first-child img { height: 100%; }
+    .casos--zona:not(.casos--text):is(.casos--n1, .casos--n4) .caso:first-child .caso__copy { padding: var(--um-e6); justify-content: center; }
+    .casos--zona:not(.casos--text):is(.casos--n1, .casos--n4) .caso:first-child .caso__accion { margin-top: 0; }
+    .casos--zona:not(.casos--text):is(.casos--n1, .casos--n4) .caso:first-child p {
+      display: block; overflow: visible; -webkit-line-clamp: none; color: var(--ink-2);
+      font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo);
+    }
+    .casos--zona.casos--text.casos--n1 { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (min-width: 700px) and (max-width: 1099px) {
+    .casos--zona { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .casos--zona:is(.casos--n1, .casos--n3) .caso:first-child { grid-column: 1 / -1; }
+  }
+  @media (max-width: 699px) {
+    .casos--zona, .casos--zona.casos--n2 { grid-template-columns: minmax(0, 1fr); gap: var(--um-e5); }
+    .casos--zona.casos--text { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  }
 </style>

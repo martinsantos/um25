@@ -1,5 +1,5 @@
 ---
-import { ArrowRight, ArrowUpRight, Cctv, ChevronDown, ChevronRight, CodeXml, Flame, Headset, Network, RadioTower, Workflow, Zap } from 'lucide-astro';
+import { ArrowRight, Cctv, ChevronDown, ChevronRight, CodeXml, Flame, Headset, Network, RadioTower, Workflow, Zap } from 'lucide-astro';
 import { homeArchiveId, NAV_SERVICES } from '../../data/navigation';
 import type { Servicio } from '../../lib/um26-directus';
 import { groupServiceProvision, securityProvisionGroups, serviceProvisionItems } from '../../utils/serviceProvision';
@@ -38,7 +38,7 @@ const frentes = NAV_SERVICES.map((servicio) => {
 <div class="explorador" data-home-service-picker>
   <header class="encabezado">
     <h2 id="explorador-titulo">Ocho frentes de servicio<span class="dot">.</span></h2>
-    <a class="catalogo" href="/servicios">Catálogo de servicios <ArrowUpRight size={18} aria-hidden="true" /></a>
+    <a class="catalogo" href="/servicios">Catálogo de servicios <ArrowRight size={18} aria-hidden="true" /></a>
   </header>
   <fieldset>
     <legend class="lector">Elegí un servicio para ver su alcance y sus antecedentes</legend>
@@ -72,7 +72,7 @@ const frentes = NAV_SERVICES.map((servicio) => {
                 <a class="provision" data-regreso-obra={`inicio-servicio-${code}`} href={`${href}?via=inicio#provision`}>Qué proveemos <ArrowRight size={17} aria-hidden="true" /></a>
                 <a class="consulta-servicio" id={`consulta-inicio-${code}`} data-regreso-obra={`inicio-servicio-${code}`}
                   href={contactLink(Astro.url.pathname, `/contacto?sistema=${code}&desde=inicio-servicios`)}
-                  aria-label={'Consultar por ' + name}>Consultar <ArrowUpRight size={15} aria-hidden="true" /></a>
+                  aria-label={'Consultar por ' + name}>Consultar <ArrowRight size={16} aria-hidden="true" /></a>
               </div>
             </div>
             {obra && <a id={`referencia-servicio-${code}`} class="referencia" data-regreso-obra={`inicio-servicio-${code}`}
@@ -137,10 +137,11 @@ const frentes = NAV_SERVICES.map((servicio) => {
 </script>
 
 <style>
-  .encabezado { display:flex; align-items:end; justify-content:space-between; gap:20px; margin-bottom:24px; }
+  .encabezado { display:flex; align-items:baseline; justify-content:space-between; gap:20px; margin-bottom:var(--um-e6); }
   .encabezado h2 { max-width:24ch; }
   .selector-compacto { display:none; }
   .catalogo,.provision,.archivo { display:inline-flex; align-items:center; gap:8px; width:fit-content; min-height:44px; font-weight: 600; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); }
+  .catalogo :global(svg) { flex:none; color:var(--red-text); }
   .catalogo:hover,.provision:hover,.archivo:hover,.referencia:hover strong { text-decoration:underline; text-decoration-color:var(--red-text); text-underline-offset:4px; }
   fieldset { min-width:0; padding:0; margin:0; border:0; }
   .mesa { position:relative; display:grid; grid-template-columns:minmax(230px, .88fr) minmax(0, 2.32fr); border-block:1px solid var(--line); }
@@ -148,12 +149,12 @@ const frentes = NAV_SERVICES.map((servicio) => {
   .opcion { position:relative; display:grid; grid-column:1; grid-row:var(--fila); }
   /* Keep native focus in the visible row when a label selects its radio. */
   .selector { inset-block-start:50%; inset-inline-start:50%; }
-  .fila { display:grid; grid-template-columns:26px minmax(0,1fr) 18px; align-items:center; gap:12px; min-height:55px; padding:8px 18px; border-bottom:1px solid var(--line-2); color:var(--ink-2); cursor:pointer; font-weight:500; line-height:1.15; }
+  .fila { display:grid; grid-template-columns:26px minmax(0,1fr) 18px; align-items:center; gap:12px; min-height:56px; padding:8px 18px; border-bottom:1px solid var(--line-2); color:var(--ink-2); cursor:pointer; font-size:var(--um-t-interfaz); line-height:var(--um-lh-interfaz); font-weight:500; }
   .icono { color:var(--ink-2); }
   .marca { display:grid; color:var(--ink-3); opacity:.55; }
   .corto { display:none; }
   .fila:hover { background:var(--bg-2); color:var(--ink); }
-  .selector:checked + .fila { box-shadow:inset 3px 0 var(--red); background:var(--bg-2); color:var(--ink); }
+  .selector:checked + .fila { box-shadow:inset 3px 0 var(--red); background:var(--bg-2); color:var(--ink); font-weight:600; }
   .selector:checked + .fila :is(.icono,.marca) { color:var(--red-text); opacity:1; }
   .selector:focus-visible + .fila { outline:2px solid var(--ink); outline-offset:-3px; }
   .panel {
@@ -164,33 +165,37 @@ const frentes = NAV_SERVICES.map((servicio) => {
     min-width:0; border-left:1px solid var(--line); background:var(--bg-2);
   }
   .opcion:has(.selector:checked) + .panel { display:grid; }
-  .alcance { grid-area:alcance; display:grid; justify-items:start; gap:10px; padding:24px clamp(18px,2.3vw,36px) 16px; }
+  .alcance { grid-area:alcance; display:grid; align-content:start; justify-items:start; gap:var(--um-e3); padding:var(--um-e6) clamp(18px,2.3vw,36px) var(--um-e5); }
   .codigo { display:flex; align-items:center; gap:9px; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; font-variant-numeric:tabular-nums; color:var(--ink-2); }
   .codigo::before { content:''; width:20px; height:2px; background:var(--red); }
-  .alcance h3 { font-size: var(--um-t-titulo); line-height: var(--um-lh-titulo); font-weight: 600; }
-  .alcance p { color:var(--ink-2); line-height:1.45; max-width:36ch; }
+  .alcance h3 { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; }
+  .alcance p { color:var(--ink-2); max-width:36ch; }
   .provision { color:var(--ink); }
-  .alcance-acciones { display:flex; flex-wrap:wrap; gap:0 18px; }
+  .alcance-acciones { display:flex; flex-wrap:wrap; gap:0 var(--um-e5); }
   .consulta-servicio {
-    display:inline-flex; align-items:center; gap:6px; min-height:44px; color:var(--ink-2); font-size:var(--um-t-interfaz); line-height:var(--um-lh-interfaz); font-weight:600;
+    display:inline-flex; align-items:center; gap:6px; min-height:44px; color:var(--ink); font-size:var(--um-t-interfaz); line-height:var(--um-lh-interfaz); font-weight:600;
     text-decoration:underline; text-decoration-color:var(--line); text-underline-offset:4px;
   }
   .consulta-servicio:is(:hover,:focus-visible) { color:var(--ink); text-decoration-color:currentColor; }
   .provision :global(svg),.archivo :global(svg) { color:var(--red-text); }
   .referencia {
-    grid-area:escena; display:block; min-width:0; align-self:start;
+    grid-area:escena; display:flex; flex-direction:column; min-width:0;
     background:var(--bg); border-inline-start:1px solid var(--line);
     scroll-margin-block-start:6rem;
   }
   .referencia:focus-visible { outline:2px solid var(--ink); outline-offset:-2px; }
-  .ficha-obra { padding:16px clamp(16px,2vw,26px); }
+  .ficha-obra { flex:1; display:flex; flex-direction:column; align-items:flex-start; gap:var(--um-e1); padding:var(--um-card-pad); }
   .ficha-obra small,.cliente { display:block; color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
   .ficha-obra small { font-variant-numeric:tabular-nums; }
-  .ficha-obra strong { display:block; font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); margin:5px 0; text-wrap:pretty; }
-  .ver-obra { display:inline-flex; align-items:center; gap:8px; font-weight:600; margin-top:10px; }
+  /* Orden de la tarjeta de obra: cliente, título, dato y acción. */
+  .ficha-obra .cliente { order:-2; }
+  .ficha-obra strong { order:-1; display:block; font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight:600; text-wrap:balance; }
+  .ficha-obra small { color:var(--ink-3); }
+  .ver-obra { display:inline-flex; align-items:center; gap:8px; min-height:44px; margin-top:auto; padding-top:var(--um-e2); font-size:var(--um-t-interfaz); line-height:var(--um-lh-interfaz); font-weight:600; }
   .ver-obra :global(svg) { color:var(--red-text); }
-  .archivo { grid-area:archivo; color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; margin:0 clamp(18px,2.3vw,36px) 8px; }
-  @media(min-width:981px){.mesa{grid-template-rows:repeat(8,56px) minmax(0,1fr)}.panel{grid-row:1 / -1}}
+  .archivo { grid-area:archivo; color:var(--ink); min-height:52px; margin:0 clamp(18px,2.3vw,36px) var(--um-e2); }
+  /* Las ocho filas se reparten el alto del panel: no queda un hueco debajo de la última. */
+  @media(min-width:981px){.mesa{grid-template-rows:repeat(8,minmax(56px,1fr))}.panel{grid-row:1 / -1}.fila{min-height:0;height:100%}}
   @media(max-width:980px) {
     .encabezado { flex-wrap:wrap; gap:4px 14px; margin-bottom:12px; }
     .mesa { grid-template-columns:repeat(4,minmax(0,1fr)); }
@@ -202,14 +207,15 @@ const frentes = NAV_SERVICES.map((servicio) => {
     .corto { display:block; }
     .nombre { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
     .panel { grid-column:1/-1; grid-row:3; border-left:0; }
-    .alcance { padding:16px; gap:6px; }
+    .alcance { padding:var(--um-e5) 16px var(--um-e4); gap:var(--um-e2); }
     .alcance h3 { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; }
     .alcance p { font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); }
     .archivo { margin-inline:16px; }
   }
   .prestaciones {
-    grid-area:prestaciones; display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
-    align-content:start; column-gap:14px; padding:0 clamp(18px,2.3vw,36px) 8px;
+    /* Las prestaciones se reparten el alto que deja la escena: la columna no queda con un hueco. */
+    grid-area:prestaciones; display:grid; grid-template-columns:minmax(0,1fr);
+    grid-auto-rows:1fr; padding:0 clamp(18px,2.3vw,36px);
     border-top:1px solid var(--line);
   }
   .prestaciones a { display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:8px 0;border-bottom:1px solid var(--line);font-size:var(--um-t-interfaz);line-height:var(--um-lh-interfaz);font-weight:500; }

@@ -1,7 +1,7 @@
 ---
 /** Documentación técnica: lo que entrega cada obra, las fichas técnicas y las normas de cada servicio. Desde el 10/12/2026 reúne también la antigua página /certificaciones, que redirige acá. */
 import '../../styles/proto-despiece.css';
-import { ArrowRight, ArrowUpRight, Download } from 'lucide-astro';
+import { ArrowRight, Download } from 'lucide-astro';
 import Head from '../../components/proto/Head.astro';
 import Top from '../../components/proto/Top.astro';
 import Cierre from '../../components/proto/Cierre.astro';
@@ -35,55 +35,58 @@ const sampleDossierHref = obra
     <style>
       .indice { --columnas: minmax(0, 1fr) minmax(0, 2.1fr) 6rem; }
       .fichas-tec { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
-      .columnas, .fichas-tec li { display: grid; grid-template-columns: var(--columnas); align-items: center; gap: var(--s3); }
+      .columnas, .fichas-tec li { display: grid; grid-template-columns: var(--columnas); align-items: center; gap: var(--um-e5); }
       .columnas { padding-block: var(--s2); color: var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
       .columnas div, .fichas-tec dl { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--s3); }
-      .fichas-tec li { padding-block: var(--s2); border-bottom: 1px solid var(--line-2); scroll-margin-top: 6rem; }
+      .fichas-tec li { min-height: 68px; padding-block: var(--um-e3); border-bottom: 1px solid var(--line-2); scroll-margin-top: 6rem; }
       .fichas-tec li:target { box-shadow: inset 3px 0 var(--red); padding-inline-start: var(--s2); }
-      .fichas-tec h3 { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; }
+      /* Lista densa: filas con el nombre en Interfaz 600 y los datos en Interfaz. */
+      .fichas-tec h3 { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600; }
       .fichas-tec dl, .fichas-tec dd { margin: 0; }
-      .fichas-tec dd { line-height: 1.45; }
+      .fichas-tec dd { color: var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
+      .fichas-tec .pdf { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600; }
       .fichas-tec dt { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
       .fichas-tec a { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; color: var(--ink); }
       .fichas-tec :global(svg) { flex: none; }
-      .fichas-tec h3 :global(svg) { color: var(--red); }
+      .fichas-tec h3 :global(svg) { color: var(--ink-2); }
       .fichas-tec a:hover, .fichas-tec a:focus-visible { text-decoration: underline; text-underline-offset: .22em; }
       .pdf { justify-self: end; }
-      .doc-actions { display:flex; flex-wrap:wrap; align-items:center; gap:4px 18px; }
+      .doc-actions { display:flex; flex-wrap:wrap; align-items:center; gap:var(--um-e2) var(--um-e5); margin-top:var(--um-e2); }
+      .doc-apertura :global(a.u) { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); }
       .doc-actions a,.doc-sample > a { display:inline-flex; align-items:center; gap:6px; min-height:44px; }
       .doc-apertura {
         --empresa-paper:#e8ebea;
         --empresa-ink:#191e21;
         --empresa-muted:#515b60;
         --empresa-line:#c4ccce;
-        padding-block:clamp(24px,4.3vw,64px);
+        padding-block:var(--s5) var(--s6);
       }
       .doc-apertura__grid {
         display:grid;
         grid-template-columns:minmax(0,4fr) minmax(0,7fr);
         grid-template-areas:"intro muestra" "dossier muestra";
         grid-template-rows:auto 1fr;
-        gap:var(--s3) clamp(28px,5vw,76px);
+        gap:var(--um-e6) var(--um-e8);
         align-items:start;
       }
-      .doc-intro { grid-area:intro; display:grid; gap:var(--s2); }
+      .doc-intro { grid-area:intro; display:grid; gap:var(--um-e4); }
       .doc-intro h1 { font-size: var(--um-t-impacto); line-height: var(--um-lh-impacto); font-weight: 700; }
       .doc-intro p,.dossier-request p { max-width:46ch; color:var(--ink-2); }
-      .doc-intro p { font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); }
+      .doc-intro p { font-size: var(--um-t-bajada); line-height: var(--um-lh-bajada); }
       .doc-sample { grid-area:muestra; min-width:0; scroll-margin-top:12px; }
-      .doc-sample > a { margin-top:8px; }
+      .doc-sample > a { margin-top:var(--um-e4); }
       .doc-actions svg,.doc-sample svg { flex:none; }
-      .dossier-request { grid-area:dossier; padding-top:var(--s3); border-top:1px solid var(--line); scroll-margin-top:12px; }
+      .dossier-request { grid-area:dossier; padding-top:var(--um-e5); border-top:1px solid var(--line); scroll-margin-top:12px; }
       .dossier-request h2 { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; }
-      .dossier-request p { margin:8px 0; }
-      .dossier-request .btn { margin-top:8px; max-width:100%; }
-      .entregas { margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 clamp(28px,5vw,76px); border-top:1px solid var(--line); }
-      .entregas li { display:grid; align-content:start; gap:8px; padding-block:var(--s3); border-bottom:1px solid var(--line-2); }
+      .dossier-request p { margin:var(--um-e4) 0 var(--um-e3); }
+      .dossier-request a { display:inline-flex; align-items:center; gap:var(--um-e2); min-height:44px; max-width:100%; }
+      .entregas { margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 var(--um-e8); border-top:1px solid var(--line); }
+      .entregas li { display:grid; align-content:start; gap:var(--um-e4); padding-block:var(--um-e6); border-bottom:1px solid var(--line-2); }
       .entregas h3,.normas h3 { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; }
-      .entregas p { margin:0; max-width:52ch; color:var(--ink-2); line-height:1.5; }
+      .entregas p { margin:0; max-width:52ch; color:var(--ink-2); font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); }
       .normas { margin:0; padding:0; list-style:none; border-top:1px solid var(--line); }
-      .normas > li { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2.1fr); gap:var(--s3); padding-block:var(--s2); border-bottom:1px solid var(--line-2); }
-      .normas ul { margin:0; padding:0; list-style:none; display:grid; gap:4px; line-height:1.45; }
+      .normas > li { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2.1fr); gap:var(--um-e5); padding-block:var(--um-e5); border-bottom:1px solid var(--line-2); }
+      .normas ul { margin:0; padding:0; list-style:none; display:grid; gap:var(--um-e2); color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
       @media (max-width:860px) {
         .entregas { grid-template-columns:minmax(0,1fr); }
         .normas > li { grid-template-columns:minmax(0,1fr); gap:8px; }
@@ -91,10 +94,11 @@ const sampleDossierHref = obra
       }
       @media (max-width: 780px) {
         .columnas { display: none; }
-        .fichas-tec li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px var(--s1); padding-block: var(--s2); }
+        .fichas-tec li { grid-template-columns: minmax(0, 1fr) auto; gap: var(--um-e1) var(--um-e2); padding-block: var(--um-e4); }
         .fichas-tec dl { grid-row: 2; grid-column: 1/-1; grid-template-columns: 1fr; gap: 6px; }
         .fichas-tec dl div { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: var(--s1); }
-        .fichas-tec dt { position: static; width: auto; height: auto; overflow: visible; clip-path: none; color: var(--ink-2); line-height: 1.45; }
+        .fichas-tec dt { position: static; width: auto; height: auto; overflow: visible; clip-path: none; color: var(--ink-3); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
+        .fichas-tec dl div { grid-template-columns: minmax(0, 1fr) !important; gap: 0 !important; }
         .pdf { grid-row: 1; grid-column: 2; }
       }
     </style>
@@ -109,21 +113,21 @@ const sampleDossierHref = obra
           <p>El inventario indica qué quedó instalado. Los planos y protocolos, según el alcance, muestran dónde están los equipos y qué se probó para que la instalación se pueda mantener y ampliar.</p>
           <div class="doc-actions">
             <a class="btn" href="#fichas-tecnicas">Ver fichas por servicio <span aria-hidden="true">↓</span></a>
-            <a class="u" href={dossierHref}>Solicitar un dossier <ArrowUpRight size={15} aria-hidden="true" /></a>
+            <a class="u" href={dossierHref}>Solicitar un dossier <ArrowRight size={16} aria-hidden="true" /></a>
           </div>
         </header>
         <section class="doc-sample" id="muestra-de-obra" tabindex="-1" aria-label="Muestra de documentación de obra">
           <DossierObraPortada story={obra} headingLevel={2} />
-          {obra && <a class="u" href={obra.href + '?desde=muestra-documental'}>Ver la ficha de General Las Heras <ArrowUpRight size={15} aria-hidden="true" /></a>}
+          {obra && <a class="u" href={obra.href + '?desde=muestra-documental'}>Ver la ficha de General Las Heras <ArrowRight size={16} aria-hidden="true" /></a>}
         </section>
         <div class="dossier-request" id="dossier" tabindex="-1">
           <h2>Dossier para compras, auditorías y licitaciones</h2>
           <p>Indicá para qué lo necesitás y qué documentación te piden. Reunimos los antecedentes, protocolos y fichas pertinentes al alcance.</p>
-          <a class="btn" href={sampleDossierHref}>{obra ? 'Pedir un dossier para una obra similar' : 'Solicitar un dossier'} <ArrowRight size={17} aria-hidden="true" /></a>
+          <a class="u" href={sampleDossierHref}>{obra ? 'Pedir un dossier para una obra similar' : 'Solicitar un dossier'} <ArrowRight size={17} aria-hidden="true" /></a>
         </div>
       </div>
     </section>
-    <section class="sec" id="entregables" tabindex="-1" aria-labelledby="titulo-entregables">
+    <section class="sec sec--carbon" id="entregables" tabindex="-1" aria-labelledby="titulo-entregables">
       <div class="wrap">
         <div class="sec__head"><h2 id="titulo-entregables">Qué entrega cada obra<span class="dot">.</span></h2></div>
         <ul class="entregas" role="list">{entregas.map((e) => (
@@ -152,7 +156,7 @@ const sampleDossierHref = obra
         ))}</ol>
       </div>
     </section>
-    <section class="sec" id="normas" tabindex="-1" aria-labelledby="titulo-normas">
+    <section class="sec sec--carbon" id="normas" tabindex="-1" aria-labelledby="titulo-normas">
       <div class="wrap">
         <div class="sec__head"><h2 id="titulo-normas">Normas y criterios por servicio<span class="dot">.</span></h2></div>
         <ol class="normas" role="list">{fichas.map((f) => (

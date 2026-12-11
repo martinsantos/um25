@@ -588,7 +588,7 @@ const steps = "exchange" in selected || "instruments" in selected ? [] : caseSte
   .instrument-readings div + div { border-inline-start: 1px solid var(--line, #373a3c); }
   .instrument-readings dt { color: var(--ink-2, #bdc0c1); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
   .instrument-readings dd { color: var(--ink, #fff); margin: .24em 0 0; font-size: var(--um-t-bajada); font-variant-numeric: tabular-nums; font-weight: 600; line-height: var(--um-lh-bajada); white-space: nowrap; }
-  .instrument-readings small { font-size: .72em; font-weight: 500; }
+  .instrument-readings small { font-size: var(--um-t-interfaz); font-weight: 500; }
   @container (min-width: 820px) {
     .with-steps { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: center; }
   }

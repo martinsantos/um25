@@ -1,13 +1,13 @@
 ---
 import { ArrowRight } from 'lucide-astro';
-import { services, srcsetDe, thumbOf, type Story } from './isoData';
-import { projectMediaKey } from './caseSelection';
+import { services, type Story } from './isoData';
 import { publicCaseTitle } from './casePresentation';
 import { relatedCaseAnchor, sharedRecordedSystem, type RelatedGroup } from './relatedCaseGroups';
 
 interface Props { story: Story; groups: RelatedGroup[]; query?: string; serviceCodes: readonly string[] }
 const { story, groups, query = '', serviceCodes } = Astro.props;
-const photos = new Set([projectMediaKey(story.image)]);
+// Los grupos de lista se acomodan de a dos; si queda uno solo en su fila, ocupa todo el ancho.
+const lists = groups.filter(group => group.kind !== 'tecnologia');
 const relation = { cliente: 'Mismo cliente', sector: 'Mismo sector', servicio: 'Mismo servicio' };
 ---
 {groups.length > 0 && <section class:list={['related', { 'related--single': groups.length === 1 }]} id="obras-relacionadas" tabindex="-1" aria-labelledby="related-heading">
@@ -40,16 +40,14 @@ const relation = { cliente: 'Mismo cliente', sector: 'Mismo sector', servicio: '
             </div>
           </section>;
         }
-        const illustrated = group.works.find(s => /^\/images\/(antecedentes|photography)\//.test(s.image) && !photos.has(projectMediaKey(s.image)));
-        if (illustrated) photos.add(projectMediaKey(illustrated.image));
-        return <section data-related-group={group.kind} aria-labelledby={'related-' + group.kind}>
+        const alone = lists.length % 2 === 1 && group === lists[lists.length - 1];
+        return <section data-related-group={group.kind} class:list={{ ancho: alone }} aria-labelledby={'related-' + group.kind}>
           <h3 id={'related-' + group.kind}><span>{relation[group.kind]}</span>{group.name}</h3>
           <ul class="related-list">{group.works.map(s => {
             const sharedCode = sharedRecordedSystem(serviceCodes, s);
             const shared = services.find(service => service.code === sharedCode);
             return <li>
               <a href={s.href + query} id={relatedCaseAnchor(s.id)} data-related-case={s.id}>
-                {s === illustrated && <img src={thumbOf(s.image)} srcset={srcsetDe(s.image)} sizes="(max-width: 550px) 96px, 148px" width="148" height="96" alt="" loading="lazy" decoding="async" />}
                 <span class="record">
                   <strong>{publicCaseTitle(s)}</strong>
                   {shared && group.kind !== 'servicio' && <span class="shared-service">{shared.name}</span>}
@@ -69,11 +67,10 @@ const relation = { cliente: 'Mismo cliente', sector: 'Mismo sector', servicio: '
   .related { padding-block: var(--s5); border-block-start: 1px solid var(--line); }
   h2 { margin-bottom: var(--s4); }
   .groups { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--s4); }
-  .related--single .groups { grid-template-columns: minmax(0,1fr); }
-  @media (min-width: 960px) {
-    .related--single > .wrap { display: grid; grid-template-columns: minmax(240px, 4fr) minmax(0, 7fr); gap: var(--s4); }
-    .related--single h2 { max-width: 12ch; }
-  }
+  /* Un grupo solo en su fila ocupa todo el ancho y reparte sus obras en columnas: no queda media sección vacía. */
+  .ancho { grid-column: 1 / -1; }
+  .ancho .related-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); column-gap: var(--um-e6); }
+  .ancho .related-list a { height: 100%; align-items: flex-start; }
   h3 { display:grid; gap:5px; font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; margin-bottom:12px; }
   h3 span { color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
   .compare {
@@ -90,7 +87,7 @@ const relation = { cliente: 'Mismo cliente', sector: 'Mismo sector', servicio: '
   .comparison-work h4 { margin:0; font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; overflow-wrap:anywhere; }
   .comparison-client { color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; margin:0 0 auto; overflow-wrap:anywhere; }
   .comparison-parts { display:grid; gap:6px; margin-top:4px; padding-top:12px; border-block-start:1px solid var(--line); line-height:1.4; }
-  .comparison-parts strong { color:var(--red-text); }
+  .comparison-parts strong { color:var(--red-text); font-weight:600; }
   .comparison-link { display:inline-flex; gap:8px; align-items:center; align-self:flex-start; min-height:44px; font-weight:600; text-decoration:underline; text-underline-offset:.2em; }
   @media(min-width:561px) { .comparison-work:first-child { padding-bottom:calc(clamp(12px,1.8vw,22px) + 52px); } }
   @supports (grid-template-rows:subgrid) {
@@ -105,19 +102,19 @@ const relation = { cliente: 'Mismo cliente', sector: 'Mismo sector', servicio: '
   @media(max-width:560px) { .comparison-works { grid-template-columns:minmax(0,1fr); } }
   ul { padding: 0; margin: 0; list-style: none; }
   .related-list li { border-block-start: 1px solid var(--line); }
-  .related-list a { display: flex; gap: clamp(10px,1.4vw,20px); align-items: center; padding-block: 14px; min-height: 52px; }
-  img { width: clamp(96px,10.4vw,148px); height: auto; aspect-ratio: 3 / 2; object-fit: cover; flex: none; }
+  .related-list a { display: flex; gap: var(--um-e4); align-items: center; padding-block: var(--um-e4); min-height: 52px; }
   .record { flex: 1; min-width: 0; display: grid; gap: 4px; overflow-wrap: anywhere; }
-  strong { font-weight: 600; line-height: 1.35; }
+  .record strong { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600; }
   .shared-service { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); color:var(--red-text); font-weight: 500; }
   small { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; color: var(--ink-2); }
   [data-related-case] { scroll-margin-top:calc(var(--top-h) + 16px); }
   [data-related-case]:target { outline:2px solid var(--red-text); outline-offset:2px; }
   a :global(svg) { flex: none; }
+  .related-list a :global(svg) { color: var(--red-text); }
+  .ancho .related-list a :global(svg) { margin-top: 3px; }
   .archive { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: underline; text-underline-offset: .25em; }
   .related-list a:hover strong, .related-list a:focus-visible strong { text-decoration: underline; text-underline-offset: .2em; }
   a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
   @media(max-width: 780px) { .groups { grid-template-columns: minmax(0,1fr); } }
-  @media(max-width: 360px) { img { width: 80px; } }
   @media print { .related { display: none; } }
 </style>

@@ -25,9 +25,8 @@ const { evidence, light = false, compact = false } = Astro.props;
     font-variant-numeric:tabular-nums;
   }
   span { color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
-  .light { border-color:#bdc4bd; }
-  .light strong { font-size: var(--um-t-titulo); line-height: var(--um-lh-titulo); font-weight: 600; }
-  .light span { color:#434e49; }
+  .light { border-color:color-mix(in srgb, var(--um-papel-tinta) 28%, transparent); }
+  .light span { color:var(--um-papel-tinta-2); }
   .compact { margin-block:8px 0; padding:0; border:0; gap:8px 16px; }
   .compact strong { font-size: var(--um-t-bajada); line-height: var(--um-lh-bajada); }
 </style>

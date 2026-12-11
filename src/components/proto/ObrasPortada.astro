@@ -1,5 +1,5 @@
 ---
-import { ArrowDown, ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-astro';
+import { ArrowDown, ArrowRight, ChevronDown } from 'lucide-astro';
 import { featuredProjectLinks, type DirectoryWorkSource, type Project } from './portadaCases';
 import { catalogResultsHref } from './catalogFilters';
 import { srcsetDe } from './isoData';
@@ -23,16 +23,22 @@ interface Props {
   fold?: boolean;
   continuation?: boolean;
   home?: boolean;
+  /** Superficie carbón, para alternar con las secciones vecinas. */
+  carbon?: boolean;
   deferFeaturedImage?: boolean;
   source?: DirectoryWorkSource | 'obras-antecedentes';
   destinationLanguage?: 'es-AR';
   jump?: { label: string; href: string };
   archiveJump?: { label: string; href: string };
 }
-const { obras, title = 'Obras destacadas', inset = false, compact = false, fold = false, continuation = false, home = false, deferFeaturedImage = false, source, destinationLanguage,
+const { obras, title = 'Obras destacadas', inset = false, compact = false, fold = false, continuation = false, home = false, carbon = false, deferFeaturedImage = false, source, destinationLanguage,
   jump = { label:'Todos los antecedentes', href:'/antecedentes' }, archiveJump } = Astro.props;
 const directory = source === 'obras-servicios' || source === 'obras-sectores';
 const showcase = home && !continuation;
+// Fuera de la portada, todas las variantes usan la misma tarjeta de obra en una grilla regular.
+const uniforme = !home;
+// Con `fold` y más de tres obras, dos quedan a la vista y el resto se despliega.
+const lead = 2;
 const interventionImages: Partial<Record<string, string>> = {
   'archivo-10771': bodegaRack,
   'archivo-10798': bodegaOficinas,
@@ -47,9 +53,9 @@ const homeArchive = (anchor: string) => catalogResultsHref({ catalogo: 'inicio-o
 const sectionId = continuation ? 'mas-obras' : 'casos';
 const allDisciplinesAnchor = "todas-las-obras";
 const headingId = continuation ? 'mas-obras-titulo' : 'obras-titulo';
-const JumpIcon = jump.href.startsWith('#') ? ArrowDown : ArrowUpRight;
-const more = obras.length - 1;
-const folded = fold && more > 0;
+const JumpIcon = jump.href.startsWith('#') ? ArrowDown : ArrowRight;
+const more = obras.length - lead;
+const folded = fold && obras.length > 3;
 const projectImage = (obra: Project) => obra.contextImage || obra.image;
 const ordered = continuation
   ? [...obras.filter(projectImage), ...obras.filter(obra => !projectImage(obra))]
@@ -70,16 +76,16 @@ const themes = home && continuation ? [
   ...(otherProjects.length ? [{ id: 'obras-otros', label: 'Otras obras', items: otherProjects, offset: 0 }] : []),
 ] : [];
 const groups: { items: Project[]; offset: number; id?: string; label?: string }[] = themes.length > 1 ? themes : folded
-  ? [{ items: ordered.slice(0, 1), offset: 0 }, { items: ordered.slice(1), offset: 1 }]
+  ? [{ items: ordered.slice(0, lead), offset: 0 }, { items: ordered.slice(lead), offset: lead }]
   : [{ items: ordered, offset: 0 }];
 ---
-{obras.length > 0 && <section id={sectionId} tabindex="-1" data-obras-portada data-filtro-obras={themes.length > 1 || undefined} class:list={['seleccion',{inset,compact,continuation,home,showcase}]} aria-labelledby={headingId}>
+{obras.length > 0 && <section id={sectionId} tabindex="-1" data-obras-portada data-filtro-obras={themes.length > 1 || undefined} class:list={['seleccion',{inset,compact,continuation,home,showcase,'banda-carbon':carbon}]} aria-labelledby={headingId}>
   <div class:list={[!inset && 'wrap']}>
     <header><h2 id={headingId}>{title}<span class="dot">.</span></h2>
-      {showcase && archiveJump && <a class="archivo-destacado" data-archivo-inicio={archiveJump.href} href={archiveJump.href}>{archiveJump.label}<ArrowUpRight size={16} aria-hidden="true" /></a>}
+      {showcase && archiveJump && <a class="archivo-destacado" data-archivo-inicio={archiveJump.href} href={archiveJump.href}>{archiveJump.label}<ArrowRight size={16} aria-hidden="true" /></a>}
       {!fold && !showcase && <div class="enlaces-seccion">
         <a href={jump.href} data-archivo-inicio={home && continuation ? jump.href : undefined} hreflang={destinationLanguage}>{jump.label}<JumpIcon size={16} aria-hidden="true" /></a>
-        {archiveJump && <a href={archiveJump.href}>{archiveJump.label}<ArrowUpRight size={16} aria-hidden="true" /></a>}
+        {archiveJump && <a href={archiveJump.href}>{archiveJump.label}<ArrowRight size={16} aria-hidden="true" /></a>}
       </div>}
     </header>
     {themes.length > 1 && <>
@@ -108,7 +114,7 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
         id={id} tabindex={id ? -1 : undefined} aria-labelledby={id ? id+'-titulo' : undefined}>
         {id && <h3 id={id+'-titulo'}>{label}</h3>}
         {offset > 0 && <summary class="disclosure-trigger"><span class="show-more">{destinationLanguage ? `Show ${more} more ${more === 1 ? 'project' : 'projects'}` : `Ver ${more === 1 ? 'otra obra' : `otras ${more} obras`}`}</span><span class="show-less">{destinationLanguage ? 'Show fewer projects' : 'Ver menos obras'}</span><span class="disclosure-glyph" aria-hidden="true"></span></summary>}
-        <div class:list={['obras', { 'obras--lead': fold && offset === 0, 'obras--disciplina': id }]}>
+        <div class:list={['obras', { 'obras--disciplina': id, 'obras--pares': uniforme && [2, 4].includes(items.filter(projectImage).length) }]}>
           {items.map((obra,i) => {
             const image = projectImage(obra);
             const caseScope = obra.editorialScope;
@@ -122,45 +128,34 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
               const work = url.hash.slice(1) || /^\/antecedentes\/(\d+)\//.exec(url.pathname)?.[1];
               return { ...link, image: work && interventionImages[work] || link.image };
             });
-            const kind = continuation ? (image ? 'galeria' : 'archivo') :
-              position === 0 ? 'principal' : position < 3 ? 'lateral' : position < 6 ? 'media' : 'breve';
-            const sizes = showcase ? '(max-width:600px) 29vw, (max-width:1500px) 46vw, 680px'
-              : kind === 'galeria'
-              ? id ? '(max-width:700px) 94vw, (max-width:1500px) 46vw, 680px'
-                : '(max-width:700px) 94vw, (max-width:940px) 45vw, (max-width:1500px) 31vw, 448px'
-              : fold && kind === 'principal'
-              ? '(max-width:640px) 94vw, 35vw'
-              : caseScope && kind === 'lateral'
-              ? '(max-width:640px) 94vw, (max-width:850px) 37vw, 15vw'
-              : kind === 'principal' ? '(max-width:700px) 94vw, 53vw'
-              : kind === 'breve' ? '(max-width:700px) 24vw, 130px' : '(max-width:700px) 50vw, 32vw';
+            // Con imagen, tarjeta; sin imagen, fila.
+            const kind = !image ? 'archivo' : continuation ? 'galeria' : 'uniforme';
+            const sizes = showcase || (kind === 'galeria' && id) ? '(max-width:700px) 94vw, (max-width:1500px) 46vw, 680px'
+              : '(max-width:700px) 94vw, (max-width:1100px) 46vw, 448px';
             const avif = image && (home || source === 'obras-antecedentes') ? initialAvifSrcset(image) : undefined;
-            return <article tabindex={showcase ? -1 : undefined} id={'obra-'+obra.key} data-obra={obra.key} data-en-seleccion={id && i === 0 || undefined} class:list={[showcase ? 'destacada' : kind,{'por-intervencion':byIntervention,ilustrada:Boolean(image), directa:obra.links.length === 1, narrada:Boolean(caseScope)}]}>
+            return <article tabindex={showcase ? -1 : undefined} id={'obra-'+obra.key} data-obra={obra.key} data-en-seleccion={id && i === 0 || undefined} class:list={[showcase && image ? 'destacada' : kind,{tarjeta: Boolean(image),'por-intervencion':byIntervention,ilustrada:Boolean(image), directa:obra.links.length === 1, narrada:Boolean(caseScope)}]}>
               {image && <figure><ResponsiveInitialPhoto avifSrcset={avif} src={image} srcset={srcsetDe(image)}
                 sizes={continuation ? "auto, " + sizes : sizes}
-                width="960" height="540" loading={kind === 'principal' && !deferFeaturedImage ? 'eager' : 'lazy'} decoding="async" alt="" /></figure>}
+                width="960" height="540" loading={uniforme && position === 0 && !deferFeaturedImage ? 'eager' : 'lazy'} decoding="async" alt="" /></figure>}
               <div class="detalle">
                 <div class="identidad">
                   <p class="cliente">{obra.client}</p>
                   {!image && !caseScope && obra.measure && <p class="medida"><b>{obra.measure[0]}</b> {obra.measure[1]}</p>}
                   <ProjectTitle>{obra.title}</ProjectTitle>
                 </div>
-                {byIntervention && illustratedLinks && caseScope && <p class="alcance">{caseScope}</p>}
                 {!caseScope && obra.fact && <p class="dato">{obra.fact}</p>}
-                {!byIntervention && (caseScope || kind === 'principal') && <p class="alcance">{caseScope || obra.scope}</p>}
-                {!byIntervention && evidence && <ProjectEvidence evidence={evidence} light={kind === 'principal'} /> }
+                {caseScope && <p class="alcance">{caseScope}</p>}
+                {!byIntervention && evidence && <ProjectEvidence evidence={evidence} /> }
                 <div class:list={['destinos', { 'destinos--lista': home && destinations.length > 1 && !byIntervention }]}>
                   {byIntervention
-                    ? (illustratedLinks
-                      ? <details class="fichas-obra" data-obras-plegadas>
-                          <summary>Ver {destinations.length} intervenciones <ChevronDown size={17} aria-hidden="true" /></summary>
-                          <IntervencionesObra links={destinations} group={sectionId + '-' + obra.key} showImages imageBeside />
-                        </details>
-                      : <IntervencionesObra links={destinations} group={sectionId + '-' + obra.key} light={kind === 'principal'} />)
+                    ? <details class="fichas-obra" data-obras-plegadas>
+                        <summary>Ver {destinations.length} intervenciones <ChevronDown size={17} aria-hidden="true" /></summary>
+                        <IntervencionesObra links={destinations} group={sectionId + '-' + obra.key} showImages={illustratedLinks} imageBeside={illustratedLinks} />
+                      </details>
                     : destinations.map(({id, href, label}) =>
                       <a id={id} data-obra-destino={id} data-regreso-obra={sectionId + "-" + obra.key} href={href}
                         hreflang={destinationLanguage} aria-label={label+' · '+obra.title}>
-                        <span>{label}</span><ArrowUpRight size={16} aria-hidden="true" />
+                        <span>{label}</span><ArrowRight size={16} aria-hidden="true" />
                       </a>)}
                 </div>
               </div>
@@ -279,37 +274,48 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
   }
 </script>
 <style>
-  .seleccion { container: obras / inline-size; padding-block:clamp(26px,4vw,66px); scroll-margin-top:var(--top-h); }
-  .home { scroll-margin-top:0; }
-  .inset { border-top:1px solid var(--line); }
-  .continuation {
-    scroll-margin-top:0;
-    border-top:1px solid var(--line);
+  .seleccion {
+    container: obras / inline-size; padding-block:var(--um-sec); scroll-margin-top:var(--top-h);
+    /* La tarjeta contrasta con su sección: carbón sobre negro, negro sobre carbón. */
+    --obra-card:var(--bg-2);
   }
-  header { display:flex; align-items:baseline; justify-content:space-between; gap:2px 24px; flex-wrap:wrap; margin-bottom:clamp(14px,2vw,28px); }
+  .seleccion.banda-carbon { --obra-card:var(--bg); }
+  /* Dentro de otra sección (catálogos, blog, archivo) el aire lo pone la página. */
+  .inset { padding-block:var(--um-e7); border-top:1px solid var(--line); }
+  .compact { padding-block:var(--um-e5); }
+  .home,.continuation { scroll-margin-top:0; }
+  .continuation:not(.banda-carbon) { border-top:1px solid var(--line); }
+  header { display:flex; align-items:baseline; justify-content:space-between; gap:2px 24px; flex-wrap:wrap; margin-bottom:var(--um-sec-cabecera); }
+  .inset header { margin-bottom:var(--um-e6); }
   .enlaces-seccion { display:flex; flex-wrap:wrap; gap:0 20px; }
   h2 { font-size: var(--um-t-titulo); line-height: var(--um-lh-titulo); font-weight: 600; }
   header a,.destinos a { display:inline-flex; align-items:center; gap:6px; min-height:44px; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600; }
+  header a :global(svg) { flex:none; color:var(--red-text); }
   a:hover { text-decoration:underline; text-underline-offset:4px; }
   a:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
-  .obras { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:clamp(16px,2vw,30px); }
-  .obras--lead .principal { grid-column:1 / -1; grid-row:auto; }
-  .resto-obras { margin-top:12px; border-bottom:1px solid var(--line); }
-  .resto-obras summary { padding-inline:12px; display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:48px; cursor:pointer; font-weight:600; list-style:none; }
+
+  /* Grilla regular: tres tarjetas por fila en escritorio, una en celular. */
+  .obras { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,21rem),1fr)); align-items:stretch; gap:var(--um-e5); }
+  .showcase .obras { grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr)); gap:var(--um-e6); }
+  @container obras (min-width:641px) {
+    /* Dos o cuatro tarjetas van de a dos: no queda una sola en la última fila. */
+    .obras--pares { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  }
+
+  /* Las tarjetas con cifras comparten fila; después las que llevan alcance y, al final, las filas sin imagen. */
+  .obras > .tarjeta:not(:has(> .detalle > .evidencia)) { order:1; }
+  .obras > .archivo { order:2; }
+  .resto-obras { margin-top:var(--um-e5); border-bottom:1px solid var(--line); }
+  .resto-obras summary { padding-inline:12px; display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:52px; cursor:pointer; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight:600; list-style:none; }
   .resto-obras summary::-webkit-details-marker { display:none; }
   .resto-obras .show-less, .resto-obras[open] .show-more { display:none; }
   .resto-obras[open] .show-less { display:inline; }
-  .resto-obras .obras { margin-block:12px 24px; }
-  @container obras (min-width:641px) {
-    .obras--lead .principal.ilustrada { display:grid; grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr); grid-template-rows:auto; align-items:stretch; }
-    .obras--lead .principal figure { position:relative; aspect-ratio:auto; min-height:0; }
-    .obras--lead .principal img { position:absolute; inset:0; }
-    .resto-obras .lateral { grid-column:span 6; }
-  }
+  .resto-obras .obras { margin-block:var(--um-e5); }
+
   article { position:relative; min-width:0; scroll-margin-top:calc(var(--top-h) + 12px); }
   .directa { position:relative; isolation:isolate; }
   .directa .destinos a::after { content:''; position:absolute; inset:0; z-index:1; }
-  .directa .detalle p { position:relative; z-index:2; width:fit-content; }
+  .directa .detalle p { position:relative; z-index:2; }
   .directa:has(a:focus-visible) { outline:2px solid currentColor; outline-offset:3px; }
   @media (hover:hover) {
     .directa:has(a:hover) :is(h3,h4) { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.13em; }
@@ -317,278 +323,125 @@ const groups: { items: Project[]; offset: number; id?: string; label?: string }[
   article:target, article:has([data-obra-destino]:target) { outline:2px solid var(--red); outline-offset:4px; }
   figure { min-width:0; margin:0; overflow:hidden; }
   img { display:block; width:100%; height:100%; object-fit:cover; }
-  .cliente,.dato { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
-  .cliente {color:var(--ink-2);}
-  .identidad :is(h3,h4) { margin:5px 0; font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; text-wrap:balance; }
-  .alcance { max-width:65ch; line-height:1.5; margin-top:8px; }
-  .destinos { display:flex; flex-wrap:wrap; gap:0 16px; margin-top:3px; }
-  .principal { grid-column:span 7; grid-row:span 2; background:#e8eae5; color:#141818; }
-  .principal figure { aspect-ratio:2.65; }
-  @container obras (min-width:851px) {
-    .narrada.principal { display:grid; grid-template-rows:1fr auto; }
-    .narrada.principal figure {
-      position:relative;
-      min-height:clamp(220px,20vw,340px);
-      aspect-ratio:auto;
-    }
-    .narrada.principal img { position:absolute; inset:0; }
-  }
-  .principal .detalle { padding:clamp(18px,2vw,32px); }
-  .principal .cliente { color:#434e49; }
-  .principal h3 { font-size: var(--um-t-titulo); line-height: var(--um-lh-titulo); font-weight: 600; max-width:26ch; }
-  .lateral { grid-column:span 5; display:grid; grid-template-columns:minmax(0,.78fr) minmax(0,1fr); gap:18px; align-items:center; border-top:1px solid var(--line); padding-top:12px; }
-  .narrada.lateral { grid-template-columns:minmax(0,.6fr) minmax(0,1fr); }
-  .narrada:not(.principal) .alcance { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; color:var(--ink-2); }
-  .principal :global(.evidencia) { max-width:44ch; }
-  .narrada .destinos { column-gap:14px; }
-  .narrada .destinos a { text-decoration:underline; text-decoration-color:var(--line); text-underline-offset:4px; }
-  .narrada.principal .destinos a { text-decoration-color:#9ba19d; }
-  .narrada .destinos a:hover { text-decoration-color:currentColor; }
+  .cliente,.dato,.alcance { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
+  .cliente,.alcance { color:var(--ink-2); }
+  .identidad :is(h3,h4) { margin:0; font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; text-wrap:balance; }
+  .destinos { display:flex; flex-wrap:wrap; gap:0 var(--um-e5); }
+  .destinos a { text-decoration:none; }
+  .destinos a :global(svg) { flex:none; color:var(--red-text); }
+  .destinos a:is(:hover,:focus-visible) span { text-decoration:underline; text-underline-offset:4px; }
   .detalle .destinos a[data-destino-de-regreso] {
     text-decoration-line:underline; text-decoration-color:var(--red); text-decoration-thickness:2px;
     text-underline-offset:4px;
   }
-  .destinos a[data-destino-de-regreso] :global(svg) { color:var(--red); }
-  .lateral figure { height:100%; min-height:100px; }
-  .narrada.lateral { align-items:start; }
-  .narrada.lateral figure { height:auto; aspect-ratio:4/5; }
-  .media { grid-column:span 4; border-top:2px solid var(--line); padding-top:12px; }
-  .media figure { aspect-ratio:2; margin-bottom:13px; }
-  .medida { margin:8px 0 12px; display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 9px; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
-  .medida b { font-size: var(--um-t-impacto); line-height: var(--um-lh-impacto); font-weight: 700; }
-  .breve { grid-column:span 6; display:grid; grid-template-columns:minmax(76px,24%) 1fr; align-items:center; gap:14px; border-top:1px solid var(--line); padding-top:14px; }
-  .breve figure { aspect-ratio:1.5; }
-  article:not(.ilustrada) .detalle { grid-column:1/-1; }
+  .medida { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
+  .medida b { font-weight: 600; font-variant-numeric:tabular-nums; }
 
-  .galeria {
-    grid-column:span 4;
-    align-self:start;
-    background:var(--bg-2);
-    border:1px solid var(--line);
-  }
-  .galeria figure { aspect-ratio:1.9; }
-  .galeria .detalle { padding:clamp(14px,1.7vw,24px); }
-  .galeria .detalle :global(.evidencia) { margin-bottom:8px; }
-
-  .archivo {
-    grid-column:span 6;
-    padding-top:14px;
-    border-top:1px solid var(--line);
-  }
-  .archivo .identidad :is(h3,h4) { text-wrap:pretty; }
-  .archivo .detalle :global(.evidencia) { border-top:0; margin:8px 0 2px; padding:0; }
-  .archivo .detalle :global(.evidencia li) { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 8px; }
-
-  .indice-obras {
-    display:grid;
-    grid-template-columns:repeat(4,minmax(0,1fr));
-    border-top:1px solid var(--line);
-    border-bottom:1px solid var(--line);
-  }
-  .indice-obras a {
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:8px;
-    min-height:52px;
-    padding:8px clamp(10px,1.4vw,22px);
-    font-size: var(--um-t-interfaz);
-    font-weight: 600;
-    line-height: var(--um-lh-interfaz);
-  }
-  .indice-obras a + a { border-inline-start:1px solid var(--line); }
-  .indice-obras a :global(svg) { flex:none; color:var(--red-text); }
-  .indice-obras a:focus-visible { outline-offset:-3px; }
-  .disciplina { margin-top:clamp(24px,4vw,52px); }
-  .disciplina + .disciplina { border-top:1px solid var(--line); padding-top:clamp(20px,2.8vw,40px); }
-  .disciplina > h3 {
-    margin-bottom:clamp(14px,2vw,25px);
-    font-size: var(--um-t-titulo);
-    line-height: var(--um-lh-titulo); font-weight: 600;
-    }
-  .disciplina:target > h3 { text-decoration:underline var(--red); text-underline-offset:.22em; }
-  .obras--disciplina .galeria { grid-column:span 6; align-self:stretch; }
-  @container obras (min-width:851px) {
-    .obras--disciplina:has(.archivo) .galeria {
-      grid-column:1/-1;
-      display:grid;
-      grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-    }
-    .obras--disciplina:has(.archivo) .galeria figure { position:relative; aspect-ratio:auto; min-height:235px; }
-    .obras--disciplina:has(.archivo) .galeria img { position:absolute; inset:0; }
-    .obras--disciplina .archivo:only-of-type,
-    .obras--disciplina:has(.galeria) .archivo:nth-child(2):last-child { grid-column:1/-1; }
-  }
-  @container obras (max-width:850px) {
-    .indice-obras { grid-template-columns:repeat(2,minmax(0,1fr)); }
-    .indice-obras a:nth-child(odd) { border-inline-start:0; }
-    .indice-obras a:nth-child(n+3) { border-top:1px solid var(--line); }
-    .obras--disciplina:has(.archivo) .galeria { grid-column:1/-1; }
-  }
-
-  .compact { padding-block:24px; }
-  @media (max-width:640px) {
-    .compact:has(.obras--lead) { padding-top:12px; }
-    .compact:has(.obras--lead) header { margin-bottom:8px; }
-    .compact:has(.obras--lead) header h2 { color:var(--ink-2); font-size: var(--um-t-interfaz); letter-spacing:0; line-height: var(--um-lh-interfaz); font-weight: 500; }
-  }
-  .compact h2 { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; }
-  @container obras (max-width:850px) {
-    .principal {grid-column:span 7;}
-    .lateral,.narrada.lateral {grid-template-columns:1fr;align-content:start;gap:8px;}
-    .lateral figure {height:100px;}
-    .narrada.lateral figure {min-height:0; aspect-ratio:2;}
-    .breve {grid-column:span 6;grid-template-columns:1fr;}
-    .galeria { grid-column:span 6; }
-  }
-  @container obras (max-width:640px) {
-    .obras {grid-template-columns:1fr;gap:20px;}
-    .principal,.lateral,.media,.breve,.galeria,.archivo {grid-column:auto;grid-row:auto;}
-    .obras--disciplina .galeria { grid-column:auto; }
-    .galeria figure { aspect-ratio:2.1; }
-    .principal figure {aspect-ratio:2;}
-    .obras--lead .principal.ilustrada { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; padding:14px; }
-    .obras--lead .principal.ilustrada .detalle { display:contents; }
-    .obras--lead .principal.ilustrada .identidad { grid-row:1; }
-    .obras--lead .principal.ilustrada figure { grid-row:2; margin-inline:-14px; }
-    .obras--lead .principal.ilustrada .alcance { margin-top:0; }
-    .lateral,.narrada.lateral,.media,.breve {display:grid;grid-template-columns:30% minmax(0,1fr);gap:12px;align-items:start;border-top:1px solid var(--line);padding-top:14px;}
-    .lateral figure,.media figure,.breve figure {height:auto;min-height:0;aspect-ratio:1;margin:0;}
-    .narrada:is(.lateral,.media,.breve) .detalle { display:contents; }
-    .narrada.ilustrada:is(.lateral,.media,.breve) .identidad { grid-column:2; align-self:center; }
-    .narrada:not(.ilustrada) .identidad,.narrada:is(.lateral,.media,.breve) :is(.alcance,.destinos) { grid-column:1 / -1; }
-    .narrada:is(.lateral,.media,.breve) :global(.evidencia) { grid-column:1 / -1; margin-top:0; }
-    .narrada:is(.lateral,.media,.breve) .alcance { margin-top:0; }
-    .narrada.lateral figure { grid-column:1 / -1; aspect-ratio:2.15; }
-    .narrada.ilustrada.lateral .identidad { grid-column:1 / -1; }
-    .narrada:is(.lateral,.media,.breve) .destinos { margin-top:-6px; }
-    .medida b {font-size: var(--um-t-impacto); line-height: var(--um-lh-impacto); font-weight: 700;}
-  }
-  .home .destinos--lista {
-    display:grid;
-    gap:0;
-    margin-top:12px;
-    border-block-end:1px solid var(--line);
-  }
-  .home .destinos--lista a {
-    justify-content:space-between;
-    gap:12px;
-    min-width:0;
-    padding:8px 2px;
-    border-block-start:1px solid var(--line);
-    text-decoration:none;
-    line-height:1.35;
-  }
-  .home .destinos--lista a :global(svg) { flex:none; color:var(--red-text); }
-  .home .destinos--lista a:is(:hover,:focus-visible) span {
-    text-decoration:underline;
-    text-underline-offset:3px;
-  }
-  .por-intervencion .destinos { margin-top:10px; }
-  .archivo-destacado { text-decoration:underline; text-underline-offset:4px; }
-  .showcase { padding-bottom:0; }
-  .showcase .obras {
-    grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));
-    align-items:stretch;
-    gap:clamp(18px,2.4vw,36px);
-  }
-  .destacada { display:flex; flex-direction:column; border-top:1px solid var(--line); min-width:0; }
-  .destacada figure { aspect-ratio:3.3; }
-  .destacada .detalle { flex:1; display:flex; flex-direction:column; padding-top:14px; }
-  .destacada .cliente { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600; color:var(--ink-2); }
-  .destacada .identidad h3 { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; max-width:32ch; }
-  .destacada .alcance { margin:8px 0 0; max-width:62ch; color:var(--ink-2); }
-  .destacada .destinos { margin-top:auto; padding-top:12px; }
-  .showcase .obras:has(details[open]) { align-items:start; }
+  /*
+   * Tarjeta de obra (docs/diseno/sistema-visual.md): imagen 3:2, cliente, título, hasta dos cifras
+   * y la acción abajo. Una sola anatomía en la portada, Nosotros, los catálogos, el archivo y el blog.
+   * Si la obra no tiene cifras, ese lugar lo ocupa su alcance: la tarjeta no queda con un hueco
+   * cuando comparte fila con otra que sí las tiene.
+   */
+  .tarjeta { display:flex; flex-direction:column; background:var(--obra-card); border:1px solid var(--line); }
+  .tarjeta figure { flex:none; aspect-ratio:var(--um-card-ratio); }
+  .tarjeta .detalle { flex:1; display:flex; flex-direction:column; gap:var(--um-card-gap); min-width:0; padding:var(--um-card-pad); }
+  .tarjeta .identidad { display:grid; gap:var(--um-e1); }
+  .tarjeta :is(.dato,.medida) { display:none; }
+  .tarjeta .alcance { padding-top:var(--um-card-gap); border-top:1px solid var(--line); }
+  .tarjeta:has(> .detalle > .evidencia) .alcance { display:none; }
+  .tarjeta .detalle :global(.evidencia) { margin:0; padding-top:var(--um-card-gap); gap:var(--um-e2) var(--um-e5); }
+  .tarjeta .detalle :global(.evidencia li:nth-child(n+3)) { display:none; }
+  .tarjeta .destinos { margin-top:auto; }
+  .tarjeta .destinos--lista { display:grid; gap:0; border-block-end:1px solid var(--line); }
+  .tarjeta .destinos--lista a { justify-content:space-between; gap:12px; min-width:0; border-block-start:1px solid var(--line); }
+  /* Con un desplegable abierto, la tarjeta vecina no se estira para acompañarlo. */
+  .obras:has(details[open]),[data-vista-resumen] .grupos-obras:has(details[open]) { align-items:start; }
   .fichas-obra { width:100%; border-top:1px solid var(--line); }
-  .fichas-obra summary { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px; font-weight:600; cursor:pointer; list-style:none; }
+  .fichas-obra summary { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:48px; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight:600; cursor:pointer; list-style:none; }
   .fichas-obra summary::-webkit-details-marker { display:none; }
   .fichas-obra summary svg { color:var(--red-text); flex:none; }
   .fichas-obra[open] > summary svg { transform:rotate(180deg); }
+  .fichas-obra summary:hover { text-decoration:underline; text-underline-offset:4px; }
   .fichas-obra summary:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
-  @container obras (max-width:600px) {
-    .showcase .obras { grid-template-columns:minmax(0,1fr); gap:18px; }
-    .destacada { display:grid; grid-template-columns:clamp(78px,26vw,138px) minmax(0,1fr); gap:0 14px; padding-top:14px; }
-    .destacada figure { align-self:start; aspect-ratio:1.18; }
-    .destacada .detalle { display:contents; }
-    .destacada .identidad { align-self:center; }
-    .destacada .cliente { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
-    .destacada .identidad h3 { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; text-wrap:pretty; }
-    .destacada .alcance,.destacada .destinos { grid-column:1/-1; }
+
+  /* Obras sin imagen: filas, no tarjetas. */
+  .archivo { grid-column:1 / -1; border-top:1px solid var(--line); padding-block:var(--um-e3); }
+  .archivo .detalle { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,.9fr); align-items:center; gap:var(--um-e1) var(--um-e6); }
+  .archivo .identidad :is(h3,h4) { margin:2px 0 0; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600; text-wrap:pretty; }
+  .archivo :is(.alcance,.dato) { display:none; }
+  .archivo .detalle :global(.evidencia) { grid-column:2; border-top:0; margin:0; padding:0; }
+  .archivo .detalle :global(.evidencia li) { display:flex; align-items:baseline; flex-wrap:wrap; gap:0 8px; }
+  .archivo .detalle :global(.evidencia strong) { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600; }
+  .archivo .destinos { grid-column:3; margin:0; justify-content:flex-end; }
+  @container obras (max-width:900px) {
+    .archivo .detalle { grid-template-columns:minmax(0,1fr); }
+    .archivo .detalle :global(.evidencia),.archivo .destinos { grid-column:auto; justify-content:flex-start; }
   }
+
+  /* Pestañas de disciplina: una sola fila pareja; si no entran, tres por fila. */
+  .indice-obras { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border:1px solid var(--line); }
+  .indice-obras a {
+    display:flex; align-items:center; justify-content:center; min-height:52px; padding:8px var(--um-e4);
+    color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600;
+    white-space:nowrap; box-shadow:inset 0 -1px var(--line), inset -1px 0 var(--line);
+  }
+  .indice-obras a :global(svg) { display:none; }
+  .indice-obras a:hover { color:var(--ink); }
+  .indice-obras a:focus-visible { outline-offset:-3px; }
+  .indice-obras a[aria-current="location"] {
+    color:var(--state-selected-ink); background:var(--state-selected); box-shadow:inset 0 -3px var(--red);
+  }
+  @container obras (min-width:1400px) {
+    .indice-obras { display:flex; width:fit-content; max-width:100%; }
+    .indice-obras a { padding-inline:var(--um-e5); }
+  }
+  .disciplina { margin-top:var(--um-e7); }
+  .disciplina + .disciplina { border-top:1px solid var(--line); padding-top:var(--um-e7); }
+  .disciplina > h3 { margin-bottom:var(--um-e5); font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; }
+  .disciplina:target > h3 { text-decoration:underline var(--red); text-underline-offset:.22em; }
 
   .selector-disciplina,.indice-obras a[hidden],
   .grupo-ampliar[hidden],[data-disciplines-ready] .obras--disciplina article[hidden] { display:none; }
   .grupo-ampliar {
     display:inline-flex; align-items:center; gap:8px; min-height:44px;
-    width:fit-content; margin-top:6px; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600;
+    width:fit-content; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600;
   }
   .grupo-ampliar :global(svg) { color:var(--red-text); flex:none; }
+  /* Selección: una obra por disciplina. El rótulo y «Ver N obras» encabezan la tarjeta. */
   [data-vista-resumen] .grupos-obras {
-    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(18px,2.5vw,36px);
-    margin-top:clamp(20px,3vw,40px);
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--um-e7) var(--um-e6);
+    margin-top:var(--um-e7);
   }
   [data-vista-resumen] .disciplina {
-    display:flex; flex-direction:column; gap:8px; min-width:0;
+    display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto 1fr;
+    align-items:center; gap:var(--um-e3) var(--um-e4); min-width:0;
     margin-top:0; padding-top:0; border:0;
   }
-  [data-vista-resumen] .disciplina > h3 {
-    margin-bottom:4px; font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600;
-    letter-spacing:0;
-  }
-  [data-vista-resumen] .obras--disciplina { display:block; flex:1; }
-  [data-vista-resumen] .galeria:not([hidden]) {
-    display:grid; grid-template-columns:minmax(0,.95fr) minmax(0,1.25fr); min-height:100%;
-  }
-  [data-vista-resumen] .galeria figure { position:relative; aspect-ratio:auto; min-height:0; }
-  [data-vista-resumen] .galeria img { position:absolute; inset:0; }
-  [data-vista-resumen] [data-obra="marques"] img { object-position:28% center; }
-  [data-vista-resumen] [data-obra="estadio"] img { object-position:80% center; }
-  [data-vista-resumen] [data-obra="energia"] img { object-position:62% center; }
-  [data-vista-resumen] :is(.alcance,.dato) { display:none; }
-  [data-vista-resumen] .detalle { display:flex; flex-direction:column; min-width:0; }
-  [data-vista-resumen] .detalle .destinos { margin-top:auto; }
-  [data-vista-resumen] .detalle :global(.evidencia) {
-    margin:8px 0 4px; padding-top:8px; gap:8px 12px;
-  }
-  [data-vista-resumen] .detalle :global(.evidencia li) { flex-basis:76px; }
-  [data-vista-resumen] .detalle :global(.evidencia strong) { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; }
-  @container obras (max-width:800px) {
+  [data-vista-resumen] .disciplina > h3 { grid-area:1 / 1; display:flex; align-items:center; min-height:44px; margin:0; }
+  [data-vista-resumen] .grupo-ampliar { grid-area:1 / 2; }
+  [data-vista-resumen] .obras--disciplina { grid-area:2 / 1 / 3 / -1; grid-template-columns:minmax(0,1fr); align-self:stretch; }
+  [data-vista-resumen] .disciplina:not(:has([data-en-seleccion] > .detalle > .evidencia)) { order:1; }
+  @container obras (max-width:900px) {
     [data-vista-resumen] .grupos-obras { grid-template-columns:minmax(0,1fr); }
-  }
-  @container obras (max-width:440px) {
-    [data-vista-resumen] .galeria:not([hidden]) { grid-template-columns:minmax(85px,.72fr) minmax(0,1.55fr); }
-    [data-vista-resumen] .galeria .detalle { padding:12px; }
-    [data-vista-resumen] .identidad h4 { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; }
-    [data-vista-resumen] .destinos a { font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); }
+    [data-vista-resumen] .disciplina:not(:has([data-en-seleccion] > .detalle > .evidencia)) { order:0; }
   }
   .estado-obras {
     position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path:inset(50%);
   }
-  [data-disciplines-ready] .indice-obras {
-    grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));
-    gap:1px; background:var(--line);
-  }
-  [data-disciplines-ready] .indice-obras a { border:0; background:var(--bg); }
-  [data-disciplines-ready] .indice-obras a[aria-current="location"] {
-    color:var(--state-selected-ink); background:var(--state-selected); box-shadow:inset 0 -2px var(--red);
-  }
-  [data-disciplines-ready] .indice-obras a[aria-current] :global(svg) { color:inherit; }
   [data-disciplines-ready] .disciplina[hidden] { display:none; }
-  [data-disciplines-ready] .disciplina[data-disciplina-actual] {
-    margin-top:clamp(20px,2.7vw,36px); padding-top:0; border-top:0;
-  }
-  @media(max-width:650px) {
+  [data-disciplines-ready] .disciplina[data-disciplina-actual] { padding-top:0; border-top:0; }
+  @media(max-width:900px) {
     [data-disciplines-ready] .indice-obras { display:none; }
     [data-disciplines-ready] .selector-disciplina {
       position:relative; display:grid; padding:8px 12px 4px;
-      border:1px solid var(--line); border-inline-start:3px solid var(--red); background:var(--bg-2);
+      border:1px solid var(--line); border-inline-start:3px solid var(--red); background:var(--obra-card);
     }
     .selector-disciplina label { color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
     .selector-disciplina select {
       display:block; min-height:44px; width:100%; min-width:0;
       appearance:none; padding:5px 26px 5px 0; border:0; border-radius:0;
-      color:var(--ink); background:transparent; font:inherit; font-weight:600; color-scheme:dark;
+      color:var(--ink); background:transparent; font:inherit; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight:600; color-scheme:dark;
     }
     .selector-disciplina :global(svg) {
       position:absolute; inset-inline-end:13px; inset-block-end:17px; pointer-events:none; color:var(--red-text);

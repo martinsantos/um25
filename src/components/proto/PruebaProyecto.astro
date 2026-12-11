@@ -38,15 +38,15 @@ const { items, compact = false, equipment = false } = Astro.props;
   .unidades td { font-weight:600; }
 
   .prueba-proyecto { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 24px; margin: 0; padding-block: 24px; border-block: 1px solid var(--line); }
-  .prueba-proyecto div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 8px; min-width: 0; }
+  .prueba-proyecto div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: var(--um-e1); min-width: 0; }
   .prueba-proyecto div:only-child { grid-column:1/-1; }
   .prueba-proyecto dt { color: var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
-  .prueba-proyecto dd { margin: 0; font-size: var(--um-t-titulo); line-height: var(--um-lh-titulo); font-weight: 600; overflow-wrap: break-word; font-variant-numeric: tabular-nums; }
+  .prueba-proyecto dd { margin: 0; font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; overflow-wrap: break-word; font-variant-numeric: tabular-nums; }
   .prueba-proyecto--compact { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block: 16px; gap: 12px 20px; border-bottom: 0; }
   .prueba-proyecto--compact dd { font-size: var(--um-t-bajada); line-height: var(--um-lh-bajada); }
   .prueba-proyecto .distribution { grid-column:1/-1; display:block; padding-bottom:12px; border-bottom:1px solid var(--line); }
   .distribution dt { display:flex; align-items:baseline; gap:.5rem; color:var(--ink); }
-  .distribution dt b { font-size: var(--um-t-titulo); line-height: var(--um-lh-titulo); font-weight: 600; }
+  .distribution dt b { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; font-variant-numeric: tabular-nums; }
   .distribution-bar { display:flex; gap:2px; height:6px; margin:12px 0 8px; }
   .distribution-bar i { flex-basis:0; background:var(--ink); }
   .distribution-bar i:first-child { background:var(--red); }

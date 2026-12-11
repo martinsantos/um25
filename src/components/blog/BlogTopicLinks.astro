@@ -45,41 +45,43 @@ const hubName = topicHub ? topicHub.label.charAt(0).toLowerCase() + topicHub.lab
     <p class="btl-kicker">{kicker}</p>
     <h2 id="btl-title" class="btl-title">{title}</h2>
 
-    <div class:list={['btl-grid', (services.length === 0 || cases.length === 0) && 'btl-grid--single']}>
-      {services.length > 0 && (
-        <div class="btl-col">
-          <h3 class="btl-col__title">Servicios relacionados</h3>
-          <ul class="btl-list">
-            {services.map((service) => (
-              <li>
-                <a class="btl-item" href={service.href}>
+    {services.length > 0 && (
+      <div class="btl-col">
+        <h3 class="btl-col__title">Servicios relacionados</h3>
+        <ul class="btl-list btl-list--services">
+          {services.map((service) => (
+            <li>
+              <a class="btl-item btl-service" href={service.href}>
+                <span class="btl-service__copy">
                   <span class="btl-item__label">{service.label}</span>
                   <span class="btl-item__text">{service.summary}</span>
-                  <span class="btl-item__cta">Ver el servicio <span aria-hidden="true">→</span></span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+                </span>
+                <span class="btl-item__cta">Ver el servicio <span aria-hidden="true">→</span></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
 
-      {cases.length > 0 && (
-        <div class="btl-col">
-          <h3 class="btl-col__title">Proyectos del mismo tipo</h3>
-          <ul class="btl-list">
-            {cases.map((item) => (
-              <li>
-                <a class:list={['btl-item', item.image && 'btl-illustrated']} href={item.href}>
-                  {item.image && <img src={item.image} srcset={srcsetDe(item.image)} sizes="(max-width: 680px) 72px, 104px" width="104" height="78" alt="" loading="lazy" decoding="async" />}
+    {cases.length > 0 && (
+      <div class="btl-col">
+        <h3 class="btl-col__title">Proyectos del mismo tipo</h3>
+        <ul class="btl-list btl-list--cases">
+          {cases.map((item) => (
+            <li>
+              <a class:list={['btl-item btl-case', item.image && 'btl-illustrated']} href={item.href}>
+                {item.image && <img src={item.image} srcset={srcsetDe(item.image)} sizes="(max-width: 680px) 100vw, (max-width: 1100px) 50vw, 33vw" width="480" height="320" alt="" loading="lazy" decoding="async" />}
+                <span class="btl-case__copy">
                   <span class="btl-item__meta">{[item.client, item.year].filter(Boolean).join(' · ')}</span>
-                  <span class="btl-item__label">{item.title} <span aria-hidden="true">↗</span></span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </div>
+                  <span class="btl-case__title">{item.title} <span class="btl-case__arrow" aria-hidden="true">→</span></span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
 
     {topicHub && (
       <p class="btl-hub">
@@ -92,52 +94,67 @@ const hubName = topicHub ? topicHub.label.charAt(0).toLowerCase() + topicHub.lab
 <style>
   .btl { color: var(--x-text); }
   .btl-kicker {
-    display: flex; align-items: center; gap: 12px; margin: 0 0 16px;
-    font-size: var(--um-t-interfaz); font-weight: 600; line-height: var(--um-lh-interfaz); letter-spacing: .12em; text-transform: uppercase; color: var(--x-muted);
+    display: flex; align-items: center; gap: var(--um-e3); margin: 0 0 var(--um-e4);
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: var(--um-w-interfaz); color: var(--x-muted);
   }
   .btl-kicker::before { content: ''; flex: none; width: 28px; height: 2px; background: var(--x-red); }
   .btl-title {
-    margin: 0 0 48px; max-width: 24ch; font-family: var(--um-font-editorial);
-    font-size: var(--x-fs-h2); line-height: 1.08; font-weight: 600; color: var(--x-text);
+    margin: 0 0 var(--um-sec-cabecera); max-width: 26ch; font-family: var(--um-font-editorial);
+    font-size: var(--um-t-titulo); line-height: var(--um-lh-titulo); font-weight: var(--um-w-titulo); color: var(--x-text); text-wrap: balance;
   }
-  .btl-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px; }
-  .btl-grid--single { grid-template-columns: minmax(0, 1fr); }
-  .btl-grid--single .btl-list { max-width: 760px; }
+  .btl-col + .btl-col { margin-top: var(--um-e7); }
   .btl-col__title {
-    margin: 0 0 16px; font-family: var(--um-font-editorial);
-    font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; color: var(--x-text-2);
+    margin: 0 0 var(--um-e5); font-family: var(--um-font-editorial);
+    font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: var(--um-w-subtitulo); color: var(--x-text);
   }
-  .btl-list { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
-  .btl-grid:not(.btl-grid--single) .btl-col:last-child .btl-list { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-  .btl-item {
-    display: flex; flex-direction: column; gap: 8px; height: 100%; padding: 24px;
-    background: var(--x-panel); border: 1px solid var(--x-line); color: inherit; text-decoration: none;
-    transition: border-color 160ms var(--x-ease), background-color 160ms var(--x-ease);
+  .btl-list { display: grid; gap: var(--um-e5); margin: 0; padding: 0; list-style: none; }
+  .btl-item { color: inherit; text-decoration: none; }
+  .btl-item:focus-visible { outline: 2px solid var(--x-text); outline-offset: 4px; }
+  .btl-item__meta { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: var(--um-w-interfaz); color: var(--x-text-2); }
+  .btl-item__label { font-family: var(--um-font-editorial); font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); font-weight: var(--um-w-enfasis); color: var(--x-text); }
+  .btl-item__text { font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); font-weight: var(--um-w-cuerpo); color: var(--x-text-2); }
+  .btl-item__cta {
+    display: inline-flex; align-items: center; gap: var(--um-e2); min-height: 44px; white-space: nowrap;
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: var(--um-w-enfasis); color: var(--x-text);
   }
-  .btl-item:hover, .btl-item:focus-visible { background: var(--x-panel-2); border-color: var(--x-line-strong); }
-  .btl-item:focus-visible { outline: 2px solid var(--x-text); outline-offset: 2px; }
-  .btl-item__meta { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; color: var(--x-muted); }
-  .btl-item__label { font-family: var(--um-font-editorial); font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); font-weight: 600; color: var(--x-text); }
-  .btl-item__text { font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); color: var(--x-text-2); }
-  .btl-item__cta { margin-top: auto; padding-top: 8px; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600; color: var(--x-text); }
-  .btl-item.btl-illustrated { display:grid; grid-template-columns:clamp(72px,11vw,104px) minmax(0,1fr); gap:4px 16px; align-items:center; }
-  .btl-illustrated img { grid-row:span 2; width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; }
-  .btl-hub { margin: 24px 0 0; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
+  .btl-item:hover .btl-item__cta, .btl-item:hover .btl-case__title { text-decoration: underline; text-decoration-color: var(--x-red); text-decoration-thickness: 2px; text-underline-offset: .2em; }
+
+  /* Servicio: nombre y resumen a la izquierda, acción a la derecha, sobre una línea. */
+  .btl-service {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--um-e3) var(--um-e7);
+    padding-block: var(--um-e5); border-block: 1px solid var(--x-line-strong);
+  }
+  .btl-list--services { gap: 0; }
+  .btl-list--services li + li .btl-service { border-top: 0; }
+  .btl-service__copy { display: grid; gap: var(--um-e1); max-width: var(--um-medida); }
+
+  /* Obra: la anatomía de la tarjeta de obra (imagen 3:2, cliente, título). */
+  .btl-list--cases { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--um-e6); align-items: start; }
+  .btl-case { display: flex; flex-direction: column; gap: var(--um-card-gap, 12px); height: 100%; }
+  .btl-case img { display: block; width: 100%; height: auto; aspect-ratio: var(--um-card-ratio, 3 / 2); object-fit: cover; background: var(--x-panel-2); }
+  .btl-case__copy { display: grid; gap: var(--um-e2); }
+  .btl-case__title {
+    font-family: var(--um-font-editorial); font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: var(--um-w-subtitulo);
+    color: var(--x-text); text-wrap: pretty; overflow-wrap: break-word;
+  }
+  .btl-case__arrow { margin-left: .2em; white-space: nowrap; }
+
+  .btl-hub { margin: var(--um-e6) 0 0; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: var(--um-w-enfasis); }
   .btl-hub a {
-    color: var(--x-text); font-weight: 600; text-decoration: underline; text-decoration-color: var(--x-line-strong);
+    display: inline-flex; align-items: center; min-height: 44px;
+    color: var(--x-text); text-decoration: underline; text-decoration-color: var(--x-line-strong);
     text-underline-offset: 4px; transition: text-decoration-color 160ms var(--x-ease);
   }
   .btl-hub a:hover { text-decoration-color: var(--x-red); }
 
-  @media (max-width: 900px) {
-    .btl-grid { grid-template-columns: minmax(0, 1fr); }
+  @media (max-width: 1100px) {
+    .btl-list--cases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 680px) {
-    .btl-list { gap: 12px; }
-    .btl-item.btl-illustrated { padding:12px; gap:4px 12px; }
-    .btl-title { margin-bottom: 32px; }
+    .btl-list--cases { grid-template-columns: minmax(0, 1fr); gap: var(--um-e7); }
+    .btl-service { grid-template-columns: minmax(0, 1fr); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .btl-item, .btl-hub a { transition: none; }
+    .btl-hub a { transition: none; }
   }
 </style>

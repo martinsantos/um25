@@ -78,7 +78,7 @@ p { margin: 0; }
 .muted { color: var(--ink-2); }
 .small { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; color: var(--ink-3); }
 .u { display: inline-block; padding-bottom: 3px; border-bottom: 2px solid var(--red); font-weight: 600; }
-.btn { display: inline-flex; align-items: center; gap: 10px; padding: 16px 24px; background: var(--ink); color: var(--bg); font-weight: 600; }
+.btn { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 12px 24px; background: var(--ink); color: var(--bg); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600; }
 
 /* Contenedor y secciones: un ritmo. */
 .wrap { width: min(var(--max), 100% - var(--gutter) * 2); margin-inline: auto; }

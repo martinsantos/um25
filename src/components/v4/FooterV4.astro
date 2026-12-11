@@ -77,72 +77,85 @@ const companyLinks = lang === 'en'
 </footer>
 
 <style>
+  /*
+   * Pie: tres columnas parejas (marca y contacto, empresa, soluciones) y, debajo, una fila legal a todo
+   * el ancho. Todo en el rol Interfaz; cada enlace conserva 44 px de alto.
+   */
   .um-foot {
     background: var(--skin-footer-bg, var(--bg));
     border-top: 1px solid var(--skin-footer-line, var(--line));
     color: var(--skin-footer-text, var(--ink-2));
-    padding-block: clamp(24px, 4vw, 48px) 16px;
+    padding-block: var(--um-e7, 48px) var(--um-e5, 24px);
   }
   .um-foot__shell {
     width: min(var(--um-container-wide, 1400px), calc(100% - var(--um-page-gutter, 20px) * 2));
     margin-inline: auto;
     display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-    gap: 16px clamp(24px, 6vw, 96px);
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--um-e6, 32px) var(--um-e7, 48px);
+    align-items: start;
     font-size: var(--um-t-interfaz);
-    line-height: var(--um-lh-interfaz); font-weight: 500;
+    line-height: var(--um-lh-interfaz); font-weight: var(--um-w-interfaz, 500);
   }
-  .um-foot__brand > p { margin: 8px 0 0; }
-  .um-foot__contact p { margin: 0; }
+  .um-foot__brand { display: grid; gap: var(--um-e2, 8px); justify-items: start; }
+  .um-foot__brand > p { margin: 0; }
+  .um-foot__contact { display: grid; justify-items: start; }
+  .um-foot__contact p { margin: 0; padding-block: 2px; }
   .um-footer-logo {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
     max-width: 100%;
-    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: var(--um-w-interfaz, 500);
     color: var(--skin-footer-heading, var(--ink));
   }
-  .um-foot__links {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px clamp(16px, 4vw, 64px);
-  }
+  /* Los dos grupos y la fila legal son hijos directos de la grilla del pie. */
+  .um-foot__links { display: contents; }
   .um-foot__group p {
     margin: 0;
-    overflow-wrap: anywhere;
-    padding-bottom: 6px;
+    overflow-wrap: break-word;
+    min-height: 44px;
+    display: flex; align-items: center;
     border-bottom: 1px solid var(--skin-footer-line, var(--line));
     color: var(--skin-footer-heading, var(--ink));
-    font-weight: 600;
+    font-weight: var(--um-w-enfasis, 600);
   }
-  .um-foot__group ul { list-style: none; padding: 0; margin: 0; }
+  .um-foot__group ul { list-style: none; padding: var(--um-e1, 4px) 0 0; margin: 0; }
   .um-foot__legal {
     grid-column: 1 / -1;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 0 18px;
+    gap: 0 var(--um-e5, 24px);
+    padding-top: var(--um-e3, 12px);
     border-top: 1px solid var(--skin-footer-line, var(--line));
   }
-  .um-foot__legal span { margin-inline-start: auto; }
+  .um-foot__legal span { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
   .um-foot__links a, .um-foot__contact :global(a) {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    padding: 4px 0;
     max-width: 100%;
     overflow-wrap: anywhere;
     color: inherit;
     text-decoration: none;
   }
   .um-foot a:hover, .um-foot a:focus-visible {
+    color: var(--skin-footer-heading, var(--ink));
     text-decoration: underline;
     text-decoration-color: var(--um-red, #dc2626);
     text-underline-offset: 4px;
   }
   .um-foot a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-  @media (max-width: 760px) {
-    .um-foot__shell { grid-template-columns: minmax(0, 1fr); }
-    .um-foot__legal span { margin-inline-start: 0; }
+  @media (max-width: 900px) {
+    /* La marca ocupa la primera fila; los dos grupos comparten la segunda. */
+    .um-foot__shell { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--um-e6, 32px) var(--um-e5, 24px); }
+    .um-foot__brand { grid-column: 1 / -1; }
+  }
+  @media (max-width: 560px) {
+    /* En celular, una sola columna: ningún rótulo parte en dos renglones. */
+    .um-foot { padding-top: var(--um-e6, 32px); }
+    .um-foot__shell { grid-template-columns: minmax(0, 1fr); gap: var(--um-e5, 24px); }
+    .um-foot__legal span { flex-basis: 100%; margin-inline-start: 0; padding-block: var(--um-e2, 8px); }
   }
 </style>

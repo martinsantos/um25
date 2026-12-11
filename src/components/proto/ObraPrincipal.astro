@@ -1,5 +1,5 @@
 ---
-import { ArrowDown, ArrowUpRight } from 'lucide-astro';
+import { ArrowDown, ArrowRight } from 'lucide-astro';
 import { srcsetDe } from './isoData';
 import { featuredProjectLinks, type DirectoryWorkSource, type Project } from './portadaCases';
 import IntervencionesObra from './IntervencionesObra.astro';
@@ -26,7 +26,7 @@ const titleId = 'obra-destacada-' + obra.key;
         {!obra.editorialEvidence && obra.measure && <p class="medida"><b>{obra.measure[0]}</b> {obra.measure[1]}</p>}
         {!compact && <p class="alcance">{obra.editorialScope || obra.scope}</p>}
         {obra.editorialEvidence && <ProjectEvidence evidence={obra.editorialEvidence} light />}
-        <div class="destinos">{links.map(link => <a id={link.id} data-obra-destino={link.id} data-regreso-obra={"principal-" + obra.key} href={link.href}>{link.label}<ArrowUpRight size={16} aria-hidden="true" /></a>)}</div>
+        <div class="destinos">{links.map(link => <a id={link.id} data-obra-destino={link.id} data-regreso-obra={"principal-" + obra.key} href={link.href}>{link.label}<ArrowRight size={16} aria-hidden="true" /></a>)}</div>
       </>}
       {moreWorks && <a class="mas-obras" href="#casos">Ver más obras<ArrowDown size={16} aria-hidden="true" /></a>}
     </div>
@@ -36,20 +36,20 @@ const titleId = 'obra-destacada-' + obra.key;
   import './regresoObraPortada';
 </script>
 <style>
-  .principal { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); background:#e8eae5; color:#151818; }
+  .principal { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); background:var(--um-papel); color:var(--um-papel-tinta); }
   .sin-imagen { grid-template-columns:1fr; }
   .sin-imagen .parte { max-width:72ch; }
   .principal img { width:100%; height:100%; min-height:0; object-fit:cover; }
   .imagen { position:relative; min-width:0; }
-  .imagen .detalle-foto { position:absolute; right:12px; bottom:12px; width:28%; height:auto; aspect-ratio:1.6; border:3px solid #e8eae5; }
+  .imagen .detalle-foto { position:absolute; right:12px; bottom:12px; width:28%; height:auto; aspect-ratio:1.6; border:3px solid var(--um-papel); }
   .parte { padding:clamp(22px,3vw,46px); align-self:center; min-width:0; }
-  .cliente { font-weight: 600; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); }
+  .cliente { color:var(--um-papel-tinta-2); font-weight: 600; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); }
   h2 { margin:10px 0; font-size: var(--um-t-titulo); line-height: var(--um-lh-titulo); font-weight: 600; text-wrap:balance; }
   .medida { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 12px; line-height:1.1; margin-block:16px; }
   .medida b { font-size: var(--um-t-impacto); line-height: var(--um-lh-impacto); font-weight: 700; }
-  .alcance { max-width:55ch; line-height:1.5; color:#364040; }
+  .alcance { max-width:55ch; color:var(--um-papel-tinta-2); }
   .parte :global(.evidencia) + .destinos { border-top:0; margin-top:4px; }
-  .destinos { display:flex; flex-wrap:wrap; gap:0 20px; margin-top:12px; border-top:1px solid #a8afab; }
+  .destinos { display:flex; flex-wrap:wrap; gap:0 20px; margin-top:12px; border-top:1px solid color-mix(in srgb, var(--um-papel-tinta) 28%, transparent); }
   a { display:inline-flex; align-items:center; gap:6px; min-height:44px; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600; }
   .destinos svg { flex:none; }
   a:hover { text-decoration:underline; text-underline-offset:4px; }
@@ -63,53 +63,17 @@ const titleId = 'obra-destacada-' + obra.key;
     .portada-catalogo .imagen { min-height:240px; }
     .portada-catalogo .parte { padding:clamp(20px,2.6vw,40px); }
   }
+  /* En celular la foto va arriba, a todo el ancho, y el texto sobre papel con su tinta (antes el título iba en blanco sobre la foto). */
   @media(max-width:700px) {
-    .principal { grid-template-columns:1fr; }
-    .principal img { height:auto; aspect-ratio:2.4; }
-    .parte { padding:18px 20px 12px; }
+    .principal { grid-template-columns:minmax(0,1fr); }
+    .imagen { aspect-ratio:var(--um-card-ratio); }
+    .imagen > img:first-child { position:absolute; inset:0; height:100%; }
+    .imagen .detalle-foto { right:8px; bottom:8px; width:28%; border-width:2px; }
+    .parte { padding:var(--um-e5) var(--um-e4) var(--um-e4); }
+    .identidad h2 { margin:var(--um-e1) 0 0; font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; text-wrap:balance; }
+    .explicacion { margin-top:var(--um-e3); }
     .alcance { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
     .medida { margin:8px 0; }
-    .principal:not(.compact,.sin-imagen) { grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); }
-    .principal:not(.compact,.sin-imagen) .parte { display:contents; }
-    .principal:not(.compact,.sin-imagen) .imagen { min-height:114px; }
-    .principal:not(.compact,.sin-imagen) .imagen > img:first-child { position:absolute; inset:0; height:100%; aspect-ratio:auto; }
-    .imagen .detalle-foto { right:7px; bottom:7px; width:39%; border-width:2px; }
-    .identidad { align-self:center; padding:14px clamp(12px,3.5vw,22px); }
-    .identidad h2 { margin:4px 0 0; font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; overflow-wrap:anywhere; text-wrap:pretty; }
-    .identidad .cliente { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
-    .explicacion { grid-column:1/-1; padding:14px 16px 4px; }
     .parte :global(.evidencia) { margin-block:10px 4px; padding-block-start:8px; }
-    .destinos { column-gap:14px; }
-    .destinos a { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
-    .portada-catalogo:not(.compact,.sin-imagen) {
-      grid-template-columns: minmax(0,1fr);
-      grid-template-areas: "apertura" "detalle";
-    }
-    .portada-catalogo:not(.sin-imagen) .imagen,
-    .portada-catalogo:not(.sin-imagen) .identidad { grid-area: apertura; }
-    .portada-catalogo:not(.sin-imagen) .imagen { background: #25292a; }
-    .portada-catalogo:not(.sin-imagen) .identidad {
-      position: relative;
-      align-self: stretch;
-      display: flex;
-      flex-direction: column;
-      justify-content: end;
-      --photo-headroom: clamp(88px,25vw,150px);
-      padding: var(--photo-headroom) 16px 16px;
-      background: linear-gradient(to bottom, transparent, #0b1013ab var(--photo-headroom), #0b1013ed);
-      color: #fff;
-    }
-    .portada-catalogo:not(.sin-imagen) .identidad h2 {
-      max-width: 29ch;
-      font-size: var(--um-t-subtitulo);
-      line-height: var(--um-lh-subtitulo); font-weight: 600;
-    }
-    .portada-catalogo .explicacion { grid-area: detalle; }
-    .portada-catalogo .detalle-foto {
-      top: 8px; bottom: auto; right: 8px;
-      z-index: 1;
-      width: min(18%, 76px);
-    }
-    .compact .identidad, .compact .explicacion, .sin-imagen .identidad, .sin-imagen .explicacion { padding:0; }
   }
 </style>

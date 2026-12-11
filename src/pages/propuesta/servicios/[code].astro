@@ -23,7 +23,6 @@ import { technicalSceneForService } from '../../../data/technicalScenes';
 import { flowForService } from '../../../data/informationFlows';
 import { groupServiceProvision, securityProvisionGroups, serviceProvisionItems } from '../../../utils/serviceProvision';
 import Ficha from '../../../components/proto/Ficha.astro';
-import { shortCaseImageSizes } from '../../../components/proto/catalogImageSizes';
 import CaseLinks from '../../../components/proto/CaseLinks.astro';
 import { featuredWorkReturn } from '../../../components/proto/portadaCases';
 import ObraArchivo from '../../../components/proto/ObraArchivo.astro';
@@ -153,6 +152,9 @@ const sectionLinks = [
 const faqs = SERVICE_FAQS[code] ?? [];
 Astro.locals.serviceWorkEnquiry = serviceWorkEnquiry(code, Astro.url.searchParams, stories, groups);
 const showProjectArchive = own.length > 0 || isNetworks;
+// Una sola zona de obras: selección, sectores, clientes y el resto del archivo publicado.
+const worksZone = selectedCases.length > 0 || otherCases.some(c => !c.publicado) || own.length > 0
+  || clientes.length > 0 || (!security && showProjectArchive);
 const copy = serviceSingleDemoCopy[Number(code)]!;
 const pageSeo = serviceDetailSeo[code] ?? {
   title: `${servicio.name} · ULTIMA MILLA`,
@@ -229,32 +231,45 @@ const cierre = cierrePorServicio[code];
       .caps h3 a:is(:hover,:focus-visible) { text-decoration:underline; text-underline-offset:.18em; }
       .caps h3 a:focus-visible { outline:0; }
       .caps h3 a:focus-visible::after { outline:2px solid currentColor; outline-offset:2px; }
-      @media (min-width: 901px) {
-        :global(.service-editorial) h1.service-detail-title { font-size: var(--um-t-impacto); line-height: var(--um-lh-impacto); font-weight: 700; }
-        :global(.service-editorial) h1.redes-titulo { font-size: var(--um-t-impacto); line-height: var(--um-lh-impacto); font-weight: 700; }
+      /* Una palabra de más de 16 letras («Telecomunicaciones») no entra en Impacto en una columna angosta:
+         usa el rol Título hasta que la columna de texto alcanza, y ahí vuelve a Impacto. */
+      :global(.service-editorial) h1.service-detail-title--largo { font-size: var(--um-t-titulo); }
+      @media (min-width: 1380px) {
+        :global(.service-editorial:has(.service-detail-title--largo)) { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+        :global(.service-editorial) h1.service-detail-title--largo { font-size: var(--um-t-impacto); }
       }
       @media (max-width: 900px) {
-        .cubre--editorial .caps { grid-template-columns: minmax(0, 1fr); }
-        .caps .illustrated { display:grid; grid-template-columns:clamp(88px,30%,175px) minmax(0,1fr); gap:4px 14px; align-content:center; }
-        .illustrated .choice-photo { grid-row:span 2; aspect-ratio:1.25; margin:0; align-self:center; }
-        .illustrated .choice-photo--link { aspect-ratio:2; object-fit:contain; }
-        .illustrated h3 { align-self:end; }
-        .illustrated p { margin:0; line-height:1.45; }
+        /* La foto va arriba y a todo el ancho de la tarjeta: nada de miniaturas junto a un título largo. */
+        .cubre--editorial .caps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .cubre { grid-template-columns: minmax(0, 1fr); gap: var(--s4); align-items: start; }
-        .caps li { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; padding: 10px 0; }
+        .caps li { padding: var(--um-e4) 0; }
+      }
+      @media (max-width: 600px) {
+        .cubre--editorial .caps { grid-template-columns: minmax(0, 1fr); }
       }
       .security-demos { display:flex; flex-wrap:wrap; gap:0 var(--s4); margin-top:var(--s3); }
       .security-demos a { display:inline-flex; align-items:center; min-height:44px; }
       .radio-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 24px; padding-top:var(--s3); }
       .radio-actions a { display:inline-flex; align-items:center; min-height:44px; max-width:100%; }
-      .software-obras { padding-block: 22px 36px; }
-      .software-obras__head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 24px; margin-bottom:20px; }
+      .software-obras { padding-block: var(--um-sec); }
+      .software-obras__head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 24px; margin-bottom:var(--um-sec-cabecera); }
       .software-obras h2 { font-size: var(--um-t-titulo); line-height: var(--um-lh-titulo); font-weight: 600;margin:0;}
       .software-obras__head a { display:inline-flex; align-items:center; min-height:44px; }
       .service-overview-back { justify-self:start; display:inline-flex; align-items:center; gap:8px; min-height:44px; color:var(--ink-2); text-decoration:underline; text-underline-offset:4px; }
-      .preguntas { display:grid; gap:var(--s4); }
+      /* Método: título arriba y pasos a todo el ancho, sin columna vacía. */
+      .pasos { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--um-e6) clamp(28px,4vw,72px); }
+      .pasos--3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      .pasos .item { padding-top:var(--um-e5); border-top:1px solid var(--line); gap:var(--um-e3); }
+      .pasos p { margin:0; max-width:var(--um-medida); font-size:var(--um-t-cuerpo); line-height:var(--um-lh-cuerpo); }
+      /* Preguntas: una fila por pregunta, la pregunta a la izquierda y la respuesta a la derecha. */
+      .preguntas { display:grid; border-bottom:1px solid var(--line); }
+      .preguntas .item { grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:var(--um-e4) clamp(28px,4vw,72px); align-items:start; padding-block:var(--um-e6); border-top:1px solid var(--line); }
       .preguntas h3 { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; }
-      .preguntas p { margin:0; font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); max-width:62ch; }
+      .preguntas p { margin:0; font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); max-width:var(--um-medida); }
+      @media (max-width: 900px) {
+        .pasos, .pasos--3 { grid-template-columns:minmax(0,1fr); gap:var(--um-e5); }
+        .preguntas .item { grid-template-columns:minmax(0,1fr); padding-block:var(--um-e5); }
+      }
       .software-obras > div { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:20px clamp(20px,3vw,56px); }
     </style>
   </head>
@@ -271,7 +286,7 @@ const cierre = cierrePorServicio[code];
       {fromEnglishOverview && <a class="service-overview-back" href={englishServiceOverviewHref(code)} lang="en" hreflang="en">
         <span aria-hidden="true">←</span> Back to services in English
       </a>}
-      <h1 class:list={['service-detail-title', { 'redes-titulo': isNetworks }]} style={code === '103' ? 'font-size:clamp(2rem,3.6vw,3.5rem)' : undefined}>{servicio.name}<span class="dot">.</span></h1>
+      <h1 class:list={['service-detail-title', { 'redes-titulo': isNetworks, 'service-detail-title--largo': servicio.name.split(' ').some(word => word.length > 16) }]}>{servicio.name}<span class="dot">.</span></h1>
       {code === '104' ? <p class="tag">Desarrollamos software a medida desde Mendoza para empresas y organismos de Cuyo: portales, trámites e integraciones. Entregamos el repositorio, la documentación técnica y el manual de operación según el alcance del proyecto.</p> :
         <p>{isNetworks ? <>Instalamos cableado estructurado, fibra óptica, redes LAN/WAN y <a href="/servicios?equipo=Wi-Fi" class="enlace-wifi">Wi-Fi corporativo</a> en Mendoza, San Juan y San Luis. Medimos los enlaces y documentamos la instalación.</> : security ? 'Instalamos cámaras de seguridad IP, control de accesos y alarmas de intrusión para empresas de Mendoza y Cuyo. Tu equipo recibe el plano de cobertura y las pruebas de grabación, accesos y alarmas según el alcance contratado.' : pageSeo.description}</p>}
       {openingWork && <ReferenciaFicha actionLabel="Ver obra" reference={openingWork} />}
@@ -286,7 +301,7 @@ const cierre = cierrePorServicio[code];
       </div>
     </Hero>
     <IndiceFicha class="wrap" links={sectionLinks} />
-    <section class="sec" id="alcance" tabindex="-1">
+    <section class="sec sec--carbon" id="alcance" tabindex="-1">
       <div class="wrap">
         <div class="sec__head"><h2>Qué cubre<span class="dot">.</span></h2></div>
         <div class:list={['cubre', editorial ? 'cubre--editorial' : 'cubre--guia']} data-cubre data-equipment-guide={choices.some(choice => choice.photo) && code !== '105' || undefined}>
@@ -331,21 +346,45 @@ const cierre = cierrePorServicio[code];
       </header>
       <div>{softwareArchive.map(obra => <ObraArchivo obra={obra} returnTo={featuredWorkReturn(Astro.url, stories, obra.id)} />)}</div>
     </section>}
-    <Casos casos={otherCases} stories={stories} title={`Lo que hicimos en ${lower}`} selection={selectedCases}
-      textOnly={code === '104'} source={{ sistema: code }} />
+    {worksZone && (
+      <section class="sec sec--carbon obras-zona" id="casos" tabindex="-1" aria-labelledby="obras-zona-titulo">
+        <div class="wrap obras-zona__titulo"><div class="sec__head"><h2 id="obras-zona-titulo">Lo que hicimos en {lower}<span class="dot">.</span></h2></div></div>
+        <Casos casos={otherCases} stories={stories} selection={selectedCases}
+          textOnly={code === '104'} source={{ sistema: code }} zona />
 
-    {security && !clientes.length && <div class="wrap"><a class="u more" href={archiveHref}>{archiveText} →</a></div>}
+        {own.length > 0 && (
+          <ServiceSectorWorks service={code} name={servicio.name} sectors={bySector}
+            unclassified={own.filter(story => !story.sectorSlug).length} />
+        )}
+
+        <ClientDirectory clients={clientes} filter={{service: code}} archiveLabel={`Ver todos los antecedentes de ${servicio.name}`} />
+
+        {security && !clientes.length && <div class="wrap obras-bloque"><a class="u more" href={archiveHref}>{archiveText} →</a></div>}
+
+        {!security && showProjectArchive && (
+          <div class="wrap obras-bloque" id="mas-proyectos" tabindex="-1" role="group" aria-labelledby="mas-proyectos-titulo">
+            <header class="obras-bloque__head">
+              <h3 id="mas-proyectos-titulo">Más proyectos de {lower}<span class="dot">.</span></h3>
+              <a class="u more" href={archiveHref}>{archiveText}</a>
+            </header>
+            <CaseLinks stories={documentedCases} query={additionalCaseQuery} />
+            {code === '104' ? <CaseLinks stories={moreCases} query={additionalCaseQuery} /> : moreCases.length > 0 && <ol class="fichas">{moreCases.map(c => <Ficha story={c} href={c.href + additionalCaseQuery} linkId={additionalCaseId(c.id)} />)}</ol>}
+          </div>
+        )}
+      </section>
+    )}
+
     <section class="sec" id="metodo" tabindex="-1">
-      <div class="wrap cols cols-5-7">
-        <h2>Cómo lo hacemos<span class="dot">.</span></h2>
-        <div class="cols cols-2">{servicio.proceso.map((s) => <div class="item"><h3>{s.titulo}</h3><p>{s.desc}</p></div>)}</div>
+      <div class="wrap">
+        <div class="sec__head"><h2>Cómo lo hacemos<span class="dot">.</span></h2></div>
+        <div class:list={['pasos', { 'pasos--3': servicio.proceso.length % 3 === 0 }]}>{servicio.proceso.map((s) => <div class="item"><h3>{s.titulo}</h3><p>{s.desc}</p></div>)}</div>
       </div>
     </section>
 
     {faqs.length > 0 && (
-      <section class="sec" id="preguntas" tabindex="-1">
-        <div class="wrap cols cols-5-7">
-          <h2>Preguntas frecuentes<span class="dot">.</span></h2>
+      <section class="sec sec--carbon" id="preguntas" tabindex="-1">
+        <div class="wrap">
+          <div class="sec__head"><h2>Preguntas frecuentes<span class="dot">.</span></h2></div>
           <div class="preguntas">{faqs.map((faq) => <div class="item"><h3>{faq.question}</h3><p>{faq.answer}</p></div>)}</div>
         </div>
       </section>
@@ -356,24 +395,6 @@ const cierre = cierrePorServicio[code];
         <div class="wrap">
           <div class="sec__head"><h2>Con qué se hace<span class="dot">.</span></h2></div>
           <Partes items={kit.map((p) => ({ key: p.key, label: p.label, meta: servicio.name, n: p.n > 0 ? `${p.n} ${p.n === 1 ? 'antecedente' : 'antecedentes'}` : 'Alcance del servicio' }))} />
-        </div>
-      </section>
-    )}
-
-    <ClientDirectory clients={clientes} filter={{service: code}} archiveLabel={`Ver todos los antecedentes de ${servicio.name}`} />
-
-    {own.length > 0 && (
-      <ServiceSectorWorks service={code} name={servicio.name} sectors={bySector}
-        unclassified={own.filter(story => !story.sectorSlug).length} />
-    )}
-
-    {!security && showProjectArchive && (
-      <section class="sec" id="mas-proyectos" tabindex="-1">
-        <div class="wrap">
-          <div class="sec__head"><h2>Más proyectos de {lower}<span class="dot">.</span></h2></div>
-          <CaseLinks stories={documentedCases} query={additionalCaseQuery} />
-          {code === '104' ? <CaseLinks stories={moreCases} query={additionalCaseQuery} /> : moreCases.length > 0 && <ol class:list={["fichas", { "fichas--short": moreCases.length < 3 }]}>{moreCases.map(c => <Ficha story={c} href={c.href + additionalCaseQuery} linkId={additionalCaseId(c.id)} imageSizes={moreCases.length < 3 ? shortCaseImageSizes : undefined} />)}</ol>}
-          <a class="u more" href={archiveHref}>{archiveText}</a>
         </div>
       </section>
     )}

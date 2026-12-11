@@ -14,7 +14,7 @@ import WorkScene from './WorkScene.astro';
 import { provisionDestination, sectorSystemHref, serviceWorkExamples, workScene } from '../../data/propuesta/workScenes';
 import { featuredServiceProvisions, matchesServiceReference } from './serviceReference';
 import { directoryProvisionId, directoryReturnHref, homeServiceHref, sectorFromServiceLink } from '../../data/navigation';
-import { ArrowDown, ArrowLeft, ArrowUpRight } from 'lucide-astro';
+import { ArrowDown, ArrowLeft, ArrowRight } from 'lucide-astro';
 import JourneyAction from './JourneyAction.astro';
 import { serviceJourney } from '../../data/propuesta/recorrido';
 import { groupedProvisionParts } from '../../data/propuesta/service-provision-visuals';
@@ -134,7 +134,7 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
                     <span><small>Obra documentada · UM-{member.reference.id}</small>
                       <strong>{publicCaseTitle(member.reference)}</strong>
                       <small>{member.reference.client}{member.reference.year ? ' · ' + member.reference.year : ''}</small></span>
-                    <ArrowUpRight size={18} aria-hidden="true" />
+                    <ArrowRight size={18} aria-hidden="true" />
                   </a>}
                 </div>)}
                 {system.integration && <a class="u" href="/servicios/107#provision">Ver el servicio de incendios →</a>}
@@ -164,14 +164,14 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
 <style>
   .inline-flow :global(section.sec) { padding:0; border:0; scroll-margin-top:calc(var(--top-h,66px) + 12px); }
   .inline-flow :global(.wrap) { width:100%;max-width:none;padding:0; }
-  #provision { padding-top:var(--s4); }
   .intro { max-width:64ch; margin-top:var(--s2); color:var(--ink-2); }
   .reference {
     display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:44px;
     margin-top:10px; padding:10px 12px; border-inline-start:2px solid var(--line);
     background:var(--bg-2); color:var(--ink); text-decoration:none;
   }
-  .reference span { min-width:0; display:grid; gap:3px; line-height:1.35; }
+  .reference span { min-width:0; display:grid; gap:3px; font-size:var(--um-t-interfaz); line-height:var(--um-lh-interfaz); }
+  .reference strong { font-weight:var(--um-w-enfasis); }
   .reference small { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; color:var(--ink-2); }
   .reference :global(svg) { flex:none; color:var(--red-text); }
   .reference:target { outline:2px solid currentColor; outline-offset:3px; }

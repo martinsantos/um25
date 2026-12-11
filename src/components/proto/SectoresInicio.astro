@@ -1,5 +1,5 @@
 ---
-import { ArrowRight, ArrowUpRight, ChevronDown } from 'lucide-astro';
+import { ArrowRight, ChevronDown } from 'lucide-astro';
 import { contactLink } from '../../lib/contactEntry';
 import { homeArchiveId } from '../../data/navigation';
 import { sectorChoiceGroups } from '../../data/sectorDirectoryRows';
@@ -41,7 +41,7 @@ const groups = sectorChoiceGroups(lugares, lugar => lugar.slug);
         <img src={l.photo} srcset={srcsetDe(l.photo)} sizes="auto, (max-width:800px) 92vw, 36vw" alt="" width="480" height="300" loading="lazy" decoding="async" />
         <div class="sector-intro">
           <p class="sector-nombre">{l.name}</p>
-          <h3 id={titleId}>{l.subject} <ArrowUpRight size={18} aria-hidden="true" /></h3>
+          <h3 id={titleId}>{l.subject} <ArrowRight size={18} aria-hidden="true" /></h3>
         </div>
       </a>
       <div class="sector-detalle">
@@ -123,9 +123,10 @@ const groups = sectorChoiceGroups(lugares, lugar => lugar.slug);
   :global(#servicios:not([hidden]) + .sectores-home) { margin-top:var(--s5); padding-top:var(--s3); border-top:1px solid var(--line); }
   .sectores-home:focus-visible { outline:none; }
   .sectores-home:focus-visible h2 { text-decoration:underline; text-underline-offset:6px; }
-  .sectores-head { display:flex; align-items:end; justify-content:space-between; flex-wrap:wrap; gap:4px 20px; margin-bottom:24px; }
-  .sectores-head h2 { font-size: var(--um-t-impacto); line-height: var(--um-lh-impacto); font-weight: 700; }
-  .sectores-head a,.n { display:inline-flex; align-items:center; gap:8px; min-height:44px; font-weight:600; }
+  .sectores-head { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:4px 20px; margin-bottom:var(--um-e6); }
+  .sectores-head h2 { font-size: var(--um-t-titulo); line-height: var(--um-lh-titulo); font-weight: 600; }
+  .sectores-head a,.n { display:inline-flex; align-items:center; gap:8px; min-height:44px; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight:600; }
+  .sectores-head a span { color:var(--red-text); }
   .sector-index,.sector-picker { display:none; }
   .lugares { margin:0; padding:0; list-style:none; display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr)); }
   .lugares > li { min-width:0; background:var(--bg-2); border:1px solid var(--line); }
@@ -140,12 +141,11 @@ const groups = sectorChoiceGroups(lugares, lugar => lugar.slug);
   .obra-sector { display:grid; justify-items:start; gap:6px; }
   .obra-alcance { max-width:42ch; color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; margin-top:3px; }
   .obra-tipo,.obra-cliente { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
-  .obra-sector strong { font-size: var(--um-t-bajada); line-height: var(--um-lh-bajada); text-wrap:pretty; }
+  .obra-sector strong { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight:600; text-wrap:balance; }
   .obra-medida { margin-top:4px; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; color:var(--ink-2); }
-  .obra-medida b { font-size:1.2em; color:var(--ink); font-variant-numeric:tabular-nums; }
-  .abrir,.consulta-sector,.n { display:inline-flex; align-items:center; gap:8px; min-height:44px; font-weight:600; line-height:1.3; }
+  .obra-medida b { margin-inline-end:.12em; font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .abrir,.consulta-sector,.n { display:inline-flex; align-items:center; gap:8px; min-height:44px; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight:600; }
   .obra-sector { padding-bottom:4px; border-bottom:1px solid var(--line); }
-  .consulta-sector,.n { color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
   .n { margin-inline-end:18px; }
   .consulta-sector:is(:hover,:focus-visible) { text-decoration:underline; text-underline-offset:4px; }
   .sectores-home a:is(:hover,:focus-visible) :is(h3,strong),.sectores-head a:hover,.n:hover { text-decoration:underline; text-underline-offset:4px; }
@@ -154,18 +154,23 @@ const groups = sectorChoiceGroups(lugares, lugar => lugar.slug);
   .sector-index small,.sector-nombre { display:block; color:var(--ink-2); font-weight: 500; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); }
   .sector-nombre { margin:0 0 5px; }
   .sector-group { padding:10px 16px 4px; color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600; }
-  .sector-index a { display:flex; align-items:center; justify-content:space-between; min-height:46px; gap:8px; padding:8px 16px; box-shadow:inset 0 -1px var(--line); color:var(--ink-2); }
+  .sector-index a { display:flex; align-items:center; justify-content:space-between; min-height:56px; gap:8px; padding:10px 16px; box-shadow:inset 0 -1px var(--line); color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight:500; }
+  .sector-index a small { color:var(--ink-3); }
   .sector-index a[aria-current] { background:var(--state-selected); color:var(--state-selected-ink); box-shadow:inset 3px 0 var(--red); font-weight:600; }
   .sector-index a[aria-current] small { color:inherit; }
   .sector-index a svg { opacity:0; flex:none; }
   .sector-index a:is([aria-current],:hover,:focus-visible) svg { opacity:1; color:var(--red-text); }
   @media(min-width:801px) {
-    [data-ready] .sector-browser { display:grid; grid-template-columns:minmax(200px, .85fr) minmax(0,2.4fr); align-items:stretch; }
+    /* El índice de once problemas es alto: el panel apila foto, problema y obra para acompañarlo, sin hueco debajo. */
+    [data-ready] .sector-browser { display:grid; grid-template-columns:minmax(280px, 1fr) minmax(0,2fr); align-items:stretch; border-block:1px solid var(--line); }
     [data-ready] .sector-index { display:grid; align-content:start; }
-    [data-ready] .lugares { align-content:start; }
-    [data-ready] .lugares > li { display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); align-items:start; }
+    [data-ready] .sector-index a:last-child { box-shadow:none; }
+    [data-ready] .lugares > li { display:flex; flex-direction:column; height:100%; border-block:0; }
     [data-ready] .lugares > li[hidden] { display:none; }
-    [data-ready] .sector-detalle { align-self:stretch; border-top:0; border-inline-start:1px solid var(--line); }
+    [data-ready] .lugar img { aspect-ratio:2 / 1; }
+    [data-ready] .sector-detalle { flex:1; display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:1fr auto; align-content:start; align-items:end; gap:0 var(--um-e6); }
+    [data-ready] .obra-sector { grid-row:1 / span 2; align-self:start; padding-bottom:0; border-bottom:0; }
+    [data-ready] :is(.n,.consulta-sector) { grid-column:2; margin:0; justify-self:end; }
   }
   @media(max-width:800px) {
     [data-ready] .sector-picker { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; min-height:60px; padding:8px 14px; border:1px solid var(--line); border-inline-start:3px solid var(--red); background:var(--bg-2); color:var(--ink); font:inherit; font-weight:600; cursor:pointer; }

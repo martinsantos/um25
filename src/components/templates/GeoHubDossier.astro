@@ -110,28 +110,28 @@ const relatedHubGroups = [
 ];
 ---
 
-<article class="geo-dossier">
-  <section class="geo-dossier-hero">
-    <div class="um-container geo-dossier-hero__grid">
-      <div class="geo-dossier-hero__copy">
-        <nav class="geo-dossier-crumb" aria-label="Ruta de navegación">
+<article class:list={['geo-dossier', isBudget && 'geo-dossier--budget']}>
+  <section class="gh-hero">
+    <div class="gh-shell gh-hero__grid">
+      <div class="gh-hero__copy">
+        <nav class="gh-crumb" aria-label="Ruta de navegación">
           <a href="/">Inicio</a>
-          <span>/</span>
+          <span aria-hidden="true">/</span>
           <span>{hubH1}</span>
         </nav>
-        <p class="geo-dossier-kicker">{hub.eyebrow}</p>
+        <p class="gh-kicker">{hub.eyebrow}</p>
         <h1>{hubH1}</h1>
-        <p class="geo-dossier-lead">{hub.lead}</p>
-        <div class="geo-dossier-actions">
-          <a class="um-btn-primary" id="consulta-principal" href={contactHref}>{hub.primaryCta}</a>
-          <a class="geo-dossier-jump" href={hub.secondaryHref}>{hub.secondaryCta} <span aria-hidden="true">↓</span></a>
+        <p class="gh-lead geo-dossier-lead">{hub.lead}</p>
+        <div class="gh-actions">
+          <a class="um-btn-primary gh-btn" id="consulta-principal" href={contactHref}>{hub.primaryCta}</a>
+          <a class="gh-link" href={hub.secondaryHref}>{hub.secondaryCta} <span aria-hidden="true">↓</span></a>
         </div>
-        <nav class="geo-contents" aria-label="Contenido de esta página">
+        <nav class="gh-contents" aria-label="Contenido de esta página">
           {sectionLinks.map(link => <a href={link.href}>{link.label}</a>)}
         </nav>
       </div>
 
-      <figure class="geo-dossier-media">
+      <figure class="gh-media">
         <img src={heroMedia.src} alt={heroMedia.alt} loading="eager" fetchpriority="high" decoding="async" width={editorialImageDimensions.width} height={editorialImageDimensions.height} />
         <figcaption>
           <span>{heroMedia.caption}</span>
@@ -141,8 +141,8 @@ const relatedHubGroups = [
     </div>
   </section>
 
-  <section class="geo-proofline" aria-label="Prueba institucional">
-    <div class="um-container geo-proofline__grid">
+  <section class="gh-proof" aria-label="Prueba institucional">
+    <div class="gh-shell gh-proof__grid">
       {proofItems.map((item) => (
         <div>
           {item.value && <span>{item.value}</span>}
@@ -152,108 +152,114 @@ const relatedHubGroups = [
     </div>
   </section>
 
-  <section class="geo-dossier-section">
-    <div class="um-container geo-dossier-two">
-      <div>
-        <p class="geo-dossier-kicker">Criterio de compra</p>
+  <section class="gh-sec gh-sec--carbon">
+    <div class="gh-shell gh-two">
+      <div class="gh-copy">
+        <p class="gh-kicker">Criterio de compra</p>
         <h2>{copy.buyer}</h2>
-      </div>
-      <div class="geo-dossier-copy">
         <p>{hub.buyerNeed}</p>
+      </div>
+      <div class="gh-copy gh-copy--risks">
         <p>{hub.decisionFrame}</p>
-        <ul class="geo-risk-list">
+        <ul class="gh-risks">
           {hub.operatingRisks.map((risk) => <li>{risk}</li>)}
         </ul>
       </div>
     </div>
   </section>
 
-  <section class="geo-dossier-section geo-dossier-section--alt">
-    <div class="um-container">
-      <div class="geo-section-head">
-        <p class="geo-dossier-kicker">Servicios conectados</p>
+  <section class="gh-sec">
+    <div class="gh-shell">
+      <div class="gh-head">
+        <p class="gh-kicker">Servicios conectados</p>
         <h2 id="alcance-tecnico" tabindex="-1">{copy.services}</h2>
       </div>
 
-      <div class="geo-service-ledger">
+      <div class="gh-ledger">
         {hub.services.map((service, index) => (
           <a href={service.href} class="um-click-surface">
-            <span>{String(index + 1).padStart(2, '0')}</span>
+            <span class="gh-n">{String(index + 1).padStart(2, '0')}</span>
             <strong>{service.title}</strong>
             <p>{service.summary}</p>
-            <em>Ver servicio</em>
+            <em>Ver servicio <span aria-hidden="true">→</span></em>
           </a>
         ))}
       </div>
     </div>
   </section>
 
-  <section class="geo-dossier-section">
-    <div class="um-container geo-evidence-grid">
-      <div class="geo-evidence-main">
-        <p class="geo-dossier-kicker">Evidencia operativa</p>
+  <section class="gh-sec gh-sec--carbon">
+    <div class="gh-shell gh-evidence">
+      <div class="gh-evidence__main">
+        <p class="gh-kicker">Evidencia operativa</p>
         <h2 id="obras-comparables" tabindex="-1">{copy.cases}</h2>
-        <p>{copy.casesText}</p>
-        <a class="um-btn-secondary" href="/antecedentes">Explorar antecedentes</a>
+        <p class="gh-bajada">{copy.casesText}</p>
+        <a class="gh-link" href="/antecedentes">Explorar antecedentes <span aria-hidden="true">→</span></a>
       </div>
 
-      <div class="geo-evidence-rows">
+      <div class="gh-cases">
         {hub.cases.map((item, index) => (
           <a href={item.href} class="um-click-surface">
-            <span>{String(index + 1).padStart(2, '0')}</span>
+            <span class="gh-n">{String(index + 1).padStart(2, '0')}</span>
             <div>
-              <strong>{item.client}</strong>
-              <p>{item.title}</p>
+              <span class="gh-cases__client">{item.client}</span>
+              <strong>{item.title}</strong>
             </div>
-            <em>{item.sector}</em>
+            <em>{item.sector} <span aria-hidden="true">→</span></em>
           </a>
         ))}
       </div>
     </div>
   </section>
 
-  <section class="geo-dossier-section geo-dossier-section--alt">
-    <div class="um-container geo-sector-process">
-      <div>
-        <div class="geo-section-head geo-section-head--compact">
-          <p class="geo-dossier-kicker">Sectores relacionados</p>
-          <h2>{copy.sectors}</h2>
-        </div>
-        <div class="geo-sector-list">
-          {hub.sectors.map((sector, index) => (
-            <a href={sector.href} class="um-click-surface">
-              <span>{String(index + 1).padStart(2, '0')}</span>
-              <strong>{sector.title}</strong>
-              <p>{sector.summary}</p>
-            </a>
-          ))}
-        </div>
+  <section class="gh-sec">
+    <div class="gh-shell">
+      <div class="gh-head">
+        <p class="gh-kicker">Sectores relacionados</p>
+        <h2>{copy.sectors}</h2>
       </div>
-
-      <aside class="geo-process-card">
-        <p class="geo-dossier-kicker">{copy.process}</p>
-        <ol>
-          {hub.process.map((step) => <li>{step}</li>)}
-        </ol>
-      </aside>
+      <div class="gh-sectors">
+        {hub.sectors.map((sector, index) => (
+          <a href={sector.href} class="um-click-surface">
+            <span class="gh-n">{String(index + 1).padStart(2, '0')}</span>
+            <strong>{sector.title}</strong>
+            <p>{sector.summary}</p>
+          </a>
+        ))}
+      </div>
     </div>
   </section>
 
-  <IntentLinkGraph
-    class="geo-dossier-link-graph"
-    kicker="Para avanzar"
-    title="Ver también"
-    text="Otras formas de empezar, según lo que necesitás resolver."
-    groups={relatedHubGroups}
-  />
+  <section class="gh-sec gh-sec--carbon" aria-labelledby="gh-process-title">
+    <div class="gh-shell">
+      <div class="gh-head">
+        <h2 id="gh-process-title">{copy.process}</h2>
+      </div>
+      <ol class="gh-process">
+        {hub.process.map((step) => <li>{step}</li>)}
+      </ol>
+    </div>
+  </section>
 
-  <section class="geo-dossier-section geo-faq">
-    <div class="um-container geo-faq__grid">
+  <div class="gh-sec gh-also">
+    <div class="gh-shell">
+      <IntentLinkGraph
+        class="geo-dossier-link-graph"
+        kicker="Para avanzar"
+        title="Ver también"
+        text="Otras formas de empezar, según lo que necesitás resolver."
+        groups={relatedHubGroups}
+      />
+    </div>
+  </div>
+
+  <section class="gh-sec gh-sec--carbon gh-faq">
+    <div class="gh-shell gh-faq__grid">
       <div>
-        <p class="geo-dossier-kicker">Preguntas frecuentes</p>
+        <p class="gh-kicker">Preguntas frecuentes</p>
         <h2 id="consultas-frecuentes" tabindex="-1">{copy.faq}</h2>
       </div>
-      <div>
+      <div class="gh-faq__list">
         {hub.faqs.map((faq) => (
           <details>
             <summary>{faq.question}</summary>
@@ -265,12 +271,12 @@ const relatedHubGroups = [
   </section>
 
   {isBudget && (
-    <section class="geo-dossier-section geo-budget-brief" id="presupuesto-brief" tabindex="-1" aria-labelledby="geo-budget-title">
-      <div class="um-container geo-budget-brief__grid">
+    <section class="gh-sec geo-budget-brief" id="presupuesto-brief" tabindex="-1" aria-labelledby="geo-budget-title">
+      <div class="gh-shell gh-budget">
         <div>
-          <p class="geo-dossier-kicker">Presupuesto por variables</p>
+          <p class="gh-kicker">Presupuesto por variables</p>
           <h2 id="geo-budget-title">Definí alcance antes de cotizar</h2>
-          <p>
+          <p class="gh-bajada">
             Sector, criticidad, sedes y tipo de intervención: completá el contexto y seguí la conversación con el mismo equipo técnico.
           </p>
         </div>
@@ -278,911 +284,248 @@ const relatedHubGroups = [
           <input type="hidden" name="origen" value={Astro.url.pathname} />
           <input type="hidden" name="intent" value="presupuesto" />
           <BudgetBriefFields idPrefix="geo-budget" locale="es" selected={Astro.url.searchParams} />
-          <button type="submit" class="um-btn-primary geo-budget-brief__submit">Continuar a contacto</button>
+          <button type="submit" class="um-btn-primary gh-btn geo-budget-brief__submit">Continuar a contacto</button>
           <p class="geo-budget-brief__note">Los valores se precargan en el formulario de contacto.</p>
         </form>
       </div>
     </section>
   )}
 
-  <section class="geo-final">
-    <div class="um-container geo-final__inner">
+  <section class="gh-sec gh-final">
+    <div class="gh-shell gh-final__inner">
       <div>
-        <p class="geo-dossier-kicker">Próximo paso</p>
+        <p class="gh-kicker">Próximo paso</p>
         <h2>{copy.final}</h2>
       </div>
-      <div>
-        <a class="um-btn-primary" href={contactHref}>{hub.primaryCta}</a>
-        <a class="um-btn-secondary" href="/servicios">Ver servicios</a>
+      <div class="gh-actions">
+        <a class="um-btn-primary gh-btn" href={contactHref}>{hub.primaryCta}</a>
+        <a class="gh-link" href="/servicios">Ver servicios <span aria-hidden="true">→</span></a>
       </div>
     </div>
   </section>
 </article>
 
 <style>
-  .geo-contents { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-top: 1rem; }
-  .geo-contents a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: underline; text-underline-offset: .24em; }
-  .geo-dossier-section h2[id], #presupuesto-brief, #consulta-principal { scroll-margin-top: 6rem; }
+  /*
+   * Página comercial sobre el sistema visual (docs/diseno/sistema-visual.md): superficies negro y carbón
+   * alternadas, papel sólo para las cifras, los seis roles tipográficos y una acción principal por sección.
+   * La página usa la piel clara del layout: acá se redefinen sus variables para que los normalizadores
+   * de v4.css resuelvan en oscuro dentro del dossier.
+   */
   .geo-dossier {
-    background: var(--skin-page);
-    color: var(--skin-text);
-  }
-
-  .geo-dossier-hero {
-    position: relative;
-    overflow: hidden;
-    background: #080808;
-    color: #fff;
-  }
-
-  .geo-dossier-hero::before {
-    content: "";
-    position: absolute;
-    inset: 80px 0 auto;
-    height: 1px;
-    background: rgba(255, 255, 255, 0.12);
-  }
-
-  :global(body[data-skin] main .geo-dossier-hero :where(h1, h2, h3, strong)),
-  :global(body[data-skin] main .geo-final :where(h1, h2, h3, strong)) {
-    color: #fff !important;
-  }
-
-  :global(body[data-skin] main .geo-dossier-hero :where(p, span, li, dd)),
-  :global(body[data-skin] main .geo-final :where(p, span, li, dd)) {
-    color: rgba(255, 255, 255, 0.72) !important;
-  }
-
-  :global(body[data-skin] main .geo-dossier-hero .geo-dossier-kicker),
-  :global(body[data-skin] main .geo-final .geo-dossier-kicker) {
-    color: rgba(255, 255, 255, 0.84) !important;
-  }
-
-  :global(body[data-skin] main .geo-dossier-panel span) {
-    color: rgba(255, 255, 255, 0.58) !important;
-  }
-
-  :global(body[data-skin] main .geo-dossier-panel strong) {
-    color: #fff !important;
-  }
-
-  .geo-dossier-hero::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 0;
-    height: 1px;
-    background: rgba(255, 255, 255, 0.18);
-  }
-
-  .geo-dossier-hero__grid {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    grid-template-columns: minmax(0, 0.58fr) minmax(360px, 0.42fr);
-    gap: clamp(34px, 5.4vw, 72px);
-    align-items: center;
-    min-height: auto;
-    padding-block: clamp(34px, 4.8vw, 58px) clamp(34px, 4.6vw, 58px);
-  }
-
-  .geo-dossier-hero__copy {
-    max-width: 700px;
-  }
-
-  .geo-dossier-crumb {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    color: rgba(255, 255, 255, 0.64);
-    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
-    margin-bottom: clamp(18px, 3vw, 30px);
-  }
-
-  .geo-dossier-crumb a:hover {
-    color: #fff;
-  }
-
-  .geo-dossier-kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 16px;
-    color: var(--um-red) !important;
-    font-size: var(--um-t-interfaz);
-    font-weight: 500;
-    letter-spacing: 0;
-    line-height: var(--um-lh-interfaz);
-    text-transform: none;
-  }
-
-  .geo-dossier-hero .geo-dossier-kicker,
-  .geo-final .geo-dossier-kicker {
-    color: rgba(255, 255, 255, 0.84) !important;
-  }
-
-  .geo-dossier-kicker::before {
-    content: "";
-    width: 42px;
-    height: 2px;
-    background: var(--um-red);
-  }
-
-  .geo-dossier-hero h1 {
-    max-width: 14ch;
-    font-size: var(--um-t-titulo);
-    line-height: var(--um-lh-titulo); font-weight: 600;
-    letter-spacing: 0;
-    text-wrap: balance;
-  }
-
-  .geo-dossier-lead {
-    max-width: 640px;
-    margin-top: 20px;
-    color: rgba(255, 255, 255, 0.76);
-    font-size: var(--um-t-cuerpo);
-    line-height: var(--um-lh-cuerpo);
-  }
-
-  .geo-dossier-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 26px;
-  }
-
-  .geo-dossier-hero .um-btn-primary {
-    background: var(--um-red) !important;
-    border-color: var(--um-red) !important;
-    color: #fff !important;
-    box-shadow: inset 0 0 0 1px var(--um-red);
-  }
-
-  .geo-dossier-hero .um-btn-primary:hover {
-    background: #fff !important;
-    border-color: #fff !important;
-    color: #111 !important;
-  }
-
-  .geo-dossier-jump {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px;
-    color: #fff;
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: .25em;
-  }
-
-  .geo-dossier-media {
-    position: relative;
-    overflow: hidden;
-    box-sizing: border-box;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    min-height: 190px;
-    aspect-ratio: 16 / 10;
-    margin: 0;
-    border-top: 0;
-    border-bottom: 0;
-    background: #111;
-  }
-
-  .geo-dossier-media img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    filter: saturate(0.86) contrast(1.05);
-  }
-
-  .geo-dossier-media::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background:
-      linear-gradient(180deg, transparent 36%, rgba(0, 0, 0, 0.82)),
-      linear-gradient(90deg, rgba(0, 0, 0, 0.28), transparent 58%);
-  }
-
-  .geo-dossier-media figcaption {
-    position: absolute;
-    z-index: 1;
-    left: 24px;
-    right: 24px;
-    bottom: 22px;
-    display: grid;
-    gap: 6px;
-    min-width: 0;
-    color: #fff;
-    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.58);
-  }
-
-  .geo-dossier-media span {
-    min-width: 0;
-    color: rgba(255, 255, 255, 0.62);
-    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
-    overflow-wrap: anywhere;
-  }
-
-  .geo-dossier-media strong {
-    min-width: 0;
-    color: #fff;
-    font-size: var(--um-t-bajada);
-    line-height: var(--um-lh-bajada);
-    overflow-wrap: anywhere;
-  }
-
-  .geo-dossier-panel {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    border: 0;
-    background: rgba(8, 8, 8, 0.58);
-    backdrop-filter: blur(14px);
-  }
-
-  .geo-dossier-panel > div {
-    min-height: 112px;
-    padding: 20px;
-    border-right: 0;
-  }
-
-  .geo-dossier-panel > div:last-child {
-    border-right: 0;
-  }
-
-  .geo-dossier-panel span,
-  .geo-dossier-panel strong {
-    display: block;
-  }
-
-  .geo-dossier-panel span {
-    margin-bottom: 12px;
-    color: rgba(255, 255, 255, 0.58);
-    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
-  }
-
-  .geo-dossier-panel strong {
-    color: #fff;
-    font-size: var(--um-t-interfaz);
-    line-height: var(--um-lh-interfaz); font-weight: 500;
-  }
-
-  :global(body[data-skin="white"] main) .geo-dossier-hero {
-    background: #050505;
-    color: #fff;
-    border-bottom: 0;
-  }
-
-  :global(body[data-skin="white"] main) .geo-dossier-hero::before {
-    display: block;
-    background:
-      linear-gradient(90deg, rgba(5,5,5,0.94) 0%, rgba(5,5,5,0.82) 48%, rgba(5,5,5,0.38) 100%),
-      linear-gradient(180deg, rgba(5,5,5,0.28) 0%, rgba(5,5,5,0.84) 100%);
-  }
-
-  :global(body[data-skin="white"] main .geo-dossier-hero :where(h1, h2, h3, strong)) {
-    color: #fff !important;
-  }
-
-  :global(body[data-skin="white"] main .geo-dossier-hero :where(p, span, li, dd, .geo-dossier-crumb)) {
-    color: rgba(255, 255, 255, 0.78) !important;
-  }
-
-  :global(body[data-skin="white"] main .geo-dossier-hero .geo-dossier-kicker) {
-    color: rgba(255, 255, 255, 0.84) !important;
-  }
-
-  :global(body[data-skin="white"] main) .geo-dossier-panel {
-    border-color: transparent;
-    background: #ffffff;
-    backdrop-filter: none;
-  }
-
-  :global(body[data-skin="white"] main) .geo-dossier-panel > div {
-    border-color: transparent;
-  }
-
-  :global(body[data-skin="white"] main .geo-dossier-panel span) {
-    color: var(--skin-muted) !important;
-  }
-
-  :global(body[data-skin="white"] main .geo-dossier-panel strong) {
-    color: var(--skin-text) !important;
-  }
-
-  :global(body[data-skin="white"] main) .geo-dossier-media {
-    border-color: transparent;
-    background: #ffffff;
-  }
-
-  :global(body[data-skin="white"] main .geo-dossier-media figcaption span) {
-    color: rgba(255, 255, 255, 0.76) !important;
-  }
-
-  :global(body[data-skin="white"] main .geo-dossier-media figcaption strong) {
-    color: #fff !important;
-  }
-
-
-  :global(body[data-skin="white"] main) .geo-dossier-hero .um-btn-primary {
-    background: var(--um-red) !important;
-    border-color: var(--um-red) !important;
-    color: #fff !important;
-  }
-
-  :global(body[data-skin="white"] main) .geo-dossier-hero .um-btn-primary:hover {
-    background: #111 !important;
-    border-color: #111 !important;
-  }
-
-
-  .geo-proofline {
-    border-bottom: 0;
-    background: #090909;
-    color: #fff;
-  }
-
-  .geo-proofline__grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    border-left: 0;
-  }
-
-  .geo-proofline__grid > div {
-    min-height: 96px;
-    padding: 20px 28px;
-    border-right: 0;
-  }
-
-  .geo-proofline span {
-    display: block;
-    color: #fff;
-    font-family: var(--um-font-display);
-    font-size: var(--um-t-subtitulo);
-    font-weight: 600;
-    line-height: var(--um-lh-subtitulo);
-  }
-
-  .geo-proofline strong {
-    display: block;
-    margin-top: 10px;
-    color: rgba(255, 255, 255, 0.68);
-    font-size: var(--um-t-interfaz);
-    line-height: var(--um-lh-interfaz); font-weight: 500;
-  }
-  .geo-proofline strong:only-child { margin-top: 0; color: inherit; }
-
-  :global(body[data-skin="white"] main) .geo-proofline {
-    border-top: 0;
-    border-bottom: 0;
-    background: #fff;
-    color: var(--skin-text);
-  }
-
-  :global(body[data-skin="white"] main) .geo-proofline__grid {
-    border-left: 0;
-  }
-
-  :global(body[data-skin="white"] main) .geo-proofline__grid > div {
-    min-height: 82px;
-    padding: 16px 28px;
-    border-right: 0;
-  }
-
-  :global(body[data-skin="white"] main) .geo-proofline span {
-    color: var(--skin-text);
-    font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600;
-  }
-
-  :global(body[data-skin="white"] main) .geo-proofline strong {
-    margin-top: 8px;
-    color: var(--skin-muted);
-  }
-
-  .geo-dossier-section {
-    padding-block: clamp(56px, 6.8vw, 92px);
-    background: var(--skin-section);
-  }
-
-  .geo-dossier-section--alt {
-    background: #ffffff;
-  }
-
-  .geo-dossier-two {
-    display: grid;
-    grid-template-columns: minmax(0, 0.46fr) minmax(0, 0.54fr);
-    gap: clamp(36px, 7vw, 96px);
-    align-items: start;
-  }
-
-  .geo-dossier-two h2,
-  .geo-section-head h2,
-  .geo-evidence-main h2,
-  .geo-query-grid h2,
-  .geo-faq h2,
-  .geo-final h2 {
-    color: var(--skin-text);
-    font-size: var(--um-t-subtitulo);
-    line-height: var(--um-lh-subtitulo); font-weight: 600;
-    text-wrap: balance;
-  }
-
-  .geo-dossier-copy p,
-  .geo-section-head p,
-  .geo-evidence-main p {
-    color: var(--skin-muted);
-    font-size: var(--um-t-cuerpo);
-    line-height: var(--um-lh-cuerpo);
-  }
-
-  .geo-risk-list {
-    display: grid;
-    gap: 0;
-    margin: 32px 0 0;
-    padding: 0;
-    list-style: none;
-    border-top: 1px solid var(--skin-line);
-  }
-
-  .geo-risk-list li {
-    display: grid;
-    grid-template-columns: 22px minmax(0, 1fr);
-    gap: 14px;
-    padding: 18px 0;
-    border-bottom: 1px solid var(--skin-line);
-    color: var(--skin-text);
-    font-size: var(--um-t-interfaz);
-    line-height: var(--um-lh-interfaz); font-weight: 500;
-  }
-
-  .geo-risk-list li::before {
-    content: "";
-    width: 10px;
-    height: 10px;
-    margin-top: 8px;
-    border-top: 2px solid var(--um-red);
-    border-left: 2px solid var(--um-red);
-  }
-
-  .geo-section-head {
-    display: grid;
-    grid-template-columns: minmax(0, 0.5fr) minmax(280px, 0.34fr);
-    gap: clamp(24px, 5vw, 74px);
-    align-items: end;
-    margin-bottom: clamp(34px, 5vw, 64px);
-  }
-
-  .geo-section-head .geo-dossier-kicker {
-    grid-column: 1 / -1;
-    margin-bottom: 0;
-  }
-
-  .geo-section-head--compact {
-    display: block;
-    margin-bottom: 26px;
-  }
-
-  .geo-service-ledger {
-    display: grid;
-    border-top: 1px solid var(--skin-line);
-  }
-
-  .geo-service-ledger a {
-    display: grid;
-    grid-template-columns: 72px minmax(190px, 0.28fr) minmax(0, 1fr) 120px;
-    gap: 24px;
-    align-items: center;
-    min-height: 104px;
-    padding: 22px 0;
-    border-bottom: 1px solid var(--skin-line);
-  }
-
-  .geo-service-ledger span,
-  .geo-evidence-rows span,
-  .geo-sector-list span {
-    color: var(--um-red);
-    font-family: var(--um-font-display);
-    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz);
-    font-weight: 600;
-  }
-
-  .geo-service-ledger strong,
-  .geo-evidence-rows strong,
-  .geo-sector-list strong {
-    color: var(--skin-text);
-    font-size: var(--um-t-interfaz);
-    line-height: var(--um-lh-interfaz); font-weight: 500;
-  }
-
-  .geo-service-ledger p,
-  .geo-sector-list p,
-  .geo-evidence-rows p {
-    color: var(--skin-muted);
-    font-size: var(--um-t-cuerpo);
-    line-height: var(--um-lh-cuerpo);
-  }
-
-  .geo-service-ledger em,
-  .geo-evidence-rows em {
-    color: var(--skin-text);
-    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz);
-    font-style: normal;
-    font-weight: 600;
-    text-align: right;
-  }
-
-  .geo-service-ledger em::after,
-  .geo-evidence-rows em::after {
-    content: " \2192";
-    color: var(--um-red);
-  }
-
-  .geo-service-ledger a :where(strong, em),
-  .geo-evidence-rows a :where(strong, em),
-  .geo-sector-list a strong {
-    transition: color 180ms ease;
-  }
-
-  .geo-service-ledger a:hover strong,
-  .geo-service-ledger a:hover em,
-  .geo-service-ledger a:focus-visible strong,
-  .geo-service-ledger a:focus-visible em,
-  .geo-evidence-rows a:hover strong,
-  .geo-evidence-rows a:focus-visible strong,
-  .geo-sector-list a:hover strong,
-  .geo-sector-list a:focus-visible strong {
-    color: var(--um-red);
-  }
-
-  .geo-evidence-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 0.38fr) minmax(0, 0.62fr);
-    gap: clamp(32px, 7vw, 92px);
-    align-items: start;
-  }
-
-  .geo-evidence-main {
-    position: sticky;
-    top: 110px;
-  }
-
-  .geo-evidence-main .um-btn-secondary {
-    margin-top: 28px;
-  }
-
-  .geo-evidence-rows {
-    display: grid;
-    border-top: 1px solid var(--skin-line);
-  }
-
-  .geo-evidence-rows a {
-    display: grid;
-    grid-template-columns: 54px minmax(0, 1fr) 128px;
-    gap: 22px;
-    align-items: center;
-    min-height: 118px;
-    padding: 20px 0;
-    border-bottom: 1px solid var(--skin-line);
-  }
-
-  .geo-sector-process {
-    display: grid;
-    grid-template-columns: minmax(0, 0.62fr) minmax(300px, 0.38fr);
-    gap: clamp(34px, 6vw, 82px);
-    align-items: start;
-  }
-
-  .geo-sector-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    border-top: 1px solid var(--skin-line);
-    border-left: 1px solid var(--skin-line);
-  }
-
-  .geo-sector-list a {
-    min-height: 182px;
-    padding: 22px;
-    border-right: 1px solid var(--skin-line);
-    border-bottom: 1px solid var(--skin-line);
-  }
-
-  .geo-sector-list strong,
-  .geo-sector-list p {
-    display: block;
-    margin-top: 18px;
-  }
-
-  .geo-process-card {
-    padding: clamp(24px, 3.4vw, 34px);
-    border: 1px solid var(--skin-line);
-    background: var(--skin-panel);
-  }
-
-  .geo-process-card ol {
-    display: grid;
-    gap: 0;
-    margin: 24px 0 0;
-    padding: 0;
-    list-style: none;
-    counter-reset: process;
-  }
-
-  .geo-process-card li {
-    counter-increment: process;
-    display: grid;
-    grid-template-columns: 44px minmax(0, 1fr);
-    gap: 16px;
-    padding: 18px 0;
-    border-top: 1px solid var(--skin-line);
-    color: var(--skin-text);
-    font-size: var(--um-t-interfaz);
-    line-height: var(--um-lh-interfaz); font-weight: 500;
-  }
-
-  .geo-process-card li::before {
-    content: counter(process, decimal-leading-zero);
-    color: var(--um-red);
-    font-family: var(--um-font-display);
-    font-weight: 600;
-  }
-
-  .geo-query-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 0.44fr) minmax(0, 0.56fr);
-    gap: clamp(32px, 6vw, 88px);
-  }
-
-  .geo-query-grid ul {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px 16px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .geo-query-grid li {
-    padding: 12px 0;
-    border-top: 1px solid var(--skin-line);
-    color: var(--skin-text);
-    font-size: var(--um-t-interfaz);
-    line-height: var(--um-lh-interfaz); font-weight: 500;
-  }
-
-  .geo-faq {
-    background: var(--skin-section);
-    border-top: 1px solid var(--skin-line);
-  }
-
-  .geo-faq__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 0.36fr) minmax(0, 0.64fr);
-    gap: clamp(32px, 7vw, 92px);
-  }
-
-  .geo-faq details {
-    border-top: 1px solid var(--skin-line);
-  }
-
-  .geo-faq details:last-child {
-    border-bottom: 1px solid var(--skin-line);
-  }
-
-  .geo-faq summary {
+    --skin-page: var(--um-negro); --skin-section: var(--um-negro); --skin-section-alt: var(--um-carbon);
+    --skin-panel: var(--um-carbon); --skin-panel-strong: var(--um-carbon);
+    --skin-text: var(--um-tinta); --skin-muted: var(--um-tinta-2); --skin-line: rgba(255, 255, 255, .14);
+    --gh-line: rgba(255, 255, 255, .14); --gh-line-2: rgba(255, 255, 255, .28);
+    background: var(--um-negro); color: var(--um-tinta);
+    font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo);
+    overflow-x: clip;
+  }
+  /* El fondo de la página acompaña al dossier: sin esto, la piel clara asoma bajo la barra inferior del celular. */
+  :global(body[data-skin]:has(.geo-dossier)) { --skin-page: var(--um-negro); }
+  .gh-shell { width: min(var(--um-container-wide, 1400px), calc(100% - var(--um-page-gutter, 20px) * 2)); margin-inline: auto; }
+  .gh-sec { padding-block: var(--um-sec); background: var(--um-negro); }
+  .gh-sec--carbon { background: var(--um-carbon); }
+  /* Con el bloque de presupuesto, el cierre pasa a carbón para no repetir superficie. */
+  .geo-dossier--budget .gh-final { background: var(--um-carbon); }
+  .geo-dossier h2[id], #presupuesto-brief, #consulta-principal { scroll-margin-top: 6rem; }
+  .geo-dossier :is(h1, h2, h3, p, ul, ol, figure) { margin: 0; }
+  .geo-dossier a { color: inherit; text-decoration: none; }
+
+  /* Roles */
+  .geo-dossier h1 {
+    max-width: 16ch;
+    font-size: var(--um-t-impacto) !important; line-height: var(--um-lh-impacto) !important; font-weight: var(--um-w-impacto) !important;
+    letter-spacing: 0; color: var(--um-tinta) !important; text-wrap: balance; overflow-wrap: break-word;
+  }
+  .geo-dossier h2 {
+    max-width: 24ch;
+    font-size: var(--um-t-titulo) !important; line-height: var(--um-lh-titulo) !important; font-weight: var(--um-w-titulo) !important;
+    letter-spacing: 0; color: var(--um-tinta) !important; text-wrap: balance;
+  }
+  .gh-kicker {
+    display: flex; align-items: center; gap: var(--um-e3); margin-bottom: var(--um-e4) !important;
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: var(--um-w-interfaz);
+    color: var(--um-tinta-3) !important;
+  }
+  .gh-kicker::before { content: ''; flex: none; width: 28px; height: 2px; background: var(--um-tinta-3); }
+  .gh-hero .gh-kicker::before { background: var(--um-red, #dc2626); }
+  .gh-head { margin-bottom: var(--um-sec-cabecera); }
+  .gh-bajada, .gh-lead {
+    max-width: var(--um-medida);
+    font-size: var(--um-t-bajada); line-height: var(--um-lh-bajada); font-weight: var(--um-w-bajada);
+    color: var(--um-tinta-2) !important;
+  }
+  .gh-n {
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: var(--um-w-interfaz);
+    color: var(--um-tinta-3) !important; font-variant-numeric: tabular-nums;
+  }
+
+  /* Acciones: una principal (.btn del sistema: fondo claro) y enlaces de texto en 600. */
+  .gh-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--um-e3) var(--um-e5); }
+  .geo-dossier .gh-btn {
+    min-height: 52px; padding: 12px 24px; border: 0; border-radius: 0;
+    background: var(--um-tinta) !important; color: var(--um-negro) !important;
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: var(--um-w-enfasis);
     cursor: pointer;
-    padding: 24px 0;
-    color: var(--skin-text);
-    font-family: var(--um-font-display);
-    font-size: var(--um-t-bajada);
-    font-weight: 600;
-    line-height: var(--um-lh-bajada);
+  }
+  .geo-dossier .gh-btn:is(:hover, :focus-visible) { background: #fff !important; color: var(--um-negro) !important; }
+  .gh-link {
+    display: inline-flex; align-items: center; gap: var(--um-e2); min-height: 44px;
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: var(--um-w-enfasis);
+    color: var(--um-tinta) !important; text-decoration: underline !important; text-decoration-color: var(--gh-line-2) !important; text-underline-offset: 5px;
+  }
+  .gh-link:hover { text-decoration-color: var(--um-tinta) !important; }
+  .gh-link span { color: inherit !important; }
+
+  /* Apertura */
+  .gh-hero { padding-block: var(--um-e6) var(--um-sec); background: var(--um-negro); }
+  .gh-hero__grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: var(--um-e6) var(--um-e8); align-items: center; }
+  .gh-crumb {
+    margin-bottom: var(--um-e6);
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: var(--um-w-interfaz);
+  }
+  .gh-crumb, .gh-crumb span { color: var(--um-tinta-3) !important; }
+  .gh-crumb a { display: inline-flex; align-items: center; min-height: 44px; margin-right: var(--um-e1); color: var(--um-tinta-2) !important; }
+  .gh-crumb span[aria-hidden] { margin-right: var(--um-e1); }
+  .gh-crumb a:hover { color: var(--um-tinta) !important; text-decoration: underline; text-underline-offset: 4px; }
+  .gh-lead { margin-top: var(--um-e4) !important; }
+  .gh-hero .gh-actions { margin-top: var(--um-e6); }
+  .gh-contents {
+    display: flex; flex-wrap: wrap; gap: 0 var(--um-e5); margin-top: var(--um-e3);
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: var(--um-w-interfaz);
+  }
+  .gh-contents a { display: inline-flex; align-items: center; min-height: 44px; color: var(--um-tinta-2) !important; text-decoration: underline; text-decoration-color: var(--gh-line-2); text-underline-offset: 5px; }
+  .gh-contents a:hover { color: var(--um-tinta) !important; text-decoration-color: var(--um-tinta); }
+  .gh-media { min-width: 0; }
+  .gh-media img { display: block; width: 100%; height: auto; aspect-ratio: var(--um-card-ratio, 3 / 2); object-fit: cover; background: var(--um-carbon); }
+  .gh-media figcaption {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--um-e5); margin-top: var(--um-e3);
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: var(--um-w-interfaz);
+  }
+  .gh-media figcaption span { color: var(--um-tinta-2) !important; }
+  .gh-media figcaption strong { font-weight: var(--um-w-enfasis); color: var(--um-tinta) !important; }
+
+  /* Cifras: la única banda de papel de la página. */
+  .gh-proof {
+    --skin-text: var(--um-papel-tinta); --skin-muted: var(--um-papel-tinta-2);
+    padding-block: var(--um-e7); background: var(--um-papel); color: var(--um-papel-tinta);
+  }
+  .gh-proof__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--um-e5) var(--um-e6); }
+  .gh-proof__grid > div { display: grid; align-content: start; gap: var(--um-e1); padding-left: var(--um-e4); border-left: 1px solid rgba(20, 24, 24, .28); }
+  .gh-proof span {
+    font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: var(--um-w-subtitulo);
+    color: var(--um-papel-tinta) !important; font-variant-numeric: tabular-nums;
+  }
+  .gh-proof strong { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: var(--um-w-interfaz); color: var(--um-papel-tinta-2) !important; }
+  .gh-proof strong:only-child { font-weight: var(--um-w-enfasis); color: var(--um-papel-tinta) !important; }
+
+  /* Criterio de compra: el texto a la izquierda, los riesgos como lista a la derecha. */
+  .gh-two { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--um-e7) var(--um-e8); align-items: start; }
+  .gh-copy h2 { margin-bottom: var(--um-e5); }
+  .gh-copy p:not(.gh-kicker) { max-width: var(--um-medida); font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); font-weight: var(--um-w-cuerpo); color: var(--um-tinta-2) !important; }
+  .gh-copy p:not(.gh-kicker) + p { margin-top: var(--um-e5); }
+  .gh-risks { margin-top: var(--um-e5) !important; padding: 0; list-style: none; border-top: 1px solid var(--gh-line-2); }
+  .gh-risks li {
+    padding-block: var(--um-e4); border-bottom: 1px solid var(--gh-line);
+    font-size: var(--um-t-cuerpo); line-height: var(--um-lh-subtitulo); font-weight: var(--um-w-cuerpo); color: var(--um-tinta) !important;
   }
 
-  .geo-faq details p {
-    max-width: 780px;
-    padding: 0 0 24px;
-    color: var(--skin-muted);
-    font-size: var(--um-t-cuerpo);
-    line-height: var(--um-lh-cuerpo);
+  /* Servicios: filas con número, nombre (Subtítulo), resumen (Cuerpo) y enlace de acción. */
+  .gh-ledger { border-top: 1px solid var(--gh-line-2); }
+  .gh-ledger a {
+    display: grid; grid-template-columns: 3.5rem minmax(0, 22rem) minmax(0, 1fr) auto; align-items: baseline; gap: var(--um-e2) var(--um-e6);
+    padding-block: var(--um-e5); border-bottom: 1px solid var(--gh-line);
+  }
+  .gh-ledger strong, .gh-cases strong, .gh-sectors strong {
+    font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: var(--um-w-subtitulo); color: var(--um-tinta) !important; text-wrap: balance;
+  }
+  .gh-ledger p, .gh-sectors p { font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); font-weight: var(--um-w-cuerpo); color: var(--um-tinta-2) !important; }
+  .gh-ledger p { max-width: 52ch; }
+  .geo-dossier em {
+    display: inline-flex; align-items: center; gap: var(--um-e2); min-height: 44px; white-space: nowrap;
+    font-style: normal; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: var(--um-w-enfasis); color: var(--um-tinta) !important;
+  }
+  .geo-dossier em span { color: inherit !important; }
+  .geo-dossier a:hover :is(strong, em) { text-decoration: underline; text-decoration-color: var(--um-red, #dc2626); text-decoration-thickness: 2px; text-underline-offset: .2em; }
+  .geo-dossier a:focus-visible { outline: 2px solid var(--um-tinta) !important; outline-offset: 4px !important; }
+
+  /* Evidencia: título y acción a la izquierda; obras en filas (cliente, obra, sector). */
+  .gh-evidence { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--um-e7) var(--um-e8); align-items: start; }
+  .gh-evidence__main h2 { margin-bottom: var(--um-e4); }
+  .gh-evidence__main .gh-link { margin-top: var(--um-e5); }
+  .gh-cases { border-top: 1px solid var(--gh-line-2); }
+  .gh-cases a { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) auto; align-items: baseline; gap: var(--um-e2) var(--um-e5); padding-block: var(--um-e5); border-bottom: 1px solid var(--gh-line); }
+  .gh-cases a > div { display: grid; gap: var(--um-e1); min-width: 0; }
+  .gh-cases__client { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: var(--um-w-interfaz); color: var(--um-tinta-2) !important; }
+
+  /* Sectores: cuatro tarjetas iguales, dos por fila. */
+  .gh-sectors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--um-e5); }
+  .gh-sectors a {
+    display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); align-content: start; gap: var(--um-e2) 0;
+    padding: var(--um-card-pad, 24px); background: var(--um-carbon);
+  }
+  .gh-sectors .gh-n { grid-row: 1 / span 2; padding-top: .35em; }
+  .gh-sectors p { grid-column: 2; }
+
+  /* Proceso: cuatro pasos numerados en una fila. */
+  .gh-process { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--um-e5) var(--um-e6); padding: 0; list-style: none; counter-reset: paso; }
+  .gh-process li {
+    counter-increment: paso; display: grid; align-content: start; gap: var(--um-e3); padding-top: var(--um-e4); border-top: 1px solid var(--gh-line-2);
+    font-size: var(--um-t-cuerpo); line-height: var(--um-lh-subtitulo); font-weight: var(--um-w-cuerpo); color: var(--um-tinta) !important;
+  }
+  .gh-process li::before {
+    content: counter(paso, decimal-leading-zero);
+    font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: var(--um-w-subtitulo); color: var(--um-tinta-3); font-variant-numeric: tabular-nums;
   }
 
-  .geo-final {
-    background: #080808;
-    color: #fff;
+  /* Preguntas */
+  .gh-faq__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--um-e7) var(--um-e8); align-items: start; }
+  .gh-faq__list { border-top: 1px solid var(--gh-line-2); }
+  .gh-faq details { border-bottom: 1px solid var(--gh-line); }
+  .gh-faq summary {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--um-e5); min-height: 72px; padding-block: var(--um-e4); cursor: pointer; list-style: none;
+    font-size: var(--um-t-cuerpo); line-height: var(--um-lh-subtitulo); font-weight: var(--um-w-enfasis); color: var(--um-tinta) !important;
   }
+  .gh-faq summary::-webkit-details-marker { display: none; }
+  .gh-faq summary::after { content: '+'; flex: none; font-size: var(--um-t-subtitulo); line-height: 1; font-weight: var(--um-w-cuerpo); color: var(--um-tinta-2); }
+  .gh-faq details[open] summary::after { content: '–'; }
+  .gh-faq summary:focus-visible { outline: 2px solid var(--um-tinta) !important; outline-offset: 2px !important; }
+  .gh-faq details p { max-width: var(--um-medida); padding-bottom: var(--um-e5); font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); font-weight: var(--um-w-cuerpo); color: var(--um-tinta-2) !important; }
 
-  .geo-final__inner {
-    display: grid;
-    grid-template-columns: minmax(0, 0.62fr) minmax(260px, 0.38fr);
-    gap: clamp(24px, 5vw, 70px);
-    align-items: center;
-    padding-block: clamp(58px, 8vw, 94px);
+  /* Presupuesto por variables */
+  .gh-budget { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--um-e7) var(--um-e8); align-items: start; }
+  .gh-budget h2 { margin-bottom: var(--um-e4); }
+  .geo-budget-brief__form { min-width: 0; }
+  .geo-budget-brief__submit { margin-top: var(--um-e2); }
+  .geo-budget-brief__note { margin-top: var(--um-e3) !important; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: var(--um-w-interfaz); color: var(--um-tinta-3) !important; }
+
+  /* Cierre */
+  .gh-final { border-top: 1px solid var(--gh-line); }
+  .gh-final__inner { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--um-e6) var(--um-e7); }
+
+  @media (max-width: 1000px) {
+    .gh-hero__grid, .gh-two, .gh-evidence, .gh-faq__grid, .gh-budget { grid-template-columns: minmax(0, 1fr); }
+    .gh-ledger a { grid-template-columns: 3.5rem minmax(0, 1fr) auto; }
+    .gh-ledger p { grid-column: 2 / -1; grid-row: 2; }
+    .gh-ledger em { grid-column: 3; grid-row: 1; }
+    .gh-process { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-
-  .geo-final h2 {
-    color: #fff;
-  }
-
-  .geo-final .geo-dossier-kicker {
-    color: #fff;
-  }
-
-  .geo-final .geo-dossier-kicker::before {
-    background: var(--um-red);
-  }
-
-  .geo-final__inner > div:last-child {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
-    justify-content: flex-end;
-  }
-
-  .geo-final .um-btn-secondary {
-    border-color: rgba(255, 255, 255, 0.34);
-    color: #fff;
-  }
-
-  .geo-final .um-btn-secondary:hover {
-    background: rgba(255, 255, 255, 0.12);
-    border-color: #fff;
-    color: #fff;
-  }
-
-  .geo-budget-brief__grid {
-    display: grid;
-    gap: clamp(24px, 4vw, 40px);
-  }
-
-  @media (min-width: 900px) {
-    .geo-budget-brief__grid {
-      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-      align-items: start;
-    }
-  }
-
-  .geo-budget-brief__form {
-    padding: clamp(20px, 3vw, 28px);
-    border: 1px solid var(--skin-line, #d9dadd);
-    background: #fff;
-  }
-
-  .geo-budget-brief__submit {
-    width: 100%;
-    margin-top: 8px;
-  }
-
-  .geo-budget-brief__note {
-    margin: 12px 0 0;
-    font-size: var(--um-t-interfaz);
-    color: var(--skin-muted, #5f6368);
-    line-height: var(--um-lh-interfaz); font-weight: 500;
-  }
-
-  @media (max-width: 980px) {
-    .geo-dossier-hero__grid,
-    .geo-dossier-two,
-    .geo-section-head,
-    .geo-evidence-grid,
-    .geo-sector-process,
-    .geo-query-grid,
-    .geo-faq__grid,
-    .geo-final__inner {
-      grid-template-columns: 1fr;
-    }
-
-    .geo-dossier-panel,
-    .geo-evidence-main {
-      position: static;
-    }
-
-    .geo-dossier-panel {
-      grid-template-columns: 1fr;
-    }
-
-    .geo-query-grid ul {
-      grid-template-columns: 1fr;
-    }
-
-    .geo-dossier-panel > div {
-      border-right: 0;
-      border-bottom: 0;
-    }
-
-    .geo-dossier-panel > div:last-child {
-      border-bottom: 0;
-    }
-
-    .geo-service-ledger a,
-    .geo-evidence-rows a {
-      grid-template-columns: 46px minmax(0, 1fr);
-    }
-
-    .geo-service-ledger p,
-    .geo-service-ledger em,
-    .geo-evidence-rows em {
-      grid-column: 2;
-      text-align: left;
-    }
-
-    .geo-proofline__grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .geo-final__inner > div:last-child {
-      justify-content: flex-start;
-    }
-  }
-
-  @media (max-width: 640px) {
-    .geo-dossier-hero::before {
-      display: none;
-    }
-
-    .geo-dossier-hero__grid {
-      min-height: auto;
-      padding-block: 40px 34px;
-    }
-
-    .geo-dossier-crumb {
-      display: none;
-    }
-
-    .geo-dossier-hero h1 {
-      font-size: var(--um-t-titulo);
-      line-height: var(--um-lh-titulo); font-weight: 600;
-    }
-
-    .geo-dossier-actions {
-      margin-top: 18px;
-    }
-
-    .geo-dossier-lead {
-      margin-top: 14px;
-      font-size: var(--um-t-cuerpo);
-      line-height: var(--um-lh-cuerpo);
-    }
-
-    .geo-dossier-media {
-      width: 100%;
-      max-width: 100%;
-      min-height: 210px;
-      aspect-ratio: 16 / 9;
-    }
-
-    .geo-dossier-media figcaption {
-      left: 18px;
-      right: 18px;
-      bottom: 18px;
-    }
-
-    .geo-proofline__grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      border-left: 0;
-    }
-
-    .geo-proofline__grid > div {
-      min-height: 94px;
-      padding: 20px 18px;
-      border-right: 0;
-    }
-
-    .geo-proofline span {
-      font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600;
-    }
-
-    .geo-sector-list {
-      grid-template-columns: 1fr;
-      border-left: 0;
-    }
-
-    .geo-sector-list a {
-      border-right: 0;
-    }
-
-    .geo-dossier-section {
-      padding-block: 52px;
-    }
+  @media (max-width: 680px) {
+    .gh-hero { padding-top: var(--um-e3); }
+    .gh-crumb { margin-bottom: var(--um-e4); }
+    .gh-hero .gh-btn, .gh-final .gh-btn { width: 100%; }
+    .gh-proof__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gh-ledger a, .gh-cases a { grid-template-columns: minmax(0, 1fr); gap: var(--um-e2); }
+    .gh-ledger p, .gh-ledger em { grid-column: 1; grid-row: auto; }
+    .gh-sectors { grid-template-columns: minmax(0, 1fr); }
+    .gh-sectors a { grid-template-columns: minmax(0, 1fr); }
+    .gh-sectors .gh-n { grid-row: auto; padding-top: 0; }
+    .gh-sectors p { grid-column: 1; }
+    .gh-process { grid-template-columns: minmax(0, 1fr); }
+    .gh-process li { grid-template-columns: 3.5rem minmax(0, 1fr); align-items: baseline; }
+    .geo-budget-brief__submit { width: 100%; }
+    .gh-final__inner { align-items: start; flex-direction: column; }
+    .gh-final .gh-actions { width: 100%; }
   }
 </style>

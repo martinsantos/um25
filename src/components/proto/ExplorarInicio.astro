@@ -50,23 +50,25 @@
 </script>
 
 <style>
-  [data-explorar-inicio] { padding-block:clamp(20px,3vw,44px) var(--s6); scroll-margin-top:var(--top-h); }
+  [data-explorar-inicio] { padding-block:var(--um-sec); scroll-margin-top:var(--top-h); }
   nav {
     display: flex;
     width: fit-content;
     border-radius: 2px;
     max-width: 100%;
     border: 1px solid var(--line);
-    margin-bottom: clamp(16px, 2.4vw, 32px);
+    margin-bottom: var(--um-e6);
   }
   nav a {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 46px;
+    min-height: 52px;
     gap: 8px;
-    padding: 8px clamp(12px, 1.85vw, 26px);
+    padding: 8px var(--um-e5);
     color: var(--ink-2);
+    font-size: var(--um-t-interfaz);
+    line-height: var(--um-lh-interfaz);
     font-weight: 600;
   }
   nav a + a { border-inline-start: 1px solid var(--line); }
@@ -76,7 +78,7 @@
   [data-explorar-inicio] > :global(section[hidden]) { display: none; }
   [data-explorar-inicio] > :global(section) { scroll-margin-block-start: clamp(62px, 7vw, 82px); }
   @media (max-width: 650px) {
-    nav a { padding:7px 6px; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
+    nav a { padding:7px 6px; font-weight:500; }
     nav { display: grid; grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); width: 100%; text-align:center; }
   }
 </style>

@@ -48,10 +48,10 @@ const { cover, obrasHref } = Astro.props;
   .opening::before { content: ''; z-index: -1; background: linear-gradient(90deg, transparent 18%, #10141820 36%, #0b1014c9 53%, #090d11f2 79%); }
   .opening-grid { display: grid; align-items: center; min-height: clamp(410px, 52svh, 570px); padding-block: clamp(26px, 3.8vw, 62px); }
   header { justify-self: end; width: 48%; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; overflow-wrap:anywhere; gap: clamp(13px, 1.5vw, 23px); }
-  .origen { display: flex; align-items: baseline; gap: 10px; color: #f2f3f3; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
-  .origen span { color: #c9cacc; }
+  .origen { display: flex; align-items: baseline; gap: 10px; color: var(--um-tinta); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
+  .origen span { color: var(--um-tinta-2); }
   h1 { max-width: 16ch; text-wrap: balance; font-size: var(--um-t-impacto); line-height: var(--um-lh-impacto); font-weight: 700; }
-  .intro { max-width: 39ch; font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); color: #edf0ef; }
+  .intro { max-width: 39ch; font-size: var(--um-t-bajada); line-height: var(--um-lh-bajada); color: var(--um-tinta); }
   .consultas { display:flex; flex-wrap:wrap; align-items:center; gap:0 clamp(12px,2vw,24px); }
   .consulta-secundaria { display:inline-flex; align-items:center; min-height:44px; font-weight:600; text-decoration:underline; text-underline-offset:4px; }
   .consulta-secundaria:hover { text-decoration-thickness:2px; }
@@ -76,7 +76,7 @@ const { cover, obrasHref } = Astro.props;
     .opening-grid { min-height: 0; padding-block: var(--opening-lead) 18px; }
     header { width: 100%; gap: 12px; }
     h1 { font-size: var(--um-t-impacto); line-height: var(--um-lh-impacto); font-weight: 700; }
-    .intro { font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); max-width: 38ch; }
+    .intro { font-size: var(--um-t-bajada); line-height: var(--um-lh-bajada); max-width: 38ch; }
     header .btn { padding: 11px 16px; }
     .rutas-portada {
       width:100%;
@@ -106,7 +106,7 @@ const { cover, obrasHref } = Astro.props;
     .opening-grid { min-height:0; padding-block:12px; }
     header { width:min(64%, 660px); gap:7px; }
     h1 { max-width:22ch; font-size: var(--um-t-titulo); line-height: var(--um-lh-titulo); font-weight: 600; }
-    .intro { max-width:48ch; font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); }
+    .intro { max-width:48ch; font-size: var(--um-t-bajada); line-height: var(--um-lh-bajada); }
     header .btn { min-height:44px; padding:8px 14px; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
   }
   @media (min-width: 560px) and (max-width: 760px) and (max-height: 350px) {
