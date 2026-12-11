@@ -62,3 +62,24 @@ describe('Despiece public routing', () => {
     expect(despieceRoute('/antecedentes/3017')).toBeNull();
   });
 });
+
+describe('variantes viejas del archivo', () => {
+  const { legacyArchiveRedirect } = jest.requireActual('../src/lib/despieceRoutes') as typeof import('../src/lib/despieceRoutes');
+  test.each([
+    ['?page=3', '/antecedentes'],
+    ['?sector=salud&sort=recientes&view=lista', '/antecedentes?sector=salud'],
+    ['?cliente=Municipalidad+de+Guaymallen&sector=gobierno&page=2', '/antecedentes?cliente=Municipalidad+de+Guaymallen&sector=gobierno'],
+    ['?page=2&reset=1', '/antecedentes'],
+  ])('limpia %s', (search, target) => {
+    expect(legacyArchiveRedirect('/antecedentes', search)).toBe(target);
+  });
+  test.each([
+    ['/antecedentes', '?sector=salud&year=2024'],
+    ['/antecedentes', '?mostrar=todo'],
+    ['/antecedentes', ''],
+    ['/antecedentes/3065/x', '?page=2'],
+    ['/blog', '?page=2'],
+  ])('no toca %s%s', (path, search) => {
+    expect(legacyArchiveRedirect(path, search)).toBeNull();
+  });
+});
