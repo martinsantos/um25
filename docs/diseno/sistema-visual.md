@@ -72,7 +72,8 @@ Una sola anatomía, en este orden:
 - Las tarjetas de una misma fila tienen el mismo alto; el enlace queda alineado abajo.
 - En celular la imagen va arriba y ocupa el ancho; no hay miniaturas de 100 px junto a títulos largos.
 - Ninguna tarjeta queda con zonas vacías: si no hay cifras, la tarjeta es más baja.
-- Las listas densas (archivo completo, clientes) usan filas, no tarjetas: título en Interfaz 600 y datos en Interfaz.
+- Las listas densas (clientes, obras relacionadas, resultados de búsqueda) usan filas, no tarjetas: título en Interfaz 600 y datos en Interfaz.
+- El archivo completo usa la tarjeta de obra en dos columnas en escritorio y filas compactas (miniatura a la izquierda) en celular: con más de cien obras, una tarjeta por pantalla triplica el recorrido.
 
 ## Estructura de página
 

@@ -338,12 +338,32 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
         .panel { gap:16px; }
       }
       @media (max-width: 380px) { .orden-label { display:none; } }
-      /* En celular, una tarjeta por fila con la imagen arriba y a todo el ancho. */
+      /*
+       * En celular el listado completo son filas compactas (miniatura a la izquierda, datos a la derecha):
+       * con más de cien obras, una tarjeta por pantalla obliga a recorrer el triple. La selección
+       * destacada de arriba conserva la tarjeta completa.
+       */
       @media (max-width: 600px) {
-        #resultados { grid-template-columns:minmax(0, 1fr); gap:var(--um-e5); }
-        /* El pie va en dos renglones en todas las tarjetas: datos y, debajo, la acción. */
-        #resultados :global(.case-foot) { flex-direction:column; align-items:flex-start; gap:var(--um-e1); }
-        #resultados :global(.case-action) { margin-inline-start:0; min-height:32px; }
+        #resultados { grid-template-columns:minmax(0, 1fr); gap:0; border-bottom:1px solid var(--line); }
+        #resultados :global(.ficha) { background:none; border-top:1px solid var(--line); }
+        #resultados :global(.ficha > a) {
+          display:grid; grid-template-columns:112px minmax(0, 1fr); column-gap:var(--um-e4); row-gap:var(--um-e1);
+          align-items:start; align-content:start; padding:var(--um-e4) 0;
+        }
+        #resultados :global(.ficha > a:not(:has(figure img))) { grid-template-columns:minmax(0, 1fr); padding-top:var(--um-e4); }
+        #resultados :global(.ficha > a > *) { grid-column:2; margin-inline:0; }
+        #resultados :global(.ficha > a:not(:has(figure img)) > *) { grid-column:1; }
+        #resultados :global(.ficha figure) { grid-column:1; grid-row:1 / span 4; margin:0; aspect-ratio:4 / 3; }
+        #resultados :global(.ficha .t) { order:0; }
+        #resultados :global(.ficha b) {
+          order:0; margin-top:0;
+          font-size:var(--um-t-interfaz); line-height:var(--um-lh-interfaz); font-weight:600; text-wrap:pretty;
+        }
+        #resultados :global(.ficha .small) { order:0; gap:var(--um-e1); margin-top:0; }
+        #resultados :global(.case-scope strong) { font-size:inherit; line-height:inherit; }
+        #resultados :global(.case-excerpt:not([hidden])) { display:none; }
+        #resultados :global(.case-foot) { margin-top:0; padding-top:0; border-top:0; }
+        #resultados :global(.case-action) { display:none; }
       }
       @media (max-width: 960px) and (max-height: 480px) and (orientation: landscape) {
         #resultados { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--um-e4); }
