@@ -189,9 +189,9 @@ const nombresDeIndice: Record<string, string> = {
     border-bottom: 1px solid var(--empresa-line);
   }
   .fichas-portada__cabecera h2 {
-    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-size: var(--um-t-subtitulo);
     font-weight: 600;
-    line-height: 1.15;
+    line-height: var(--um-lh-subtitulo);
     letter-spacing: normal;
   }
   .fichas-portada__cerrar {
@@ -237,9 +237,9 @@ const nombresDeIndice: Record<string, string> = {
     min-height: 44px;
     padding: 8px 12px;
     text-align: left;
-    font-size: 1rem;
+    font-size: var(--um-t-interfaz);
     font-weight: 600;
-    line-height: 1.25;
+    line-height: var(--um-lh-interfaz);
   }
   .fichas-portada__indice button:hover { background: rgb(0 0 0 / .05); }
   .fichas-portada__indice button[aria-selected='true'] {
@@ -262,22 +262,22 @@ const nombresDeIndice: Record<string, string> = {
   }
   .fichas-portada h3 {
     margin-bottom: var(--s2);
-    font-size: 1.5rem;
-    line-height: 1.2;
+    font-size: var(--um-t-subtitulo);
+    line-height: var(--um-lh-subtitulo); font-weight: 600;
     letter-spacing: normal;
   }
   .fichas-portada h4 {
     margin-bottom: var(--s1);
     font-weight: 600;
-    font-size: 1.125rem;
-    line-height: 1.25;
+    font-size: var(--um-t-subtitulo);
+    line-height: var(--um-lh-subtitulo);
     letter-spacing: normal;
   }
   .fichas-portada .lista {
     gap: var(--s1);
     color: var(--empresa-muted);
-    font-size: 1rem;
-    line-height: 1.5;
+    font-size: var(--um-t-interfaz);
+    line-height: var(--um-lh-interfaz); font-weight: 500;
     overflow-wrap: anywhere;
   }
   .fichas-portada__referencias {
@@ -296,7 +296,7 @@ const nombresDeIndice: Record<string, string> = {
     align-items: center;
     gap: var(--s1);
     min-height: 44px;
-    font-size: 1rem;
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz);
     font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 4px;

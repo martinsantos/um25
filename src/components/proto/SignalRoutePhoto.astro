@@ -34,7 +34,7 @@ const scenes = {
   .extremo {
     position:absolute; z-index:1; transform:translate(-50%, calc(-100% - 12px));
     border-radius:2px; padding:3px 7px; background:#1b2022; color:#fff;
-    font-size:.8125rem; font-weight:600; line-height:1.2; white-space:nowrap;
+    font-size: var(--um-t-interfaz); font-weight: 600; line-height: var(--um-lh-interfaz); white-space:nowrap;
     pointer-events:none;
   }
   .extremo::after {
@@ -51,7 +51,7 @@ const scenes = {
   .detalle-central > span {
     position:absolute; bottom:100%; left:-1px; width:max-content;
     padding:3px 6px; color:#fff; background:#24292b;
-    font-size:.8125rem; font-weight:600; line-height:1.2;
+    font-size: var(--um-t-interfaz); font-weight: 600; line-height: var(--um-lh-interfaz);
   }
   .detalle-central::after {
     content:''; position:absolute; top:50%; left:100%; width:87%; height:1px;

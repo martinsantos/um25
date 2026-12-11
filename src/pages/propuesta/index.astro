@@ -67,6 +67,8 @@ const anios = yearsOfExperience();
       /* The works section already has padding above its heading. */
       :global(html:has(#casos.showcase:target)) { scroll-padding-top:max(var(--top-h),var(--um-ops-header-h,0px)); }
       #servicios:focus-visible { outline:none; }
+      /* Las cifras de obra cruzan la página sobre papel, entre el explorador (negro) y las disciplinas (carbón). */
+      .franja-cifras { background:var(--um-papel); }
       #servicios:focus-visible :global(#explorador-titulo) { text-decoration:underline; text-decoration-color:var(--red-text); text-underline-offset:6px; }
     </style>
   </head>
@@ -76,7 +78,7 @@ const anios = yearsOfExperience();
 
     <AperturaPortada cover={cover} obrasHref={principales.length ? "#casos" : "/antecedentes"} />
 
-    {principales.length ? <ObrasPortada home deferFeaturedImage obras={principales}
+    {principales.length ? <ObrasPortada home carbon deferFeaturedImage obras={principales}
       archiveJump={{ label:'Ver todos los antecedentes', href:catalogResultsHref({ catalogo:'inicio-obras:casos' }) }} /> :
       <Casos casos={[]} stories={stories} candidates={stories} title="Obras de ULTIMA MILLA" max={3} portada />}
 
@@ -87,9 +89,9 @@ const anios = yearsOfExperience();
       <SectoresInicio lugares={lugares} />
     </ExplorarInicio>
 
-    <ReferenciasInicio obras={obrasPortada} />
+    <div class="franja-cifras"><ReferenciasInicio obras={obrasPortada} /></div>
 
-    {masObras.length > 0 && <ObrasPortada home obras={masObras} continuation title="Obras por disciplina"
+    {masObras.length > 0 && <ObrasPortada home carbon obras={masObras} continuation title="Obras por disciplina"
       jump={{label: `Ver las ${stories.length} obras publicadas`, href: catalogResultsHref({ catalogo:'inicio-obras:mas-obras' })}} />}
 
     <ClientDirectory title="Para quién lo hicimos" clients={clientes} archiveLabel="Ver todos los antecedentes" />

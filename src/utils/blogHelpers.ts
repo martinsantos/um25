@@ -72,7 +72,12 @@ function reviewedAsset(slug: string, cover: string): string | undefined {
 }
 const catalogCovers = new Set([DEFAULT_BLOG_COVER, ...Object.values(antecedenteImages), ...Object.values(pinnedCaseCover)]);
 
-export function blogImageSrcset(src: string): string | undefined {
+/**
+ * `ratio` (ancho/alto) pide a Unsplash el recorte de la caja donde se muestra la portada; sin él se
+ * conserva el recorte editorial 5:2. Una portada 5:2 dentro de una caja 16:9 se amplía 1,41 veces y
+ * se ve borrosa: las tarjetas y la portada de la nota piden 16:9 y suman anchos para pantallas densas.
+ */
+export function blogImageSrcset(src: string, ratio?: number): string | undefined {
   if (src.startsWith(archiveDir) && src.endsWith('-v1.webp')) {
     return [480, 960, 1536].map(w => (w === 1536 ? src : src.replace(/\.webp$/, '-' + w + '.webp')) + ' ' + w + 'w').join(', ');
   }
@@ -83,9 +88,10 @@ export function blogImageSrcset(src: string): string | undefined {
   const params = url.searchParams;
   if (params.get('w') !== '1200' || params.get('h') !== '480' || params.get('fit') !== 'crop' ||
       [...params.keys()].some(key => !['w', 'h', 'fit', 'q'].includes(key))) return;
-  return [320, 480, 800, 1200].map(width => {
+  const widths = ratio ? [320, 480, 640, 800, 960, 1200, 1600] : [320, 480, 800, 1200];
+  return widths.map(width => {
     params.set('w', String(width));
-    params.set('h', String(width * 2 / 5));
+    params.set('h', String(ratio ? Math.round(width / ratio) : width * 2 / 5));
     return url.href + ' ' + width + 'w';
   }).join(', ');
 }

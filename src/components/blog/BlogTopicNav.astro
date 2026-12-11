@@ -1,5 +1,5 @@
 ---
-import { ArrowUpRight, Cctv, CodeXml, Flame, Headset, Network, RadioTower, Workflow, Zap } from 'lucide-astro';
+import { ArrowRight, Cctv, CodeXml, Flame, Headset, Network, RadioTower, Workflow, Zap } from 'lucide-astro';
 import { publishableServiceHubs } from '../../utils/blogTopicMap';
 
 interface Props {
@@ -23,12 +23,12 @@ const icons: Record<string, typeof Network> = {
         return (
           <li>
             <a href={`/blog/tema/${cluster.hubSlug}`} aria-current={active ? 'page' : undefined}>
-              <Icon size={19} aria-hidden="true" class="tema-icon" />
+              <Icon size={22} aria-hidden="true" class="tema-icon" />
               <div class="tema-text">
                 <strong>{cluster.label}</strong>
                 <small>{count} notas</small>
               </div>
-              <ArrowUpRight size={15} aria-hidden="true" class="tema-arrow" />
+              <ArrowRight size={18} aria-hidden="true" class="tema-arrow" />
             </a>
           </li>
         );
@@ -39,43 +39,43 @@ const icons: Record<string, typeof Network> = {
 
 <style>
   .temas {
-    margin-block: clamp(24px, 4vw, 52px);
-    padding-block: 24px;
+    margin-block: var(--um-sec, 72px);
+    padding-top: var(--um-e7, 48px);
     border-top: 1px solid var(--line, var(--x-line));
     scroll-margin-top: 88px;
   }
   .temas h2 {
-    margin: 0 0 16px;
+    margin: 0 0 var(--um-sec-cabecera, 32px);
     font: inherit;
-    font-size: clamp(1.5rem, 2.6vw, 2.25rem);
-    font-weight: 600;
-    line-height: 1.15;
+    font-size: var(--um-t-titulo);
+    font-weight: var(--um-w-titulo);
+    line-height: var(--um-lh-titulo);
   }
-  .temas h2 span, .tema-icon { color: var(--red, var(--x-red)); }
-  .temas ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 20px; list-style: none; padding: 0; margin: 0; }
+  .temas h2 span { color: var(--red, var(--x-red)); }
+  .temas ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 var(--um-e6, 32px); list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line, var(--x-line)); }
   .temas li { border-bottom: 1px solid var(--line, var(--x-line)); }
+  /* Cada tema: ícono, nombre y cantidad de notas, flecha. Todo en el rol Interfaz, alineado arriba. */
   .temas a {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: start;
-    align-content: center;
-    gap: 4px 12px;
+    gap: var(--um-e3, 12px);
     min-height: 76px;
     height: 100%;
-    padding: 10px 4px;
+    padding-block: var(--um-e4, 16px);
     color: inherit;
     text-decoration: none;
+    font-size: var(--um-t-interfaz);
+    line-height: var(--um-lh-interfaz);
   }
-  .tema-text { display: grid; gap: 4px; }
-  .tema-text strong { font-size: 1rem; line-height: 1.25; overflow-wrap: anywhere; }
-  .tema-text small, .tema-arrow { color: var(--ink-2, var(--x-text-2)); }
-  .tema-text small { font-size: .875rem; }
-  .temas a:is(:hover, :focus-visible, [aria-current]) strong { text-decoration: underline; text-underline-offset: .22em; }
-  @media (max-width: 960px) { .temas ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 520px) {
-    .temas ul { gap: 0 12px; }
-    .temas a { grid-template-columns: auto minmax(0, 1fr); gap: 8px; padding-inline: 0; }
-    .tema-arrow { display: none; }
-  }
-  @media (max-width: 420px) { .temas ul { grid-template-columns: minmax(0, 1fr); } .temas a { min-height: 59px; } }
+  .temas a :global(svg) { margin-top: 1px; }
+  .temas a :global(.tema-icon) { color: var(--ink-2, var(--x-text-2)); }
+  .tema-text { display: grid; gap: 2px; }
+  .tema-text strong { font-weight: var(--um-w-enfasis); color: var(--ink, var(--x-text)); overflow-wrap: break-word; }
+  .tema-text small { font-size: inherit; font-weight: var(--um-w-interfaz); color: var(--ink-2, var(--x-text-2)); font-variant-numeric: tabular-nums; }
+  .temas a :global(.tema-arrow) { color: var(--ink-2, var(--x-text-2)); }
+  .temas a:is(:hover, :focus-visible, [aria-current]) strong { text-decoration: underline; text-decoration-color: var(--red, var(--x-red)); text-decoration-thickness: 2px; text-underline-offset: .22em; }
+  .temas a:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+  @media (max-width: 1100px) { .temas ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .temas ul { grid-template-columns: minmax(0, 1fr); } .temas a { min-height: 64px; } }
 </style>

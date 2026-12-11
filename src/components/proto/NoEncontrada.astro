@@ -6,7 +6,7 @@ import Cierre from './Cierre.astro';
 import { publicDespiecePath } from '../../lib/despieceRoutes';
 import { NAV_SERVICES, NAV_SECTORS, directoryCardId } from '../../data/navigation';
 import { shellServiceCopy } from '../../config/i18nShell';
-import { ChevronRight } from 'lucide-astro';
+import { ArrowRight } from 'lucide-astro';
 import { publicCaseTitle } from './casePresentation';
 import type { Story } from './isoData';
 
@@ -68,16 +68,19 @@ const searchAction = archive ? '/antecedentes#obras-filtradas' : blog && !blogUn
   <head>
     <Head noindex={!blogUnavailable} canonicalPath={blogUnavailable ? path : undefined} title={t.title} description={t.p} lang={en ? 'en' : 'es'} />
     <style>
-      .noexiste { padding-block: var(--s6) var(--s7, var(--s6)); min-height: 50vh; display: grid; align-content: start; gap: var(--s3); }
-      .noexiste p { max-width: 52ch; color: var(--ink-2); font-size: 1.125rem; }
-      .noexiste .salidas { list-style: none; margin: var(--s2) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px 28px; }
-      .salidas a { display: inline-flex; align-items: center; min-height: 44px; border-bottom: 2px solid var(--red); padding-bottom: 2px; font-weight: 500; }
-      .noexiste .salidas.directorio { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--s4); max-width: 52rem; }
-      .directorio li { border-top: 1px solid var(--line); }
-      .directorio a { display: flex; justify-content: space-between; gap: 12px; min-height: 54px; padding-block: 8px; border: 0; }
-      .directorio a:hover { text-decoration: underline; text-underline-offset: .22em; }
-      .directorio :global(svg) { color: var(--red); flex: none; }
-      @media (max-width: 560px) { .noexiste .salidas.directorio { grid-template-columns: 1fr; } }
+      /* Título y bajada a la izquierda; las salidas, como filas, a la derecha. Una sola columna en pantallas chicas. */
+      .noexiste { padding-block: var(--um-sec); min-height: 50vh; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); column-gap: var(--um-e8); row-gap: var(--um-e5); align-content: start; align-items: start; }
+      .noexiste > * { grid-column: 1; }
+      .noexiste > p { max-width: 34ch; margin: 0; color: var(--ink-2); font-size: var(--um-t-bajada); line-height: var(--um-lh-bajada); font-weight: var(--um-w-bajada); }
+      .noexiste .salidas { grid-column: 2; grid-row: 1 / span 6; list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
+      .salidas li { border-top: 1px solid var(--line); }
+      .salidas a { display: flex; align-items: center; justify-content: space-between; gap: var(--um-e3); min-height: 56px; padding-block: var(--um-e2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: var(--um-w-enfasis); }
+      .salidas a:hover { text-decoration: underline; text-underline-offset: .22em; }
+      .salidas :global(svg) { color: var(--ink-2); flex: none; }
+      @media (max-width: 900px) {
+        .noexiste { grid-template-columns: minmax(0, 1fr); }
+        .noexiste .salidas { grid-column: 1; grid-row: auto; margin-top: var(--um-e4); }
+      }
       .recovery-return { justify-self: start; }
       .recovery-search { display: grid; gap: 8px; max-width: 40rem; }
       .recovery-search label, .matches strong { font-weight: 600; }
@@ -86,7 +89,7 @@ const searchAction = archive ? '/antecedentes#obras-filtradas' : blog && !blogUn
       .recovery-search button { min-height: 48px; }
       .matches { display: grid; padding: 0; list-style: none; max-width: 51rem; }
       .matches a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; border-top: 1px solid var(--line); padding: 16px 0; color: var(--ink); }
-      .matches small { grid-column: 1; color: var(--ink-2); font-size: 1rem; }
+      .matches small { grid-column: 1; color: var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
       .matches .arrow { grid-column: 2; grid-row: 1 / span 2; }
       .noexiste :is(input, button, a):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
       @media (max-width: 420px) { .recovery-search__controls { flex-direction: column; } }
@@ -116,7 +119,7 @@ const searchAction = archive ? '/antecedentes#obras-filtradas' : blog && !blogUn
         </div>
       </form>}
       {!preferredBlogReturn && <ul class:list={['salidas', { directorio: directory }]}>{t.links.map(([href, label]) => (
-        <li><a href={href}>{label}{directory && <ChevronRight size={16} aria-hidden="true" />}</a></li>
+        <li><a href={href}>{label}<ArrowRight size={18} aria-hidden="true" /></a></li>
       ))}</ul>}
     </main>
     <Cierre lang={en ? 'en' : 'es'} />

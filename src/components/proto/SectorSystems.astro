@@ -4,7 +4,7 @@ import { catalogResultsHref } from './catalogFilters';
 import CatalogResultsReturn from './CatalogResultsReturn.astro';
 import WorkContextActions from './WorkContextActions.astro';
 import SystemPicker from './SystemPicker.astro';
-import { ArrowLeft, ArrowUpRight, Network, Cctv, RadioTower, CodeXml, Headset, Workflow, Flame, Zap } from 'lucide-astro';
+import { ArrowLeft, ArrowRight, Network, Cctv, RadioTower, CodeXml, Headset, Workflow, Flame, Zap } from 'lucide-astro';
 import WorkScene from './WorkScene.astro';
 import ServiceScene from './ServiceScene.astro';
 import SectorCaseScene from './SectorCaseScene.astro';
@@ -97,7 +97,7 @@ const intro=intros[slug] || ['Integración por sistema',`Tecnología para ${name
         </div>
         {miningReference && <a class="radio-reference" href={miningReference.href + '?desde=ejemplo-mineria' + (miningFromHome ? '&via=inicio' : '')}>
           <small>Obra comparable en Industria · UM-{miningReference.id}</small>
-          <strong>Radioenlace punto a punto para Nucete <ArrowUpRight size={16} aria-hidden="true" /></strong>
+          <strong>Radioenlace punto a punto para Nucete <ArrowRight size={16} aria-hidden="true" /></strong>
           <span>Ver qué se instaló en los dos extremos.</span>
         </a>}
       </section>}
@@ -118,25 +118,24 @@ const intro=intros[slug] || ['Integración por sistema',`Tecnología para ${name
  </div>
 </section>
 <style>
-  .sector-systems { padding-top:var(--s4); }
-  header { max-width:880px; margin-bottom:clamp(16px,2.5vw,32px); }
+  header { max-width:880px; margin-bottom:var(--um-sec-cabecera); }
   header h2 { max-width:22ch; }
-  header p { margin-top:clamp(8px,1.4vw,16px); color:var(--ink-2); }
-  .eyebrow { font-size:.875rem; letter-spacing:.06em; }
+  header p { margin-top:var(--um-e4); color:var(--ink-2); }
+  header .eyebrow { margin:0 0 var(--um-e2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
   .systems { border-top:1px solid var(--line); }
   details { border-bottom:1px solid var(--line); }
   [data-system-body] { scroll-margin-top:84px; }
   summary {
     display:flex; justify-content:space-between; align-items:center;
     min-height:68px; padding:16px 12px; gap:12px; cursor:pointer; list-style:none;
-    font-size:1.25rem; font-weight:600;
+    font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); font-weight: 600;
   }
   summary::-webkit-details-marker { display:none; }
   summary:focus-visible { outline:2px solid var(--red); outline-offset:4px; }
   .system-name { display:flex; align-items:center; gap:14px; }
   .system-name :global(svg) { flex:none; }
   .task { display:grid; gap:4px; text-align:left; }
-  .task small { color:var(--ink-2); font-size:.875rem; font-weight:400; }
+  .task small { color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
 
   .system-body { display:grid; gap:clamp(16px,2vw,28px); padding:12px 0 32px; }
   .system-description { max-width:68ch; color:var(--ink-2); line-height:1.6; }
@@ -149,13 +148,14 @@ const intro=intros[slug] || ['Integración por sistema',`Tecnología para ${name
     padding-block:18px;
     border-block:1px solid var(--line);
   }
-  .radio-assessment h3 { font-size:clamp(1.2rem,1.8vw,1.55rem); }
+  .radio-assessment h3 { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; }
   .radio-assessment ul { padding:0; margin:12px 0 0; list-style:none; }
   .radio-assessment li { display:grid; grid-template-columns:7rem minmax(0,1fr); gap:4px 12px; padding-block:8px; border-top:1px solid var(--line); }
   .radio-assessment li span { color:var(--ink-2); }
-  .radio-reference { display:grid; gap:6px; padding:18px; color:#141818; background:#e8eae5; border-top:3px solid var(--red); }
-  .radio-reference small,.radio-reference span { color:#414c48; }
-  .radio-reference strong { line-height:1.3; }
+  .radio-reference { display:grid; gap:6px; padding:var(--um-card-pad); color:var(--um-papel-tinta); background:var(--um-papel); border-top:3px solid var(--red); }
+  .radio-reference small,.radio-reference span { color:var(--um-papel-tinta-2); font-size:var(--um-t-interfaz); line-height:var(--um-lh-interfaz); font-weight:var(--um-w-interfaz); }
+  .radio-reference strong { font-size:var(--um-t-interfaz); line-height:var(--um-lh-interfaz); font-weight:var(--um-w-enfasis); }
+  .radio-assessment strong { font-weight:var(--um-w-enfasis); }
   .radio-reference :global(svg) { display:inline-block; vertical-align:middle; margin-left:4px; }
   .radio-reference:is(:hover,:focus-visible) strong { text-decoration:underline; text-underline-offset:.2em; }
   @media(max-width:730px) { .radio-assessment { grid-template-columns:minmax(0,1fr); } }
@@ -176,7 +176,7 @@ const intro=intros[slug] || ['Integración por sistema',`Tecnología para ${name
   .system-origin :global(svg) { flex:none; }
   .system-origin:is(:hover,:focus-visible) { color:var(--ink); }
   @media(max-width:900px) {
-    summary { font-size:1.125rem; }
+    summary { font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); }
   }
   @media(max-width:760px) {
     .system-next.has-docs { grid-template-columns:minmax(0,1fr); }

@@ -38,3 +38,27 @@ const t = { ...base, h: heading ?? base.h, p: description ?? base.p, btn: ctaTex
 
 <ContactLinks />
 <AppTabBar currentPath={publicDespiecePath(Astro.url.pathname)} />
+
+<style>
+  /*
+   * Cierre de todas las páginas. Título a la izquierda, texto y acción a la derecha; los tres datos
+   * de contacto en una fila debajo. Antes los datos colgaban de una columna angosta con un hueco al medio.
+   */
+  .cierre__grid { grid-template-columns:minmax(0,1fr); gap:var(--um-e7); }
+  .cierre__copy { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:var(--um-e5) var(--um-e7); }
+  .cierre__copy h2 { grid-row:1 / span 2; max-width:18ch; text-wrap:balance; }
+  .cierre__copy p { max-width:46ch; }
+  .cierre__datos { grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--um-e5) var(--um-e7); padding-top:var(--um-e5); border-top:1px solid var(--line); }
+  .cierre__datos div { align-content:start; gap:0; }
+  .cierre__datos b { display:flex; align-items:center; min-height:44px; }
+  .cierre .cierre__datos b :global(a) { display:inline-flex; font-weight:600; align-items:center; min-height:44px; color:var(--ink); text-decoration:underline; text-decoration-color:var(--ink-3); text-underline-offset:4px; }
+  .cierre__datos :global(a:hover) { text-decoration-color:var(--red-text); }
+  /* El correo se arma con tres <span>: no son rótulos, heredan el estilo del dato. */
+  .cierre__datos b :global(span) { color:inherit; font-size:inherit; line-height:inherit; font-weight:inherit; }
+  @media (max-width:900px) {
+    .cierre__grid { gap:var(--um-e6); }
+    .cierre__copy { grid-template-columns:minmax(0,1fr); gap:var(--um-e5); }
+    .cierre__copy h2 { grid-row:auto; }
+    .cierre__datos { grid-template-columns:minmax(0,1fr); gap:var(--um-e4); }
+  }
+</style>

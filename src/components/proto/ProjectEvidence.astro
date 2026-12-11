@@ -19,16 +19,14 @@ const { evidence, light = false, compact = false } = Astro.props;
   }
   li { flex:1 1 100px; display:grid; align-content:start; gap:3px; min-width:0; overflow-wrap:anywhere; }
   strong {
-    font-size:clamp(1.5rem,2.25vw,2.2rem);
-    letter-spacing:-.055em;
-    line-height:1;
-    font-weight:650;
+    font-size: var(--um-t-subtitulo);
+    line-height: var(--um-lh-subtitulo);
+    font-weight: 600;
     font-variant-numeric:tabular-nums;
   }
-  span { color:var(--ink-2); font-size:.875rem; line-height:1.25; }
-  .light { border-color:#bdc4bd; }
-  .light strong { font-size:clamp(1.9rem,3vw,3rem); }
-  .light span { color:#434e49; }
+  span { color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
+  .light { border-color:color-mix(in srgb, var(--um-papel-tinta) 28%, transparent); }
+  .light span { color:var(--um-papel-tinta-2); }
   .compact { margin-block:8px 0; padding:0; border:0; gap:8px 16px; }
-  .compact strong { font-size:1.5rem; }
+  .compact strong { font-size: var(--um-t-bajada); line-height: var(--um-lh-bajada); }
 </style>

@@ -82,7 +82,7 @@
   --um-hero-weight: 700;
   --um-display-tracking: -0.025em;
   --um-display-line-height: 1;
-  --um-heading-h2-line-height: 1.12;
+  --um-heading-h2-line-height: var(--um-lh-titulo);
   --um-heading-h3-line-height: 1.14;
   --um-body-line-height: 1.62;
   --um-reading-line-height: 1.72;
@@ -105,21 +105,21 @@
   --x-section: clamp(64px, 8vw, 128px);
   --x-gutter: clamp(16px, 3.2vw, 32px);
   --x-fs-display: clamp(3rem, 6vw, 6rem);
-  --x-fs-h1: clamp(3rem, 4.5vw, 4rem);
-  --x-fs-h2: clamp(2.25rem, 3.2vw, 3rem);
-  --x-fs-h3: 1.25rem;
-  --x-fs-lead: 1.1875rem;
-  --x-fs-meta: 0.875rem;
-  --x-fs-kicker: 0.8125rem;
+  --x-fs-h1: var(--um-t-impacto);
+  --x-fs-h2: var(--um-t-titulo);
+  --x-fs-h3: var(--um-t-subtitulo);
+  --x-fs-lead: var(--um-t-bajada);
+  --x-fs-meta: var(--um-t-interfaz);
+  --x-fs-kicker: var(--um-t-interfaz);
   --um-weight-title: var(--um-display-weight);
   --um-weight-strong: 700;
   --um-section-y: clamp(72px, 9vw, 120px);
   --um-section-y-tight: clamp(56px, 7vw, 88px);
-  --um-world-h1: 3.25rem;
-  --um-world-h2: 2.125rem;
-  --um-world-h3: 1.25rem;
-  --um-world-body: 1.125rem;
-  --um-world-lead: 1.25rem;
+  --um-world-h1: var(--um-t-impacto);
+  --um-world-h2: var(--um-t-titulo);
+  --um-world-h3: var(--um-t-subtitulo);
+  --um-world-body: var(--um-t-cuerpo);
+  --um-world-lead: var(--um-t-bajada);
   --um-world-gutter: clamp(28px, 5vw, 76px);
   --um-world-rule: 1px solid color-mix(in srgb, var(--skin-text) 8%, transparent);
   --um-z-progress: 100;
@@ -386,8 +386,8 @@ body[data-skin="steel"] {
     padding: 0;
     background-color: var(--skin-page);
     color: var(--skin-text);
-    font-size: 16px;
-    line-height: var(--um-body-line-height);
+    font-size: var(--um-t-cuerpo);
+    line-height: var(--um-lh-cuerpo); font-weight: 400;
     font-synthesis: none;
     font-optical-sizing: auto;
     font-kerning: normal;
@@ -443,7 +443,7 @@ body[data-skin="steel"] {
   }
 
   small {
-    font-size: 1rem;
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
   }
 }
 
@@ -504,8 +504,8 @@ body[data-skin="steel"] {
 
   .editorial-body--compact :where(p) {
     margin-bottom: 0.5rem;
-    font-size: 1rem;
-    line-height: 1.55;
+    font-size: var(--um-t-cuerpo);
+    line-height: var(--um-lh-cuerpo);
   }
 
   .um-red {
@@ -525,10 +525,10 @@ body[data-skin="steel"] {
     align-items: center;
     gap: 0.625rem;
     color: var(--um-red);
-    font-size: 1rem;
+    font-size: var(--um-t-interfaz);
     font-weight: 600;
     letter-spacing: 0.08em;
-    line-height: 1;
+    line-height: var(--um-lh-interfaz);
     text-transform: uppercase;
   }
 
@@ -611,9 +611,9 @@ body[data-skin="steel"] {
     align-items: center;
     gap: 12px;
     color: var(--um-red);
-    font-size: 1rem;
+    font-size: var(--um-t-interfaz);
     font-weight: 600;
-    line-height: 1.2;
+    line-height: var(--um-lh-interfaz);
     text-transform: uppercase;
   }
 
@@ -654,8 +654,8 @@ body[data-skin="steel"] {
   }
 
   :where(main, nav, footer) :where(.text-xs, .text-sm, .text-\[9px\], .text-\[10px\], .text-\[11px\], .text-\[12px\], .text-\[13px\], .text-\[14px\], .text-\[15px\]) {
-    font-size: 1rem !important;
-    line-height: 1.45 !important;
+    font-size: var(--um-t-cuerpo) !important;
+    line-height: var(--um-lh-cuerpo) !important;
   }
 
   :where(main, nav, footer) :where(p, a, button, input, select, textarea, label, li, dt, dd, span, small) {
@@ -669,16 +669,18 @@ body[data-skin="steel"] {
     justify-content: center;
     max-width: 100%;
     min-width: 0;
-    min-height: 50px;
-    padding: 0.9rem 1.35rem;
+    /* Botón del sistema (docs/diseno/sistema-visual.md): claro sobre fondo oscuro, sin radio. */
+    min-height: 52px;
+    padding: 12px 24px;
     border: 0;
-    border-radius: var(--um-radius);
-    background: var(--um-red);
+    border-radius: 0;
+    background: var(--um-tinta);
     background-clip: border-box;
     box-shadow: none;
-    color: #fff;
+    color: var(--um-negro);
+    font-size: var(--um-t-interfaz);
     font-weight: 600;
-    line-height: 1;
+    line-height: var(--um-lh-interfaz);
     text-decoration: none;
     overflow-wrap: anywhere;
     white-space: normal;
@@ -687,8 +689,8 @@ body[data-skin="steel"] {
 
   .um-btn-primary:hover,
   .um-btn-primary:focus-visible {
-    background: #111111;
-    color: #ffffff;
+    background: #ffffff;
+    color: var(--um-negro);
   }
 
   .um-btn-secondary {
@@ -745,9 +747,9 @@ body[data-skin="steel"] {
   .um-section-header :where(.um-kicker, p:first-child) {
     margin: 0;
     color: var(--skin-muted);
-    font-size: 1rem;
-    font-weight: 700;
-    line-height: 1.35;
+    font-size: var(--um-t-cuerpo);
+    font-weight: 600;
+    line-height: var(--um-lh-cuerpo);
     text-transform: none;
   }
 
@@ -778,25 +780,25 @@ body[data-skin="steel"] {
   .um-metric-strip strong {
     display: block;
     font-family: var(--um-font-display);
-    font-size: clamp(1.5rem, 2vw, 2rem);
+    font-size: var(--um-t-subtitulo);
     font-weight: var(--um-display-weight);
     letter-spacing: var(--um-display-tracking);
-    line-height: 1.05;
+    line-height: var(--um-lh-subtitulo);
   }
 
   .um-metric-strip span {
     display: block;
     margin-top: 4px;
-    font-size: 1rem;
-    font-weight: 700;
-    line-height: 1.35;
+    font-size: var(--um-t-interfaz);
+    font-weight: 600;
+    line-height: var(--um-lh-interfaz);
   }
 
   .um-metric-strip p {
     margin: 6px 0 0;
     color: var(--skin-muted);
-    font-size: 1rem;
-    line-height: 1.45;
+    font-size: var(--um-t-cuerpo);
+    line-height: var(--um-lh-cuerpo);
   }
 
   .um-arrow-link--muted {
@@ -809,9 +811,9 @@ body[data-skin="steel"] {
     gap: 0.85rem;
     width: fit-content;
     color: inherit;
-    font-size: 1rem;
+    font-size: var(--um-t-interfaz);
     font-weight: 600;
-    line-height: 1.2;
+    line-height: var(--um-lh-interfaz);
     text-decoration: underline;
     text-decoration-thickness: 2px;
     text-underline-offset: 0.42em;
@@ -1025,7 +1027,7 @@ body[data-skin="steel"] {
   .navigation ul li a {
     text-decoration: none;
     color: #333;
-    font-size: 1rem;
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz);
     font-weight: 500;
     transition: color 0.3s;
     white-space: nowrap;
@@ -1064,7 +1066,7 @@ body[data-skin="steel"] {
   .hamburger-menu.active span:nth-child(3) {
     transform: rotate(-45deg) translate(5px, -5px);
   }
-  .navigation ul li a { font-size: 1rem; }
+  .navigation ul li a { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
 }
 
 /* V4 Utility Layer */
@@ -1591,8 +1593,8 @@ body main .service-products-head .um-section-header > p:not(.um-kicker) {
 @media (max-width: 640px) {
   body main .service-products-head .um-section-header h2 {
     max-width: 100% !important;
-    font-size: clamp(1.75rem, 8vw, 2.25rem) !important;
-    line-height: 1.08 !important;
+    font-size: var(--um-t-titulo) !important;
+    line-height: var(--um-lh-titulo) !important; font-weight: 600;
     overflow-wrap: normal !important;
     word-break: normal !important;
   }
@@ -2365,8 +2367,8 @@ body[data-skin="white"] main :where(.blog-index, .blog-cat) {
 @media (max-width: 640px) {
   body[data-skin] main .um-hero-copy h1 {
     max-width: 100% !important;
-    font-size: clamp(2.125rem, 7.25vw, 2.5rem) !important;
-    line-height: 1.15 !important;
+    font-size: var(--um-t-titulo) !important;
+    line-height: var(--um-lh-titulo) !important; font-weight: 600;
     overflow-wrap: anywhere !important;
     word-break: normal !important;
   }
@@ -2497,8 +2499,8 @@ body[data-skin] main :where(
     .blog-post h1,
     .um-page-title
   ) {
-    font-size: clamp(2.125rem, 7.25vw, 2.5rem) !important;
-    line-height: 1.15 !important;
+    font-size: var(--um-t-titulo) !important;
+    line-height: var(--um-lh-titulo) !important; font-weight: 600;
     overflow-wrap: anywhere !important;
     word-break: normal !important;
   }
@@ -2537,12 +2539,12 @@ body[data-skin] main :where(
     .blog-index h2,
     .blog-cat h2
   ) {
-    font-size: clamp(1.5rem, 5.8vw, 1.92rem) !important;
-    line-height: 1.14 !important;
+    font-size: var(--um-t-subtitulo) !important;
+    line-height: var(--um-lh-subtitulo) !important; font-weight: 600;
   }
 
   :where(main) h3 {
-    font-size: clamp(1.12rem, 4.8vw, 1.38rem);
+    font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600;
   }
 }
 
@@ -2704,13 +2706,13 @@ body[data-skin="hybrid"] main :where(
   }
 
   :where(main, nav, footer) :where(sup, sub) {
-    font-size: 1rem;
-    line-height: 1.45;
+    font-size: var(--um-t-interfaz);
+    line-height: var(--um-lh-interfaz); font-weight: 500;
   }
 
   :where(main, nav, footer) :where(.text-xs, .text-sm, .text-\[9px\], .text-\[10px\], .text-\[11px\], .text-\[12px\], .text-\[13px\], .text-\[14px\], .text-\[15px\], small) {
-    font-size: 1rem !important;
-    line-height: 1.45 !important;
+    font-size: var(--um-t-cuerpo) !important;
+    line-height: var(--um-lh-cuerpo) !important;
   }
 
   /* Antecedentes — ver bloque sin @layer al final del archivo (gana a <style scoped> de Astro) */
@@ -2735,8 +2737,8 @@ body[data-skin] main .ante-dossier :where(
   .evidence-case-row__meta strong,
   .evidence-case-row em
 ) {
-  font-size: 1.1875rem !important;
-  line-height: 1.62 !important;
+  font-size: var(--um-t-cuerpo) !important;
+  line-height: var(--um-lh-cuerpo) !important;
 }
 
 body[data-skin] main .case-detail-main :where(
@@ -2745,58 +2747,58 @@ body[data-skin] main .case-detail-main :where(
   .case-callout,
   .case-callout p
 ) {
-  font-size: 1.125rem !important;
-  line-height: 1.72 !important;
+  font-size: var(--um-t-cuerpo) !important;
+  line-height: var(--um-lh-cuerpo) !important;
   color: #374151 !important;
 }
 
 body[data-skin] main .case-detail :where(.case-scope-list li) {
-  font-size: 1.125rem !important;
-  line-height: 1.72 !important;
+  font-size: var(--um-t-interfaz) !important;
+  line-height: var(--um-lh-interfaz) !important; font-weight: 500;
   color: #1f2937 !important;
 }
 
 body[data-skin] main .case-detail .case-service-card__body h3 {
-  font-size: 1.0625rem !important;
-  line-height: 1.28 !important;
+  font-size: var(--um-t-subtitulo) !important;
+  line-height: var(--um-lh-subtitulo) !important; font-weight: 600;
   color: #111 !important;
 }
 
 body[data-skin] main .case-detail .case-service-card__body p {
-  font-size: 1rem !important;
-  line-height: 1.62 !important;
+  font-size: var(--um-t-cuerpo) !important;
+  line-height: var(--um-lh-cuerpo) !important;
   color: #4b5563 !important;
 }
 
 body[data-skin] main .case-detail .case-service-card__cta {
-  font-size: 1rem !important;
+  font-size: var(--um-t-interfaz) !important; line-height: var(--um-lh-interfaz); font-weight: 500;
   color: #dc2626 !important;
 }
 
 body[data-skin] main .case-detail .case-service-cards__all {
-  font-size: 1.125rem !important;
+  font-size: var(--um-t-interfaz) !important; line-height: var(--um-lh-interfaz); font-weight: 500;
 }
 
 body[data-skin] main .case-detail-main :where(.case-section-title h2) {
-  font-size: clamp(1.2rem, 1.15vw, 1.3125rem) !important;
-  line-height: 1.2 !important;
+  font-size: var(--um-t-subtitulo) !important;
+  line-height: var(--um-lh-subtitulo) !important; font-weight: 600;
   color: #111 !important;
 }
 
 body[data-skin] main .case-related__head h2,
 body[data-skin] main .case-detail-footer-cta h2 {
-  font-size: clamp(1.2rem, 1.15vw, 1.3125rem) !important;
-  line-height: 1.2 !important;
+  font-size: var(--um-t-subtitulo) !important;
+  line-height: var(--um-lh-subtitulo) !important; font-weight: 600;
   color: #111 !important;
 }
 
 body[data-skin] main .case-detail-side .case-info-label {
-  font-size: 1rem !important;
+  font-size: var(--um-t-interfaz) !important; line-height: var(--um-lh-interfaz); font-weight: 500;
   color: #4b5563 !important;
 }
 
 body[data-skin] main .case-detail-side .case-info-value {
-  font-size: 1.0625rem !important;
+  font-size: var(--um-t-interfaz) !important; line-height: var(--um-lh-interfaz); font-weight: 500;
   color: #111 !important;
 }
 
@@ -2829,53 +2831,53 @@ body[data-skin] main .case-detail-body__copy :where(
 }
 
 body[data-skin] main .case-detail-hero .case-detail-hero__copy h1 {
-  font-size: clamp(2.5rem, 2.45vw, 2.75rem) !important;
-  line-height: 1.1 !important;
+  font-size: var(--um-t-titulo) !important;
+  line-height: var(--um-lh-titulo) !important; font-weight: 600;
   color: #111 !important;
 }
 
 @media (max-width: 720px) {
   body[data-skin] main .case-detail-hero .case-detail-hero__copy h1 {
-    font-size: clamp(2.125rem, 8.4vw, 2.32rem) !important;
-    line-height: 1.08 !important;
+    font-size: var(--um-t-titulo) !important;
+    line-height: var(--um-lh-titulo) !important; font-weight: 600;
     max-width: 100% !important;
   }
 }
 
 body[data-skin] main .case-detail-hero .case-detail-hero__copy p {
-  font-size: 1.1875rem !important;
-  line-height: 1.65 !important;
+  font-size: var(--um-t-cuerpo) !important;
+  line-height: var(--um-lh-cuerpo) !important;
   color: #535a62 !important;
 }
 
 body[data-skin] main .case-detail-hero .case-detail-breadcrumb,
 body[data-skin] main .case-detail-hero .case-detail-breadcrumb :where(a, span) {
-  font-size: 1rem !important;
+  font-size: var(--um-t-interfaz) !important; line-height: var(--um-lh-interfaz); font-weight: 500;
   color: #5f6368 !important;
 }
 
 body[data-skin] main .case-detail-hero .case-detail-label,
 body[data-skin] main .case-detail-hero .case-detail-label span {
-  font-size: 1.0625rem !important;
+  font-size: var(--um-t-interfaz) !important; line-height: var(--um-lh-interfaz); font-weight: 500;
   color: #dc2626 !important;
 }
 
 body[data-skin] main .case-detail-hero .case-detail-dossier__body > strong {
-  font-size: clamp(1.28rem, 1.55vw, 1.55rem) !important;
-  line-height: 1.14 !important;
+  font-size: var(--um-t-bajada) !important;
+  line-height: var(--um-lh-bajada) !important;
   color: #111 !important;
 }
 
 body[data-skin] main .case-detail-side .case-info-card__title {
-  font-size: 1.1875rem !important;
-  line-height: 1.35 !important;
+  font-size: var(--um-t-subtitulo) !important;
+  line-height: var(--um-lh-subtitulo) !important; font-weight: 600;
 }
 
 /* Panel blanco del hero — no heredar texto muted del fondo oscuro */
 body[data-skin] main .case-detail-hero .case-detail-dossier .case-detail-dossier__body > span {
   color: #dc2626 !important;
-  font-size: 1rem !important;
-  line-height: 1.3 !important;
+  font-size: var(--um-t-interfaz) !important;
+  line-height: var(--um-lh-interfaz) !important; font-weight: 500;
   letter-spacing: 0.04em !important;
   text-transform: uppercase !important;
 }
@@ -2886,12 +2888,12 @@ body[data-skin] main .case-detail-hero .case-detail-dossier .case-detail-dossier
 
 body[data-skin] main .case-detail-hero .case-detail-dossier .case-detail-meta span {
   color: #6b7280 !important;
-  font-size: 1rem !important;
+  font-size: var(--um-t-interfaz) !important; line-height: var(--um-lh-interfaz); font-weight: 500;
 }
 
 body[data-skin] main .case-detail-hero .case-detail-dossier .case-detail-meta strong {
   color: #111 !important;
-  font-size: 1.0625rem !important;
+  font-size: var(--um-t-interfaz) !important; line-height: var(--um-lh-interfaz); font-weight: 500;
 }
 
 body[data-skin] main .case-cta-card__icon svg {
@@ -2920,14 +2922,14 @@ body[data-skin] main .case-cta-card :where(h1, h2, h3, h4, h5, h6) {
 }
 
 body[data-skin] main .case-cta-card p {
-  font-size: 1.125rem !important;
-  line-height: 1.62 !important;
+  font-size: var(--um-t-cuerpo) !important;
+  line-height: var(--um-lh-cuerpo) !important;
   color: rgba(255, 255, 255, 0.88) !important;
 }
 
 body[data-skin] main .case-cta-card__actions a {
-  font-size: 1.0625rem !important;
-  line-height: 1.35 !important;
+  font-size: var(--um-t-interfaz) !important;
+  line-height: var(--um-lh-interfaz) !important; font-weight: 500;
   color: #fff !important;
 }
 
@@ -2951,8 +2953,8 @@ body[data-skin] main .antecedentes-results :where(
   .evidence-case-row p,
   .evidence-case-row span
 ) {
-  font-size: 1.125rem !important;
-  line-height: 1.62 !important;
+  font-size: var(--um-t-cuerpo) !important;
+  line-height: var(--um-lh-cuerpo) !important;
 }
 
 /* Contrast guard — dark bands win over editorial tokens and Astro order */
@@ -3128,20 +3130,20 @@ body[data-skin] main .case-related .evidence-case-row__thumb {
 }
 
 body[data-skin] main .case-related .evidence-case-row__meta span {
-  font-size: 1rem !important;
+  font-size: var(--um-t-interfaz) !important; line-height: var(--um-lh-interfaz);
   font-weight: 500 !important;
   color: #6b7280 !important;
 }
 
 body[data-skin] main .case-related .evidence-case-row__meta strong {
-  font-size: 1.0625rem !important;
+  font-size: var(--um-t-interfaz) !important; line-height: var(--um-lh-interfaz);
   font-weight: 600 !important;
   color: #111111 !important;
 }
 
 body[data-skin] main .case-related .evidence-case-row p {
   color: #4b5563 !important;
-  font-size: 1.0625rem !important;
+  font-size: var(--um-t-cuerpo) !important; line-height: var(--um-lh-cuerpo);
 }
 
 @media (max-width: 900px) {
@@ -3281,13 +3283,13 @@ body[data-skin] main :where(.case-proof-strip__grid strong) {
 @media (max-width: 640px) {
 
   body[data-skin] main .case-detail-hero .case-detail-hero__copy h1 {
-    font-size: clamp(2.125rem, 7vw, 2.45rem) !important;
-    line-height: 1.12 !important;
+    font-size: var(--um-t-titulo) !important;
+    line-height: var(--um-lh-titulo) !important; font-weight: 600;
   }
 
   body[data-skin] main .case-detail-hero .case-detail-hero__copy > p {
-    font-size: 1.05rem !important;
-    line-height: 1.58 !important;
+    font-size: var(--um-t-cuerpo) !important;
+    line-height: var(--um-lh-cuerpo) !important;
   }
 
   body[data-skin] main :where(.stats-bar-v4__grid) {
@@ -3380,15 +3382,15 @@ body[data-skin] main :where(
 
   body[data-skin] main .um-home-hero .um-hero-copy h1,
   body[data-skin] main .service-detail-hero h1 {
-    font-size: clamp(2.125rem, 7vw, 2.48rem) !important;
-    line-height: 1.12 !important;
+    font-size: var(--um-t-titulo) !important;
+    line-height: var(--um-lh-titulo) !important; font-weight: 600;
     text-wrap: balance !important;
   }
 
   body[data-skin] main .um-home-hero .um-hero-copy p,
   body[data-skin] main .service-detail-hero .service-detail-hero__content p {
-    font-size: 1.02rem !important;
-    line-height: 1.56 !important;
+    font-size: var(--um-t-cuerpo) !important;
+    line-height: var(--um-lh-cuerpo) !important;
   }
 
   body[data-skin] main .um-home-hero .um-hero-mobile-photo {
@@ -3408,13 +3410,13 @@ body[data-skin] main :where(
 
   body[data-skin] main .um-home-hero .um-hero-proofbar strong {
     grid-row: auto !important;
-    font-size: clamp(1.5rem, 7.8vw, 2rem) !important;
+    font-size: var(--um-t-titulo) !important; line-height: var(--um-lh-titulo); font-weight: 600;
   }
 
   body[data-skin] main .um-home-hero .um-hero-proofbar span {
     max-width: 100% !important;
-    font-size: 1rem !important;
-    line-height: 1.15 !important;
+    font-size: var(--um-t-interfaz) !important;
+    line-height: var(--um-lh-interfaz) !important; font-weight: 500;
     overflow-wrap: anywhere !important;
   }
 
@@ -3463,8 +3465,8 @@ body[data-skin] main :where(
 
   body main .sector26-feature-case h3 {
     color: #fff !important;
-    font-size: clamp(1.45rem, 6.4vw, 1.85rem) !important;
-    line-height: 1.12 !important;
+    font-size: var(--um-t-subtitulo) !important;
+    line-height: var(--um-lh-subtitulo) !important; font-weight: 600;
   }
 
   body main .sector26-feature-case p:not(:first-child) {
@@ -3535,8 +3537,8 @@ body[data-skin] main :where(
     margin: 0 !important;
     max-width: 100% !important;
     color: #fff !important;
-    font-size: clamp(1.15rem, 5.3vw, 1.38rem) !important;
-    line-height: 1.16 !important;
+    font-size: var(--um-t-cuerpo) !important;
+    line-height: var(--um-lh-cuerpo) !important;
     overflow-wrap: break-word !important;
     word-break: normal !important;
     hyphens: none !important;
@@ -3553,8 +3555,8 @@ body[data-skin] main :where(
     justify-self: start !important;
     margin-top: 2px !important;
     color: #fff !important;
-    font-size: 1rem !important;
-    line-height: 1.2 !important;
+    font-size: var(--um-t-interfaz) !important;
+    line-height: var(--um-lh-interfaz) !important; font-weight: 500;
   }
 }
 
@@ -3565,7 +3567,7 @@ body main :where(h1, .um-heading-xl, .hero-title, .page-title):not(.ums2 *) {
   font-family: var(--um-font-impact) !important;
   font-size: var(--um-world-h1) !important;
   font-weight: var(--um-hero-weight) !important;
-  line-height: 1.02 !important;
+  line-height: var(--um-lh-impacto) !important;
   letter-spacing: 0 !important;
   text-wrap: balance;
 }
@@ -3597,21 +3599,21 @@ body main :where(h3, h4, h5, h6, .um-heading-md, .feed-title, .card-title):not(.
 }
 
 @media (max-width: 640px) {
+  /* Los tamaños de celular ya vienen en las variables de rol (um-type.css): acá sólo queda el corte de línea. */
   body main :where(h1, .um-heading-xl, .hero-title, .page-title):not(.ums2 *) {
-    font-size: 2.25rem !important;
-    line-height: 1.06 !important;
     text-wrap: balance;
     overflow-wrap: normal !important;
   }
+}
 
-  body main :where(h2, .um-heading-lg, .section-title):not(.ums2 *) {
-    font-size: 1.75rem !important;
-    line-height: 1.1 !important;
-  }
-
-  body main :where(h3, .um-heading-md, .feed-title, .card-title):not(.ums2 *) {
-    font-size: 1.25rem !important;
-    line-height: 1.18 !important;
+/* Teléfonos de 320 px: una palabra larga del título (44 px) puede no entrar en la columna;
+   se parte por sílabas sólo si tiene doce letras o más. */
+@media (max-width: 340px) {
+  body main :where(h1, .um-heading-xl, .hero-title, .page-title):not(.ums2 *) {
+    overflow-wrap: break-word !important;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    hyphenate-limit-chars: 12 5 4;
   }
 }
 

@@ -28,8 +28,9 @@ const { caso, original } = Astro.props;
 </section>
 <style>
   .caso-detalle {
-    --ink: #17191d; --ink-2: #4d525a; --line: #cfd1d3; --red: #c51f25;
-    background: #f2f2f0;
+    --ink: var(--um-papel-tinta); --ink-2: var(--um-papel-tinta-2); --ink-3: var(--um-papel-tinta-2);
+    --line: color-mix(in srgb, var(--um-papel-tinta) 24%, transparent); --red: #c51f25;
+    background: var(--um-papel);
     color: var(--ink);
   }
   .caso-detalle__grid {
@@ -37,15 +38,15 @@ const { caso, original } = Astro.props;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     grid-template-areas: "title work";
     align-items: start;
-    gap: 20px clamp(28px, 5vw, 84px);
+    gap: var(--um-e5) var(--um-e8);
   }
   .caso-detalle__grid--medidas {
     grid-template-areas: "title work" "metrics work";
     grid-template-rows: auto 1fr;
   }
   .caso-detalle__resumen { grid-area: title; }
-  .caso-detalle__kicker { color: var(--ink-2); font-size: .9375rem; margin-bottom: 10px; }
-  .caso-detalle h2 { max-width: 18ch; font-size: clamp(1.75rem, 3vw, 2.5rem); }
+  .caso-detalle__kicker { color: var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; margin-bottom: var(--um-e2); }
+  .caso-detalle h2 { max-width: 18ch; font-size: var(--um-t-titulo); line-height: var(--um-lh-titulo); font-weight: 600; }
   .caso-detalle__contenido { grid-area: work; min-width: 0; }
   .caso-detalle__medidas { grid-area: metrics; min-width: 0; }
   .caso-detalle__medidas > :global(.prueba-proyecto) {
@@ -53,30 +54,30 @@ const { caso, original } = Astro.props;
     gap: 14px clamp(12px, 2vw, 26px);
     padding-block: 14px;
   }
-  .caso-detalle__medidas :global(.prueba-proyecto dt) { font-size: .9375rem; }
+  .caso-detalle__medidas :global(.prueba-proyecto dt) { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
   .caso-detalle ul { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
   .caso-detalle li {
     display: grid;
-    grid-template-columns: minmax(9rem, 1fr) minmax(0, 2.3fr);
-    gap: 4px clamp(14px, 2vw, 28px);
+    grid-template-columns: minmax(11rem, 1fr) minmax(0, 2fr);
+    gap: var(--um-e1) var(--um-e6);
     align-items: baseline;
     border-bottom: 1px solid var(--line);
-    padding-block: 14px;
+    padding-block: var(--um-e4);
   }
-  .caso-detalle h3 { font-size: 1.0625rem; line-height: 1.35; }
-  .caso-detalle li p, .caso-detalle details p { color: var(--ink-2); font-size: 1rem; line-height: 1.55; }
+  .caso-detalle h3 { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; }
+  .caso-detalle li p, .caso-detalle details p { color: var(--ink-2); font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); }
   .caso-detalle summary {
     cursor: pointer;
     display: list-item;
     align-content: center;
     min-height: 44px;
     width: fit-content;
-    margin-top: 6px;
-    font-weight: 600;
+    margin-top: var(--um-e2);
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600;
   }
   .caso-detalle summary:is(:hover,:focus-visible) { text-decoration: underline; text-underline-offset: 4px; }
-  .caso-detalle details p { margin-top: 6px; max-width: 65ch; }
-  .caso-detalle__resultado { margin-top: 12px; font-size: 1.0625rem; }
+  .caso-detalle details p { margin-top: var(--um-e2); max-width: var(--um-medida); }
+  .caso-detalle__resultado { margin-top: 12px; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
   @media (max-width: 900px) {
     .caso-detalle__grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "work"; }
     .caso-detalle__grid--medidas { grid-template-areas: "title" "metrics" "work"; grid-template-rows: auto; }
@@ -84,6 +85,6 @@ const { caso, original } = Astro.props;
     .caso-detalle h2 { max-width: none; }
   }
   @media (max-width: 540px) {
-    .caso-detalle li { grid-template-columns: minmax(0, 1fr); padding-block: 12px; }
+    .caso-detalle li { grid-template-columns: minmax(0, 1fr); padding-block: var(--um-e4); }
   }
 </style>

@@ -39,11 +39,11 @@ const readings = [
 <style>
   .readings { background:#e8eae5; color:#172020; container-type:inline-size; }
   fieldset { margin:0; padding:0 clamp(14px,3cqi,28px) 10px; border:0; min-inline-size:0; }
-  legend { float:inline-start; width:100%; padding:14px 0 4px; font-size:.9rem; font-weight:600; }
+  legend { float:inline-start; width:100%; padding:14px 0 4px; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600; }
   .choices { clear:both; display:flex; gap:6px; flex-wrap:wrap; }
   label { position:relative; display:flex; align-items:center; min-height:44px; cursor:pointer; }
   input { position:absolute; width:1px; height:1px; clip-path:inset(50%); }
-  label span { padding:7px 12px; border:1px solid #818b87; border-radius:3px; font-size:.95rem; font-weight:600; }
+  label span { padding:7px 12px; border:1px solid #818b87; border-radius:3px; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600; }
   input:checked + span { color:white; background:#242c2d; border-color:#242c2d; }
   input:focus-visible + span { outline:2px solid #a52b33; outline-offset:2px; }
   .reading { border-top:1px solid #bec6bf; display:grid; }
@@ -56,9 +56,9 @@ const readings = [
   .window :global(.flow-gif) { visibility:hidden; }
   [data-flow-running] .window :global(.flow-gif) { visibility:visible; }
   .explanation { padding:clamp(14px,3cqi,30px); align-self:center; }
-  .explanation p { margin:0; font-size:1rem; line-height:1.45; max-width:42ch; }
-  .explanation p:first-child { font-size:.86rem; color:#465450; }
-  .explanation strong { display:block; font-size:clamp(1.25rem,3.6cqi,2.25rem); line-height:1.12; letter-spacing:-.03em; margin:4px 0 8px; }
+  .explanation p { margin:0; font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); max-width:42ch; }
+  .explanation p:first-child { font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); color:#465450; }
+  .explanation strong { display:block; font-size: var(--um-t-titulo); line-height: var(--um-lh-titulo); font-weight: 600; margin:4px 0 8px; }
   @container (min-width:520px) { .reading { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
   @media(prefers-reduced-motion:reduce) { [data-flow-running] .window :global(.flow-gif) { visibility:hidden; } }
 </style>

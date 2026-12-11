@@ -20,7 +20,6 @@ import { detailPhotographs } from '../../../data/photography';
 import ServiceEditorialHero from '../../../components/proto/ServiceEditorialHero.astro';
 import Ficha from '../../../components/proto/Ficha.astro';
 import ReferenciaFicha from '../../../components/proto/ReferenciaFicha.astro';
-import { shortCaseImageSizes } from '../../../components/proto/catalogImageSizes';
 import CaseLinks from '../../../components/proto/CaseLinks.astro';
 import Casos from '../../../components/proto/Casos.astro';
 import { additionalCaseId, additionalCaseProjects } from '../../../components/proto/caseSelection';
@@ -77,6 +76,8 @@ const hasMoreCases = moreCases.length > 0 || documentedCases.length > 0;
 const worksHref = selectedCases.length || casos.some(c => !c.publicado) ? '#casos' : hasMoreCases ? '#mas-proyectos' : '';
 // El directorio cuenta la trayectoria completa del cliente en este sector.
 const clientes = clientsForStories(archive.filter(story => story.sectorSlug === slug));
+// Una sola zona de obras: selección, clientes y el resto de las obras publicadas.
+const worksZone = selectedCases.length > 0 || casos.some(c => !c.publicado) || clientes.length > 0 || hasMoreCases;
 const equipment = sectorEquipment(own);
 const sectionLinks = [
   ...(isWinery ? [{ href: '#integracion', label: 'Zonas de la bodega' }] : []),
@@ -91,7 +92,14 @@ if (desde) cifras.push([String(desde), 'primer registro']);
 ---
 <!doctype html>
 <html lang="es">
-  <head><Head title={`${relato.headline || name} · ULTIMA MILLA`} description={relato.summary || sector.description} image={photo} precargar imageSizes={EDITORIAL_HERO_SIZES} /><style is:global>.sector-back { justify-self: start; width: fit-content; margin-bottom: 4px; padding-bottom: 4px; color: var(--ink-2); font-size: .95rem; border-bottom: 1px solid var(--line); } .sector-back:hover { color: var(--ink); border-color: var(--red); } .sector-back:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; } #servicios-sector { scroll-margin-top: calc(var(--top-h, 66px) + 16px); }</style><style>.sector-path { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px; } .sector-path > span { font-weight:600; } .winery-work { color:inherit; text-decoration:underline; text-underline-offset:.18em; } .dentro--text { grid-template-columns: 1fr; max-width: 900px; } .dentro--text .dentro__side { width: 100%; }</style></head>
+  <head><Head title={`${relato.headline || name} · ULTIMA MILLA`} description={relato.summary || sector.description} image={photo} precargar imageSizes={EDITORIAL_HERO_SIZES} /><style is:global>.sector-back { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; width: fit-content; color: var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: .3em; } .sector-back:hover { color: var(--ink); text-decoration-color: var(--red); } .sector-back:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; } #servicios-sector { scroll-margin-top: calc(var(--top-h, 66px) + 16px); }</style><style>.sector-path { display:flex; flex-wrap:wrap; align-items:center; gap:0 var(--um-e4); } .sector-path > span { font-weight:600; } .winery-work { color:inherit; text-decoration:underline; text-underline-offset:.18em; } .dentro--text { grid-template-columns: 1fr; max-width: 900px; } .dentro--text .dentro__side { width: 100%; }
+      /* Método: título arriba y principios a todo el ancho, sin columna vacía. */
+      .pasos { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--um-e6) clamp(28px,4vw,72px); }
+      .pasos--3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      .pasos .item { padding-top:var(--um-e5); border-top:1px solid var(--line); gap:var(--um-e3); }
+      .pasos p { margin:0; max-width:var(--um-medida); font-size:var(--um-t-cuerpo); line-height:var(--um-lh-cuerpo); }
+      @media (max-width: 900px) { .pasos, .pasos--3 { grid-template-columns:minmax(0,1fr); gap:var(--um-e5); } }
+    </style></head>
   <body>
     <Top current="sectores" />
     <main id="contenido" tabindex="-1">
@@ -99,7 +107,7 @@ if (desde) cifras.push([String(desde), 'primer registro']);
     <ServiceEditorialHero label={name} image={photo} metrics={cifras} imageAlt={detailPhoto?.title} naturalPhoto={Boolean(detailPhoto && !detailPhoto.wide)}>
 
       <div class="sector-path"><a class="sector-back" href={comparison ? sectorComparisonHref(comparison.code, slug) : directoryReturnHref('/sectores', `/sectores/${slug}`)}>← {comparison ? comparison.name + ' por sector' : 'Todos los sectores'}</a><span>{name}</span></div>
-      <h1 style="font-size:clamp(2rem,3.6vw,3.6rem)">{openingTask || relato.headline || name}<span class="dot">.</span></h1>
+      <h1>{openingTask || relato.headline || name}<span class="dot">.</span></h1>
       {isWinery ? <p id="alcance-sector" tabindex="-1">Desde el portón hasta la nave, integramos la atención de visitas y la detección de incendios. {casos.some(work => work.id === 10771 && !work.publicado) && <>En Domaine Bousquet también pusimos en marcha el <a class="winery-work" href="#archivo-10771">centro de datos de la bodega</a>.</>}</p> : <p id="alcance-sector" tabindex="-1">{relato.need || relato.summary || sector.description}</p>}
       {reference && <ReferenciaFicha actionLabel="Ver obra" reference={{
         href: reference.href + '?' + new URLSearchParams({ desde: 'referencia-ficha', sector: slug }),
@@ -122,27 +130,32 @@ if (desde) cifras.push([String(desde), 'primer registro']);
 
     {displayedServices.length > 0 && <SectorSystems stories={own} slug={slug} name={name} items={displayedServices} miningReference={miningReference} />}
 
-    <Casos casos={casos} stories={stories} title={`Lo que hicimos en ${lower}`} selection={selectedCases} source={{ sector: slug }} />
+    {worksZone && (
+      <section class="sec sec--carbon obras-zona" id="casos" tabindex="-1" aria-labelledby="obras-zona-titulo">
+        <div class="wrap obras-zona__titulo"><div class="sec__head"><h2 id="obras-zona-titulo">Lo que hicimos en {lower}<span class="dot">.</span></h2></div></div>
+        <Casos casos={casos} stories={stories} selection={selectedCases} source={{ sector: slug }} zona />
 
-    <ClientDirectory clients={clientes} filter={{sector: slug}} archiveLabel={`Ver todos los antecedentes en ${lower}`} />
+        <ClientDirectory clients={clientes} filter={{sector: slug}} archiveLabel={`Ver todos los antecedentes en ${lower}`} />
 
-    <SectorEquipment groups={equipment} {slug} />
-
-    {hasMoreCases && (
-      <section class="sec" id="mas-proyectos" tabindex="-1">
-        <div class="wrap">
-          <div class="sec__head"><h2>Más proyectos en {lower}<span class="dot">.</span></h2></div>
-          <CaseLinks stories={documentedCases} query={additionalCaseQuery} />
-          {moreCases.length > 0 && <ol class:list={["fichas", { "fichas--short": moreCases.length < 3 }]}>{moreCases.map(c => <Ficha story={c} href={c.href + additionalCaseQuery} linkId={additionalCaseId(c.id)} imageSizes={moreCases.length < 3 ? shortCaseImageSizes : undefined} showSector={false} />)}</ol>}
-          <a class="u more" href={`/antecedentes?sector=${slug}#obras-filtradas`}>Ver {own.length === 1 ? 'la obra publicada' : `las ${own.length} obras publicadas`}</a>
-        </div>
+        {hasMoreCases && (
+          <div class="wrap obras-bloque" id="mas-proyectos" tabindex="-1" role="group" aria-labelledby="mas-proyectos-titulo">
+            <header class="obras-bloque__head">
+              <h3 id="mas-proyectos-titulo">Más proyectos en {lower}<span class="dot">.</span></h3>
+              <a class="u more" href={`/antecedentes?sector=${slug}#obras-filtradas`}>Ver {own.length === 1 ? 'la obra publicada' : `las ${own.length} obras publicadas`}</a>
+            </header>
+            <CaseLinks stories={documentedCases} query={additionalCaseQuery} />
+            {moreCases.length > 0 && <ol class="fichas">{moreCases.map(c => <Ficha story={c} href={c.href + additionalCaseQuery} linkId={additionalCaseId(c.id)} showSector={false} />)}</ol>}
+          </div>
+        )}
       </section>
     )}
 
-    <section class="sec" id="metodo-sector" tabindex="-1">
-      <div class="wrap cols cols-5-7">
-        <h2>Cómo trabajamos<span class="dot">.</span></h2>
-        <div class="cols cols-2">{EMPRESA.principios.map(([t, d]) => <div class="item"><h3>{t}</h3><p>{d}</p></div>)}</div>
+    <SectorEquipment groups={equipment} {slug} />
+
+    <section class:list={['sec', { 'sec--carbon': equipment.length > 0 || !worksZone }]} id="metodo-sector" tabindex="-1">
+      <div class="wrap">
+        <div class="sec__head"><h2>Cómo trabajamos<span class="dot">.</span></h2></div>
+        <div class:list={['pasos', { 'pasos--3': EMPRESA.principios.length % 3 === 0 }]}>{EMPRESA.principios.map(([t, d]) => <div class="item"><h3>{t}</h3><p>{d}</p></div>)}</div>
       </div>
     </section>
 

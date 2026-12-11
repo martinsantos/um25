@@ -7,7 +7,7 @@
 }
 .connection-heading h2 { max-width: 23ch; }
 .connection-heading p { color: var(--ink-2); margin: 0; max-width: 48ch; }
-.connection-heading div > p { font-size: .875rem; margin-bottom: 12px; }
+.connection-heading div > p { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; margin-bottom: 12px; }
 
 .connection { margin: 0; container-type: inline-size; }
 .connection__stage {
@@ -18,7 +18,7 @@
 }
 .connection__overview { align-self: center; padding: clamp(12px, 3cqi, 36px); }
 .connection__overview img { width: 100%; height: auto; display: block; mix-blend-mode: multiply; }
-.connection__overview span { display: block; margin-top: 8px; font-size: .875rem; }
+.connection__overview span { display: block; margin-top: 8px; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
 .connection__macro { aspect-ratio: 3 / 2; position: relative; align-self: center; }
 .connection__macro img { display: block; width: 100%; height: 100%; }
 .connection__marker {
@@ -26,7 +26,7 @@
   display: grid; place-items: center;
   width: 1.5rem; aspect-ratio: 1; border-radius: 50%;
   background: #fafafa; color: #17191a;
-  font-size: .813rem; font-weight: 600; line-height: 1;
+  font-size: var(--um-t-interfaz); font-weight: 600; line-height: var(--um-lh-interfaz);
 }
 .connection__marker::after {
   content: ''; position: absolute; top: 100%; height: 1.4cqi; min-height: 7px;
@@ -48,5 +48,5 @@
 }
 @media (max-width: 760px) {
   .connection-heading { grid-template-columns: 1fr; }
-  .connection-heading h2 { font-size: clamp(1.75rem, 7vw, 2.25rem); }
+  .connection-heading h2 { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; }
 }

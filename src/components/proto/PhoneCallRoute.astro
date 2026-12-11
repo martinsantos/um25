@@ -60,10 +60,10 @@ const { steps } = Astro.props;
     align-items:center;
     gap:7px;
     min-width:0;
-    font-size:clamp(.78rem, 2.3cqi, .975rem);
-    line-height:1.3;
+    font-size: var(--um-t-interfaz);
+    line-height: var(--um-lh-interfaz); font-weight: 500;
   }
-  .endpoint { font-weight:620; }
+  .endpoint { font-weight:600; }
   .endpoint :global(svg) { color:#f77772; }
   .network { gap:8px; padding-top:2px; color:var(--ink-2); }
   .tracks { display:grid; gap:5px; width:100%; padding:2px 0; }

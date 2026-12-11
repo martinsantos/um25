@@ -17,6 +17,7 @@ import SEOHead from '../components/SEO/SEOHead.astro';
 import { SITE_URL } from '../config/seo';
 import { hasEnglishAlternate, resolvePageLanguage } from '../config/i18nRoutes';
 import { getDevSkinVariant } from '../utils/skinVariant';
+import '../styles/um-type.css';
 import '../styles/v4.css';
 
 export interface Props {
@@ -182,14 +183,14 @@ const enableServiceWorker = import.meta.env.PUBLIC_ENABLE_SW === 'true';
 
       /* Typography fluid */
       .text-fluid-hero {
-        font-size: clamp(2.125rem, 6vw, 3.8rem);
-        line-height: 1.1;
+        font-size: var(--um-t-impacto);
+        line-height: var(--um-lh-impacto); font-weight: 700;
       }
       .text-fluid-title {
-        font-size: clamp(1.75rem, 4vw, 2.5rem);
+        font-size: var(--um-t-titulo); line-height: var(--um-lh-titulo); font-weight: 600;
       }
       .text-fluid-body {
-        font-size: clamp(1rem, 2.5vw, 1.125rem);
+        font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo);
       }
 
       /* Section padding fluid */

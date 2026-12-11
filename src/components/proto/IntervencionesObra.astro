@@ -1,5 +1,5 @@
 ---
-import { ArrowUpRight } from 'lucide-astro';
+import { ArrowRight } from 'lucide-astro';
 import { srcsetDe } from './isoData';
 import ProjectEvidence from './ProjectEvidence.astro';
 import type { Project } from './portadaCases';
@@ -24,7 +24,7 @@ const { links, group, light = false, showImages = false, imageBeside = false } =
         <img src={link.image} srcset={srcsetDe(link.image)} sizes={imageBeside ? "(max-width:650px) 24vw, 122px" : "(max-width:700px) 25vw, 100px"} alt="" width="100" height="78" loading="lazy" decoding="async" />
       </div> : !imageBeside && link.evidence && <ProjectEvidence evidence={link.evidence} light={light} compact />}
     </div>
-    <ArrowUpRight size={17} aria-hidden="true" />
+    <ArrowRight size={17} aria-hidden="true" />
   </a></li>)}
 </ul>
 <style>
@@ -33,11 +33,11 @@ const { links, group, light = false, showImages = false, imageBeside = false } =
     --borde:var(--line); --texto:var(--ink-2); --flecha:var(--red-text);
     border-block-end:1px solid var(--borde);
   }
-  .light { --borde:#b2b9b3; --texto:#424c49; --flecha:#9b1e22; }
+  .light { --borde:color-mix(in srgb, var(--um-papel-tinta) 28%, transparent); --texto:var(--um-papel-tinta-2); --flecha:#9b1e22; }
   li { border-block-start:1px solid var(--borde); }
   a {
     display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center;
-    min-height:44px; padding:9px 2px; gap:12px; line-height:1.35; text-decoration:none;
+    min-height:44px; padding:var(--um-e3) 2px; gap:var(--um-e3); text-decoration:none;
   }
   .illustrated > :global(svg) { align-self:start; margin-top:3px; }
   .detalle-intervencion { display:flex; gap:16px; align-items:center; justify-content:space-between; margin-top:8px; }
@@ -51,10 +51,15 @@ const { links, group, light = false, showImages = false, imageBeside = false } =
   .vista-en-linea .detalle-intervencion { margin:0; }
   .vista-en-linea .detalle-intervencion img { width:100%; aspect-ratio:1.45; }
   .vista-en-linea .contenido :global(.evidencia) { margin-top:6px; }
-  strong { font-size:1rem; font-weight:600; }
-  time { margin-inline-end:.65em; color:var(--texto); font-size:.9em; font-weight:450; font-variant-numeric:tabular-nums; }
-  small { display:block; margin-top:2px; color:var(--texto); font-size:.92rem; line-height:1.4; }
+  strong { display:block; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600; }
+  time { margin-inline-end:.65em; color:var(--texto); font-weight:500; font-variant-numeric:tabular-nums; }
+  small { display:block; margin-top:2px; color:var(--texto); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
   svg { color:var(--flecha); }
   a:hover strong { text-decoration:underline; text-underline-offset:3px; }
   a:focus-visible, a[data-destino-de-regreso] { outline:2px solid currentColor; outline-offset:2px; }
+  /* En celular la fila es sólo texto: la miniatura de 75 px dejaba la descripción en renglones de dos palabras. */
+  @media (max-width:650px) {
+    .vista-en-linea .illustrated .contenido { grid-template-columns:minmax(0,1fr); }
+    .vista-en-linea .detalle-intervencion { display:none; }
+  }
 </style>

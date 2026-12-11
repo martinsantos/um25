@@ -40,7 +40,7 @@ const views = [
 </script>
 <style>
   .termografia { display:grid; gap:8px; }
-  h3 { margin:0; font-size:clamp(1.3rem,2.4vw,2rem); line-height:1.14; }
+  h3 { margin:0; font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; }
   p { margin:0; color:var(--ink-2); line-height:1.45; max-width:60ch; }
   .vistas { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(8px,1.6vw,20px); margin:8px 0 2px; }
   figure { margin:0; min-width:0; }
@@ -62,7 +62,7 @@ const views = [
   .punto {
     position:absolute; top:calc(var(--alto) + var(--separacion)); width:clamp(21px,3vw,31px); height:auto; aspect-ratio:1; display:grid; place-items:center;
     translate:-50% -50%; border:1px solid #fff; border-radius:50%; background:#182022; color:#fff;
-    font-size:clamp(.75rem,1.2vw,.9rem); line-height:1; font-weight:650;
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600;
   }
   .punto::before {
     position:absolute; left:50%; bottom:100%; height:calc(var(--separacion) - 10px);
@@ -75,7 +75,7 @@ const views = [
   .punto-a { left:var(--a); }
   .punto-b { left:var(--b); }
   .termico .punto-b { color:#fff4a9; border-color:currentColor; }
-  figcaption { color:var(--ink-2); font-size:.875rem; line-height:1.32; margin-top:7px; }
+  figcaption { color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; margin-top:7px; }
   .criterio {
     display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
     gap:0 16px; border-block-start:1px solid var(--line); padding-top:9px;

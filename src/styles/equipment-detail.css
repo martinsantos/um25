@@ -10,8 +10,8 @@
   margin-bottom: 12px;
 }
 .equipment-heading h2 {
-  font-size: clamp(1.75rem, 3.1vw, 2.65rem);
-  line-height: 1.1;
+  font-size: var(--um-t-titulo);
+  line-height: var(--um-lh-titulo); font-weight: 600;
   max-width: 24ch;
 }
 .equipment-heading > p {
@@ -35,7 +35,7 @@
   left: 28px;
   top: 24px;
   z-index: 4;
-  font-size: 0.875rem;
+  font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz);
   font-weight: 500;
 }
 .equipment-detail img {
@@ -75,7 +75,7 @@
   left: 50%;
   top: 48%;
   transform: translate(-50%, -50%);
-  font-size: 0.8rem;
+  font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
   opacity: 0;
   z-index: 3;
   white-space: nowrap;
@@ -89,7 +89,7 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  font-size: 0.8125rem;
+  font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
 }
 .duct__legend i,
 .barcode__route > i {
@@ -206,7 +206,7 @@
 }
 .barcode__ticket > span {
   display: block;
-  font-size: 0.8125rem;
+  font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
   margin-bottom: 18px;
 }
 .barcode__bars {
@@ -237,7 +237,7 @@
   margin-top: 20px;
   padding-top: 15px;
   border-top: 1px solid #d9dfdc;
-  font-size: 0.875rem;
+  font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
 }
 .barcode__result > i {
   display: flex;
@@ -337,14 +337,14 @@
     top: 48px;
   }
   .duct__access {
-    font-size: 0.6875rem;
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
   }
   .duct__legend,
   .barcode__route {
     bottom: 22px;
     left: 20px;
     right: 20px;
-    font-size: 0.75rem;
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
     gap: 10px;
   }
   .barcode {
@@ -362,7 +362,7 @@
     padding: 18px;
   }
   .barcode__ticket > span {
-    font-size: 0.75rem;
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
     margin-bottom: 12px;
   }
   .barcode__bars {
@@ -371,7 +371,7 @@
     padding: 4px;
   }
   .barcode__result {
-    font-size: 0.75rem;
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
     margin-top: 14px;
     padding-top: 10px;
     gap: 6px;

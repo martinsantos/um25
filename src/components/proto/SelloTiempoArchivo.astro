@@ -30,7 +30,7 @@ const steps = [
     background: #131819;
     padding: clamp(14px, 2vw, 24px);
   }
-  figcaption { font-weight: 650; color: var(--ink); margin-bottom: 16px; }
+  figcaption { font-weight: 600; color: var(--ink); margin-bottom: 16px; }
   ol { list-style: none; display: grid; position: relative; margin: 0; padding: 0; }
   ol::before {
     content: '';
@@ -49,8 +49,8 @@ const steps = [
     background: #151b1c;
     color: #c7e2d9;
   }
-  strong { color: var(--ink); font-size: 1rem; font-weight: 630; line-height: 1.24; }
-  p { margin: 4px 0 0; font-size: .9rem; line-height: 1.42; color: var(--ink-2); }
+  strong { color: var(--ink); font-size: var(--um-t-interfaz); font-weight: 600; line-height: var(--um-lh-interfaz); }
+  p { margin: 4px 0 0; font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); color: var(--ink-2); }
   @media (prefers-reduced-motion: no-preference) {
     [data-state="running"][data-phase="0"] [data-step="0"] :global(svg),
     [data-state="running"][data-phase="1"] [data-step="1"] :global(svg),
