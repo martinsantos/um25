@@ -413,3 +413,20 @@ jobs:
           ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UpdateHostKeys=no -o ConnectTimeout=15 \
             -o UserKnownHostsFile=scripts/ops/hostinger-migration/known_hosts root@179.198.115.115 \
             'python3 -IBu -' < "$RUNNER_TEMP/umsa-menu-thumbnails.py"
+      # Cada publicación deja ~2,5 GB en /srv/umsa-web-releases. Después de publicar se conservan
+      # las 5 versiones más recientes y las que siguen en uso (ver prune-web-releases-20261211.py).
+      # Si falla, el sitio ya quedó publicado: se avisa sin marcar la publicación como fallida.
+      - name: Conservar sólo las últimas versiones del sitio
+        if: success() && steps.thumbnails.outputs.supplement != '1'
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          ops=scripts/ops/hostinger-migration
+          program="$ops/prune-web-releases-20261211.py"
+          opts=(-o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ops/known_hosts" -o ConnectTimeout=15 -o ServerAliveInterval=30)
+          huella=$(ssh "${opts[@]}" root@179.198.115.115 "python3 -B - inspect 5" < "$program" | tee /dev/stderr | jq -er '.snapshot_sha256')
+          [[ "$huella" =~ ^[0-9a-f]{64}$ ]]
+          ssh "${opts[@]}" root@179.198.115.115 "python3 -B - apply 5 $huella" < "$program" || {
+            echo '::warning::No se pudo aplicar la retención de versiones; correr hostinger-web-release-retention-20261211.yml a mano.'
+            exit 1
+          }
