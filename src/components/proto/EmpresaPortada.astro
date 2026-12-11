@@ -75,7 +75,9 @@ const hitos = ['Fundación en Mendoza', 'Registro continuo de obras', 'Aeropuert
     .empresa__cabecera { grid-template-columns:1fr; gap:var(--s2); margin-bottom:var(--s3); }
     .empresa__cabecera h2 { font-size:2rem; }
     .empresa__cabecera p { font-size:1.125rem; }
-    .metodo { grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s3); margin-bottom:var(--s4); }
+    /* Una columna: de a dos, cada paso quedaba en renglones de tres palabras. */
+    .metodo { grid-template-columns:1fr; gap:var(--s3); margin-bottom:var(--s4); }
+    .metodo p { max-width:none; }
     .metodo li { padding-top:var(--s2); }
     .metodo__marca { margin-bottom:var(--s1); }
     .metodo h3 { font-size:1.2rem; }

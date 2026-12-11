@@ -90,7 +90,8 @@ const photo = variantes(image);
     grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 12px 24px; margin: 0; padding-top: 16px; border-top: 1px solid var(--line);
   }
-  .service-editorial__metrics > div { position: relative; display: flex; flex-direction: column-reverse; justify-content: end; }
+  /* flex-end (no end): con la columna invertida, las cifras quedan alineadas arriba aunque una etiqueta ocupe dos renglones. */
+  .service-editorial__metrics > div { position: relative; display: flex; flex-direction: column-reverse; justify-content: flex-end; }
   .service-editorial__metrics dt { color: var(--ink-2); font-size: 1rem; }
   .service-editorial__metrics dd { margin: 0; color: var(--ink); font-size: 1.5rem; font-weight: 600; }
   .service-editorial__metrics a { text-decoration: underline; text-underline-offset: 4px; }

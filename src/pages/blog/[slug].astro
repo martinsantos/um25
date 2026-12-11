@@ -550,6 +550,8 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-re
     font-size: .9375rem; line-height: 1.6;
   }
   .prose :global(pre code) { padding: 0; border: 0; background: none; font-size: inherit; }
+  /* La hoja de tipografía de Tailwind (.prose) agrega comillas invertidas alrededor del código en línea. */
+  .prose :global(code)::before, .prose :global(code)::after { content: none; }
   .prose :global(img) { display: block; max-width: 100%; height: auto; margin: 1.8em 0; }
   .prose :global(figure) { margin: 2em 0; }
   .prose :global(figure img) { margin: 0; width: 100%; }
