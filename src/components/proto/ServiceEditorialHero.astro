@@ -32,7 +32,8 @@ const photo = variantes(image);
     display: flex; flex-wrap: wrap; align-items: center; gap: var(--um-e2) var(--um-e5); margin-top: var(--um-e2);
   }
   .service-editorial__copy :global(.editorial-actions .u) { gap: 6px; }
-  .service-editorial__copy { display: grid; gap: var(--um-e4); }
+  /* minmax(0, 1fr): la columna nunca crece más que el ancho disponible por una palabra larga del título. */
+  .service-editorial__copy { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--um-e4); }
   .service-editorial__copy :global(h1) { font-size: var(--um-t-impacto); line-height: var(--um-lh-impacto); font-weight: 700; overflow-wrap: break-word; }
   .service-editorial__copy :global(p) { color: var(--ink-2); max-width: 45ch; font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); }
   .service-editorial__copy :global(.u) { display: inline-flex; align-items: center; min-height: 44px; width: fit-content; max-width: 100%; }

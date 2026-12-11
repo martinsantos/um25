@@ -71,6 +71,11 @@ img, video { max-width: 100%; }
 :focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
 h1, h2, h3 { margin: 0; font-weight: 700; line-height: 1.05; text-wrap: balance; }
 h1 { font-size: var(--um-t-impacto); line-height: var(--um-lh-impacto); font-weight: 700; }
+/* Teléfonos de 320 px: una palabra muy larga del título («Telecomunicaciones») no entra en la columna.
+   Se parte por sílabas y, si el motor no tiene diccionario, se corta igual antes que desbordar. */
+@media (max-width: 340px) {
+  h1 { hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 12 5 4; overflow-wrap: anywhere; }
+}
 h2 { font-size: var(--um-t-titulo); line-height: var(--um-lh-titulo); font-weight: 600; }
 h3 { font-size: var(--um-t-subtitulo); font-weight: 600; line-height: var(--um-lh-subtitulo); }
 p { margin: 0; }
