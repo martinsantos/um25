@@ -99,7 +99,7 @@ const hasDetails = workScope || equipment.length > 0 || ((work || archive) && sc
   </div>
 </details> : scope.length > 0 && <p class="scope-note">{scope[0]}</p>}
 <style>
-  summary { display:flex; align-items:center; gap:8px; width:fit-content; min-height:44px; padding-inline-end:4px; list-style:none; cursor:pointer; color:var(--x-text-2); font-weight:550; }
+  summary { display:flex; align-items:center; gap:8px; width:fit-content; min-height:44px; padding-inline-end:4px; list-style:none; cursor:pointer; color:var(--x-text-2); font-weight:500; }
   summary::-webkit-details-marker { display:none; }
   summary:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
   summary:hover { text-decoration:underline; text-underline-offset:3px; }
@@ -110,12 +110,12 @@ const hasDetails = workScope || equipment.length > 0 || ((work || archive) && sc
   .scope-line p { margin:3px 0 0; color:var(--x-text-2); }
   .scope-line .scope-brief div { display:flex; align-items:baseline; flex-wrap:wrap; gap:0 8px; }
   .scope-line .scope-brief dd { margin:0; }
-  .scope-brief dt { color:var(--x-muted); font-size:.875rem; }
+  .scope-brief dt { color:var(--x-muted); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
   .scope-brief dd { margin:2px 0 0; font-weight:600; overflow-wrap:anywhere; }
-  .scope-note,.scope-body p { margin:6px 0 0; max-width:58ch; color:var(--x-text-2); font-size:.96rem; line-height:1.5; }
+  .scope-note,.scope-body p { margin:6px 0 0; max-width:58ch; color:var(--x-text-2); font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); }
   ul,ol { padding:0; margin:4px 0 0; list-style:none; }
   ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr)); gap:8px 12px; }
-  li { display:flex; align-items:center; gap:8px; font-size:.92rem; line-height:1.35; }
+  li { display:flex; align-items:center; gap:8px; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
   li :global(.part-photo) { flex:none; width:60px; height:auto; }
   li :global(.parte) { flex:none; background:#e3e8e6; padding:2px; }
   .scope-functions { grid-template-columns:minmax(0,1fr); }

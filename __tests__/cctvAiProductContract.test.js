@@ -108,7 +108,8 @@ describe('CCTV AI product contract', () => {
     expect(page).toContain("button.setAttribute('aria-pressed', String(selected))");
     expect(page).toContain(".cctvai-scrub input[type='range']:focus-visible");
     expect(page).toContain('outline: 3px solid rgba(220, 38, 38, 0.48)');
-    expect(page).toContain('min-height: 36px');
+    // Sistema visual 12/2026: área táctil mínima de 44 px.
+    expect(page).toContain('min-height: 44px');
     expect(page).toContain('.cctvai-scrub__event:focus-visible');
     expect(page).toContain('grid-template-columns: repeat(2, minmax(0, 1fr));');
   });

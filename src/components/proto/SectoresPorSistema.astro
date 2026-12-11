@@ -1,5 +1,5 @@
 ---
-import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-astro';
+import { ArrowLeft, ArrowRight } from 'lucide-astro';
 import { pageContactLink } from '../../lib/caseJourney';
 import { directoryCardId, NAV_SECTORS, type NavService } from '../../data/navigation';
 import { sectorSystemAnchor } from '../../data/propuesta/workScenes';
@@ -39,7 +39,7 @@ const additional = activities.filter(sector => !rows.some(row => row.sector.slug
   <header class="cabecera-comparacion">
     <nav class="cabecera-rutas" aria-label="Accesos del comparador">
       <a class="back" href={'/sectores#comparar-' + code}><ArrowLeft size={16} aria-hidden="true" />Catálogo de sectores</a>
-      <a href={system.href + '#provision'}>Ficha del servicio <ArrowUpRight size={15} aria-hidden="true" /></a>
+      <a href={system.href + '#provision'}>Ficha del servicio <ArrowRight size={15} aria-hidden="true" /></a>
     </nav>
     <h1 id="catalogo-titulo">{system.name} por sector<span class="dot">.</span></h1>
   </header>
@@ -59,13 +59,13 @@ const additional = activities.filter(sector => !rows.some(row => row.sector.slug
       {residential ? <div class="visual"><ResidentialMedia part={residential.part} sizes="(max-width:620px) 94vw, (max-width:960px) 47vw, 32vw" /></div> : signalRoute ? <div class="visual"><SignalRoutePhoto route={signalRoute} sizes="(max-width:620px) 94vw, (max-width:960px) 47vw, 32vw" /></div> : installation ? <div class="visual"><EquipmentDemo demo="industrial-camera-run" caseSteps={[]} sizes="(max-width:620px) 94vw, (max-width:960px) 47vw, 32vw" /></div> : trace ? <div class="visual"><EquipmentDemo demo="environmental-trace" caseSteps={[]} /></div> : story.image && <img src={story.image} srcset={srcsetDe(story.image)} sizes="(max-width:680px) 94vw, (max-width:1000px) 47vw, 32vw" width="780" height="380" loading="lazy" decoding="async" alt="" />}
       <span id={'cliente-' + story.id}>{story.client} · UM-{story.id}</span><strong id={'obra-' + story.id}>{residential?.title || publicCaseTitle(story)}</strong>
     </a>}
-    <div class="acciones"><a href={detail}>{sectorSystemTask(sector.slug,code) || 'Ver integración'} <ArrowUpRight size={15} aria-hidden="true" /></a>
+    <div class="acciones"><a href={detail}>{sectorSystemTask(sector.slug,code) || 'Ver integración'} <ArrowRight size={15} aria-hidden="true" /></a>
     <a href={archive}>{count} {count === 1 ? 'antecedente' : 'antecedentes'}</a></div>
   </li>)}</ul></>)}
   {!rows.length && <p>Todavía no hay obras de este servicio clasificadas por actividad. <a href={system.href}>Ver {system.name}</a></p>}
   {additional.length > 0 && <aside aria-labelledby="otras-aplicaciones">
     <h2 id="otras-aplicaciones">Otras aplicaciones de {system.name}</h2>
-    {additional.map(sector => <a id={directoryCardId(sector.href)} href={systemHref(sector.slug)}>{sector.name} · {sectorSystemTask(sector.slug,code) || 'Ver integración'} <ArrowUpRight size={16} aria-hidden="true" /></a>)}
+    {additional.map(sector => <a id={directoryCardId(sector.href)} href={systemHref(sector.slug)}>{sector.name} · {sectorSystemTask(sector.slug,code) || 'Ver integración'} <ArrowRight size={16} aria-hidden="true" /></a>)}
   </aside>}
 </section>
 <style>
@@ -74,7 +74,7 @@ const additional = activities.filter(sector => !rows.some(row => row.sector.slug
     display:inline-flex; align-items:center; gap:7px; min-height:44px;
   }
   .cabecera-rutas { display:flex; flex-wrap:wrap; gap:0 20px; }
-  .cabecera-rutas a,.obra span { color:var(--ink-2); font-size:.9rem; }
+  .cabecera-rutas a,.obra span { color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
   .cabecera-rutas svg,.consulta-comparacion svg { color:var(--red-text); }
   .cabecera-comparacion { position:relative; margin-bottom:clamp(16px,2vw,24px); }
   .controles-comparacion {
@@ -82,27 +82,28 @@ const additional = activities.filter(sector => !rows.some(row => row.sector.slug
     padding:12px clamp(10px,1.75vw,24px) 8px; border:1px solid var(--line); background:var(--bg-2); margin-bottom:20px;
   }
   .resumen-comparacion { display:flex; flex-wrap:wrap; gap:0 clamp(12px,2vw,28px); align-items:center; }
-  .resumen-comparacion p { margin:0; color:var(--ink-2); font-size:.94rem; }
-  .consulta-comparacion { font-weight:630; }
+  .resumen-comparacion p { margin:0; color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight:var(--um-w-interfaz); }
+  .consulta-comparacion { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight:600; }
   @media (max-width:650px) {
     .cabecera-rutas { gap:0 12px; }
-    .cabecera-rutas a { gap:4px; font-size:.82rem; }
+    .cabecera-rutas a { gap:4px; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
     .controles-comparacion { margin-bottom:8px; }
     .resumen-comparacion { width:100%; justify-content:space-between; }
-    .resumen-comparacion p,.consulta-comparacion { font-size:.875rem; }
   }
-  h1 { font-size:clamp(2.05rem,5vw,4.2rem); line-height:1.04; letter-spacing:-.045em; text-wrap:balance; }
+  h1 { font-size: var(--um-t-impacto); line-height: var(--um-lh-impacto); font-weight: 700; text-wrap:balance; }
   ul { list-style:none; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
   li { border-top:1px solid var(--line); display:flex; flex-direction:column; min-width:0; scroll-margin-top:calc(var(--top-h) + 12px); }
-  h2 { font-size:1.3rem; line-height:1.2; margin:.75rem 0; }
+  h2 { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; margin:.75rem 0; }
   .obra { display:grid; gap:.35rem; margin-bottom:.7rem; }
   .obra img { width:100%; height:auto; aspect-ratio:2.05; object-fit:cover; margin-bottom:.35rem; }
   .con-recorrido .obra > img { aspect-ratio:3 / 2; margin-bottom:0; }
   .visual :global(.industrial-mounting [data-flow-art]) { aspect-ratio:3 / 2; }
   .visual :global(.industrial-mounting [data-flow-art] :is([data-flow-photo],.flow-gif)) { object-fit:cover; }
-  .obra strong { font-size:1.12rem; line-height:1.3; text-wrap:pretty; }
-  .acciones { margin-top:auto; display:flex; flex-wrap:wrap; align-items:center; gap:0 18px; }
-  .acciones a { font-size:.92rem; text-decoration:underline; text-underline-offset:.2em; }
+  .obra strong { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600; text-wrap:pretty; }
+  /* Los dos enlaces siempre en el mismo orden y renglón: la tarea primero, los antecedentes debajo. */
+  .acciones { margin-top:auto; display:grid; justify-items:start; }
+  .acciones a { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600; }
+  .acciones svg, aside svg { color:var(--red-text); }
   .subhead { margin:1.75rem 0 .5rem; }
   .solo-archivo li { gap:.45rem; }
   .solo-archivo h2 { margin-bottom:0; }
@@ -111,7 +112,7 @@ const additional = activities.filter(sector => !rows.some(row => row.sector.slug
     .una-obra .obra:has(img,.visual) { grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:24px; align-items:start; }
     .una-obra .obra > :is(img,.visual) { grid-row:1/3; }
     .una-obra .obra span { align-self:end; }
-    .una-obra .obra strong { font-size:clamp(1.3rem,2.4vw,2rem); }
+    .una-obra .obra strong { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; }
 
   }
   aside { border-top:1px solid var(--line); margin-top:1.5rem; padding-top:.6rem; }
@@ -122,6 +123,8 @@ const additional = activities.filter(sector => !rows.some(row => row.sector.slug
     width:2px; background:var(--red-text);
   }
   li:focus-visible h2 { text-decoration:underline .06em var(--red-text); text-underline-offset:.12em; }
+  /* Cuatro sectores van de a dos: en tres columnas queda una tarjeta sola con dos huecos. */
+  @media(min-width:961px){ ul:has(> li:nth-child(4):last-child) { grid-template-columns:repeat(2,minmax(0,1fr)); } }
   @media(max-width:960px){ ul { grid-template-columns:repeat(2,minmax(0,1fr)); } }
   @media(max-width:620px){ ul { grid-template-columns:minmax(0,1fr); } }
   svg { flex:none; }

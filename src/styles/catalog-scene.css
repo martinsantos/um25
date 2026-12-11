@@ -5,21 +5,21 @@
 .catalog-heading > p {
   color: var(--ink-2);
   margin-bottom: 8px;
-  font-size: .875rem;
+  font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
 }
 .catalog-reference {
   display: inline-block;
   white-space: nowrap;
 }
 .catalog-heading h2 {
-  font-size: clamp(1.65rem, 3vw, 2.5rem);
-  line-height: 1.12;
+  font-size: var(--um-t-titulo);
+  line-height: var(--um-lh-titulo); font-weight: 600;
 }
 .catalog-heading .catalog-description {
   margin: 14px 0 0;
   max-width: 44ch;
-  font-size: 1rem;
-  line-height: 1.55;
+  font-size: var(--um-t-interfaz);
+  line-height: var(--um-lh-interfaz); font-weight: 500;
 }
 @media (min-width: 900px) {
   .scene-spread .catalog-heading { margin-bottom: 0; }

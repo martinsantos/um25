@@ -94,6 +94,7 @@ const ICONS: Record<(typeof APP_TABS)[number]['icon'], string> = {
       z-index: var(--um-z-sticky);
       display: grid;
       grid-template-columns: repeat(4, auto);
+      justify-content: space-around;
       padding-bottom: env(safe-area-inset-bottom, 0px);
       background: rgba(10, 10, 11, 0.94);
       backdrop-filter: blur(14px);
@@ -113,12 +114,12 @@ const ICONS: Record<(typeof APP_TABS)[number]['icon'], string> = {
       gap: 4px;
       min-width: 0;
       min-height: 58px;
-      padding: 8px clamp(4px, 1.2vw, 12px) 6px;
+      padding: 8px 4px 6px;
       color: inherit;
       text-decoration: none;
-      font-size: 1rem;
+      font-size: var(--um-t-interfaz);
       font-weight: 600;
-      line-height: 1;
+      line-height: var(--um-lh-interfaz);
       position: relative;
       -webkit-tap-highlight-color: transparent;
     }
@@ -134,15 +135,16 @@ const ICONS: Record<(typeof APP_TABS)[number]['icon'], string> = {
     }
 
     .um-tabbar__item span {
-      font-size: clamp(.875rem, 3.9vw, 1rem);
+      font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
       text-align: center;
-      max-width: 100%;
-      overflow-wrap: anywhere;
-      letter-spacing: 0.01em;
+      /* Cada etiqueta en un renglón: «Antecedentes» no se parte. */
+      white-space: nowrap;
+      letter-spacing: 0;
     }
 
-    @media (max-width: 360px) {
-      .um-tabbar__item span { font-size: .8125rem; letter-spacing: 0; }
+    /* Única excepción a la escala: en pantallas de menos de 380 px las cuatro etiquetas no entran a 18 px. */
+    @media (max-width: 379px) {
+      .um-tabbar__item span { font-size: var(--um-t-interfaz-compacta); }
     }
 
     .um-tabbar__item.is-active {

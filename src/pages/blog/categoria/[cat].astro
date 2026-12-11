@@ -138,15 +138,18 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-re
         <a href="/blog">Blog</a><span aria-hidden="true">/</span>
         <span aria-current="page">{catLabel}</span>
       </nav>
-      <h1 class="bx-title">{catLabel}<span>.</span></h1>
-      {total > 0 && meta.intro && <p class="bx-lead">{meta.intro}</p>}
-      {categoryLead && <p class="bx-count"><span>{categoryLead}</span><a href={`/blog/categoria/${cat}/rss.xml`}>RSS de {catLabel.toLowerCase()}</a></p>}
+      <div class="bx-hero__grid">
+        <div>
+          <h1 class="bx-title">{catLabel}<span>.</span></h1>
+          {total > 0 && meta.intro && <p class="bx-lead">{meta.intro}</p>}
+          {categoryLead && <p class="bx-count"><span>{categoryLead}</span><a href={`/blog/categoria/${cat}/rss.xml`}>RSS de {catLabel.toLowerCase()}</a></p>}
+        </div>
+        <div class="bx-search"><BlogArchiveSearch category={cat} /></div>
+      </div>
+      <BlogCategoryTabs current={cat} query />
     </header>
 
-    <div class="bx-shell">
-      <div class="bx-search"><BlogArchiveSearch category={cat} /></div>
-      <BlogCategoryTabs current={cat} query />
-
+    <div class="bx-shell bx-list">
       {archivePosts.length > 0 && (
         <section aria-label={`Artículos de ${catLabel.toLowerCase()}`}>
           <div class="bx-grid">
@@ -164,52 +167,72 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-re
       )}
 
       <BlogPagination page={page} totalPages={totalPages} baseHref={`/blog/categoria/${cat}`} />
-      <BlogTopicNav />
+    </div>
 
-      <div class="bx-related">
-        <IntentLinkGraph
-          class="um-intent-link-graph--contained"
-          kicker="Para avanzar"
-          title={`Ver más sobre ${catLabel.toLowerCase()}`}
-          text="Lecturas cercanas, servicios relacionados y sectores donde aplica."
-          groups={categoryStrategicLinkGroups}
-        />
-      </div>
+    <div class="bx-band">
+      <div class="bx-shell"><BlogTopicNav /></div>
+    </div>
+
+    <div class="bx-shell bx-related">
+      <IntentLinkGraph
+        class="um-intent-link-graph--contained"
+        kicker="Para avanzar"
+        title={`Ver más sobre ${catLabel.toLowerCase()}`}
+        text="Lecturas cercanas, servicios relacionados y sectores donde aplica."
+        groups={categoryStrategicLinkGroups}
+      />
     </div>
   </div>
 </LayoutV4>
 
 <style>
-  .bx { --x-fs-meta: 1rem; --x-fs-kicker: 1rem; background: var(--x-ink); color: var(--x-text); padding-bottom: var(--x-section); overflow-x: clip; }
+  .bx { background: var(--um-negro, var(--x-ink)); color: var(--x-text); overflow-x: clip; }
   .bx-shell { width: min(var(--um-container-wide, 1400px), calc(100% - 2 * var(--x-gutter))); margin-inline: auto; }
-  .bx-hero { padding-block: clamp(24px, 3vw, 42px) 20px; }
-  .bx-crumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; font-size: var(--x-fs-meta); color: var(--x-muted); }
-  .bx-crumbs a { color: var(--x-text-2); text-decoration: none; transition: color 160ms var(--x-ease); }
+
+  /* Cabecera: migas, categoría (Impacto) con su bajada, buscador a la derecha y filtros debajo. */
+  .bx-hero { padding-block: var(--um-e7) var(--um-sec-cabecera); }
+  .bx-crumbs {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--um-e2); margin-bottom: var(--um-e5);
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: var(--um-w-interfaz); color: var(--x-muted);
+  }
+  .bx-crumbs a { display: inline-flex; align-items: center; min-height: 44px; color: var(--x-text-2); text-decoration: none; transition: color 160ms var(--x-ease); }
   .bx-crumbs a:hover { color: var(--x-text); }
+  .bx-hero__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 34rem); align-items: end; gap: var(--um-e5) var(--um-e7); }
   .bx-title {
     margin: 0; max-width: 20ch; font-family: var(--um-font-editorial);
-    font-size: var(--x-fs-h1) !important; line-height: 1.1 !important; font-weight: 600 !important; letter-spacing: -.025em !important;
+    font-size: var(--um-t-impacto) !important; line-height: var(--um-lh-impacto) !important; font-weight: var(--um-w-impacto) !important;
     color: var(--x-text); text-wrap: balance;
   }
-  .bx-title span { color:var(--x-red); }
-  .bx-lead { margin: 12px 0 0; max-width: 62ch; font-size: var(--x-fs-lead); line-height: 1.55; color: var(--x-text-2); }
-  .bx-count { display: flex; align-items:center; flex-wrap: wrap; gap: 0 24px; margin: 8px 0 0; font-size: var(--x-fs-meta); line-height: 1.45; color: var(--x-muted); }
-  .bx-search { max-width:36rem; }
-  .bx-count a { display:inline-flex; align-items:center; min-height:44px; color: var(--x-text-2); text-decoration: underline; text-decoration-color: var(--x-line-strong); text-underline-offset: 4px; }
-  .bx-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top:24px; }
-  .bx-empty { padding: 48px 0; border-top: 1px solid var(--x-line); }
-  .bx-empty h2 { margin: 0 0 12px; font-size: var(--x-fs-h3); font-weight: 600; color: var(--x-text); }
-  .bx-empty p { margin: 0 0 16px; max-width: 62ch; color: var(--x-text-2); }
-  .bx-empty a { color: var(--x-text); font-weight: 600; }
-  .bx-related { margin-top: var(--x-section); }
-  @media (max-width: 1100px) { .bx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 680px) { .bx-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
+  .bx-title span { color: var(--x-red); }
+  .bx-lead {
+    margin: var(--um-e4) 0 0; max-width: var(--um-medida);
+    font-size: var(--um-t-bajada); line-height: var(--um-lh-bajada); font-weight: var(--um-w-bajada); color: var(--x-text-2);
+  }
+  .bx-count {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--um-e5); margin: var(--um-e3) 0 0;
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: var(--um-w-interfaz); color: var(--x-muted);
+  }
+  .bx-count a { display: inline-flex; align-items: center; min-height: 44px; font-weight: var(--um-w-enfasis); color: var(--x-text); text-decoration: underline; text-decoration-color: var(--x-line-strong); text-underline-offset: 4px; }
+  .bx-search { min-width: 0; }
+  .bx-hero :global(.btabs--query) { margin-top: var(--um-e6); }
+
+  .bx-list { padding-bottom: var(--um-sec); }
+  /* La grilla es la de BlogCard (.bcard-grid y .bx-grid comparten reglas): tres columnas, dos y una. */
+  @media (max-width: 680px) { .bx-grid { grid-template-columns: minmax(0, 1fr); gap: var(--um-e7); } }
+  .bx-empty { padding: var(--um-e7) 0; border-top: 1px solid var(--x-line); }
+  .bx-empty h2 { margin: 0 0 var(--um-e4); font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: var(--um-w-subtitulo); color: var(--x-text); }
+  .bx-empty p { margin: 0 0 var(--um-e4); max-width: var(--um-medida); color: var(--x-text-2); }
+  .bx-empty a { display: inline-flex; align-items: center; min-height: 44px; color: var(--x-text); font-size: var(--um-t-interfaz); font-weight: var(--um-w-enfasis); }
+
+  /* Los temas van sobre carbón: separan el listado de los enlaces de cierre. */
+  .bx-band { padding-block: var(--um-sec); background: var(--um-carbon); }
+  .bx-band :global(.temas) { margin-block: 0; padding-block: 0; border-top: 0; }
+  .bx-related { padding-block: var(--um-sec); }
 
   @media (max-width: 900px) {
-    .bx { --x-gutter: 20px; --x-fs-lead: 1.0625rem; }
-    .bx-hero { padding-block: 16px; }
-    .bx-title { font-size: clamp(2rem, 7.5vw, 2.6rem) !important; line-height: 1.08 !important; }
-    .bx-crumbs { align-items: center; gap: 0 8px; margin-bottom: 10px; }
-    .bx-crumbs a { display: inline-flex; align-items: center; min-height: 44px; }
+    .bx { --x-gutter: 20px; }
+    .bx-hero { padding-top: var(--um-e4); }
+    .bx-crumbs { margin-bottom: var(--um-e3); }
+    .bx-hero__grid { grid-template-columns: minmax(0, 1fr); align-items: start; }
   }
 </style>

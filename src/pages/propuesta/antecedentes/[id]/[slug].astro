@@ -1,5 +1,5 @@
 ---
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-astro";
+import { ArrowDown, ArrowLeft, ArrowRight } from "lucide-astro";
 import { catalogCaseJourney } from '../../../../components/proto/catalogCaseJourney';
 import { caseJourney, projectEnquiryQuestion, pageContactLink, sectorWorkLink } from '../../../../lib/caseJourney';
 import { directWorkComparison, featuredProjectJourney } from '../../../../components/proto/portadaCases';
@@ -203,6 +203,19 @@ const sceneLabel = accessProject ? "Lectura de credencial"
   : hospitalScene ? (c.id === 3085 ? "Red de datos y tableros" : "Racks murales y de piso")
   : reviewedTitle ?? sceneDescription?.kicker.replace(/ · UM-\d+$/, '') ?? technicalScene?.shortcut ?? technicalScene?.title ?? catalogScene?.subject;
 const leadingMeasure = caseDetail?.evidence[0];
+// Ritmo de superficies: después de la cabecera (negro) las bandas alternan carbón y negro; el papel corta la serie.
+const hasScene = Boolean(residentialScene || hospitalScene || equipmentScene || interventionScene || connectionScene
+  || technicalScene || reviewedScene || operationsScene || (!accessProject && catalogScene));
+const bandTones: Record<string, 'negro' | 'carbon'> = {};
+let previousTone: 'negro' | 'carbon' | 'papel' = 'negro';
+const band = (key: string, show: boolean) => {
+  if (!show) return;
+  previousTone = bandTones[key] = previousTone === 'negro' ? 'carbon' : 'negro';
+};
+band('grupo', Boolean(c.group));
+if (caseDetail) previousTone = 'papel';
+band('equipos', showEquipment && !compactInventory);
+band('escena', hasScene);
 const sections = [
   { show: Boolean(caseDetail && !leadingMeasure), id: "alcance-del-proyecto", label: "Qué se hizo" },
   { show: showEquipment, id: "alcance", label: scope.taskHeading || c.id === 3082 ? inventoryLabel : compactInventory ? "Componente" : "Componentes" },
@@ -211,6 +224,11 @@ const sections = [
   { show: related.length > 0, id: "obras-relacionadas", label: "Obras relacionadas" },
 ].filter(section => section.show);
 const briefRecord = !caseDetail && sections.length === 0;
+// Si la banda anterior ya es negra, el cierre continúa esa superficie y no repite el aire de arriba.
+const closingFollowsBlack = previousTone === 'negro';
+if (!briefRecord || comparison) previousTone = 'negro';
+band('relacionadas', related.length > 0);
+const bandClass = (key: string) => bandTones[key] === 'carbon' ? 'banda-carbon banda-obra' : undefined;
 const recordedService = candidates.length === 1 ? candidates[0].service : undefined;
 const browseHref = catalogResultsHref(recordedService ? { service: recordedService.code } : {});
 const quoteFromSearch = provisionRequest(provisionEnquiryTerm(sourceJourney?.contact));
@@ -280,9 +298,9 @@ const caseNode = caseStructuredData({
         border-block: 1px solid var(--line);
         text-decoration: none;
       }
-      .obra-medida strong { font-size: clamp(1.6rem, 3vw, 2.25rem); line-height: 1; font-variant-numeric: tabular-nums; }
-      .obra-medida span { line-height: 1.3; }
-      .obra-medida small { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-2); font-size: .875rem; }
+      .obra-medida strong { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; font-variant-numeric: tabular-nums; }
+      .obra-medida span { color: var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
+      .obra-medida small { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
       .obra-medida :global(svg) { flex: none; }
       .obra-medida:is(:hover,:focus-visible) small { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
       .project-actions {
@@ -315,25 +333,25 @@ const caseNode = caseStructuredData({
         align-items: center;
         gap: 6px;
         min-height: 44px;
-        font-size: .9375rem;
-        font-weight: 550;
-        line-height: 1.35;
+        font-size: var(--um-t-interfaz);
+        font-weight: 500;
+        line-height: var(--um-lh-interfaz);
         color: var(--ink);
       }
       .project-sections a:is(:hover,:focus-visible) { text-decoration:underline; text-underline-offset:.22em; }
-      .project-sections :global(svg) { flex: none; color: var(--red-text); }
+      .project-sections :global(svg) { flex: none; color: var(--ink-2); }
       @media (max-width:600px) {
-        .project-sections ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 16px; }
-        .project-sections li:only-child { grid-column:1 / -1; }
-        .project-sections li:nth-child(n+3) { border-top:1px solid var(--line); }
-        .project-sections a { display:flex; justify-content:space-between; padding-block:6px; }
+        /* En celular el índice va en una columna: cada destino se lee en un renglón. */
+        .project-sections ul { display:grid; grid-template-columns:minmax(0,1fr); gap:0; }
+        .project-sections li + li { border-top:1px solid var(--line); }
+        .project-sections a { display:flex; justify-content:space-between; min-height:48px; padding-block:6px; }
       }
       .grupo-aviso > .wrap { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px 20px; margin-block:var(--s3); padding:12px 0; border-block:1px solid var(--line); }
       .grupo-aviso p { color:var(--ink-2); }
       .grupo-aviso a { display:inline-flex; align-items:center; gap:6px; min-height:44px; font-weight:600; text-decoration:underline; text-decoration-color:var(--red); text-underline-offset:4px; }
       .grupo-obra__lista { list-style:none; margin:0; padding:0; border-top:1px solid var(--line); columns:2 22rem; column-gap:clamp(24px,4vw,56px); }
       .grupo-obra__lista li { display:grid; grid-template-columns:5.5rem minmax(0,1fr) auto; gap:4px 14px; align-items:baseline; padding-block:10px; border-bottom:1px solid var(--line); break-inside:avoid; }
-      .grupo-obra__lista span, .grupo-obra__lista small { color:var(--ink-2); font-variant-numeric:tabular-nums; font-size:.9375rem; }
+      .grupo-obra__lista span, .grupo-obra__lista small { color:var(--ink-2); font-variant-numeric:tabular-nums; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
       .grupo-obra__lista a { text-decoration:underline; text-decoration-color:var(--line); text-underline-offset:4px; }
       .grupo-obra__lista a:is(:hover,:focus-visible) { text-decoration-color:var(--red); }
       @media (max-width:600px) { .grupo-obra__lista li { grid-template-columns:4.5rem minmax(0,1fr); } .grupo-obra__lista small { grid-column:2; } }
@@ -346,50 +364,58 @@ const caseNode = caseStructuredData({
         padding-block:10px;
         border-block:1px solid var(--line);
       }
-      .inventario-breve h2 { font-size:clamp(1.15rem,2vw,1.5rem); line-height:1.22; }
+      .inventario-breve h2 { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; }
       @media (max-width:600px) {
         .inventario-breve > .wrap { grid-template-columns:minmax(0,1fr); gap:4px; padding-block:12px; }
       }
 
+      /* Superficie carbón de una banda: los paneles interiores pasan a negro para seguir distinguiéndose. */
+      /* Sólo en pantalla: la hoja impresa conserva sus variables claras. */
+      @media screen {
+        .banda-obra { background: var(--um-carbon); --bg: var(--um-carbon); --bg-2: var(--um-negro); --state-panel: var(--um-negro); }
+        .banda-obra > :global(.sec), .banda-obra > :global(.related) { border-top: 0; }
+        .banda-obra + :global(.sec), .banda-obra + div > :global(.sec:first-child) { border-top: 0; }
+      }
+      .obra-cierre { display:grid; gap:var(--um-e7); padding-block:var(--um-sec); }
+      .obra-cierre--sigue { padding-top:0; }
       .project-close {
         display:grid;
         grid-template-columns:minmax(0, 6fr) minmax(0, 5fr);
         align-items:start;
-        gap:var(--s3) clamp(32px, 5vw, 80px);
-        margin-block-end:var(--s5);
-        padding:clamp(18px, 3.5vw, 52px);
-        color:#141818;
-        background:#eceee8;
+        gap:var(--um-e5) var(--um-e8);
+        padding:var(--um-e7);
+        color:var(--um-papel-tinta);
+        background:var(--um-papel);
         border-top:3px solid var(--red);
         scroll-margin-top:calc(var(--top-h) + 16px);
       }
       .project-close--single { grid-template-columns:minmax(0,1fr); }
-      .project-close h2 { font-size:clamp(1.7rem, 3vw, 3rem); line-height:1.08; text-wrap:balance; }
-      .project-close p { margin:10px 0 18px; max-width:43ch; color:#414c48; }
+      .project-close h2 { font-size: var(--um-t-titulo); line-height: var(--um-lh-titulo); font-weight: 600; text-wrap:balance; }
+      .project-close p { margin:var(--um-e4) 0 var(--um-e5); max-width:43ch; color:var(--um-papel-tinta-2); }
       .project-close p strong { white-space:nowrap; }
-      .project-close .btn { width:fit-content; background:#141818; color:#fff; border-color:#141818; }
-      .project-close .btn:hover { background:#292f2f; }
-      .project-close h3 { font-size:1.05rem; letter-spacing:normal; }
+      .project-close .btn { width:fit-content; background:var(--um-papel-tinta); color:var(--um-papel); border-color:var(--um-papel-tinta); }
+      .project-close .btn:hover { background:var(--um-papel-tinta-2); }
+      .project-close h3 { color:var(--um-papel-tinta-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; letter-spacing:normal; }
       .project-close ul { margin:8px 0 0; padding:0; list-style:none; }
-      .project-close li { border-top:1px solid #b9c0ba; }
-      .project-close li a { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:48px; padding-block:8px; }
+      .project-close li { border-top:1px solid color-mix(in srgb, var(--um-papel-tinta) 28%, transparent); }
+      .project-close li a { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:52px; padding-block:8px; }
       .project-close li a:is(:hover,:focus-visible) strong { text-decoration:underline; text-underline-offset:.2em; }
       .project-close li strong,.project-close li small { display:block; }
-      .project-close li strong { font-weight:650; line-height:1.3; }
-      .project-close li small { color:#414c48; line-height:1.3; }
+      .project-close li strong { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight:600; }
+      .project-close li small { color:var(--um-papel-tinta-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight:500; }
       .project-close svg { flex:none; }
       .project-close a:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
-      .case-return { margin-block:0 var(--s4); }
+      .case-return { margin-block:var(--um-e6); }
       .case-return__head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0 12px; }
       .case-return__head > a { display:inline-flex; align-items:center; min-height:44px; color:var(--ink-2); }
       .case-return__head > p { color:var(--ink-2); font-variant-numeric:tabular-nums; }
       .nav-obras { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap:0 var(--s4); }
       .nav-obras a { display:grid; align-content:start; padding-block:14px; gap:5px; border-top:1px solid var(--line); }
-      .nav-obras small { display:flex; align-items:center; gap:8px; font-size:.9375rem; color:var(--ink-2); }
-      .nav-obras strong { font-size:1.125rem; line-height:1.35; overflow-wrap:anywhere; }
+      .nav-obras small { display:flex; align-items:center; gap:8px; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; color:var(--ink-2); }
+      .nav-obras strong { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; overflow-wrap:anywhere; }
       .case-return a:is(:hover,:focus-visible) { text-decoration:underline; text-underline-offset:.2em; }
       @media (max-width:700px) {
-        .project-close { grid-template-columns:minmax(0,1fr); }
+        .project-close { grid-template-columns:minmax(0,1fr); padding:var(--um-card-pad); }
       }
       @media print {
         .project-close,.case-return { display:none; }
@@ -415,7 +441,7 @@ const caseNode = caseStructuredData({
       }
       .hoja-cab b {
         margin-inline-start:auto;
-        font-size: .9375rem;
+        font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
         font-variant-numeric: tabular-nums;
         color: var(--ink-2);
         white-space: nowrap;
@@ -424,17 +450,23 @@ const caseNode = caseStructuredData({
         padding-block: var(--s4) var(--s5);
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        grid-template-rows: auto auto 1fr;
-        gap: var(--s2) clamp(28px, 4vw, 72px);
+        grid-template-rows: auto 1fr auto;
+        gap: var(--um-e5) var(--um-e8);
         align-items: start;
       }
-      .proyecto > :is(.project-identity,.project-sections,.tabla) { grid-column: 1; }
+      .proyecto > :is(.project-identity,.project-sections) { grid-column: 1; }
+      /* Sector y servicios cierran la cabecera a todo el ancho: no queda espacio muerto debajo de la foto. */
+      .proyecto > .tabla { grid-column: 1 / -1; }
+      /* El índice de la obra cierra la columna a la altura del pie de la foto. */
+      .proyecto > .project-sections { align-self: end; }
+      /* Registro sin resumen: la foto baja de alto para que la columna de datos no quede vacía. */
+      .proyecto:not(:has(.resumen)) .obra img { aspect-ratio: 16 / 9; }
       .proyecto--breve { grid-template-rows:auto; align-items:center; }
       .proyecto--breve > .tabla { grid-column:1/-1; }
       .project-visual {
         min-width: 0;
         grid-column: 2;
-        grid-row: 1 / 4;
+        grid-row: 1 / 3;
       }
       .proyecto--breve .project-visual { grid-row:1; }
       .proyecto--sinfoto .project-visual { grid-column: auto; grid-row: auto; }
@@ -452,43 +484,44 @@ const caseNode = caseStructuredData({
       .proyecto--breve .obra img { aspect-ratio:16 / 10; }
       .obra figcaption {
         padding: 12px 16px;
-        font-size: 1rem;
+        font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
         color: var(--ink-2);
       }
       .project-identity { min-width: 0; }
       .project-identity h1 {
-        margin-bottom: 8px;
-        font-size: clamp(1.85rem, 3vw, 2.8rem);
-        line-height: 1.06;
-        letter-spacing: -.035em;
-      }
+        margin-bottom: var(--um-e4);
+        font-size: var(--um-t-titulo);
+        line-height: var(--um-lh-titulo); font-weight: 600;
+        }
       .quien { display: grid; justify-items: start; }
-      .quien strong { font-size: 1.1rem; }
-      .quien p { color: var(--ink-2); font-size: 1rem; }
+      .quien strong { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600; }
+      .quien p { color: var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
       .quien p::first-letter { text-transform: uppercase; }
       .project-identity .alcance h2 {
         margin-bottom: 6px;
-        font-size: 1rem;
+        font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
       }
-      .project-identity > :is(.resumen, .alcance) { margin-top: var(--s2); }
+      .project-identity > :is(.resumen, .alcance) { margin-top: var(--um-e4); }
       .proyecto .resumen {
+        max-width: var(--um-medida);
         color: var(--ink-2);
-        font-size: 1.0625rem;
+        font-size: var(--um-t-bajada); line-height: var(--um-lh-bajada);
       }
       .tabla {
         margin: 0;
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-        gap: var(--s2) var(--s3);
-        padding-top: var(--s2);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--um-e4) var(--um-e8);
+        padding-top: var(--um-e4);
         border-top: 1px solid var(--line);
         align-self: start;
       }
+      .tabla > div:only-child { grid-column: 1 / -1; }
       .tabla .con-prestacion { align-items:flex-start; flex-direction:column; justify-content:center; padding-block:6px; }
-      .servicio-obra small { display:inline-flex; align-items:center; gap:5px; color:var(--ink-2); font-size:.9rem; line-height:1.35; }
+      .servicio-obra small { display:inline-flex; align-items:center; gap:5px; color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
       .servicio-obra small :global(svg) { flex:none; color:var(--red-text); }
-      .tabla dt { color: var(--ink-2); font-size: .9375rem; }
-      .tabla dd { display: flex; flex-wrap: wrap; gap: 0 14px; margin: 0; font-weight: 500; }
+      .tabla dt { color: var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
+      .tabla dd { display: flex; flex-wrap: wrap; gap: 0 var(--um-e5); margin: 0; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600; }
       .proyecto--sinfoto {
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: auto;
@@ -508,18 +541,20 @@ const caseNode = caseStructuredData({
         }
         .proyecto > :is(.project-identity,.project-sections,.tabla),
         .proyecto .project-visual { grid-column: auto; grid-row: auto; }
+        .proyecto > .project-sections { align-self: auto; }
         .obra img { aspect-ratio: 16 / 10; }
         .project-identity h1 {
-          font-size: clamp(2rem, 7.5vw, 2.6rem);
-          line-height: 1.08;
+          font-size: var(--um-t-titulo);
+          line-height: var(--um-lh-titulo);
           font-weight: 600;
-          letter-spacing: -0.025em;
-        }
+          }
       }
       @media (max-width: 600px) {
         .hoja-cab { margin-top: 10px; }
         .proyecto { padding-top: 16px; }
-        .proyecto .resumen { font-size: 1rem; line-height: 1.5; }
+        .obra-medida { grid-template-columns: auto minmax(0, 1fr); }
+        .obra-medida small { grid-column: 1 / -1; }
+        .tabla { grid-template-columns: minmax(0, 1fr); }
         .project-identity .project-action { min-height: 48px; max-width: 100%; padding: 10px 14px; }
       }
     </style>
@@ -608,7 +643,7 @@ const caseNode = caseStructuredData({
           </aside>
         )}
         {c.group && (
-          <section class="sec grupo-obra" id="intervenciones" aria-labelledby="titulo-intervenciones">
+          <section class:list={["sec grupo-obra", bandClass('grupo')]} id="intervenciones" aria-labelledby="titulo-intervenciones">
             <div class="wrap">
               <div class="sec__head">
                 <h2 id="titulo-intervenciones">{c.group.members.length} intervenciones{c.group.firstYear !== c.group.lastYear ? ` entre ${c.group.firstYear} y ${c.group.lastYear}` : ` en ${c.group.firstYear}`}<span class="dot">.</span></h2>
@@ -622,7 +657,7 @@ const caseNode = caseStructuredData({
         )}
         {caseDetail && <CasoEnDetalle caso={caseDetail} original={c.summary} />}
         {showEquipment && (
-          <section class={compactInventory ? "inventario-breve" : "sec"} id="alcance" tabindex="-1" aria-labelledby="titulo-equipos">
+          <section class:list={[compactInventory ? "inventario-breve" : "sec", !compactInventory && bandClass('equipos')]} id="alcance" tabindex="-1" aria-labelledby="titulo-equipos">
             <div class="wrap">
               {compactInventory
                 ? <h2 id="titulo-equipos">{inventoryLabel}<span class="dot">.</span></h2>
@@ -633,7 +668,7 @@ const caseNode = caseStructuredData({
         )}
         {accessProject && <CredentialSequence />}
       </>
-      {
+      <div class:list={[bandClass('escena')]}>{
         residentialScene ? (
           <ResidentialIntegration />
         ) : hospitalScene ? (
@@ -657,10 +692,10 @@ const caseNode = caseStructuredData({
         ) : (
           !accessProject && catalogScene && <CatalogScene content={catalogScene} />
         )
-      }
-      {comparison && <div class="wrap"><WorkComparison group={comparison} /></div>}
-      {!briefRecord && <div class="wrap">
-          <section id="contacto" class:list={["project-close", { "project-close--single": !svcs.length }]} aria-labelledby="consulta-obra">
+      }</div>
+      {(comparison || !briefRecord) && <div class:list={["wrap obra-cierre", { "obra-cierre--sigue": closingFollowsBlack }]}>
+          {comparison && <WorkComparison group={comparison} />}
+          {!briefRecord && <section id="contacto" class:list={["project-close", { "project-close--single": !svcs.length }]} aria-labelledby="consulta-obra">
             <div>
               <h2 id="consulta-obra">{closingQuestion || "¿Tenés un proyecto similar?"}</h2>
               <p>Obra de referencia · <strong>{ref}</strong></p>
@@ -675,14 +710,14 @@ const caseNode = caseStructuredData({
                       <strong>{service.provision || service.name}</strong>
                       {service.provision && <small>{service.name}</small>}
                     </span>
-                    <ArrowUpRight size={16} aria-hidden="true" />
+                    <ArrowRight size={16} aria-hidden="true" />
                   </a></li>
                 ))}</ul>
               </nav>
             )}
-          </section>
+          </section>}
       </div>}
-      <RelatedCases story={c} groups={related} query={relatedQuery} serviceCodes={scope.partes.map(part => part.code)} />
+      <div class:list={[bandClass('relacionadas')]}><RelatedCases story={c} groups={related} query={relatedQuery} serviceCodes={scope.partes.map(part => part.code)} /></div>
       <div class="wrap">
         {selection && (!briefRecord || selection.total > 1) && (
           <nav class="case-return" aria-label="Navegar los resultados">

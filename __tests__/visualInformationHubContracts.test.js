@@ -48,9 +48,9 @@ describe('Information hub visual contracts', () => {
     // Rediseño 2026-09: el rótulo del menú móvil es un kicker de 13 px (mínimo del
     // sistema) y los enlaces del menú quedan en >= 17 px.
     expect(navbar).toContain('<p class="um-ops-mobile__label">');
-    expect(navbar).toMatch(/\.um-ops-mobile__label\s*\{[^}]*font-size:\s*var\(--x-fs-kicker\);/);
-    expect(navbar).toMatch(/\.um-ops-mobile__row\s*\{[^}]*font-size:\s*1\.625rem;/);
-    expect(navbar).toMatch(/\.um-ops-mobile__secondary a\s*\{[^}]*font-size:\s*1\.0625rem;/);
+    expect(navbar).toMatch(/\.um-ops-mobile__label\s*\{[^}]*font-size:\s*var\(--um-t-interfaz\);/);
+    expect(navbar).toMatch(/\.um-ops-mobile__row\s*\{[^}]*font-size:\s*var\(--um-t-subtitulo\);/);
+    expect(navbar).toMatch(/\.um-ops-mobile__secondary a\s*\{[^}]*font-size:\s*var\(--um-t-interfaz\);/);
     // Rediseño 2026-09: el menú móvil es una capa fija entre la cabecera y el
     // borde inferior (inset), con scroll propio: nunca excede el viewport.
     expect(navbar).toMatch(/\.um-ops-mobile\s*\{[^}]*position:\s*fixed;[^}]*inset:\s*var\(--um-ops-header-h, 63px\) 0 0 0;[^}]*overflow-y:\s*auto;[^}]*overscroll-behavior:\s*contain;/);
@@ -200,8 +200,8 @@ describe('Information hub visual contracts', () => {
   });
 
   test('current sector evidence keeps links readable and visible on keyboard focus', () => {
-    expect(sectorUM26).toMatch(/\.sector26-evidence-card\s*\{[^}]*color:\s*#f4f4f5/);
-    expect(sectorUM26).toMatch(/\.sector26-evidence-card span\s*\{[^}]*color:\s*#c4c7cc/);
+    expect(sectorUM26).toMatch(/\.sector26-evidence-card\s*\{[^}]*color:\s*var\(--um-tinta, #f4f4f5\)/);
+    expect(sectorUM26).toMatch(/\.sector26-evidence-card span\s*\{[^}]*color:\s*var\(--um-tinta-2, #c3c6cb\)/);
     expect(sectorUM26).toMatch(/\.sector26-evidence-card:focus-visible h3\s*\{[^}]*text-decoration:\s*underline/);
     expect(sectorUM26).not.toContain('.sector26-hero-frame');
   });
@@ -376,8 +376,9 @@ describe('Information hub visual contracts', () => {
     expect(titleBuilder).not.toContain('…');
     expect(blogSingle).toContain('<h1 id="bp-title" class="article-title bp-title">{articleTitle}</h1>');
     expect(cssBlock(blogSingle, '.bp-title')).not.toMatch(/text-overflow:\s*ellipsis|line-clamp/);
-    // El título completo no desborda en teléfonos: tamaño relativo al ancho.
-    expect(mobile).toMatch(/\.bp-title\s*\{\s*font-size:\s*clamp\([^;]*vw[^;]*\)\s*!important;/);
+    // El título completo no desborda en teléfonos: rol Título (32 px en celular) y corte de palabras largas.
+    expect(cssBlock(blogSingle, '.bp-title')).toMatch(/font-size:\s*var\(--um-t-titulo\)\s*!important;/);
+    expect(mobile).toMatch(/\.bp-head \.bp-title\s*\{[^}]*overflow-wrap:\s*anywhere\s*!important;/);
   });
 
   test('blog single shows an editorial cover image before article prose', () => {
@@ -690,7 +691,7 @@ describe('Information hub visual contracts', () => {
     const geoHubDossier = read('src/components/templates/GeoHubDossier.astro');
 
     expect(geoHubDossier).not.toMatch(/font-size:\s*(0\.[0-9]+rem|1[0-5]px)/);
-    expect(cssBlock(geoHubDossier, '.geo-budget-brief__note')).toMatch(/font-size:\s*1rem;/);
+    expect(cssBlock(geoHubDossier, '.geo-budget-brief__note')).toMatch(/font-size:\s*var\(--um-t-interfaz\);/);
   });
 });
 

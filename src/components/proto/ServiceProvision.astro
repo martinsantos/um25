@@ -14,7 +14,7 @@ import WorkScene from './WorkScene.astro';
 import { provisionDestination, sectorSystemHref, serviceWorkExamples, workScene } from '../../data/propuesta/workScenes';
 import { featuredServiceProvisions, matchesServiceReference } from './serviceReference';
 import { directoryProvisionId, directoryReturnHref, homeServiceHref, sectorFromServiceLink } from '../../data/navigation';
-import { ArrowDown, ArrowLeft, ArrowUpRight } from 'lucide-astro';
+import { ArrowDown, ArrowLeft, ArrowRight } from 'lucide-astro';
 import JourneyAction from './JourneyAction.astro';
 import { serviceJourney } from '../../data/propuesta/recorrido';
 import { groupedProvisionParts } from '../../data/propuesta/service-provision-visuals';
@@ -134,7 +134,7 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
                     <span><small>Obra documentada · UM-{member.reference.id}</small>
                       <strong>{publicCaseTitle(member.reference)}</strong>
                       <small>{member.reference.client}{member.reference.year ? ' · ' + member.reference.year : ''}</small></span>
-                    <ArrowUpRight size={18} aria-hidden="true" />
+                    <ArrowRight size={18} aria-hidden="true" />
                   </a>}
                 </div>)}
                 {system.integration && <a class="u" href="/servicios/107#provision">Ver el servicio de incendios →</a>}
@@ -164,21 +164,21 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
 <style>
   .inline-flow :global(section.sec) { padding:0; border:0; scroll-margin-top:calc(var(--top-h,66px) + 12px); }
   .inline-flow :global(.wrap) { width:100%;max-width:none;padding:0; }
-  #provision { padding-top:var(--s4); }
   .intro { max-width:64ch; margin-top:var(--s2); color:var(--ink-2); }
   .reference {
     display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:44px;
     margin-top:10px; padding:10px 12px; border-inline-start:2px solid var(--line);
     background:var(--bg-2); color:var(--ink); text-decoration:none;
   }
-  .reference span { min-width:0; display:grid; gap:3px; line-height:1.35; }
-  .reference small { font-size:.875rem; color:var(--ink-2); }
+  .reference span { min-width:0; display:grid; gap:3px; font-size:var(--um-t-interfaz); line-height:var(--um-lh-interfaz); }
+  .reference strong { font-weight:var(--um-w-enfasis); }
+  .reference small { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; color:var(--ink-2); }
   .reference :global(svg) { flex:none; color:var(--red-text); }
   .reference:target { outline:2px solid currentColor; outline-offset:3px; }
   .reference:is(:hover,:focus-visible) strong { text-decoration:underline; text-underline-offset:.2em; }
   .systems { margin-top:var(--s3); border-bottom:1px solid var(--line); }
   .systems details { border-top:1px solid var(--line); }
-  summary { display:flex; justify-content:space-between; align-items:center; gap:12px; cursor:pointer; padding:18px 12px; font-size:1.2rem; font-weight:600; }
+  summary { display:flex; justify-content:space-between; align-items:center; gap:12px; cursor:pointer; padding:18px 12px; font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); font-weight: 600; }
   summary:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
   [data-system-body] { scroll-margin-top:72px; }
   .system-body {
@@ -188,7 +188,7 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
   .system-media { display:grid; gap:10px; min-width:0; }
   .scope-jump {
     justify-self:start; display:inline-flex; align-items:center; gap:8px; min-height:44px;
-    font-size:.9375rem; font-weight:600; text-decoration:underline; text-underline-offset:.22em;
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600; text-decoration:underline; text-underline-offset:.22em;
   }
   .scope-jump :global(svg) { flex:none; color:var(--red-text); }
   .system-detail { display:grid; align-items:start; gap:20px clamp(20px,3vw,48px); }
@@ -201,13 +201,13 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
   }
   .componente-destacado :global(img) { display:block; width:100%; height:auto; }
   .componente-destacado figcaption { text-align:start; padding:12px 12px 8px 0; }
-  .componente-destacado h3 { margin:0; font-size:clamp(1.1rem,2vw,1.7rem); line-height:1.16; }
-  .componente-destacado p { color:var(--ink-2); margin:.35rem 0 0; line-height:1.4; font-size:.95rem; }
+  .componente-destacado h3 { margin:0; font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; }
+  .componente-destacado p { color:var(--ink-2); margin:.35rem 0 0; line-height: var(--um-lh-cuerpo); font-size: var(--um-t-cuerpo); }
   .componente-destacado .scope-jump { margin-top:4px; }
   .scope { min-width:0; display:grid; gap:16px; max-width:68ch; scroll-margin-top:12px; }
-  .scope-heading { font-size:clamp(1.2rem,1.7vw,1.55rem); }
-  .scope [data-provision-item] :is(h3,h4) { font-size:1.05rem; }
-  .scope p { color:var(--ink-2); margin:4px 0 0; line-height:1.5; }
+  .scope-heading { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; }
+  .scope [data-provision-item] :is(h3,h4) { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
+  .scope p { color:var(--ink-2); margin:4px 0 0; line-height:var(--um-lh-cuerpo); }
   .regreso-catalogo {
     display:inline-flex; justify-self:start; align-items:center; gap:8px;
     min-height:44px; color:var(--ink-2); font-weight:600; line-height:1.3;
@@ -237,7 +237,7 @@ const originWork = enquiry && !enquiry.group ? props.stories.find(story => story
   .parts :global(.part-photo) { display:block; width:100%; height:auto; }
   .parts :global(.parte) { width:clamp(76px,7vw,102px); height:auto; max-width:100%; }
   figure { display:grid; justify-items:center; align-content:start; margin:0; }
-  figcaption { text-align:center; font-size:.95rem; line-height:1.3; }
+  figcaption { text-align:center; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
   .parts--functions { grid-template-columns:minmax(0,1fr); gap:0; }
   .parts--functions figure { grid-template-columns:minmax(88px,32%) minmax(0,1fr); align-items:center; gap:clamp(12px,2vw,20px); padding:12px 0; border-top:1px solid var(--line); }
   .parts--comparison figcaption span, .parts--functions figcaption span { display:block; color:var(--ink-2); margin-top:4px; line-height:1.4; }

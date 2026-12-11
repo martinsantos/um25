@@ -26,7 +26,7 @@
   z-index: 2;
   top: 24px;
   left: 28px;
-  font-size: 0.875rem;
+  font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz);
   font-weight: 600;
 }
 .fs__device {
@@ -69,7 +69,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 1rem;
+  font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
 }
 .fs__monitor {
   width: min(43%, 480px);
@@ -128,7 +128,7 @@
   position: absolute;
   top: -20px;
   left: -1px;
-  font: 500 1rem/1.2 var(--font, sans-serif);
+  font: 500 var(--um-t-interfaz)/var(--um-lh-interfaz) var(--font, sans-serif);
   background: #edcf7b;
   color: #202525;
   padding: 0 4px;
@@ -144,8 +144,8 @@
   padding: 5px 8px;
   background: #172224db;
   color: #f4f5f2;
-  font-size: 1rem;
-  line-height: 1;
+  font-size: var(--um-t-interfaz);
+  line-height: var(--um-lh-interfaz); font-weight: 500;
 }
 .fs__screen-bar span {
   display: flex;
@@ -177,9 +177,9 @@
   right: 0;
   background: #172224e0;
   color: white;
-  font-size: 1rem;
+  font-size: var(--um-t-interfaz);
   text-align: center;
-  line-height: 22px;
+  line-height: var(--um-lh-interfaz); font-weight: 500;
 }
 .fs__record {
   position: absolute;
@@ -193,7 +193,7 @@
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  font-size: 0.875rem;
+  font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
 }
 .fs__record-result {
   font-weight: 600;
@@ -336,7 +336,7 @@
   .fs__eyebrow {
     top: 18px;
     left: 20px;
-    font-size: 0.8125rem;
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
   }
   .fs__camera {
     width: 42%;
@@ -347,7 +347,7 @@
     left: 43%;
     top: 98px;
     bottom: auto;
-    font-size: 0.9375rem;
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
   }
   .fs__monitor {
     width: 86%;
@@ -355,11 +355,11 @@
     top: 62px;
   }
   .fs__screen-bar {
-    font-size: 1rem;
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
     padding: 4px 6px;
   }
   .fs__detection span {
-    font-size: 1rem;
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
   }
   .fs__capture {
     left: 33%;
@@ -372,7 +372,7 @@
     bottom: 23px;
   }
   .fs__record-title {
-    font-size: 1rem;
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
     gap: 8px;
   }
   .fs--fiber .fs__stage {

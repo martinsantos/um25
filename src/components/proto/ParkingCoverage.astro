@@ -29,7 +29,7 @@ import motion from "../../assets/equipment-demos/cobro-encuadre.gif?url";
   .coverage { display:grid; margin:0 auto; max-width:68rem; min-width:0; background:var(--surface,#16191b); }
   .view { min-width:0; align-self:center; }
   figcaption { align-self:center; padding:clamp(14px,2.5cqi,30px); color:var(--ink); }
-  .key-title { margin:0; font-size:clamp(1.05rem,2.2cqi,1.4rem); font-weight:650; }
+  .key-title { margin:0; font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; }
   dl { display:grid; gap:14px; margin:14px 0 0; }
   dt { display:flex; align-items:center; gap:9px; font-weight:600; line-height:1.3; }
   dt i { flex:none; width:16px; height:12px; }
@@ -42,6 +42,6 @@ import motion from "../../assets/equipment-demos/cobro-encuadre.gif?url";
   dd { margin-inline-start:25px; max-width:40ch; }
   .location { display:flex; align-items:center; gap:12px; border-block-start:1px solid var(--line); padding-block-start:12px; margin-block-start:17px; }
   .location img { width:clamp(86px,14cqi,144px); height:auto; flex:none; }
-  .location p { margin:0; font-size:.89rem; max-width:24ch; }
+  .location p { margin:0; font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); max-width:24ch; }
   @container (min-width:700px) { .coverage { grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); } }
 </style>

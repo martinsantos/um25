@@ -68,9 +68,9 @@ import { ArrowLeft, ArrowRight, Braces, FileText } from "lucide-astro";
   .endpoint :global(svg) { color: #e1e9e7; }
   .endpoint strong {
     color: var(--ink, #f3f4f4);
-    font-size: clamp(.86rem, 2.2cqi, 1.4rem);
-    font-weight: 620;
-    line-height: 1.2;
+    font-size: var(--um-t-bajada);
+    font-weight: 600;
+    line-height: var(--um-lh-bajada);
     max-width: 13ch;
   }
   .routes { display: grid; gap: 22px; }
@@ -80,8 +80,8 @@ import { ArrowLeft, ArrowRight, Braces, FileText } from "lucide-astro";
     color: var(--signal);
     min-width: 0;
     text-align: center;
-    font-size: clamp(.8125rem, 1.6cqi, .95rem);
-    font-weight: 620;
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz);
+    font-weight: 600;
   }
   .route-response { --signal: #b3e8da; }
   .rail {

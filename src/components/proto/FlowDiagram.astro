@@ -36,6 +36,6 @@ const gif = assets[path + '.gif'];
   .flow-art :global(.flow-gif) { position: absolute; inset: 0; opacity: 0; }
   [data-flow-running] .flow-art :global(.flow-gif) { opacity: 1; }
   ol { list-style: none; margin: 0; padding: 0 0 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  li { min-width: 0; padding: 0 4px; text-align: center; line-height: 1.18; font-size: clamp(.8125rem, 2.4vw, .9375rem); font-weight: 550; overflow-wrap: anywhere; }
+  li { min-width: 0; padding: 0 4px; text-align: center; line-height: var(--um-lh-interfaz); font-size: var(--um-t-interfaz); font-weight: 500; overflow-wrap: anywhere; }
   @media (prefers-reduced-motion: reduce) { .flow-art :global(.flow-gif) { display: none; } }
 </style>

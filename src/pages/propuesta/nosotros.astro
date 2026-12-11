@@ -36,73 +36,84 @@ const cover = '/images/editorial/umsa-about-engineering.webp';
         </nav>
       </Apertura>
 
-      <ObrasPortada obras={works} title="Obras de referencia"
-        jump={{ label: `Ver las ${stories.length} obras publicadas`, href: '/antecedentes' }} />
-
-      <section class="sec" aria-labelledby="metodo-titulo">
+      <section class="sec sec--carbon" aria-labelledby="metodo-titulo">
         <div class="wrap">
           <header class="sec__head"><h2 id="metodo-titulo">Cómo trabajamos<span class="dot">.</span></h2></header>
           <div class="principios">
             {EMPRESA.principios.map(([title, description]) => <div><h3>{title}</h3><p>{description}</p></div>)}
           </div>
-          <DocumentacionDeObra story={dossier} />
         </div>
       </section>
 
+      <section class="sec" aria-labelledby="historia-titulo">
+        <div class="wrap">
+          <header class="sec__head"><h2 id="historia-titulo">Fundada en 2003, con registro continuo de obras desde 2013<span class="dot">.</span></h2></header>
+          <ol class="historia">
+            {EMPRESA.historia.map(([year, title, description]) => <li>
+              {year === 'Hoy' ? <span class="hito">{year}</span> : <time class="hito" datetime={year}>{year}</time>}
+              <h3>{title}</h3><p>{description}</p>
+            </li>)}
+          </ol>
+        </div>
+      </section>
+
+      <ObrasPortada carbon obras={works} title="Obras de referencia"
+        jump={{ label: `Ver las ${stories.length} obras publicadas`, href: '/antecedentes' }} />
+
       <div class="sec">
-        <div class="wrap empresa-base">
-          <section aria-labelledby="historia-titulo">
-            <h2 id="historia-titulo">Fundada en 2003, con registro continuo de obras desde 2013<span class="dot">.</span></h2>
-            <ol class="historia">
-              {EMPRESA.historia.map(([year, title, description]) => <li>
-                {year === 'Hoy' ? <span class="hito">{year}</span> : <time class="hito" datetime={year}>{year}</time>}
-                <h3>{title}</h3><p>{description}</p>
-              </li>)}
-            </ol>
-          </section>
-          <section class="base-tecnica" aria-labelledby="cobertura-titulo">
-            <h2 id="cobertura-titulo">Dónde trabajamos<span class="dot">.</span></h2>
-            <div class="sede"><MapPin size={22} stroke-width={1.6} aria-hidden="true" /><p><strong>Base en {BUSINESS_ADDRESS.addressRegion}</strong><br />{BUSINESS_ADDRESS.streetAddress}, {BUSINESS_ADDRESS.addressLocality}</p></div>
-            <p>{EMPRESA.cobertura}</p>
-            <p>{EMPRESA.sedes.slice(1).map(({name}) => name).join(' · ')}</p>
-            <nav aria-label="Servicios y sectores">
-              <a href="/servicios">Ver los servicios <ArrowRight size={16} aria-hidden="true" /></a>
-              <a href="/sectores">Explorar sectores <ArrowRight size={16} aria-hidden="true" /></a>
-            </nav>
-          </section>
+        <div class="wrap">
+          <DocumentacionDeObra story={dossier} />
         </div>
       </div>
+
+      <section class="sec sec--carbon" aria-labelledby="cobertura-titulo">
+        <div class="wrap base-tecnica">
+          <h2 id="cobertura-titulo">Dónde trabajamos<span class="dot">.</span></h2>
+          <div class="sede"><MapPin size={22} stroke-width={1.6} aria-hidden="true" /><p><strong>Base en {BUSINESS_ADDRESS.addressRegion}</strong><br />{BUSINESS_ADDRESS.streetAddress}, {BUSINESS_ADDRESS.addressLocality}</p></div>
+          <p class="cobertura">{EMPRESA.cobertura}</p>
+          <p class="sedes">{EMPRESA.sedes.slice(1).map(({name}) => name).join(' · ')}</p>
+          <nav aria-label="Servicios y sectores">
+            <a href="/servicios">Ver los servicios <ArrowRight size={16} aria-hidden="true" /></a>
+            <a href="/sectores">Explorar sectores <ArrowRight size={16} aria-hidden="true" /></a>
+          </nav>
+        </div>
+      </section>
     </main>
     <Cierre />
   </body>
 </html>
 
 <style>
-  .principios {
+  /* Orden propio de la página: método, historia, obras, documentación y cobertura, alternando carbón y negro. */
+  .principios,.historia {
     display:grid;
     grid-template-columns:repeat(4,minmax(0,1fr));
-    gap:16px clamp(16px,3vw,36px);
-    margin-bottom:var(--s4);
+    gap:var(--um-e6);
+    margin:0; padding:0; list-style:none;
   }
-  .principios > div { border-top:1px solid var(--line); padding-top:var(--s2); }
-  .principios p,.historia p { margin-top:6px; color:var(--ink-2); font-size:1rem; line-height:1.5; }
-  .empresa-base { display:grid; grid-template-columns:minmax(0,7fr) minmax(0,4fr); gap:var(--s4) clamp(24px,5vw,70px); }
-  .empresa-base h2 { font-size:clamp(1.75rem,3.1vw,2.85rem); margin-bottom:var(--s3); }
-  .historia { margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--s3); }
-  .historia li { border-top:1px solid var(--line); padding-top:var(--s2); }
-  .hito { display:block; font-size:1.5rem; font-weight:600; font-variant-numeric:tabular-nums; margin-bottom:var(--s1); }
-  .historia h3 { font-size:1.125rem; }
-  .sede { display:flex; align-items:flex-start; gap:12px; border-top:1px solid var(--line); padding-top:var(--s2); }
-  .sede svg { flex:none; margin-top:3px; color:var(--red-text); }
-  .base-tecnica p { color:var(--ink-2); }
-  .base-tecnica p strong { color:var(--ink); }
-  .base-tecnica > p { margin-top:var(--s2); }
-  .base-tecnica nav { display:flex; flex-wrap:wrap; gap:0 var(--s2); margin-top:var(--s2); }
-  .base-tecnica a { display:inline-flex; align-items:center; gap:6px; min-height:44px; font-weight:600; }
+  .principios > div,.historia li { border-top:1px solid var(--line); padding-top:var(--um-e5); }
+  .principios h3,.historia h3 { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; text-wrap:balance; }
+  .principios p,.historia p { margin-top:var(--um-e3); color:var(--ink-2); font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); }
+  .hito { display:block; margin-bottom:var(--um-e2); color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600; font-variant-numeric:tabular-nums; }
+  .base-tecnica { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); align-items:start; gap:var(--um-e5) var(--um-e7); }
+  .base-tecnica h2 { grid-column:1; font-size: var(--um-t-titulo); line-height: var(--um-lh-titulo); font-weight: 600; }
+  .sede { grid-column:1; grid-row:2 / span 2; display:flex; align-items:flex-start; gap:var(--um-e3); border-top:1px solid var(--line); padding-top:var(--um-e4); color:var(--ink-2); }
+  .sede svg { flex:none; margin-top:5px; color:var(--red-text); }
+  .sede strong { color:var(--ink); font-weight:600; }
+  .base-tecnica > :is(p,nav) { grid-column:2; }
+  .cobertura { align-self:center; font-size: var(--um-t-bajada); line-height: var(--um-lh-bajada); }
+  .sedes { border-top:1px solid var(--line); padding-top:var(--um-e4); color:var(--ink-2); }
+  .base-tecnica nav { display:flex; flex-wrap:wrap; gap:0 var(--um-e5); }
+  .base-tecnica a { display:inline-flex; align-items:center; gap:var(--um-e2); min-height:44px; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight:600; }
+  .base-tecnica a :global(svg) { flex:none; color:var(--red-text); }
   .base-tecnica a:hover { text-decoration:underline; text-underline-offset:4px; }
-  @media(max-width:900px) {
-    .empresa-base { grid-template-columns:1fr; }
-    .principios { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  @media(max-width:1100px) {
+    .principios,.historia { grid-template-columns:repeat(2,minmax(0,1fr)); }
   }
-  @media(max-width:540px) { .historia { grid-template-columns:1fr; } }
+  @media(max-width:760px) {
+    /* Una columna: de a dos, los títulos se partían a mitad de palabra. */
+    .principios,.historia { grid-template-columns:minmax(0,1fr); gap:var(--um-e5); }
+    .base-tecnica { grid-template-columns:minmax(0,1fr); }
+    .base-tecnica > :is(h2,.sede,p,nav) { grid-column:1; grid-row:auto; }
+  }
 </style>

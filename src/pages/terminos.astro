@@ -1,127 +1,51 @@
 ---
-import LayoutV4 from '../layouts/LayoutV4.astro';
+/** Términos de uso: página de lectura con la misma estructura y superficie que Privacidad. No indexable. */
+import '../styles/proto-despiece.css';
+import Head from '../components/proto/Head.astro';
+import Top from '../components/proto/Top.astro';
+import Cierre from '../components/proto/Cierre.astro';
 import EmailLink from '../components/common/EmailLink.astro';
 
 const updatedAt = '31 de mayo de 2026';
 ---
-
-<LayoutV4
-  title="Términos de uso | ULTIMA MILLA"
-  description="Condiciones generales de uso del sitio público de ULTIMA MILLA y alcance de la información comercial publicada."
-  noindex={true}
->
-  <section class="um-container legal-page">
-    <header class="legal-page__hero">
-      <p>Información institucional</p>
-      <h1>Términos de uso del sitio público</h1>
-      <span>Actualizado: {updatedAt}</span>
-    </header>
-
-    <div class="legal-page__body">
-      <article>
+<!doctype html>
+<html lang="es">
+  <head>
+    <Head title="Términos de uso | ULTIMA MILLA" description="Condiciones generales de uso del sitio público de ULTIMA MILLA y alcance de la información comercial publicada." noindex={true} />
+    <style>
+      /* Página de lectura: el título a la izquierda y el texto a la derecha, con medida de 65 caracteres. */
+      .legal { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); align-items:start; gap:var(--um-e6) var(--um-e8); padding-block:var(--s5) var(--s6); }
+      .legal__cab { display:grid; gap:var(--um-e4); }
+      .legal__cab h1 { font-size:var(--um-t-impacto); line-height:var(--um-lh-impacto); font-weight:700; }
+      .legal__cab p { color:var(--ink-2); font-size:var(--um-t-interfaz); line-height:var(--um-lh-interfaz); font-weight:500; }
+      .legal__texto { max-width:none; }
+      .legal__texto :global(:is(h2, p)) { max-width:var(--um-medida); }
+      .legal__texto :global(h2:first-child) { margin-top:0 !important; }
+      .legal__texto :global(h2 + p) { margin-top:var(--um-e4); }
+      .legal__texto :global(a) { border-bottom:0; text-decoration:underline; text-decoration-color:var(--red); text-underline-offset:.2em; }
+      @media (min-width:901px) { .legal__cab { position:sticky; top:calc(var(--top-h) + var(--um-e6)); } }
+      @media (max-width:900px) { .legal { grid-template-columns:minmax(0,1fr); padding-block:var(--um-e6) var(--s6); } }
+    </style>
+  </head>
+  <body>
+    <Top />
+    <main id="contenido" tabindex="-1" class="wrap legal">
+      <div class="legal__cab">
+        <p>Información institucional</p>
+        <h1>Términos de uso del sitio público<span class="dot">.</span></h1>
+        <p>Actualizado: {updatedAt}</p>
+      </div>
+      <div class="lectura legal__texto">
         <h2>Alcance de la información</h2>
-        <p>
-          La información publicada describe servicios, antecedentes, sectores atendidos y capacidades comerciales de ULTIMA MILLA. No reemplaza una propuesta técnica, contrato, relevamiento, pliego ni orden de trabajo.
-        </p>
-      </article>
-
-      <article>
+        <p>La información publicada describe servicios, antecedentes, sectores atendidos y capacidades comerciales de ULTIMA MILLA. No reemplaza una propuesta técnica, contrato, relevamiento, pliego ni orden de trabajo.</p>
         <h2>Propuestas y documentación</h2>
-        <p>
-          Los alcances, tiempos, entregables y condiciones se definen caso por caso. La documentación técnica se entrega bajo solicitud comercial cuando corresponde al proyecto, auditoría, seguro o proceso de compra.
-        </p>
-      </article>
-
-      <article>
+        <p>Los alcances, tiempos, entregables y condiciones se definen caso por caso. La documentación técnica se entrega bajo solicitud comercial cuando corresponde al proyecto, auditoría, seguro o proceso de compra.</p>
         <h2>Uso del contenido</h2>
-        <p>
-          Los textos, imágenes, marcas y materiales del sitio pertenecen a ULTIMA MILLA o a sus fuentes autorizadas. No deben reutilizarse como documentación contractual sin confirmación expresa de la empresa.
-        </p>
-      </article>
-
-      <article>
+        <p>Los textos, imágenes, marcas y materiales del sitio pertenecen a ULTIMA MILLA o a sus fuentes autorizadas. No deben reutilizarse como documentación contractual sin confirmación expresa de la empresa.</p>
         <h2>Canal de contacto</h2>
-        <p>
-          Para consultas comerciales, documentación o pedidos institucionales, escribir a <EmailLink /> o usar el formulario de contacto.
-        </p>
-      </article>
-    </div>
-  </section>
-</LayoutV4>
-
-<style>
-  .legal-page {
-    padding: clamp(48px, 7vw, 96px) 0 clamp(64px, 8vw, 112px);
-  }
-
-  .legal-page__hero {
-    max-width: 850px;
-  }
-
-  .legal-page__hero p {
-    margin: 0 0 16px;
-    color: var(--um-red);
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    line-height: 1.2;
-    text-transform: uppercase;
-  }
-
-  .legal-page__hero h1 {
-    margin: 0;
-    color: var(--skin-text, #111);
-    font-family: var(--um-font-display);
-    font-size: clamp(2.25rem, 5vw, 3.25rem);
-    font-weight: 600;
-    letter-spacing: 0;
-    line-height: 1.08;
-    text-wrap: balance;
-  }
-
-  .legal-page__hero span {
-    display: block;
-    margin-top: 18px;
-    color: var(--skin-muted, #5f6670);
-    font-size: 1rem;
-    line-height: 1.45;
-  }
-
-  .legal-page__body {
-    display: grid;
-    gap: 0;
-    max-width: 920px;
-    margin-top: clamp(34px, 5vw, 56px);
-  }
-
-  .legal-page__body article {
-    padding: 28px clamp(20px, 3vw, 32px);
-    border-top: 1px solid var(--skin-line, #d9dadd);
-  }
-
-  .legal-page__body h2 {
-    margin: 0;
-    color: var(--skin-text, #111);
-    font-family: var(--um-font-display);
-    font-size: clamp(1.25rem, 2vw, 1.55rem);
-    font-weight: 600;
-    line-height: 1.2;
-  }
-
-  .legal-page__body p {
-    max-width: 74ch;
-    margin: 12px 0 0;
-    color: var(--skin-muted, #4b5563);
-    font-size: 1.0625rem;
-    line-height: 1.68;
-  }
-
-  .legal-page__body a {
-    color: var(--skin-text, #111);
-    font-weight: 700;
-    text-decoration: underline;
-    text-decoration-color: var(--um-red);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 6px;
-  }
-</style>
+        <p>Para consultas comerciales, documentación o pedidos institucionales, escribir a <EmailLink /> o usar el formulario de contacto.</p>
+      </div>
+    </main>
+    <Cierre />
+  </body>
+</html>

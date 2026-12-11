@@ -9,15 +9,31 @@ const updatedAt = '10 de diciembre de 2026';
 ---
 <!doctype html>
 <html lang="es">
-  <head><Head title="Privacidad · ULTIMA MILLA" description="Cómo ULTIMA MILLA S.A. recibe y utiliza los datos de contacto según la Ley 25.326, y cómo pedir su acceso, corrección o eliminación." /></head>
+  <head>
+    <Head title="Privacidad · ULTIMA MILLA" description="Cómo ULTIMA MILLA S.A. recibe y utiliza los datos de contacto según la Ley 25.326, y cómo pedir su acceso, corrección o eliminación." />
+    <style>
+      /* Página de lectura: el título a la izquierda y el texto a la derecha, con medida de 65 caracteres. */
+      .legal { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); align-items:start; gap:var(--um-e6) var(--um-e8); padding-block:var(--s5) var(--s6); }
+      .legal__cab { display:grid; gap:var(--um-e4); }
+      .legal__cab h1 { font-size:var(--um-t-impacto); line-height:var(--um-lh-impacto); font-weight:700; }
+      .legal__cab p { color:var(--ink-2); font-size:var(--um-t-interfaz); line-height:var(--um-lh-interfaz); font-weight:500; }
+      .legal__texto { max-width:none; }
+      .legal__texto :global(:is(h2, p)) { max-width:var(--um-medida); }
+      .legal__texto :global(h2:first-child) { margin-top:0 !important; }
+      .legal__texto :global(h2 + p) { margin-top:var(--um-e4); }
+      .legal__texto :global(a) { border-bottom:0; text-decoration:underline; text-decoration-color:var(--red); text-underline-offset:.2em; }
+      @media (min-width:901px) { .legal__cab { position:sticky; top:calc(var(--top-h) + var(--um-e6)); } }
+      @media (max-width:900px) { .legal { grid-template-columns:minmax(0,1fr); padding-block:var(--um-e6) var(--s6); } }
+    </style>
+  </head>
   <body>
     <Top />
-    <main id="contenido" tabindex="-1" class="wrap">
-      <div class="cabecera">
+    <main id="contenido" tabindex="-1" class="wrap legal">
+      <div class="legal__cab">
         <h1>Privacidad y tratamiento de consultas<span class="dot">.</span></h1>
         <p>Actualizado: {updatedAt}</p>
       </div>
-      <div class="lectura" style="padding-bottom: var(--s6)">
+      <div class="lectura legal__texto">
         <h2>Responsable de los datos</h2>
         <p>ULTIMA MILLA S.A., CUIT 30-71008591-5, con sede en Mendoza, Argentina, es responsable de los datos que se envían desde este sitio. Los tratamos según la Ley 25.326 de Protección de los Datos Personales.</p>
         <h2>Datos que recibimos</h2>

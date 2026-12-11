@@ -23,16 +23,18 @@ const t = (es: string, en: string) => lang === 'en' ? en : es;
 </dl>
 <style>
   .oficina { margin:0; }
-  .oficina > div { display:grid; grid-template-columns:6.5rem minmax(0,1fr); align-items:baseline; gap:12px; padding:6px 0; border-top:1px solid var(--line); }
-  dt { display:flex; align-items:center; gap:8px; color:var(--ink-2); }
-  dd { margin:0; line-height:1.45; }
+  .oficina { border-bottom:1px solid var(--line); }
+  .oficina > div { display:grid; grid-template-columns:7rem minmax(0,1fr); align-items:center; gap:var(--um-e3); min-height:60px; padding:var(--um-e2) 0; border-top:1px solid var(--line); }
+  dt { display:flex; align-items:center; gap:var(--um-e2); color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
+  dd { margin:0; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600; }
   dd a { display:inline-flex; align-items:center; min-height:44px; gap:5px; color:inherit; overflow-wrap:anywhere; }
   dd a:hover { text-decoration:underline; text-underline-offset:3px; }
   dd small[hidden] { display:none; }
-  dd small { display:block; color:var(--ink-2); font-size:.94rem; }
-  .oficina > div:last-child { padding-block:14px; }
-  @media(max-width:400px) {
-    .oficina > div { grid-template-columns:minmax(0,1fr); gap:0; padding-block:10px; }
+  dd small { display:block; color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
+  .oficina > div:last-child { padding-block:var(--um-e4); }
+  /* En celular la etiqueta va arriba del dato: la dirección de correo entra en un renglón. */
+  @media(max-width:480px) {
+    .oficina > div { grid-template-columns:minmax(0,1fr); gap:0; padding-block:var(--um-e3); }
     dd { padding-inline-start:26px; }
   }
 </style>

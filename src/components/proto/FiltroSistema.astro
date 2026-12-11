@@ -30,14 +30,15 @@ const { code } = Astro.props;
   </section>
 )}
 <style>
-  .comparador { margin-block:var(--s3) var(--s5); }
+  /* Cierra la banda del catálogo de sectores: el aire lo pone la banda. */
+  .comparador { margin:0; padding-top:var(--um-e7); border-top:1px solid var(--line); }
   .cambiar {
     display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:4px 8px; align-items:center;
     min-width:0; width:min(100%, 32rem); margin:0;
   }
-  .cambiar label { grid-column:1/-1; color:var(--ink-2); font-size:.875rem; font-weight:550; }
+  .cambiar label { grid-column:1/-1; color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
   .cambiar select,.cambiar button {
-    min-height:46px; padding:8px 12px; font:inherit; font-weight:600;
+    min-height:46px; padding:8px 12px; font:inherit; font-size:var(--um-t-interfaz); line-height:var(--um-lh-interfaz); font-weight:600;
     color:var(--ink); border:1px solid var(--line); background:var(--bg-2);
   }
   .servicio-elegido { position:relative; min-width:0; }
@@ -59,19 +60,18 @@ const { code } = Astro.props;
     .texto-corto { display:inline; }
   }
   @media(max-width:360px) {
-    .cambiar :is(select,button) { font-size:.875rem; padding-inline-start:7px; }
+    .cambiar :is(select,button) { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; padding-inline-start:7px; }
     .cambiar button { padding-inline-end:7px; }
     .cambiar button :global(svg) { display:none; }
   }
-  h2 { font-size:clamp(1.5rem,2.6vw,2.3rem); margin-bottom:var(--s2); }
+  h2 { font-size: var(--um-t-titulo); line-height: var(--um-lh-titulo); font-weight: 600; margin-bottom:var(--um-e5); }
   nav { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); column-gap:clamp(12px,2vw,32px); }
-  nav a { min-width:0; display:flex; align-items:center; justify-content:space-between; gap:6px; min-height:48px; border-bottom:1px solid var(--line); padding-block:8px; font-size:1rem; font-weight:600; line-height:1.25; }
+  nav a { min-width:0; display:flex; align-items:center; justify-content:space-between; gap:6px; min-height:48px; border-bottom:1px solid var(--line); padding-block:8px; font-size: var(--um-t-interfaz); font-weight: 600; line-height: var(--um-lh-interfaz); }
   nav svg { flex:none; color:var(--red-text); }
   a:hover { text-decoration:underline; text-underline-offset:.2em; }
   a:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
   @media(max-width:780px) {
     nav { grid-template-columns:repeat(2,minmax(0,1fr)); }
-    nav a { font-size:.9375rem; }
   }
   @media(max-width:380px) {
     nav { column-gap:12px; }

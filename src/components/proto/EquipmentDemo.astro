@@ -546,7 +546,7 @@ const steps = "exchange" in selected || "instruments" in selected ? [] : caseSte
   .paired-key { display: grid; grid-template-columns: minmax(0, 448fr) minmax(0, 362fr); margin: 0; }
   .paired-key div { padding: clamp(.65rem, 2cqi, 1.25rem); }
   .paired-key div + div { border-inline-start: 1px solid var(--line); }
-  .paired-key dt { color: var(--ink); font-weight: 650; }
+  .paired-key dt { color: var(--ink); font-weight: 600; }
   .paired-key dd { color: var(--ink-2); margin: .3em 0 0; line-height: 1.45; max-width: 32ch; }
   .hospital-pair { --ink:#f3f5f5; --ink-2:#c8cecf; --line:#495051; max-width:48rem; }
   .hospital-pair .paired-key { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -554,31 +554,31 @@ const steps = "exchange" in selected || "instruments" in selected ? [] : caseSte
   .hospital-pair .paired-key div + div { border-top-color:#ffb36e; }
   [data-equipment-demo="hospital-racks"] .paired-key div + div { border-top-color:#a1ecce; }
   .hospital-pair .paired-key dt { line-height:1.3; }
-  .hospital-pair .paired-key dd { font-size:.95rem; }
+  .hospital-pair .paired-key dd { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
   .industrial-mounting { max-width:64rem; margin-inline:auto; }
   .mounting-key { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:0; }
   .mounting-key div { padding:clamp(10px,2cqi,18px); border-top:1px solid var(--line); }
   .mounting-key div + div { border-inline-start:1px solid var(--line); }
-  .mounting-key dt { font-weight:650; color:var(--ink); }
-  .mounting-key dd { margin:3px 0 0; color:var(--ink-2); font-size:.938rem; line-height:1.42; }
+  .mounting-key dt { font-weight:600; color:var(--ink); }
+  .mounting-key dd { margin:3px 0 0; color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
   @container (max-width:520px) {
     .mounting-key { grid-template-columns:minmax(0,1fr); }
     .mounting-key div + div { border-inline-start:0; }
   }
   .panel-key { padding: clamp(1rem, 3cqi, 2rem); }
-  .panel-key p { margin: 0 0 1em; color: var(--ink); font-weight: 650; font-size: 1.1rem; }
+  .panel-key p { margin: 0 0 1em; color: var(--ink); font-weight: 600; font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); }
   .panel-key dl { margin: 0; }
   .panel-key dl div { padding-inline-start: .85rem; border-inline-start: 3px solid #eff5eb; }
   .panel-key dl div:nth-child(2) { border-color: #ffb068; }
   .panel-key dl div:nth-child(3) { border-color: #b3e8da; }
   .panel-key dl div + div { margin-block-start: 1rem; }
-  .panel-key dt { font-weight: 650; color: var(--ink); }
+  .panel-key dt { font-weight: 600; color: var(--ink); }
   .panel-key dd { line-height: 1.45; color: var(--ink-2); margin: .2em 0 0; max-width: 36ch; }
   @container (min-width: 620px) {
     figure[data-equipment-demo="power-panel"].with-steps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
   }
   .field-image { display: block; width: 100%; height: auto; }
-  .field-caption { padding: .75rem 0; color: var(--ink-2); background: var(--bg, #0b0c0d); font-size: .9rem; line-height: 1.45; }
+  .field-caption { padding: .75rem 0; color: var(--ink-2); background: var(--bg, #0b0c0d); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
   .instrument-readings {
     display: flex; margin: 0; padding-block: .85rem; background: var(--bg, #0b0c0d);
     border-block-end: 1px solid var(--line, #373a3c);
@@ -586,9 +586,9 @@ const steps = "exchange" in selected || "instruments" in selected ? [] : caseSte
   .instrument-readings div { flex: 1; min-width: 0; padding-inline: clamp(.5rem, 2.4cqi, 1.25rem); }
   .instrument-readings div:first-child { padding-inline-start: 0; }
   .instrument-readings div + div { border-inline-start: 1px solid var(--line, #373a3c); }
-  .instrument-readings dt { color: var(--ink-2, #bdc0c1); font-size: .81rem; line-height: 1.35; }
-  .instrument-readings dd { color: var(--ink, #fff); margin: .24em 0 0; font-size: clamp(1rem, 3.1cqi, 1.5rem); font-variant-numeric: tabular-nums; font-weight: 600; line-height: 1.2; white-space: nowrap; }
-  .instrument-readings small { font-size: .72em; font-weight: 500; }
+  .instrument-readings dt { color: var(--ink-2, #bdc0c1); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
+  .instrument-readings dd { color: var(--ink, #fff); margin: .24em 0 0; font-size: var(--um-t-bajada); font-variant-numeric: tabular-nums; font-weight: 600; line-height: var(--um-lh-bajada); white-space: nowrap; }
+  .instrument-readings small { font-size: var(--um-t-interfaz); font-weight: 500; }
   @container (min-width: 820px) {
     .with-steps { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: center; }
   }

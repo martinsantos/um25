@@ -73,10 +73,17 @@ describe('Blog editorial GEO scoring contracts', () => {
     const proseBlock = (post.match(/\n  \.prose \{([^}]*)\}/) || [])[1] || '';
     const mobileBlock = (post.match(/@media \(max-width: 680px\) \{([\s\S]*?)\n  \}/) || [])[1] || '';
 
-    expect(proseBlock).toContain('font-size: 1.125rem;');
-    expect(Number((proseBlock.match(/line-height:\s*([0-9.]+);/) || [])[1])).toBeGreaterThanOrEqual(1.6);
-    expect(mobileBlock).toContain('.prose { font-size: 1.0625rem; }');
-    expect(post).toMatch(/\.bp-layout \{[^}]*minmax\(0, 68ch\)/);
+    // Sistema visual 12/2026: la nota usa el rol Cuerpo de UM Sans 2 (22 px en escritorio,
+    // 20 px en celular, interlineado 1,62) y la medida de 65 caracteres de la guía.
+    const tokens = source('src/styles/um-type.css');
+    expect(proseBlock).toContain('font-size: var(--um-t-cuerpo);');
+    expect(proseBlock).toContain('line-height: var(--um-lh-cuerpo);');
+    expect(Number((tokens.match(/--um-lh-cuerpo:\s*([0-9.]+);/) || [])[1])).toBeGreaterThanOrEqual(1.6);
+    expect(tokens).toMatch(/--um-t-cuerpo:\s*1\.25rem;/);
+    expect(tokens).toMatch(/min-width: 900px[\s\S]*--um-t-cuerpo:\s*1\.375rem;/);
+    expect(tokens).toMatch(/--um-medida:\s*65ch;/);
+    expect(mobileBlock).not.toMatch(/\.prose \{ font-size:/);
+    expect(post).toMatch(/\.bp-layout \{[^}]*minmax\(0, var\(--um-medida\)\)/);
     expect(post).not.toContain('font-size: clamp(1.02rem, 1.08vw, 1.12rem);');
   });
 });

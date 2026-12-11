@@ -1,0 +1,80 @@
+/*
+ * Sistema tipográfico de ULTIMA MILLA (11/12/2026).
+ *
+ * Los seis roles y sus tamaños son los de la guía pública de UM Sans 2 (/estilo/fuente, sección
+ * «Sistema de estilos»), escritorio / celular:
+ *
+ *   Impacto    64 / 44 px · 700      Bajada    24 / 22 px · 400
+ *   Título     40 / 32 px · 600      Cuerpo    22 / 20 px · 400 · interlineado 1,62
+ *   Subtítulo  28 / 26 px · 600      Interfaz  18 px      · 500
+ *
+ * Todo texto del sitio usa uno de estos roles: no se declaran tamaños sueltos ni escalas con vw.
+ * El énfasis dentro de un texto es peso 600. Los títulos no llevan interletrado negativo.
+ */
+:root {
+  --um-t-impacto: 2.75rem;
+  --um-t-titulo: 2rem;
+  --um-t-subtitulo: 1.625rem;
+  --um-t-bajada: 1.375rem;
+  --um-t-cuerpo: 1.25rem;
+  --um-t-interfaz: 1.125rem;
+  /* Sólo para la barra inferior del celular en pantallas de menos de 380 px (ver AppTabBar). */
+  --um-t-interfaz-compacta: 1rem;
+
+  --um-lh-impacto: 1.08;
+  --um-lh-titulo: 1.15;
+  --um-lh-subtitulo: 1.22;
+  --um-lh-bajada: 1.42;
+  --um-lh-cuerpo: 1.62;
+  --um-lh-interfaz: 1.38;
+
+  --um-w-impacto: 700;
+  --um-w-titulo: 600;
+  --um-w-subtitulo: 600;
+  --um-w-bajada: 400;
+  --um-w-cuerpo: 400;
+  --um-w-interfaz: 500;
+  --um-w-enfasis: 600;
+
+  /* Ancho de lectura de la guía: 65 caracteres. */
+  --um-medida: 65ch;
+}
+@media (min-width: 900px) {
+  :root {
+    --um-t-impacto: 4rem;
+    --um-t-titulo: 2.5rem;
+    --um-t-subtitulo: 1.75rem;
+    --um-t-bajada: 1.5rem;
+    --um-t-cuerpo: 1.375rem;
+  }
+}
+
+/*
+ * Superficies, espacios y tarjeta de obra (11/12/2026). Reglas de uso en docs/diseno/sistema-visual.md.
+ */
+:root {
+  /* Espacios: una sola escala. */
+  --um-e1: 4px; --um-e2: 8px; --um-e3: 12px; --um-e4: 16px; --um-e5: 24px;
+  --um-e6: 32px; --um-e7: 48px; --um-e8: 72px; --um-e9: 96px;
+  /* Aire vertical de una sección y separación entre su título y su contenido. */
+  --um-sec: var(--um-e8);
+  --um-sec-cabecera: var(--um-e6);
+
+  /* Tres superficies. El texto sobre cada una cumple 4,5:1 como mínimo; el cuerpo, 7:1. */
+  --um-negro: #0a0b0d;
+  --um-carbon: #15181c;
+  --um-papel: #eceee8;
+  --um-tinta: #f4f4f5;        /* títulos y cuerpo sobre negro y carbón: 17:1 */
+  --um-tinta-2: #c3c6cb;      /* cuerpo secundario: 10:1 sobre carbón */
+  --um-tinta-3: #8f949c;      /* etiquetas y datos: 5,8:1 sobre carbón */
+  --um-papel-tinta: #141818;  /* 15:1 sobre papel */
+  --um-papel-tinta-2: #3a4442;/* 8,5:1 sobre papel */
+
+  /* Tarjeta de obra: una sola anatomía en todo el sitio. */
+  --um-card-ratio: 3 / 2;
+  --um-card-pad: var(--um-e5);
+  --um-card-gap: var(--um-e3);
+}
+@media (min-width: 900px) {
+  :root { --um-sec: var(--um-e9); --um-sec-cabecera: var(--um-e7); }
+}

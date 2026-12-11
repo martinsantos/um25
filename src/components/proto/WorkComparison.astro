@@ -1,5 +1,5 @@
 ---
-import { ArrowUpRight } from 'lucide-astro';
+import { ArrowRight } from 'lucide-astro';
 import ProjectEvidence from './ProjectEvidence.astro';
 import type { WorkComparison } from './portadaCases';
 interface Props { group: WorkComparison; embedded?: boolean }
@@ -19,38 +19,38 @@ const Heading = embedded ? 'h4' : 'h2';
         </span>}
         <small>{item.detail}</small>
         {item.evidence && <div class="medicion"><ProjectEvidence evidence={item.evidence} compact /></div>}
-        {!item.selected && <ArrowUpRight size={16} aria-hidden="true" />}
+        {!item.selected && <ArrowRight size={16} aria-hidden="true" />}
       </Item></li>;
     })}
   </ul>
 </nav>
 <style>
   .work-group {
-    margin-block:clamp(16px,3vw,40px); padding-block:16px 0;
-    border-top:1px solid var(--line); scroll-margin-top:12px;
+    margin:0; padding-block:var(--um-e5) 0;
+    border-top:1px solid var(--line); scroll-margin-top:calc(var(--top-h) + 16px);
   }
   .embedded { margin-block:4px; }
-  .work-group :is(h2,h4) { margin:0 0 12px; font-size:clamp(1.2rem,2vw,1.65rem); line-height:1.2; }
+  .work-group :is(h2,h4) { margin:0 0 var(--um-e5); font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; }
   ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); list-style:none; padding:0; margin:0; gap:1px; background:var(--line); }
   li { background:var(--bg-2); min-width:0; }
   li > * {
     display:grid; grid-template-columns:minmax(0,1fr) auto; align-content:start;
-    gap:5px 10px; padding:12px 14px 14px; min-height:44px; height:100%;
+    gap:var(--um-e1) var(--um-e3); padding:var(--um-card-pad); min-height:44px; height:100%;
   }
-  strong { font-weight:625; line-height:1.25; }
-  small { grid-column:1; color:var(--ink-2); font-size:.94rem; line-height:1.4; }
-  time { margin-inline-end:.65em; color:var(--ink-2); font-weight:450; font-variant-numeric:tabular-nums; }
+  strong { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight:600; }
+  small { grid-column:1; color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
+  time { margin-inline-end:.65em; color:var(--ink-2); font-weight:400; font-variant-numeric:tabular-nums; }
   .medicion { grid-column:1 / -1; }
-  .puestos { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:2px 16px; color:var(--ink-2); font-size:.92rem; }
+  .puestos { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:2px 16px; color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
   .puestos span { white-space:nowrap; }
-  .puestos b { font-size:1.19rem; font-weight:650; color:var(--ink); font-variant-numeric:tabular-nums; }
-  li :global(svg) { grid-row:1; grid-column:2; color:var(--red-text); }
+  .puestos b { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600; color:var(--ink); font-variant-numeric:tabular-nums; }
+  li :global(svg) { grid-row:1; grid-column:2; align-self:center; color:var(--ink-2); }
   li [aria-current] { box-shadow:inset 0 2px var(--red-text); }
   li a:focus-visible { outline:2px solid currentColor; outline-offset:-2px; }
   li a:is(:hover,:focus-visible) strong { text-decoration:underline; text-underline-offset:.2em; }
   @media(max-width:600px) {
     ul { grid-template-columns:1fr; }
-    li > * { padding:10px 12px; gap:2px 8px; }
+    li > * { padding:var(--um-e4); gap:var(--um-e1) var(--um-e2); }
     li [aria-current] { box-shadow:inset 2px 0 var(--red-text); }
   }
 </style>

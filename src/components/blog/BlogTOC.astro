@@ -91,40 +91,38 @@ const items = headings.filter((h) => h.level === 2 || h.level === 3);
     display: flex; flex-direction: column;
   }
   .btoc__label {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 0 0 16px;
-    font-size: var(--x-fs-kicker);
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--x-muted);
+    margin: 0 0 var(--um-e3);
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz);
+    font-weight: var(--um-w-enfasis);
+    color: var(--x-text);
   }
-  .btoc__label::before { content: ''; flex: none; width: 28px; height: 2px; background: var(--x-red); }
   .btoc__list {
     min-height: 0; overflow-y: auto; overscroll-behavior: contain;
     margin: 0; padding: 0 5px 0 0; list-style: none; border-left: 1px solid var(--x-line);
   }
   .btoc__link {
     display: block;
-    padding: 8px 0 8px 16px;
+    padding: var(--um-e2) 0 var(--um-e2) var(--um-e4);
     border-left: 2px solid transparent;
-    font-size: var(--x-fs-meta);
-    line-height: 1.45;
+    margin-left: -1px;
+    font-size: var(--um-t-interfaz);
+    line-height: var(--um-lh-interfaz); font-weight: var(--um-w-interfaz);
     color: var(--x-muted);
     text-decoration: none;
+    text-wrap: pretty;
     transition: color 160ms var(--x-ease), border-color 160ms var(--x-ease);
   }
-  .btoc__item--sub .btoc__link { padding-left: 28px; }
+  .btoc__item--sub .btoc__link { padding-left: var(--um-e6); }
   .btoc__link:hover { color: var(--x-text); }
+  /* La sección visible se marca con una línea neutra: el rojo queda para la barra de avance. */
   .btoc__link[aria-current] {
-    color:var(--x-text); background:var(--x-panel); border-left-color:var(--x-red);
+    color:var(--x-text); font-weight: var(--um-w-enfasis); border-left-color:var(--x-text);
   }
   .btoc__return {
-    display:inline-flex; align-items:center; gap:8px; align-self:start;
-    min-height:44px; margin-top:12px; font-size:var(--x-fs-meta); font-weight:600;
-    color:var(--x-text); text-decoration:underline; text-underline-offset:3px;
+    display:inline-flex; align-items:center; gap:var(--um-e2); align-self:start;
+    min-height:44px; margin-top:var(--um-e4); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: var(--um-w-enfasis);
+    color:var(--x-text); text-decoration:underline; text-decoration-color: var(--x-line-strong); text-underline-offset:4px;
   }
+  .btoc__return:hover { text-decoration-color: var(--x-text); }
   a:focus-visible { outline:2px solid currentColor; outline-offset:-2px; }
 </style>
