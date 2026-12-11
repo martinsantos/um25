@@ -636,7 +636,7 @@ const masTexto = n > INICIAL ? `Mostrar ${Math.min(catalogBatch, n - INICIAL)} m
         }
         li.querySelector('b')!.textContent = f.titulo;
         li.querySelector('.t')!.textContent = f.cliente;
-        li.querySelector('.case-meta')!.textContent = [`UM-${f.id}`, f.sector, f.anio || ''].filter(Boolean).join(' · ');
+        li.querySelector('.case-meta')!.textContent = [`UM-${f.id}`, f.sector].filter(Boolean).join(' · ') + (f.anio ? ' ·\u00a0' + f.anio : '');
         return li;
       };
       const updateFacts = (card: HTMLElement, selected: CasoDestacado['evidence']) => {
