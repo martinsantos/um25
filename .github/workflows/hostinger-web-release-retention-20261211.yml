@@ -1,0 +1,59 @@
+name: Conservar sólo las últimas versiones del sitio en Hostinger
+# 11/12/2026: 27 versiones guardadas (~2,5 GB cada una) dejaron el disco por debajo de lo que
+# exige el publicador. Se conservan las 5 más recientes, la activa, las que tengan su servicio
+# en marcha y las que nombran publish-web.py y umsa-share-static.service; el resto se borra.
+# Primero «inspect» (no borra nada, devuelve la lista y su huella); después «apply» con esa huella.
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: 'inspect (sólo lista) o apply (borra)'
+        required: true
+        default: inspect
+        type: choice
+        options: [inspect, apply]
+      huella:
+        description: 'snapshot_sha256 de la inspección (sólo para apply)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+concurrency:
+  group: hostinger-umsa-production
+  cancel-in-progress: false
+
+jobs:
+  retencion:
+    if: vars.UMSA_PRODUCTION_TARGET == 'hostinger'
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /scripts/ops/hostinger-migration/
+      - uses: webfactory/ssh-agent@v0.10.0
+        with:
+          ssh-private-key: ${{ secrets.HOSTINGER_MIGRATION_KEY }}
+      - name: Inspeccionar o aplicar la retención de versiones
+        env:
+          MODO: ${{ inputs.modo }}
+          HUELLA: ${{ inputs.huella }}
+        run: |
+          set -euo pipefail
+          ops=scripts/ops/hostinger-migration
+          program="$ops/prune-web-releases-20261211.py"
+          opts=(-o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ops/known_hosts" -o ConnectTimeout=15 -o ServerAliveInterval=30)
+          keep=5
+          if [[ "$MODO" == inspect ]]; then
+            ssh "${opts[@]}" root@179.198.115.115 "python3 -B - inspect $keep" < "$program"
+          else
+            [[ "$HUELLA" =~ ^[0-9a-f]{64}$ ]] || { echo 'Falta la huella de la inspección' >&2; exit 1; }
+            ssh "${opts[@]}" root@179.198.115.115 "python3 -B - apply $keep $HUELLA" < "$program"
+          fi
