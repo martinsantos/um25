@@ -2,6 +2,8 @@
 import { loadStories } from '../../../components/proto/isoData';
 import NoEncontrada from '../../../components/proto/NoEncontrada.astro';
 import { caseAlternativesBySlug } from '../../../components/proto/casePresentation';
+import { RETIRED_CASE_IDS } from '../../../data/retiredUrls';
+import { retiredPageResponse } from '../../../utils/retiredCaseResponse';
 
 const segment = Astro.params.id || '';
 const reference = /^(?:um[ -]?)?(\d+)$/i.exec(segment);
@@ -10,7 +12,7 @@ if (!id && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(segment)) return Astro.rewrite('/4
 const { stories, archive } = await loadStories();
 if (id) {
   const story = archive.find(item => item.id === Number(id));
-  if (!story) return Astro.rewrite('/404');
+  if (!story) return RETIRED_CASE_IDS.has(Number(id)) ? retiredPageResponse() : Astro.rewrite('/404');
   return Astro.redirect(story.href + Astro.url.search, 301);
 }
 const matches = caseAlternativesBySlug(stories, segment);

@@ -10,7 +10,8 @@ import { getServicios } from "../../../../lib/um26-directus";
 import { serviceProvisionItems, groupServiceProvision, securityProvisionGroups } from "../../../../utils/serviceProvision";
 import { matchesServiceReference } from "../../../../components/proto/serviceReference";
 import "../../../../styles/case-presentation.css";
-import { retiredCaseResponse } from "../../../../utils/retiredCaseResponse";
+import { retiredCaseResponse, retiredPageResponse } from "../../../../utils/retiredCaseResponse";
+import { RETIRED_CASE_IDS } from "../../../../data/retiredUrls";
 import { caseSeoDescription, caseSeoTitle, caseStructuredData, isAnonymousClient } from "../../../../utils/caseSeo";
 /**
  * Ficha de trabajo (2026-10-31). Cada antecedente como hoja de trabajo: cabecera con la referencia
@@ -71,6 +72,7 @@ const { stories, archive } = await loadStories();
 // La ficha existe para todo el archivo; los listados y las obras relacionadas usan sólo las publicadas.
 const index = archive.findIndex((c) => c.id === id);
 if (index < 0) {
+  if (RETIRED_CASE_IDS.has(id)) return retiredPageResponse();
   const matches = caseAlternativesBySlug(stories, Astro.params.slug || '');
   if (matches.length) Astro.locals.caseRecoveryMatches = matches;
   return Astro.rewrite('/404');
