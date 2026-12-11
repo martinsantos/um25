@@ -1,4 +1,5 @@
 import { PUBLIC_CONTENT_REVIEWED } from '../config/publicFacts';
+import { SERVICE_FAQS } from './serviceFaqs';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '../config/seo';
 import { canonicalUrl } from '../utils/seoUrl';
 import {
@@ -269,7 +270,15 @@ export function buildGeoResource(resource: string) {
             question: faq.question,
             answer: faq.answer,
           }))
-        )),
+        )).concat(Object.entries(SERVICE_FAQS).flatMap(([code, faqs]) => (
+          // Las preguntas de cada página de servicio, con su página como fuente.
+          faqs.map((faq) => ({
+            source: canonicalUrl(`/servicios/${code}`),
+            market: 'Mendoza, San Juan y San Luis',
+            question: faq.question,
+            answer: faq.answer,
+          }))
+        ))),
       };
 
     case 'authority':

@@ -10,6 +10,7 @@ import {
   geoSectorResources,
   geoServiceResources,
 } from '../data/geoResources';
+import { SERVICE_FAQS } from '../data/serviceFaqs';
 import { getAntecedentesCatalogCount, getInstitutionalProofLines } from '../utils/verifiedProof';
 import { buildTopicClusterDigest } from '../utils/blogTopicCases';
 
@@ -77,6 +78,8 @@ export const GET: APIRoute = async () => {
       `- URL: ${service.url}`,
       `- Nombre en catálogo: ${service.canonicalName}`,
       `- Resumen: ${service.summary}`,
+      // Las mismas preguntas y respuestas que publica la página del servicio.
+      ...(SERVICE_FAQS[service.url.split('/').pop() ?? ''] ?? []).flatMap((faq) => [`- Pregunta: ${faq.question}`, `  Respuesta: ${faq.answer}`]),
       '',
     ]),
     '## Sectores',
