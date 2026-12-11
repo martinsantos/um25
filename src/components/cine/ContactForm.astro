@@ -423,6 +423,7 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
   import { contactMessageLimit, validContactEmail } from '../../lib/contactValidation';
   import { installContactDraft } from '../../lib/contactDraft';
   import { collegeAttribution } from '../../lib/collegeAttribution';
+  import { leadEventParams, sendAnalyticsEvent } from '../../lib/leadEvents';
   document.querySelectorAll<HTMLElement>('[data-ctf]').forEach((root) => {
     const t = (es: string, en: string) => root.dataset.lang === 'en' ? en : es;
     const form = root.querySelector<HTMLFormElement>('form')!;
@@ -693,6 +694,13 @@ const urgencies = [t('Sin urgencia', 'No urgency'), t('Esta semana', 'This week'
         const result = await res.json().catch(() => ({}));
         if (res.status === 400) rejectedField = requiredFields.find(name => name === result?.field);
         if (res.ok && result?.success === true) {
+          // Conversión comercial: una consulta nueva, sin datos personales (ver src/lib/leadEvents.ts).
+          if (!result.duplicate) {
+            sendAnalyticsEvent('generate_lead', leadEventParams({
+              originPath: root.dataset.originPath, search: location.search, topic: selectedTopic()?.value,
+              variant: payload.formVariant, lang: root.dataset.lang,
+            }));
+          }
           if (root.dataset.college && !result.duplicate) {
             const layer = (window as Window & { dataLayer?: unknown[] }).dataLayer;
             function record(command: string, event: string, fields: Record<string, string>) { layer?.push(arguments); }
