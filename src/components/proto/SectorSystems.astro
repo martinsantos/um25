@@ -122,21 +122,21 @@ const intro=intros[slug] || ['Integración por sistema',`Tecnología para ${name
   header { max-width:880px; margin-bottom:clamp(16px,2.5vw,32px); }
   header h2 { max-width:22ch; }
   header p { margin-top:clamp(8px,1.4vw,16px); color:var(--ink-2); }
-  .eyebrow { font-size:.875rem; letter-spacing:.06em; }
+  .eyebrow { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; letter-spacing:.06em; }
   .systems { border-top:1px solid var(--line); }
   details { border-bottom:1px solid var(--line); }
   [data-system-body] { scroll-margin-top:84px; }
   summary {
     display:flex; justify-content:space-between; align-items:center;
     min-height:68px; padding:16px 12px; gap:12px; cursor:pointer; list-style:none;
-    font-size:1.25rem; font-weight:600;
+    font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); font-weight: 600;
   }
   summary::-webkit-details-marker { display:none; }
   summary:focus-visible { outline:2px solid var(--red); outline-offset:4px; }
   .system-name { display:flex; align-items:center; gap:14px; }
   .system-name :global(svg) { flex:none; }
   .task { display:grid; gap:4px; text-align:left; }
-  .task small { color:var(--ink-2); font-size:.875rem; font-weight:400; }
+  .task small { color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
 
   .system-body { display:grid; gap:clamp(16px,2vw,28px); padding:12px 0 32px; }
   .system-description { max-width:68ch; color:var(--ink-2); line-height:1.6; }
@@ -149,7 +149,7 @@ const intro=intros[slug] || ['Integración por sistema',`Tecnología para ${name
     padding-block:18px;
     border-block:1px solid var(--line);
   }
-  .radio-assessment h3 { font-size:clamp(1.2rem,1.8vw,1.55rem); }
+  .radio-assessment h3 { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; }
   .radio-assessment ul { padding:0; margin:12px 0 0; list-style:none; }
   .radio-assessment li { display:grid; grid-template-columns:7rem minmax(0,1fr); gap:4px 12px; padding-block:8px; border-top:1px solid var(--line); }
   .radio-assessment li span { color:var(--ink-2); }
@@ -176,7 +176,7 @@ const intro=intros[slug] || ['Integración por sistema',`Tecnología para ${name
   .system-origin :global(svg) { flex:none; }
   .system-origin:is(:hover,:focus-visible) { color:var(--ink); }
   @media(max-width:900px) {
-    summary { font-size:1.125rem; }
+    summary { font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); }
   }
   @media(max-width:760px) {
     .system-next.has-docs { grid-template-columns:minmax(0,1fr); }

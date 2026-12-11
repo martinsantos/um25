@@ -54,7 +54,7 @@ const security = code === "102";
   }
   .functional-heading .functional-kicker {
     margin: 0 0 12px;
-    font-size: 0.875rem;
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
   }
   @media (max-width: 760px) {
     .functional-heading {
@@ -63,7 +63,7 @@ const security = code === "102";
       margin-bottom: 24px;
     }
     .functional-heading h2 {
-      font-size: clamp(1.75rem, 7vw, 2.25rem);
+      font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600;
     }
   }
 </style>

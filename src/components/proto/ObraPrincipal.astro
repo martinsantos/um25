@@ -43,20 +43,20 @@ const titleId = 'obra-destacada-' + obra.key;
   .imagen { position:relative; min-width:0; }
   .imagen .detalle-foto { position:absolute; right:12px; bottom:12px; width:28%; height:auto; aspect-ratio:1.6; border:3px solid #e8eae5; }
   .parte { padding:clamp(22px,3vw,46px); align-self:center; min-width:0; }
-  .cliente { font-weight:600; font-size:.95rem; }
-  h2 { margin:10px 0; font-size:clamp(1.65rem,2.8vw,3rem); line-height:1.04; text-wrap:balance; letter-spacing:-.046em; }
+  .cliente { font-weight: 600; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); }
+  h2 { margin:10px 0; font-size: var(--um-t-titulo); line-height: var(--um-lh-titulo); font-weight: 600; text-wrap:balance; }
   .medida { display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 12px; line-height:1.1; margin-block:16px; }
-  .medida b { font-size:clamp(2.4rem,4.2vw,4.7rem); letter-spacing:-.065em; }
+  .medida b { font-size: var(--um-t-impacto); line-height: var(--um-lh-impacto); font-weight: 700; }
   .alcance { max-width:55ch; line-height:1.5; color:#364040; }
   .parte :global(.evidencia) + .destinos { border-top:0; margin-top:4px; }
   .destinos { display:flex; flex-wrap:wrap; gap:0 20px; margin-top:12px; border-top:1px solid #a8afab; }
-  a { display:inline-flex; align-items:center; gap:6px; min-height:44px; font-size:.94rem; font-weight:600; }
+  a { display:inline-flex; align-items:center; gap:6px; min-height:44px; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600; }
   .destinos svg { flex:none; }
   a:hover { text-decoration:underline; text-underline-offset:4px; }
   a:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
   .compact { grid-template-columns:1fr; border-top:4px solid var(--red); align-content:center; }
   .compact .medida { margin:20px 0; }
-  .compact .medida b { font-size:clamp(3.8rem,7vw,7rem); }
+  .compact .medida b { font-size: var(--um-t-impacto); line-height: var(--um-lh-impacto); font-weight: 700; }
   @media(min-width:701px) {
     .portada-catalogo:not(.sin-imagen) { grid-template-columns:minmax(0,1.08fr) minmax(0,1fr); }
     .portada-catalogo .imagen > img:first-child { position:absolute; inset:0; }
@@ -67,7 +67,7 @@ const titleId = 'obra-destacada-' + obra.key;
     .principal { grid-template-columns:1fr; }
     .principal img { height:auto; aspect-ratio:2.4; }
     .parte { padding:18px 20px 12px; }
-    .alcance { font-size:.94rem; }
+    .alcance { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
     .medida { margin:8px 0; }
     .principal:not(.compact,.sin-imagen) { grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); }
     .principal:not(.compact,.sin-imagen) .parte { display:contents; }
@@ -75,12 +75,12 @@ const titleId = 'obra-destacada-' + obra.key;
     .principal:not(.compact,.sin-imagen) .imagen > img:first-child { position:absolute; inset:0; height:100%; aspect-ratio:auto; }
     .imagen .detalle-foto { right:7px; bottom:7px; width:39%; border-width:2px; }
     .identidad { align-self:center; padding:14px clamp(12px,3.5vw,22px); }
-    .identidad h2 { margin:4px 0 0; font-size:clamp(1.22rem,5vw,1.95rem); overflow-wrap:anywhere; text-wrap:pretty; }
-    .identidad .cliente { font-size:.84rem; line-height:1.25; }
+    .identidad h2 { margin:4px 0 0; font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; overflow-wrap:anywhere; text-wrap:pretty; }
+    .identidad .cliente { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
     .explicacion { grid-column:1/-1; padding:14px 16px 4px; }
     .parte :global(.evidencia) { margin-block:10px 4px; padding-block-start:8px; }
     .destinos { column-gap:14px; }
-    .destinos a { font-size:.875rem; line-height:1.25; }
+    .destinos a { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
     .portada-catalogo:not(.compact,.sin-imagen) {
       grid-template-columns: minmax(0,1fr);
       grid-template-areas: "apertura" "detalle";
@@ -101,8 +101,8 @@ const titleId = 'obra-destacada-' + obra.key;
     }
     .portada-catalogo:not(.sin-imagen) .identidad h2 {
       max-width: 29ch;
-      font-size: clamp(1.3rem,5.4vw,1.85rem);
-      line-height: 1.08;
+      font-size: var(--um-t-subtitulo);
+      line-height: var(--um-lh-subtitulo); font-weight: 600;
     }
     .portada-catalogo .explicacion { grid-area: detalle; }
     .portada-catalogo .detalle-foto {

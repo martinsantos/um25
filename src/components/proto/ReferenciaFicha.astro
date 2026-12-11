@@ -17,10 +17,10 @@ const Direction = reference.href.startsWith('#') ? ArrowDown : ArrowRight;
     border-inline-start: 2px solid var(--red); color: var(--ink); text-decoration: none;
   }
   .attribution, .fact { color: var(--ink-2); line-height: 1.4; }
-  .attribution { font-size: .875rem; }
-  .editorial-reference strong { font-size: clamp(1.08rem, 1.5vw, 1.35rem); line-height: 1.25; text-wrap: pretty; }
-  .fact { font-size: 1rem; }
-  .action { display: inline-flex; gap: 6px; align-items: center; margin-top: 3px; font-size: .9375rem; font-weight: 600; }
+  .attribution { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
+  .editorial-reference strong { font-size: var(--um-t-bajada); line-height: var(--um-lh-bajada); text-wrap: pretty; }
+  .fact { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
+  .action { display: inline-flex; gap: 6px; align-items: center; margin-top: 3px; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600; }
   .editorial-reference:is(:hover,:focus-visible) .action { text-decoration: underline; text-underline-offset: 4px; }
   .editorial-reference:is(:focus-visible,:target) { outline: 2px solid currentColor; outline-offset: 4px; }
 </style>

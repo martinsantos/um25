@@ -374,7 +374,7 @@ const relatedHubGroups = [
     flex-wrap: wrap;
     gap: 10px;
     color: rgba(255, 255, 255, 0.64);
-    font-size: 1rem;
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
     margin-bottom: clamp(18px, 3vw, 30px);
   }
 
@@ -388,10 +388,10 @@ const relatedHubGroups = [
     gap: 12px;
     margin-bottom: 16px;
     color: var(--um-red) !important;
-    font-size: 1rem;
+    font-size: var(--um-t-interfaz);
     font-weight: 500;
     letter-spacing: 0;
-    line-height: 1.25;
+    line-height: var(--um-lh-interfaz);
     text-transform: none;
   }
 
@@ -409,8 +409,8 @@ const relatedHubGroups = [
 
   .geo-dossier-hero h1 {
     max-width: 14ch;
-    font-size: clamp(2.14rem, 2.9vw, 3rem);
-    line-height: 1.1;
+    font-size: var(--um-t-titulo);
+    line-height: var(--um-lh-titulo); font-weight: 600;
     letter-spacing: 0;
     text-wrap: balance;
   }
@@ -419,8 +419,8 @@ const relatedHubGroups = [
     max-width: 640px;
     margin-top: 20px;
     color: rgba(255, 255, 255, 0.76);
-    font-size: clamp(1.04rem, 1.08vw, 1.16rem);
-    line-height: 1.64;
+    font-size: var(--um-t-cuerpo);
+    line-height: var(--um-lh-cuerpo);
   }
 
   .geo-dossier-actions {
@@ -501,15 +501,15 @@ const relatedHubGroups = [
   .geo-dossier-media span {
     min-width: 0;
     color: rgba(255, 255, 255, 0.62);
-    font-size: 1rem;
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
     overflow-wrap: anywhere;
   }
 
   .geo-dossier-media strong {
     min-width: 0;
     color: #fff;
-    font-size: clamp(1.24rem, 1.6vw, 1.52rem);
-    line-height: 1.14;
+    font-size: var(--um-t-bajada);
+    line-height: var(--um-lh-bajada);
     overflow-wrap: anywhere;
   }
 
@@ -539,13 +539,13 @@ const relatedHubGroups = [
   .geo-dossier-panel span {
     margin-bottom: 12px;
     color: rgba(255, 255, 255, 0.58);
-    font-size: 1rem;
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
   }
 
   .geo-dossier-panel strong {
     color: #fff;
-    font-size: clamp(1.08rem, 1.2vw, 1.26rem);
-    line-height: 1.2;
+    font-size: var(--um-t-interfaz);
+    line-height: var(--um-lh-interfaz); font-weight: 500;
   }
 
   :global(body[data-skin="white"] main) .geo-dossier-hero {
@@ -639,17 +639,17 @@ const relatedHubGroups = [
     display: block;
     color: #fff;
     font-family: var(--um-font-display);
-    font-size: clamp(1.62rem, 2.35vw, 2.28rem);
+    font-size: var(--um-t-subtitulo);
     font-weight: 600;
-    line-height: 1;
+    line-height: var(--um-lh-subtitulo);
   }
 
   .geo-proofline strong {
     display: block;
     margin-top: 10px;
     color: rgba(255, 255, 255, 0.68);
-    font-size: 1rem;
-    line-height: 1.35;
+    font-size: var(--um-t-interfaz);
+    line-height: var(--um-lh-interfaz); font-weight: 500;
   }
   .geo-proofline strong:only-child { margin-top: 0; color: inherit; }
 
@@ -672,7 +672,7 @@ const relatedHubGroups = [
 
   :global(body[data-skin="white"] main) .geo-proofline span {
     color: var(--skin-text);
-    font-size: clamp(1.42rem, 2vw, 1.92rem);
+    font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600;
   }
 
   :global(body[data-skin="white"] main) .geo-proofline strong {
@@ -703,8 +703,8 @@ const relatedHubGroups = [
   .geo-faq h2,
   .geo-final h2 {
     color: var(--skin-text);
-    font-size: clamp(1.55rem, 2.05vw, 2.32rem);
-    line-height: 1.14;
+    font-size: var(--um-t-subtitulo);
+    line-height: var(--um-lh-subtitulo); font-weight: 600;
     text-wrap: balance;
   }
 
@@ -712,8 +712,8 @@ const relatedHubGroups = [
   .geo-section-head p,
   .geo-evidence-main p {
     color: var(--skin-muted);
-    font-size: 1.08rem;
-    line-height: 1.78;
+    font-size: var(--um-t-cuerpo);
+    line-height: var(--um-lh-cuerpo);
   }
 
   .geo-risk-list {
@@ -732,8 +732,8 @@ const relatedHubGroups = [
     padding: 18px 0;
     border-bottom: 1px solid var(--skin-line);
     color: var(--skin-text);
-    font-size: 1rem;
-    line-height: 1.55;
+    font-size: var(--um-t-interfaz);
+    line-height: var(--um-lh-interfaz); font-weight: 500;
   }
 
   .geo-risk-list li::before {
@@ -783,7 +783,7 @@ const relatedHubGroups = [
   .geo-sector-list span {
     color: var(--um-red);
     font-family: var(--um-font-display);
-    font-size: 1.05rem;
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz);
     font-weight: 600;
   }
 
@@ -791,22 +791,22 @@ const relatedHubGroups = [
   .geo-evidence-rows strong,
   .geo-sector-list strong {
     color: var(--skin-text);
-    font-size: clamp(1.08rem, 1.2vw, 1.28rem);
-    line-height: 1.24;
+    font-size: var(--um-t-interfaz);
+    line-height: var(--um-lh-interfaz); font-weight: 500;
   }
 
   .geo-service-ledger p,
   .geo-sector-list p,
   .geo-evidence-rows p {
     color: var(--skin-muted);
-    font-size: 1rem;
-    line-height: 1.58;
+    font-size: var(--um-t-cuerpo);
+    line-height: var(--um-lh-cuerpo);
   }
 
   .geo-service-ledger em,
   .geo-evidence-rows em {
     color: var(--skin-text);
-    font-size: 1rem;
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz);
     font-style: normal;
     font-weight: 600;
     text-align: right;
@@ -916,8 +916,8 @@ const relatedHubGroups = [
     padding: 18px 0;
     border-top: 1px solid var(--skin-line);
     color: var(--skin-text);
-    font-size: 1rem;
-    line-height: 1.5;
+    font-size: var(--um-t-interfaz);
+    line-height: var(--um-lh-interfaz); font-weight: 500;
   }
 
   .geo-process-card li::before {
@@ -946,8 +946,8 @@ const relatedHubGroups = [
     padding: 12px 0;
     border-top: 1px solid var(--skin-line);
     color: var(--skin-text);
-    font-size: 1rem;
-    line-height: 1.45;
+    font-size: var(--um-t-interfaz);
+    line-height: var(--um-lh-interfaz); font-weight: 500;
   }
 
   .geo-faq {
@@ -974,17 +974,17 @@ const relatedHubGroups = [
     padding: 24px 0;
     color: var(--skin-text);
     font-family: var(--um-font-display);
-    font-size: clamp(1.12rem, 1.6vw, 1.45rem);
+    font-size: var(--um-t-bajada);
     font-weight: 600;
-    line-height: 1.25;
+    line-height: var(--um-lh-bajada);
   }
 
   .geo-faq details p {
     max-width: 780px;
     padding: 0 0 24px;
     color: var(--skin-muted);
-    font-size: 1rem;
-    line-height: 1.7;
+    font-size: var(--um-t-cuerpo);
+    line-height: var(--um-lh-cuerpo);
   }
 
   .geo-final {
@@ -1055,9 +1055,9 @@ const relatedHubGroups = [
 
   .geo-budget-brief__note {
     margin: 12px 0 0;
-    font-size: 1rem;
+    font-size: var(--um-t-interfaz);
     color: var(--skin-muted, #5f6368);
-    line-height: 1.45;
+    line-height: var(--um-lh-interfaz); font-weight: 500;
   }
 
   @media (max-width: 980px) {
@@ -1130,8 +1130,8 @@ const relatedHubGroups = [
     }
 
     .geo-dossier-hero h1 {
-      font-size: clamp(2.06rem, 8vw, 2.38rem);
-      line-height: 1.12;
+      font-size: var(--um-t-titulo);
+      line-height: var(--um-lh-titulo); font-weight: 600;
     }
 
     .geo-dossier-actions {
@@ -1140,8 +1140,8 @@ const relatedHubGroups = [
 
     .geo-dossier-lead {
       margin-top: 14px;
-      font-size: 1rem;
-      line-height: 1.62;
+      font-size: var(--um-t-cuerpo);
+      line-height: var(--um-lh-cuerpo);
     }
 
     .geo-dossier-media {
@@ -1169,7 +1169,7 @@ const relatedHubGroups = [
     }
 
     .geo-proofline span {
-      font-size: 1.65rem;
+      font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600;
     }
 
     .geo-sector-list {

@@ -95,7 +95,7 @@ const items = headings.filter((h) => h.level === 2 || h.level === 3);
     align-items: center;
     gap: 12px;
     margin: 0 0 16px;
-    font-size: var(--x-fs-kicker);
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz);
     font-weight: 600;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -110,8 +110,8 @@ const items = headings.filter((h) => h.level === 2 || h.level === 3);
     display: block;
     padding: 8px 0 8px 16px;
     border-left: 2px solid transparent;
-    font-size: var(--x-fs-meta);
-    line-height: 1.45;
+    font-size: var(--um-t-interfaz);
+    line-height: var(--um-lh-interfaz); font-weight: 500;
     color: var(--x-muted);
     text-decoration: none;
     transition: color 160ms var(--x-ease), border-color 160ms var(--x-ease);
@@ -123,7 +123,7 @@ const items = headings.filter((h) => h.level === 2 || h.level === 3);
   }
   .btoc__return {
     display:inline-flex; align-items:center; gap:8px; align-self:start;
-    min-height:44px; margin-top:12px; font-size:var(--x-fs-meta); font-weight:600;
+    min-height:44px; margin-top:12px; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600;
     color:var(--x-text); text-decoration:underline; text-underline-offset:3px;
   }
   a:focus-visible { outline:2px solid currentColor; outline-offset:-2px; }

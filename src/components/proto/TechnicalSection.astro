@@ -46,7 +46,7 @@ const { content } = Astro.props;
   }
   .technical-heading .technical-kicker {
     margin: 0 0 12px;
-    font-size: 0.875rem;
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
   }
   @media (max-width: 760px) {
     .technical-heading {
@@ -55,7 +55,7 @@ const { content } = Astro.props;
       margin-bottom: 24px;
     }
     .technical-heading h2 {
-      font-size: clamp(1.75rem, 7vw, 2.25rem);
+      font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600;
     }
   }
 </style>

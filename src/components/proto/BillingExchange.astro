@@ -66,14 +66,14 @@ const situations = [
   }
   .sheet { padding:clamp(16px,4cqi,38px); max-inline-size:58rem; margin-inline:auto; }
   header { display:grid; gap:4px; border-block-end:1px solid #b8bfbd; padding-block-end:14px; }
-  header p,.record p,legend { margin:0; font-size:.9rem; line-height:1.45; }
+  header p,.record p,legend { margin:0; font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); }
   header p,legend { color:#4a5555; }
-  header strong { font-size:clamp(1.45rem,4.4cqi,2.45rem); line-height:1.12; letter-spacing:-.035em; }
+  header strong { font-size: var(--um-t-titulo); line-height: var(--um-lh-titulo); font-weight: 600; }
   fieldset { border:0; padding:0; margin:16px 0 0; min-inline-size:0; }
   legend { position:absolute; inline-size:1px; block-size:1px; padding:0; clip-path:inset(50%); overflow:hidden; }
   .choices { display:inline-flex; flex-wrap:wrap; gap:4px; }
   label { display:inline-flex; align-items:center; min-height:44px; position:relative; cursor:pointer; }
-  label span { padding:7px 12px; font-size:.94rem; font-weight:600; border:1px solid #85908f; border-radius:3px; }
+  label span { padding:7px 12px; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600; border:1px solid #85908f; border-radius:3px; }
   input { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
   input:checked + span { background:#242c2d; color:#fff; border-color:#242c2d; }
   input:focus-visible + span { outline:2px solid #a62831; outline-offset:2px; }
@@ -89,7 +89,7 @@ const situations = [
   [data-flow-running] .picture :global(.flow-gif) { visibility:visible; }
   @media(prefers-reduced-motion:reduce) { [data-flow-running] .picture :global(.flow-gif) { visibility:hidden; } }
   .record { border-block-start:1px solid #b8bfbd; padding-block-start:14px; }
-  .record strong { display:block; margin-block:4px; font-size:clamp(1.1rem,3cqi,1.45rem); line-height:1.2; }
+  .record strong { display:block; margin-block:4px; font-size: var(--um-t-bajada); line-height: var(--um-lh-bajada); }
   .record p:last-child { max-width:63ch; }
   @container (min-width:650px) {
     .sheet { display:grid; grid-template-columns:1fr auto; align-items:end; column-gap:24px; }

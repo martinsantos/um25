@@ -29,7 +29,7 @@ const t = (es: string, en: string) => lang === 'en' ? en : es;
   dd a { display:inline-flex; align-items:center; min-height:44px; gap:5px; color:inherit; overflow-wrap:anywhere; }
   dd a:hover { text-decoration:underline; text-underline-offset:3px; }
   dd small[hidden] { display:none; }
-  dd small { display:block; color:var(--ink-2); font-size:.94rem; }
+  dd small { display:block; color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
   .oficina > div:last-child { padding-block:14px; }
   @media(max-width:400px) {
     .oficina > div { grid-template-columns:minmax(0,1fr); gap:0; padding-block:10px; }

@@ -41,11 +41,11 @@ const { photo, small, sizes, alt } = Astro.props;
     padding: clamp(14px, 4cqi, 44px); gap: clamp(8px, 2cqi, 20px);
     background: #e6e9e7; color: #212829;
   }
-  .readout p { margin: 0; font-size: .875rem; line-height: 1.45; }
+  .readout p { margin: 0; font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); }
   .readout .explanation { color: #455052; max-width: 32ch; }
   .display { display: grid; width: 100%; padding: .2rem 0 .2rem 12px; border-inline-start: 3px solid #b3292d; }
-  .display span { font-size: .875rem; }
-  .display strong { font-size: clamp(1.35rem, 4.5cqi, 2.65rem); line-height: 1.12; letter-spacing: -.03em; }
+  .display span { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
+  .display strong { font-size: var(--um-t-titulo); line-height: var(--um-lh-titulo); font-weight: 600; }
   .standby { display: none; }
   :global([data-functional-scene="detector-zone"][data-state="running"]:not([data-phase="2"])) .alarm { display: none; }
   :global([data-functional-scene="detector-zone"][data-state="running"]:not([data-phase="2"])) .standby { display: block; }

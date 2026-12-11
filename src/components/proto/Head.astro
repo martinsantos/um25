@@ -11,6 +11,7 @@ import { trimAtWordBoundary } from '../../utils/seoMetaPolicy';
 import { publicDespiecePath } from '../../lib/despieceRoutes';
 import { srcsetDe, variantes } from './isoData';
 import ContactClickTracking from '../analytics/ContactClickTracking.astro';
+import '../../styles/um-type.css';
 interface Props { title: string; description?: string; shareTitle?: string; image?: string; imageAlt?: string; lang?: string; precargar?: boolean; imageSizes?: string; canonicalPath?: string; noindex?: boolean; extraStructuredData?: Record<string, unknown>[] }
 const { title, shareTitle = title, imageAlt, description: rawDescription = '', image = '/images/editorial/umsa-home-operations.webp', lang = 'es', precargar = false, imageSizes = '100vw', canonicalPath, noindex = false, extraStructuredData = [] } = Astro.props;
 const description = trimAtWordBoundary(rawDescription, 160);

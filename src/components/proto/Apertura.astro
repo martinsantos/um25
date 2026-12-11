@@ -29,8 +29,8 @@ const posterAvif = /^\/cine\/media\/cine-.+-poster\.jpg$/.test(image) ? image.re
   }
   .apertura-foto__contenido { display:grid; align-items:center; min-height:clamp(430px, 57svh, 640px); padding-block:clamp(32px, 5vw, 72px); }
   .apertura-foto__texto { display:grid; gap:var(--s2); justify-items:start; max-width:min(100%, 650px); }
-  .apertura-foto__texto :global(h1) { max-width:18ch; font-size:clamp(2.35rem, 4.6vw, 4.6rem); line-height:1.02; }
-  .apertura-foto__texto :global(p) { max-width:47ch; color:var(--ink-2); font-size:1.125rem; line-height:1.55; }
+  .apertura-foto__texto :global(h1) { max-width:18ch; font-size: var(--um-t-impacto); line-height: var(--um-lh-impacto); font-weight: 700; }
+  .apertura-foto__texto :global(p) { max-width:47ch; color:var(--ink-2); font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); }
   .apertura-foto__texto :global(.small) { color:var(--ink-2); }
   .apertura-foto__texto :global(.action-links) { margin:0; gap:8px clamp(12px, 2vw, 24px); }
   .apertura-foto__texto :global(a) { display:inline-flex; align-items:center; gap:8px; min-height:44px; max-width:100%; }
@@ -39,8 +39,8 @@ const posterAvif = /^\/cine\/media\/cine-.+-poster\.jpg$/.test(image) ? image.re
     .apertura-foto::before { background:linear-gradient(180deg, #0a0b0d16, #0a0b0dcd 32%, #0a0b0df6 75%, var(--bg)); }
     .apertura-foto__contenido { padding-block:clamp(76px, 14svh, 118px) var(--s3); min-height:0; }
     .apertura-foto__texto { gap:14px; }
-    .apertura-foto__texto :global(h1) { font-size:clamp(2rem, 8.6vw, 3.2rem); }
-    .apertura-foto__texto :global(p) { font-size:1rem; }
+    .apertura-foto__texto :global(h1) { font-size: var(--um-t-impacto); line-height: var(--um-lh-impacto); font-weight: 700; }
+    .apertura-foto__texto :global(p) { font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); }
     .apertura-foto__texto :global(.btn) { padding:10px 16px; }
   }
 </style>

@@ -47,9 +47,9 @@ const icons: Record<string, typeof Network> = {
   .temas h2 {
     margin: 0 0 16px;
     font: inherit;
-    font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+    font-size: var(--um-t-titulo);
     font-weight: 600;
-    line-height: 1.15;
+    line-height: var(--um-lh-titulo);
   }
   .temas h2 span, .tema-icon { color: var(--red, var(--x-red)); }
   .temas ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 20px; list-style: none; padding: 0; margin: 0; }
@@ -67,9 +67,9 @@ const icons: Record<string, typeof Network> = {
     text-decoration: none;
   }
   .tema-text { display: grid; gap: 4px; }
-  .tema-text strong { font-size: 1rem; line-height: 1.25; overflow-wrap: anywhere; }
+  .tema-text strong { font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); overflow-wrap: anywhere; }
   .tema-text small, .tema-arrow { color: var(--ink-2, var(--x-text-2)); }
-  .tema-text small { font-size: .875rem; }
+  .tema-text small { font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); }
   .temas a:is(:hover, :focus-visible, [aria-current]) strong { text-decoration: underline; text-underline-offset: .22em; }
   @media (max-width: 960px) { .temas ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 520px) {

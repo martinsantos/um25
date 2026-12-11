@@ -71,7 +71,7 @@ const views = study.views.slice(1);
 </script>
 <style>
   .device { margin: 0; min-width: 0; position: sticky; top: calc(var(--top-h) + 24px); align-self: start; }
-  .device__heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--ink-2); font-size: 1rem; line-height: 1.4; }
+  .device__heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
   .device__heading span { max-width: 28ch; }
   .device__frame { position: relative; height: clamp(320px, 52vh, 480px); margin-block: 18px; }
   .device__object, .device__detail { position: absolute; inset: 0; }
@@ -92,8 +92,8 @@ const views = study.views.slice(1);
   .device__controls button[aria-pressed="true"]::after { content: ''; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--red); }
   .device__controls button:hover { color: var(--ink); }
   .device__caption { padding-top: 22px; min-height: 160px; }
-  .device__caption h3 { font-size: 1.2rem; line-height: 1.3; }
-  .device__caption p { margin: 10px 0 0; max-width: 58ch; color: var(--ink-2); font-size: 1rem; line-height: 1.6; }
+  .device__caption h3 { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; }
+  .device__caption p { margin: 10px 0 0; max-width: 58ch; color: var(--ink-2); font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); }
   @media (max-width: 900px) { .device { position: relative; top: auto; } .device__frame { height: clamp(260px, 66vw, 400px); } .device__heading { flex-wrap: wrap; gap: 4px 16px; } }
   @media (prefers-reduced-motion: reduce) { .device__object :global(.iso-lid), .device__object :global(.iso-internals), .device__object :global(.iso-guides) { transition: none; } .device__detail { animation: none; } }
 </style>

@@ -158,10 +158,10 @@ const clientRecords = getTopClienteRecords(registered).map(client => {
   .um-trust-strip__index {
     margin: 0;
     color: var(--um-red);
-    font-size: 1rem;
-    font-weight: 700;
+    font-size: var(--um-t-interfaz);
+    font-weight: 600;
     letter-spacing: 0.08em;
-    line-height: 1.15;
+    line-height: var(--um-lh-interfaz);
     text-transform: uppercase;
   }
 
@@ -170,10 +170,10 @@ const clientRecords = getTopClienteRecords(registered).map(client => {
     margin: 14px 0 0;
     color: var(--skin-text, #111);
     font-family: var(--um-font-display);
-    font-size: clamp(1.9rem, 2.55vw, 2.58rem);
+    font-size: var(--um-t-titulo);
     font-weight: 600;
     letter-spacing: 0;
-    line-height: 1.14;
+    line-height: var(--um-lh-titulo);
     text-wrap: balance;
   }
 
@@ -184,8 +184,8 @@ const clientRecords = getTopClienteRecords(registered).map(client => {
     max-width: 48ch;
     margin: 0;
     color: var(--skin-muted, #5f6368);
-    font-size: clamp(1rem, 1.1vw, 1.12rem);
-    line-height: 1.72;
+    font-size: var(--um-t-cuerpo);
+    line-height: var(--um-lh-cuerpo);
   }
 
   .um-trust-strip__board {
@@ -211,10 +211,10 @@ const clientRecords = getTopClienteRecords(registered).map(client => {
 
   .um-trust-strip__proof span {
     color: var(--skin-muted, #5f6368);
-    font-size: 1rem;
-    font-weight: 700;
+    font-size: var(--um-t-interfaz);
+    font-weight: 600;
     letter-spacing: 0.08em;
-    line-height: 1.2;
+    line-height: var(--um-lh-interfaz);
     text-transform: uppercase;
   }
 
@@ -223,10 +223,10 @@ const clientRecords = getTopClienteRecords(registered).map(client => {
     margin-top: 0;
     color: var(--skin-text, #111);
     font-family: var(--um-font-display);
-    font-size: clamp(2.35rem, 3.7vw, 3.65rem);
-    font-weight: 600;
+    font-size: var(--um-t-impacto);
+    font-weight: 700;
     letter-spacing: 0;
-    line-height: 0.94;
+    line-height: var(--um-lh-impacto);
     white-space: nowrap;
   }
 
@@ -234,8 +234,8 @@ const clientRecords = getTopClienteRecords(registered).map(client => {
     max-width: 28ch;
     margin: 0;
     color: var(--skin-muted, #5f6368);
-    font-size: 1rem;
-    line-height: 1.45;
+    font-size: var(--um-t-cuerpo);
+    line-height: var(--um-lh-cuerpo);
   }
 
   .um-trust-strip__proof-link,
@@ -246,9 +246,9 @@ const clientRecords = getTopClienteRecords(registered).map(client => {
     gap: 10px;
     margin-top: 4px;
     color: var(--um-red);
-    font-size: 1rem;
-    font-weight: 700;
-    line-height: 1.2;
+    font-size: var(--um-t-interfaz);
+    font-weight: 600;
+    line-height: var(--um-lh-interfaz);
     text-decoration: none;
   }
 
@@ -275,10 +275,10 @@ const clientRecords = getTopClienteRecords(registered).map(client => {
   .um-trust-strip__ledger-title {
     margin: 0 0 14px;
     color: var(--skin-muted, #5f6368);
-    font-size: 1rem;
-    font-weight: 700;
+    font-size: var(--um-t-interfaz);
+    font-weight: 600;
     letter-spacing: 0.08em;
-    line-height: 1.2;
+    line-height: var(--um-lh-interfaz);
     text-transform: uppercase;
   }
 
@@ -297,9 +297,9 @@ const clientRecords = getTopClienteRecords(registered).map(client => {
     border-top: 1px solid rgba(17, 17, 17, 0.14);
     border-bottom: 1px solid rgba(17, 17, 17, 0.14);
     color: var(--skin-muted, #5f6368);
-    font-size: 1rem;
-    font-weight: 700;
-    line-height: 1.2;
+    font-size: var(--um-t-interfaz);
+    font-weight: 600;
+    line-height: var(--um-lh-interfaz);
   }
 
   .um-trust-strip__client {
@@ -326,27 +326,27 @@ const clientRecords = getTopClienteRecords(registered).map(client => {
   .um-trust-strip__name {
     overflow-wrap: anywhere;
     font-family: var(--um-font-display);
-    font-size: clamp(1.05rem, 1.18vw, 1.22rem);
+    font-size: var(--um-t-interfaz);
     font-weight: 600;
     letter-spacing: 0;
-    line-height: 1.16;
+    line-height: var(--um-lh-interfaz);
   }
 
   .um-trust-strip__count {
     color: var(--skin-text, #111);
     font-family: var(--um-font-display);
-    font-size: 1.18rem;
-    font-weight: 700;
-    line-height: 1.15;
+    font-size: var(--um-t-interfaz);
+    font-weight: 600;
+    line-height: var(--um-lh-interfaz);
     text-align: left;
     white-space: nowrap;
   }
 
   .um-trust-strip__area {
     color: var(--skin-muted, #5f6368);
-    font-size: 1rem;
-    font-weight: 700;
-    line-height: 1.22;
+    font-size: var(--um-t-interfaz);
+    font-weight: 600;
+    line-height: var(--um-lh-interfaz);
   }
   .um-trust-strip__unit { display: none; }
 
@@ -369,24 +369,24 @@ const clientRecords = getTopClienteRecords(registered).map(client => {
 
   .um-trust-strip__docs span {
     color: var(--um-red);
-    font-size: 1rem;
-    font-weight: 700;
-    line-height: 1;
+    font-size: var(--um-t-interfaz);
+    font-weight: 600;
+    line-height: var(--um-lh-interfaz);
   }
 
   .um-trust-strip__docs strong {
     color: var(--skin-text, #111);
     font-family: var(--um-font-display);
-    font-size: 1.08rem;
+    font-size: var(--um-t-interfaz);
     font-weight: 600;
-    line-height: 1.22;
+    line-height: var(--um-lh-interfaz);
   }
 
   .um-trust-strip__docs p {
     margin: 0;
     color: var(--skin-muted, #5f6368);
-    font-size: 1rem;
-    line-height: 1.55;
+    font-size: var(--um-t-cuerpo);
+    line-height: var(--um-lh-cuerpo);
   }
 
   .um-trust-strip__docs-link {
@@ -438,8 +438,8 @@ const clientRecords = getTopClienteRecords(registered).map(client => {
 
     .um-trust-strip h2 {
       margin-top: 10px;
-      font-size: clamp(1.72rem, 6.7vw, 2.05rem);
-      line-height: 1.12;
+      font-size: var(--um-t-subtitulo);
+      line-height: var(--um-lh-subtitulo); font-weight: 600;
     }
 
     .um-trust-strip__head > p:last-child {
@@ -462,8 +462,8 @@ const clientRecords = getTopClienteRecords(registered).map(client => {
     .um-trust-strip__proof strong {
       grid-column: 1;
       margin-top: 0;
-      font-size: clamp(2.1rem, 10vw, 2.85rem);
-      line-height: 0.96;
+      font-size: var(--um-t-impacto);
+      line-height: var(--um-lh-impacto); font-weight: 700;
     }
 
     .um-trust-strip__proof p {
@@ -498,20 +498,20 @@ const clientRecords = getTopClienteRecords(registered).map(client => {
     .um-trust-strip__index,
     .um-trust-strip__count,
     .um-trust-strip__area {
-      font-size: 1rem;
+      font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
     }
 
     .um-trust-strip__name {
-      font-size: 1rem;
-      line-height: 1.15;
+      font-size: var(--um-t-interfaz);
+      line-height: var(--um-lh-interfaz); font-weight: 500;
     }
 
     .um-trust-strip__area {
       grid-column: 2 / -1;
-      font-size: .875rem;
-      font-weight: 400;
+      font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz);
+      font-weight: 500;
     }
-    .um-trust-strip__unit { display: inline; font-size: .875rem; font-weight: 400; }
+    .um-trust-strip__unit { display: inline; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
 
     .um-trust-strip__docs {
       grid-template-columns: 1fr;

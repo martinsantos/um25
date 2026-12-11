@@ -73,18 +73,18 @@ const contactLabel = combined ? 'Cotizar este pedido' : quotationSubject !== und
     .varias-obras .obra { margin:20px 0 8px; }
     .con-obra .otras-rutas { grid-column:1; }
   }
-  .buscador label,.conteo { display:block; color:var(--ink-2); font-size:.9rem; line-height:1.4; }
+  .buscador label,.conteo { display:block; color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
   .campo-equipo { display:flex; margin-top:5px; border:1px solid var(--line); background:var(--bg-2); }
   .campo-equipo:focus-within { outline:2px solid var(--ink); outline-offset:1px; }
   .campo-equipo input,.campo-equipo button { color:var(--ink); background:transparent; border:0; font:inherit; }
-  .campo-equipo input { min-width:0; flex:1; padding-inline:10px; font-size:1rem; }
+  .campo-equipo input { min-width:0; flex:1; padding-inline:10px; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
   .campo-equipo button { width:46px; min-height:44px; display:grid; place-items:center; border-inline-start:1px solid var(--line); cursor:pointer; }
   .campo-equipo button:hover { background:var(--ink); color:var(--bg); }
   .ficha-servicio { display:grid; grid-template-columns:clamp(68px,16vw,96px) minmax(0,1fr) auto; align-items:center; gap:12px; margin-block:18px 12px; padding:8px 12px 8px 8px; border:1px solid var(--line); background:var(--bg-2); }
   .ficha-servicio img { width:100%; height:76px; object-fit:cover; }
   .ficha-servicio strong,.ficha-servicio small { display:block; }
-  .ficha-servicio strong { font-size:1.15rem; line-height:1.2; }
-  .ficha-servicio small { margin-top:4px; color:var(--ink-2); font-size:.9rem; line-height:1.35; }
+  .ficha-servicio strong { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
+  .ficha-servicio small { margin-top:4px; color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
   .ficha-servicio svg { color:var(--red-text); }
   .ficha-servicio:hover strong { text-decoration:underline; text-underline-offset:3px; }
   .conteo { margin:10px 0 4px; overflow-wrap:anywhere; }

@@ -24,15 +24,15 @@ const t = (es: string, en: string) => lang === 'en' ? en : es;
 </html>
 <style>
   .contacto { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); grid-template-rows:auto 1fr; align-items:start; gap:28px clamp(28px,4vw,96px); padding-block:var(--s5) var(--s6); }
-  .contacto > :global(.ctf__page-heading h1) { font-size:clamp(2rem,4vw,3.625rem); }
-  .contacto > :global(.ctf__page-heading p) { margin-top:var(--s2); max-width:34ch; font-size:1.125rem; line-height:1.5; color:var(--ink-2); }
+  .contacto > :global(.ctf__page-heading h1) { font-size: var(--um-t-impacto); line-height: var(--um-lh-impacto); font-weight: 700; }
+  .contacto > :global(.ctf__page-heading p) { margin-top:var(--s2); max-width:34ch; font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; color:var(--ink-2); }
   .contacto > :global(#formulario) { grid-column:2; grid-row:1 / 3; min-width:0; }
   @media(max-width:900px) {
     .contacto { grid-template-columns:minmax(0,1fr); grid-template-rows:auto; gap:16px; padding-block-start:24px; }
     /* Keep the page title above a form opened by its public fragment. */
     .contacto > :global(#formulario) { grid-column:auto; grid-row:auto; scroll-margin-block-start:6rem; }
-    .contacto > :global(.ctf__page-heading p) { margin-top:8px; font-size:1rem; }
+    .contacto > :global(.ctf__page-heading p) { margin-top:8px; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
     .contacto:has(.ctf__page-heading--guiado) { gap:8px; padding-block-start:14px; }
-    .contacto > :global(.ctf__page-heading--guiado h1) { font-size:1.65rem; }
+    .contacto > :global(.ctf__page-heading--guiado h1) { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; }
   }
 </style>

@@ -199,7 +199,7 @@ const englishServiceIcons: Record<string, typeof Network> = {
     display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);
     align-items:center; gap:clamp(16px,4vw,64px); padding-block:clamp(24px,3.8vw,58px) clamp(16px,2.6vw,34px);
   }
-  .catalogo-intro h1 { font-size:clamp(2.4rem,4.8vw,5rem); line-height:1; letter-spacing:-.06em; text-wrap:balance; }
+  .catalogo-intro h1 { font-size: var(--um-t-impacto); line-height: var(--um-lh-impacto); font-weight: 700; text-wrap:balance; }
   .catalogo-intro p { max-width:48ch; margin-top:clamp(8px,1.5vw,18px); color:var(--ink-2); line-height:1.5; }
   .atajos { min-width:0; container-type:inline-size; }
   .accesos {
@@ -207,7 +207,7 @@ const englishServiceIcons: Record<string, typeof Network> = {
     padding:0; list-style:none;
   }
   .accesos li { min-width:0; display:flex; }
-  .tipo-fichas { margin:12px 0 5px; color:var(--ink-2); font-size:.875rem; font-weight:600; }
+  .tipo-fichas { margin:12px 0 5px; color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600; }
   @container (min-width:490px) {
     .atajos--sectores .accesos { grid-template-columns:repeat(3,minmax(0,1fr)); }
   }
@@ -215,7 +215,7 @@ const englishServiceIcons: Record<string, typeof Network> = {
     display:grid; flex:1; grid-template-columns:auto minmax(0,1fr) auto; align-items:center;
     min-width:0; min-height:54px; gap:8px; padding:8px clamp(9px,1.2vw,16px);
     background:var(--bg-2); color:var(--ink); border:1px solid var(--line);
-    font-size:clamp(.9375rem,1.1vw,1.0625rem); line-height:1.2; font-weight:600;
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600;
   }
   .acceso-icono { color:var(--ink-2); }
   .acceso-flecha { color:var(--red-text); }
@@ -232,18 +232,18 @@ const englishServiceIcons: Record<string, typeof Network> = {
     .acceso {
       grid-template-columns:minmax(0,1fr);
       align-content:center; gap:5px; padding:7px 8px;
-      min-height:62px; font-size:.875rem;
+      min-height:62px; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
     }
     .acceso-icono { color:var(--red-text); width:16px; height:16px; }
   }
   .indice,.acciones a { display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600; }
   .indice {
-    color:var(--ink); font-size:.9375rem; margin-top:12px;
+    color:var(--ink); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; margin-top:12px;
     border-bottom:1px solid var(--line); gap:12px;
   }
   .indice svg { color:var(--red-text); }
   .indice:hover,.indice:focus-visible { border-color:var(--red-text); }
-  .comparacion > h2 { font-size:clamp(1.65rem,3vw,2.75rem); margin-bottom:var(--s2); }
+  .comparacion > h2 { font-size: var(--um-t-titulo); line-height: var(--um-lh-titulo); font-weight: 600; margin-bottom:var(--s2); }
   .salto-catalogo { display:none; }
   @media(max-width:700px) {
     .salto-catalogo {
@@ -253,7 +253,7 @@ const englishServiceIcons: Record<string, typeof Network> = {
     }
     .salto-catalogo select,.salto-catalogo button {
       min-width:0; min-height:44px; border:1px solid var(--line);
-      font:inherit; font-size:.9375rem; font-weight:600;
+      font:inherit; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600;
     }
     .salto-catalogo select { appearance:auto; padding-inline:8px; background:var(--bg-2); color:var(--ink); color-scheme:dark; }
     .salto-catalogo button { display:inline-flex; align-items:center; gap:6px; padding-inline:12px; background:var(--ink); color:var(--bg); }
@@ -271,18 +271,17 @@ const englishServiceIcons: Record<string, typeof Network> = {
   .catalogo-ficha img {object-fit:cover;display:block;width:100%;aspect-ratio:2.1;}
   .catalogo:not(.catalogo--sectores) img {width:28%;height:100%;position:absolute;left:0;top:0;}
   .catalogo h3 {
-    display:flex; align-items:baseline; gap:8px; font-size:clamp(1.18rem,1.7vw,1.7rem);
-    line-height:1.12; margin-top:6px; letter-spacing:-.025em;
-  }
+    display:flex; align-items:baseline; gap:8px; font-size: var(--um-t-subtitulo);
+    line-height: var(--um-lh-subtitulo); font-weight: 600; margin-top:6px; }
   .catalogo h3 svg { flex:none; color:var(--ink-2); }
   .catalogo--sectores h3 {margin-top:14px;}
   .muestra-entrega { display:grid; align-content:center; min-height:44px; padding-block:6px; line-height:1.35; }
-  .muestra-entrega small { color:var(--ink-2); font-size:.875rem; }
+  .muestra-entrega small { color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
   .muestra-entrega span { font-weight:600; }
   .muestra-entrega svg { vertical-align:middle; color:var(--red-text); }
   .prestaciones { display:flex; flex-wrap:wrap; gap:0 20px; list-style:none; margin:6px 0 0; padding:0; border-block:1px solid var(--line); }
   .prestaciones li { min-width:0; }
-  .prestaciones a { display:inline-flex; align-items:center; gap:5px; min-height:44px; font-size:.9rem; font-weight:600; line-height:1.25; }
+  .prestaciones a { display:inline-flex; align-items:center; gap:5px; min-height:44px; font-size: var(--um-t-interfaz); font-weight: 600; line-height: var(--um-lh-interfaz); }
   .prestaciones a:target { outline:2px solid var(--red-text); outline-offset:3px; }
   .prestaciones svg { flex:none; color:var(--red-text); }
   .obra-ejemplo {
@@ -292,15 +291,15 @@ const englishServiceIcons: Record<string, typeof Network> = {
   }
   .obra-ejemplo svg { margin-top:2px; color:var(--ink-2); }
   .obra-ejemplo__identidad { display:grid; gap:3px; overflow-wrap:anywhere; }
-  .obra-ejemplo__identidad > span { font-size:.875rem; color:var(--ink-2); }
+  .obra-ejemplo__identidad > span { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; color:var(--ink-2); }
   .obra-medida { margin-top:3px; }
   .obra-medida b { color:var(--ink); font-variant-numeric:tabular-nums; }
-  .obra-ejemplo strong { font-size:1rem; font-weight:600; line-height:1.35; }
+  .obra-ejemplo strong { font-size: var(--um-t-interfaz); font-weight: 600; line-height: var(--um-lh-interfaz); }
   .obra-ejemplo:hover svg { color:var(--red-text); }
-  .idioma-ficha { display:block; margin-top:4px; color:var(--ink-2); font-size:.875rem; line-height:1.35; }
+  .idioma-ficha { display:block; margin-top:4px; color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
   .resumen {line-height:1.45;color:var(--ink-2);margin:7px 0;}
   .acciones { display:flex; flex-wrap:wrap; gap:0 16px; }
-  .acciones a { font-size:.9rem; }
+  .acciones a { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
   .acciones svg { flex:none; }
   .por-sector { color:var(--ink-2); }
   .por-sector:is(:hover,:focus-visible) { color:var(--ink); }
@@ -343,7 +342,7 @@ const englishServiceIcons: Record<string, typeof Network> = {
   @media(max-width:960px) { .catalogo--sectores {--cols:2;} }
   @media(max-width:700px) {
     .cabecera-catalogo {grid-template-columns:minmax(0,1fr); gap:14px;}
-    .catalogo-intro h1 {font-size:clamp(2.2rem,9vw,3.25rem);}
+    .catalogo-intro h1 {font-size: var(--um-t-impacto); line-height: var(--um-lh-impacto); font-weight: 700;}
     .catalogo {--cols:1;}
     .catalogo > li { padding-top:14px; }
     .catalogo .catalogo-ficha { display:grid; grid-template-columns:clamp(80px,26vw,148px) minmax(0,1fr); grid-template-rows:auto 1fr; gap:4px 14px; }
@@ -367,11 +366,11 @@ const englishServiceIcons: Record<string, typeof Network> = {
   #fichas { min-width:0; scroll-margin-top:calc(var(--top-h) + 12px); }
   #fichas:focus-visible { outline:0; }
   #fichas:focus-visible .titulo-fichas { text-decoration:underline; text-underline-offset:.15em; }
-  .titulo-fichas { scroll-margin-block-start:-12px; margin:0 0 8px; font-size:clamp(1.4rem,2.6vw,2.4rem); line-height:1.12; letter-spacing:-.04em; }
+  .titulo-fichas { scroll-margin-block-start:-12px; margin:0 0 8px; font-size: var(--um-t-titulo); line-height: var(--um-lh-titulo); font-weight: 600; }
   .titulo-fichas:focus-visible { outline-offset:4px; }
   #fichas .accesos { grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 clamp(18px,3vw,44px); }
   #fichas .acceso { grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:12px; padding:10px 4px; background:transparent; border:0; border-bottom:1px solid var(--line); }
-  #fichas .acceso small { display:block; margin-top:3px; color:var(--ink-2); font-size:.875rem; line-height:1.3; font-weight:400; }
+  #fichas .acceso small { display:block; margin-top:3px; color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
   #fichas .acceso-flecha { display:block; color:var(--ink-2); }
   #fichas .acceso:is(:hover,:focus-visible) { background:var(--bg-2); color:var(--ink); }
   #fichas .acceso:is(:hover,:focus-visible) .acceso-flecha { color:var(--red-text); }
@@ -383,7 +382,7 @@ const englishServiceIcons: Record<string, typeof Network> = {
   @media(max-width:600px) {
     #fichas .accesos { grid-template-columns:minmax(0,1fr); }
     #fichas .acceso { min-height:54px; padding-inline:0; }
-    .acciones-portada { column-gap:14px; font-size:.9375rem; }
+    .acciones-portada { column-gap:14px; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
     .cotizar-catalogo { padding-inline:12px; }
   }
 </style>

@@ -199,22 +199,21 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-re
   .bt { background: var(--x-ink); color: var(--x-text); padding-bottom: var(--x-section); overflow-x: clip; }
   .bt-shell { width: min(var(--um-container-wide, 1400px), calc(100% - 2 * var(--x-gutter))); margin-inline: auto; }
   .bt-hero { padding-block: clamp(32px, 4vw, 56px) 48px; }
-  .bt-crumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 48px; font-size: var(--x-fs-meta); color: var(--x-muted); }
+  .bt-crumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 48px; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; color: var(--x-muted); }
   .bt-crumbs a { color: var(--x-text-2); text-decoration: none; transition: color 160ms var(--x-ease); }
   .bt-crumbs a:hover { color: var(--x-text); }
   .bt-title {
     margin: 0; max-width: 20ch; font-family: var(--um-font-editorial);
-    font-size: var(--x-fs-h1) !important; line-height: 1.02 !important; font-weight: 600 !important; letter-spacing: -.025em !important;
-    color: var(--x-text); text-wrap: balance;
+    font-size: var(--x-fs-h1) !important; line-height: 1.02 !important; font-weight: 600 !important; color: var(--x-text); text-wrap: balance;
   }
   .bt-lead { margin: 24px 0 0; max-width: 62ch; font-size: var(--x-fs-lead); line-height: 1.55; color: var(--x-text-2); }
-  .bt-meta { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 24px 0 0; font-size: var(--x-fs-meta); line-height: 1.45; }
+  .bt-meta { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 24px 0 0; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
   .bt-meta a { display:inline-flex; align-items:center; min-height:44px; color: var(--x-text-2); text-decoration: underline; text-decoration-color: var(--x-line-strong); text-underline-offset: 4px; }
   .bt-meta a:hover { color: var(--x-text); text-decoration-color: var(--x-red); }
   .bt-search { max-width:36rem; margin-bottom:24px; }
   .bt-list-title {
     margin: 0 0 24px; font-family: var(--um-font-editorial);
-    font-size: var(--x-fs-h2); line-height: 1.08; font-weight: 600; letter-spacing: -.02em; color: var(--x-text);
+    font-size: var(--x-fs-h2); line-height: 1.08; font-weight: 600; color: var(--x-text);
   }
   .bt-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
   .bt-apply { scroll-margin-top: 88px; margin-top: clamp(28px,4vw,56px); padding-top: clamp(20px,3vw,40px); border-top: 1px solid var(--x-line); }
@@ -222,13 +221,13 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-re
   @media (max-width: 680px) {
     .bt-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
     .bt-crumbs { margin-bottom: 32px; }
-    .bt-title { font-size: clamp(2rem, 9.4vw, 3rem) !important; }
+    .bt-title { font-size: var(--um-t-titulo); line-height: var(--um-lh-titulo); font-weight: 600; }
   }
 
   @media (max-width: 900px) {
-    .bt { --x-gutter: 20px; --x-fs-meta: 1rem; --x-fs-kicker: 1rem; --x-fs-lead: 1.0625rem; }
+    .bt { --x-gutter: 20px; }
     .bt-hero { padding-block: 32px; }
-    .bt-title { font-size: clamp(2rem, 7.5vw, 2.6rem) !important; line-height: 1.08 !important; }
+    .bt-title { font-size: var(--um-t-titulo); line-height: var(--um-lh-titulo); font-weight: 600; }
     .bt-crumbs { align-items: center; gap: 0 8px; margin-bottom: 24px; }
     .bt-crumbs a { display: inline-flex; align-items: center; min-height: 44px; }
   }

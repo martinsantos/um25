@@ -46,25 +46,25 @@ const hitos = ['Fundación en Mendoza', 'Registro continuo de obras', 'Aeropuert
 
 <style>
   .empresa__cabecera { display:grid; grid-template-columns:1fr 1fr; align-items:end; gap:var(--s4); margin-bottom:var(--s4); }
-  .empresa__cabecera h2 { font-size:clamp(2rem,3.2vw,3rem); }
-  .empresa__cabecera p { max-width:44ch; font-size:clamp(1.125rem,1.6vw,1.35rem); line-height:1.5; color:var(--ink-2); }
+  .empresa__cabecera h2 { font-size: var(--um-t-titulo); line-height: var(--um-lh-titulo); font-weight: 600; }
+  .empresa__cabecera p { max-width:44ch; font-size: var(--um-t-bajada); line-height: var(--um-lh-bajada); color:var(--ink-2); }
   .metodo { list-style:none; padding:0; margin:0 0 var(--s5); display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr)); gap:var(--s4); }
   .metodo li { position:relative; padding-top:var(--s3); border-top:1px solid var(--line); }
   .metodo li::before { content:''; width:28px; height:2px; background:var(--red); position:absolute; top:-1px; left:0; }
   .metodo__marca { display:flex; align-items:center; justify-content:space-between; gap:var(--s2); color:var(--ink-2); margin-bottom:var(--s2); }
-  .metodo__marca span { font-size:1rem; font-variant-numeric:tabular-nums; }
-  .metodo h3 { font-size:1.35rem; margin-bottom:var(--s1); overflow-wrap:anywhere; }
-  .metodo p { color:var(--ink-2); font-size:1rem; line-height:1.5; max-width:30ch; }
-  .empresa a { display:inline-flex; align-items:center; gap:var(--s1); min-height:44px; font-size:1rem; font-weight:600; line-height:1.35; }
+  .metodo__marca span { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; font-variant-numeric:tabular-nums; }
+  .metodo h3 { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; margin-bottom:var(--s1); overflow-wrap:anywhere; }
+  .metodo p { color:var(--ink-2); font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); max-width:30ch; }
+  .empresa a { display:inline-flex; align-items:center; gap:var(--s1); min-height:44px; font-size: var(--um-t-interfaz); font-weight: 600; line-height: var(--um-lh-interfaz); }
   .empresa a:hover { text-decoration:underline; text-decoration-color:var(--red); text-underline-offset:4px; }
   .trayectoria { margin-top:var(--s4); }
   .trayectoria__cabecera { display:flex; justify-content:space-between; align-items:center; gap:var(--s3); margin-bottom:var(--s3); }
-  .trayectoria__cabecera h3 { font-size:1.125rem; }
+  .trayectoria__cabecera h3 { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; }
   .trayectoria ol { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--s4); }
   .trayectoria li { border-top:1px solid var(--line); padding-top:var(--s2); }
-  .trayectoria li > span { font-size:1.75rem; line-height:1.2; font-variant-numeric:tabular-nums; }
-  .trayectoria li p { color:var(--ink-2); font-size:1rem; line-height:1.4; margin-top:var(--s1); max-width:24ch; overflow-wrap:anywhere; }
-  .cobertura { display:flex; flex-wrap:wrap; align-items:center; gap:var(--s1); padding-top:var(--s3); margin-top:var(--s4); border-top:1px solid var(--line-2); color:var(--ink-2); font-size:1rem; }
+  .trayectoria li > span { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; font-variant-numeric:tabular-nums; }
+  .trayectoria li p { color:var(--ink-2); font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); margin-top:var(--s1); max-width:24ch; overflow-wrap:anywhere; }
+  .cobertura { display:flex; flex-wrap:wrap; align-items:center; gap:var(--s1); padding-top:var(--s3); margin-top:var(--s4); border-top:1px solid var(--line-2); color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
   .cobertura a { color:var(--ink); margin-left:auto; }
   .cobertura :global(svg) { flex:none; }
   @media(max-width:980px) {
@@ -73,17 +73,17 @@ const hitos = ['Fundación en Mendoza', 'Registro continuo de obras', 'Aeropuert
   }
   @media(max-width:640px) {
     .empresa__cabecera { grid-template-columns:1fr; gap:var(--s2); margin-bottom:var(--s3); }
-    .empresa__cabecera h2 { font-size:2rem; }
-    .empresa__cabecera p { font-size:1.125rem; }
+    .empresa__cabecera h2 { font-size: var(--um-t-titulo); line-height: var(--um-lh-titulo); font-weight: 600; }
+    .empresa__cabecera p { font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); }
     /* Una columna: de a dos, cada paso quedaba en renglones de tres palabras. */
     .metodo { grid-template-columns:1fr; gap:var(--s3); margin-bottom:var(--s4); }
     .metodo p { max-width:none; }
     .metodo li { padding-top:var(--s2); }
     .metodo__marca { margin-bottom:var(--s1); }
-    .metodo h3 { font-size:1.2rem; }
+    .metodo h3 { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; }
     .trayectoria__cabecera { flex-wrap:wrap; gap:0 var(--s2); margin-bottom:var(--s2); }
     .trayectoria ol { grid-template-columns:repeat(2,minmax(0,1fr)); }
-    .trayectoria li > span { font-size:1.5rem; }
+    .trayectoria li > span { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; }
     .cobertura { display:grid; grid-template-columns:19px minmax(0,1fr); align-items:start; }
     .cobertura > :global(svg) { margin-top:3px; }
     .cobertura a { grid-column:2; margin-left:0; }

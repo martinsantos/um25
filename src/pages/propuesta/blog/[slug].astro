@@ -36,10 +36,10 @@ const portada = post?.imagen_portada ? localImagePath(post.imagen_portada) || po
     <Head title={`${post.titulo} · Blog · ULTIMA MILLA`} description={sanitizeBlogExcerpt(post.resumen, 160)} />
     <style>
       .post { padding-block: var(--s5) var(--s6); display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: var(--s4) clamp(28px, 4vw, 72px); align-items: start; }
-      .post__meta { position: sticky; top: 80px; display: grid; gap: var(--s2); color: var(--ink-3); font-size: .9375rem; }
+      .post__meta { position: sticky; top: 80px; display: grid; gap: var(--s2); color: var(--ink-3); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
       .post__meta a:hover { color: var(--ink); }
-      .post h1 { font-size: clamp(2rem, 3.6vw, 3.4rem); margin-bottom: var(--s2); }
-      .post .resumen { font-size: clamp(1.25rem, 1.8vw, 1.5rem); color: var(--ink); line-height: 1.4; margin-bottom: var(--s4); max-width: 60ch; }
+      .post h1 { font-size: var(--um-t-impacto); line-height: var(--um-lh-impacto); font-weight: 700; margin-bottom: var(--s2); }
+      .post .resumen { font-size: var(--um-t-bajada); color: var(--ink); line-height: var(--um-lh-bajada); margin-bottom: var(--s4); max-width: 60ch; }
       .post figure { margin: 0 0 var(--s4); aspect-ratio: 16 / 9; overflow: hidden; background: var(--bg-2); }
       .post figure img { width: 100%; height: 100%; object-fit: cover; display: block; }
       @media (max-width: 900px) { .post { grid-template-columns: 1fr; } .post__meta { position: static; } }

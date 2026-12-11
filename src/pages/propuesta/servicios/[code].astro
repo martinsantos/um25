@@ -211,11 +211,11 @@ const cierre = cierrePorServicio[code];
       .cubre { position: relative; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s4) clamp(28px, 4vw, 72px); align-items: center; }
       .cubre--guia { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
       .caps { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-      .caps h3 { font-size: 1.2rem; line-height: 1.3; }
-      .caps p { margin: 8px 0 0; color: var(--ink-2); font-size: 1rem; line-height: 1.6; }
+      .caps h3 { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; }
+      .caps p { margin: 8px 0 0; color: var(--ink-2); font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); }
       .technical-scope { margin-top: var(--s4); }
       .technical-scope summary { cursor: pointer; font-weight: 600; padding-block: 12px; }
-      .caps li { position:relative; padding: 18px 0; border-bottom: 1px solid var(--line-2); font-size: 1.1rem; color: var(--ink); }
+      .caps li { position:relative; padding: 18px 0; border-bottom: 1px solid var(--line-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; color: var(--ink); }
       .cubre.cubre--editorial { display: block; }
       .cubre--editorial .caps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s4); }
       .choice-photo { display:block; width:100%; aspect-ratio:2.1; height:auto; object-fit:cover; margin-bottom:14px; }
@@ -230,8 +230,8 @@ const cierre = cierrePorServicio[code];
       .caps h3 a:focus-visible { outline:0; }
       .caps h3 a:focus-visible::after { outline:2px solid currentColor; outline-offset:2px; }
       @media (min-width: 901px) {
-        :global(.service-editorial) h1.service-detail-title { font-size: clamp(2.5rem, 4vw, 3.5rem); }
-        :global(.service-editorial) h1.redes-titulo { font-size: clamp(3.25rem, 4vw, 3.5rem); }
+        :global(.service-editorial) h1.service-detail-title { font-size: var(--um-t-impacto); line-height: var(--um-lh-impacto); font-weight: 700; }
+        :global(.service-editorial) h1.redes-titulo { font-size: var(--um-t-impacto); line-height: var(--um-lh-impacto); font-weight: 700; }
       }
       @media (max-width: 900px) {
         .cubre--editorial .caps { grid-template-columns: minmax(0, 1fr); }
@@ -241,7 +241,7 @@ const cierre = cierrePorServicio[code];
         .illustrated h3 { align-self:end; }
         .illustrated p { margin:0; line-height:1.45; }
         .cubre { grid-template-columns: minmax(0, 1fr); gap: var(--s4); align-items: start; }
-        .caps li { font-size: 1rem; padding: 10px 0; }
+        .caps li { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; padding: 10px 0; }
       }
       .security-demos { display:flex; flex-wrap:wrap; gap:0 var(--s4); margin-top:var(--s3); }
       .security-demos a { display:inline-flex; align-items:center; min-height:44px; }
@@ -249,12 +249,12 @@ const cierre = cierrePorServicio[code];
       .radio-actions a { display:inline-flex; align-items:center; min-height:44px; max-width:100%; }
       .software-obras { padding-block: 22px 36px; }
       .software-obras__head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 24px; margin-bottom:20px; }
-      .software-obras h2 { font-size:clamp(1.65rem,3.1vw,3rem);margin:0;letter-spacing:-.04em; }
+      .software-obras h2 { font-size: var(--um-t-titulo); line-height: var(--um-lh-titulo); font-weight: 600;margin:0;}
       .software-obras__head a { display:inline-flex; align-items:center; min-height:44px; }
       .service-overview-back { justify-self:start; display:inline-flex; align-items:center; gap:8px; min-height:44px; color:var(--ink-2); text-decoration:underline; text-underline-offset:4px; }
       .preguntas { display:grid; gap:var(--s4); }
-      .preguntas h3 { font-size:1.2rem; line-height:1.3; }
-      .preguntas p { margin:0; font-size:1rem; line-height:1.6; max-width:62ch; }
+      .preguntas h3 { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; }
+      .preguntas p { margin:0; font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); max-width:62ch; }
       .software-obras > div { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:20px clamp(20px,3vw,56px); }
     </style>
   </head>

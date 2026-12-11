@@ -118,9 +118,9 @@ const actionLabel = (href: string) => {
   .um-intent-link-graph__eyebrow {
     margin: 0;
     color: #dc2626;
-    font-size: 1rem;
-    font-weight: 700;
-    line-height: 1.2;
+    font-size: var(--um-t-interfaz);
+    font-weight: 600;
+    line-height: var(--um-lh-interfaz);
     text-transform: uppercase;
   }
 
@@ -137,8 +137,8 @@ const actionLabel = (href: string) => {
     grid-area: title;
     margin-top: 0.75rem;
     color: #111827;
-    font-size: clamp(1.75rem, 2.6vw, 2.65rem);
-    line-height: 1.16;
+    font-size: var(--um-t-titulo);
+    line-height: var(--um-lh-titulo);
     font-weight: 600;
     letter-spacing: 0;
     text-wrap: balance;
@@ -148,8 +148,8 @@ const actionLabel = (href: string) => {
     grid-area: text;
     max-width: 720px;
     color: #4b5563;
-    font-size: 1.06rem;
-    line-height: 1.58;
+    font-size: var(--um-t-cuerpo);
+    line-height: var(--um-lh-cuerpo);
     align-self: end;
   }
 
@@ -181,8 +181,8 @@ const actionLabel = (href: string) => {
     margin-top: 0.7rem;
     color: #111827;
     font-family: var(--um-font-display);
-    font-size: clamp(1.04rem, 1.16vw, 1.18rem);
-    line-height: 1.18;
+    font-size: var(--um-t-interfaz);
+    line-height: var(--um-lh-interfaz);
     font-weight: 600;
     text-wrap: balance;
   }
@@ -190,8 +190,8 @@ const actionLabel = (href: string) => {
   .um-intent-link-graph__item > span:not(.um-intent-link-graph__eyebrow) {
     margin-top: 0.7rem;
     color: #5f6670;
-    font-size: 1rem;
-    line-height: 1.5;
+    font-size: var(--um-t-interfaz);
+    line-height: var(--um-lh-interfaz); font-weight: 500;
   }
 
   .um-intent-link-graph__item em {
@@ -202,10 +202,10 @@ const actionLabel = (href: string) => {
     width: fit-content;
     margin-top: 1.15rem;
     color: #111827;
-    font-size: 1rem;
+    font-size: var(--um-t-interfaz);
     font-style: normal;
-    font-weight: 700;
-    line-height: 1.2;
+    font-weight: 600;
+    line-height: var(--um-lh-interfaz);
   }
 
   .um-intent-link-graph__item em span {
@@ -245,7 +245,7 @@ const actionLabel = (href: string) => {
   }
 
   .um-intent-link-graph--contained .um-intent-link-graph__header h2 {
-    font-size: clamp(1.45rem, 2.1vw, 1.9rem);
+    font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600;
   }
 
   .um-intent-link-graph--contained .um-intent-link-graph__list {

@@ -30,20 +30,20 @@ const Heading = embedded ? 'h4' : 'h2';
     border-top:1px solid var(--line); scroll-margin-top:12px;
   }
   .embedded { margin-block:4px; }
-  .work-group :is(h2,h4) { margin:0 0 12px; font-size:clamp(1.2rem,2vw,1.65rem); line-height:1.2; }
+  .work-group :is(h2,h4) { margin:0 0 12px; font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; }
   ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); list-style:none; padding:0; margin:0; gap:1px; background:var(--line); }
   li { background:var(--bg-2); min-width:0; }
   li > * {
     display:grid; grid-template-columns:minmax(0,1fr) auto; align-content:start;
     gap:5px 10px; padding:12px 14px 14px; min-height:44px; height:100%;
   }
-  strong { font-weight:625; line-height:1.25; }
-  small { grid-column:1; color:var(--ink-2); font-size:.94rem; line-height:1.4; }
-  time { margin-inline-end:.65em; color:var(--ink-2); font-weight:450; font-variant-numeric:tabular-nums; }
+  strong { font-weight:600; line-height:1.25; }
+  small { grid-column:1; color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
+  time { margin-inline-end:.65em; color:var(--ink-2); font-weight:400; font-variant-numeric:tabular-nums; }
   .medicion { grid-column:1 / -1; }
-  .puestos { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:2px 16px; color:var(--ink-2); font-size:.92rem; }
+  .puestos { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:2px 16px; color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
   .puestos span { white-space:nowrap; }
-  .puestos b { font-size:1.19rem; font-weight:650; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .puestos b { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 600; color:var(--ink); font-variant-numeric:tabular-nums; }
   li :global(svg) { grid-row:1; grid-column:2; color:var(--red-text); }
   li [aria-current] { box-shadow:inset 0 2px var(--red-text); }
   li a:focus-visible { outline:2px solid currentColor; outline-offset:-2px; }

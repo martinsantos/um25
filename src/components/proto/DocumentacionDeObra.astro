@@ -42,7 +42,7 @@ const contact = t('/contacto?intent=documentacion', '/en/contact?intent=document
     gap: var(--s1);
     margin-bottom: var(--s2);
     color: var(--ink-2);
-    font-size: 1rem;
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz);
     font-weight: 600;
   }
   .documentacion__rotulo::before {
@@ -52,9 +52,9 @@ const contact = t('/contacto?intent=documentacion', '/en/contact?intent=document
     background: var(--red);
   }
   .documentacion__intro h3 {
-    font-size: clamp(2rem, 3.35vw, 2.875rem);
+    font-size: var(--um-t-titulo);
     font-weight: 600;
-    line-height: 1.08;
+    line-height: var(--um-lh-titulo);
     letter-spacing: normal;
     text-wrap: balance;
   }
@@ -77,9 +77,9 @@ const contact = t('/contacto?intent=documentacion', '/en/contact?intent=document
     gap: var(--s1);
     min-height: 48px;
     border-bottom: 1px solid var(--line);
-    font-size: 1rem;
+    font-size: var(--um-t-interfaz);
     font-weight: 600;
-    line-height: 1.3;
+    line-height: var(--um-lh-interfaz);
   }
   .documentacion__boton:hover { border-color: var(--red); }
   .documentacion__boton :global(svg) { flex: none; }
@@ -90,6 +90,6 @@ const contact = t('/contacto?intent=documentacion', '/en/contact?intent=document
     }
   }
   @media(max-width:640px) {
-    .documentacion__intro h3 { font-size: clamp(1.8rem, 8vw, 2.5rem); }
+    .documentacion__intro h3 { font-size: var(--um-t-titulo); line-height: var(--um-lh-titulo); font-weight: 600; }
   }
 </style>

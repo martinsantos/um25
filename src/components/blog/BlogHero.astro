@@ -62,9 +62,9 @@ const excerpt = normalizeInlineBlogMarkdown(post.resumen);
     align-items: center;
     gap: 12px;
     margin: 0;
-    font-size: var(--x-fs-kicker);
+    font-size: var(--um-t-interfaz);
     font-weight: 600;
-    line-height: 1.2;
+    line-height: var(--um-lh-interfaz);
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--x-muted);
@@ -75,8 +75,8 @@ const excerpt = normalizeInlineBlogMarkdown(post.resumen);
     flex-wrap: wrap;
     gap: 4px 12px;
     margin: 0;
-    font-size: var(--x-fs-meta);
-    line-height: 1.45;
+    font-size: var(--um-t-interfaz);
+    line-height: var(--um-lh-interfaz); font-weight: 500;
     color: var(--x-muted);
   }
   .bfeat__meta > * + *::before { content: '·'; margin-right: 12px; color: var(--x-line-strong); }
@@ -85,10 +85,9 @@ const excerpt = normalizeInlineBlogMarkdown(post.resumen);
   .bfeat__title {
     margin: 0;
     font-family: var(--um-font-editorial);
-    font-size: clamp(1.75rem, 2.4vw, 2.25rem);
-    line-height: 1.12;
+    font-size: var(--um-t-titulo);
+    line-height: var(--um-lh-titulo);
     font-weight: 600;
-    letter-spacing: -0.02em;
     color: var(--x-text);
     text-wrap: balance;
   }
@@ -98,14 +97,14 @@ const excerpt = normalizeInlineBlogMarkdown(post.resumen);
   .bfeat__excerpt {
     margin: 0;
     max-width: 52ch;
-    font-size: 1.0625rem;
-    line-height: 1.6;
+    font-size: var(--um-t-cuerpo);
+    line-height: var(--um-lh-cuerpo);
     color: var(--x-text-2);
   }
   .bfeat__link {
     align-self: flex-start;
     margin-top: 8px;
-    font-size: 1rem;
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz);
     font-weight: 600;
     color: var(--x-text);
     text-decoration: underline;

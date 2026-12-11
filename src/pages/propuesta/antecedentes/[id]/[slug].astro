@@ -280,9 +280,9 @@ const caseNode = caseStructuredData({
         border-block: 1px solid var(--line);
         text-decoration: none;
       }
-      .obra-medida strong { font-size: clamp(1.6rem, 3vw, 2.25rem); line-height: 1; font-variant-numeric: tabular-nums; }
+      .obra-medida strong { font-size: var(--um-t-titulo); line-height: var(--um-lh-titulo); font-weight: 600; font-variant-numeric: tabular-nums; }
       .obra-medida span { line-height: 1.3; }
-      .obra-medida small { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-2); font-size: .875rem; }
+      .obra-medida small { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
       .obra-medida :global(svg) { flex: none; }
       .obra-medida:is(:hover,:focus-visible) small { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
       .project-actions {
@@ -315,9 +315,9 @@ const caseNode = caseStructuredData({
         align-items: center;
         gap: 6px;
         min-height: 44px;
-        font-size: .9375rem;
-        font-weight: 550;
-        line-height: 1.35;
+        font-size: var(--um-t-interfaz);
+        font-weight: 500;
+        line-height: var(--um-lh-interfaz);
         color: var(--ink);
       }
       .project-sections a:is(:hover,:focus-visible) { text-decoration:underline; text-underline-offset:.22em; }
@@ -333,7 +333,7 @@ const caseNode = caseStructuredData({
       .grupo-aviso a { display:inline-flex; align-items:center; gap:6px; min-height:44px; font-weight:600; text-decoration:underline; text-decoration-color:var(--red); text-underline-offset:4px; }
       .grupo-obra__lista { list-style:none; margin:0; padding:0; border-top:1px solid var(--line); columns:2 22rem; column-gap:clamp(24px,4vw,56px); }
       .grupo-obra__lista li { display:grid; grid-template-columns:5.5rem minmax(0,1fr) auto; gap:4px 14px; align-items:baseline; padding-block:10px; border-bottom:1px solid var(--line); break-inside:avoid; }
-      .grupo-obra__lista span, .grupo-obra__lista small { color:var(--ink-2); font-variant-numeric:tabular-nums; font-size:.9375rem; }
+      .grupo-obra__lista span, .grupo-obra__lista small { color:var(--ink-2); font-variant-numeric:tabular-nums; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
       .grupo-obra__lista a { text-decoration:underline; text-decoration-color:var(--line); text-underline-offset:4px; }
       .grupo-obra__lista a:is(:hover,:focus-visible) { text-decoration-color:var(--red); }
       @media (max-width:600px) { .grupo-obra__lista li { grid-template-columns:4.5rem minmax(0,1fr); } .grupo-obra__lista small { grid-column:2; } }
@@ -346,7 +346,7 @@ const caseNode = caseStructuredData({
         padding-block:10px;
         border-block:1px solid var(--line);
       }
-      .inventario-breve h2 { font-size:clamp(1.15rem,2vw,1.5rem); line-height:1.22; }
+      .inventario-breve h2 { font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: 600; }
       @media (max-width:600px) {
         .inventario-breve > .wrap { grid-template-columns:minmax(0,1fr); gap:4px; padding-block:12px; }
       }
@@ -364,18 +364,18 @@ const caseNode = caseStructuredData({
         scroll-margin-top:calc(var(--top-h) + 16px);
       }
       .project-close--single { grid-template-columns:minmax(0,1fr); }
-      .project-close h2 { font-size:clamp(1.7rem, 3vw, 3rem); line-height:1.08; text-wrap:balance; }
+      .project-close h2 { font-size: var(--um-t-titulo); line-height: var(--um-lh-titulo); font-weight: 600; text-wrap:balance; }
       .project-close p { margin:10px 0 18px; max-width:43ch; color:#414c48; }
       .project-close p strong { white-space:nowrap; }
       .project-close .btn { width:fit-content; background:#141818; color:#fff; border-color:#141818; }
       .project-close .btn:hover { background:#292f2f; }
-      .project-close h3 { font-size:1.05rem; letter-spacing:normal; }
+      .project-close h3 { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; letter-spacing:normal; }
       .project-close ul { margin:8px 0 0; padding:0; list-style:none; }
       .project-close li { border-top:1px solid #b9c0ba; }
       .project-close li a { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:48px; padding-block:8px; }
       .project-close li a:is(:hover,:focus-visible) strong { text-decoration:underline; text-underline-offset:.2em; }
       .project-close li strong,.project-close li small { display:block; }
-      .project-close li strong { font-weight:650; line-height:1.3; }
+      .project-close li strong { font-weight:600; line-height:1.3; }
       .project-close li small { color:#414c48; line-height:1.3; }
       .project-close svg { flex:none; }
       .project-close a:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
@@ -385,8 +385,8 @@ const caseNode = caseStructuredData({
       .case-return__head > p { color:var(--ink-2); font-variant-numeric:tabular-nums; }
       .nav-obras { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap:0 var(--s4); }
       .nav-obras a { display:grid; align-content:start; padding-block:14px; gap:5px; border-top:1px solid var(--line); }
-      .nav-obras small { display:flex; align-items:center; gap:8px; font-size:.9375rem; color:var(--ink-2); }
-      .nav-obras strong { font-size:1.125rem; line-height:1.35; overflow-wrap:anywhere; }
+      .nav-obras small { display:flex; align-items:center; gap:8px; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; color:var(--ink-2); }
+      .nav-obras strong { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; overflow-wrap:anywhere; }
       .case-return a:is(:hover,:focus-visible) { text-decoration:underline; text-underline-offset:.2em; }
       @media (max-width:700px) {
         .project-close { grid-template-columns:minmax(0,1fr); }
@@ -415,7 +415,7 @@ const caseNode = caseStructuredData({
       }
       .hoja-cab b {
         margin-inline-start:auto;
-        font-size: .9375rem;
+        font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
         font-variant-numeric: tabular-nums;
         color: var(--ink-2);
         white-space: nowrap;
@@ -452,28 +452,27 @@ const caseNode = caseStructuredData({
       .proyecto--breve .obra img { aspect-ratio:16 / 10; }
       .obra figcaption {
         padding: 12px 16px;
-        font-size: 1rem;
+        font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
         color: var(--ink-2);
       }
       .project-identity { min-width: 0; }
       .project-identity h1 {
         margin-bottom: 8px;
-        font-size: clamp(1.85rem, 3vw, 2.8rem);
-        line-height: 1.06;
-        letter-spacing: -.035em;
-      }
+        font-size: var(--um-t-titulo);
+        line-height: var(--um-lh-titulo); font-weight: 600;
+        }
       .quien { display: grid; justify-items: start; }
-      .quien strong { font-size: 1.1rem; }
-      .quien p { color: var(--ink-2); font-size: 1rem; }
+      .quien strong { font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
+      .quien p { color: var(--ink-2); font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); }
       .quien p::first-letter { text-transform: uppercase; }
       .project-identity .alcance h2 {
         margin-bottom: 6px;
-        font-size: 1rem;
+        font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500;
       }
       .project-identity > :is(.resumen, .alcance) { margin-top: var(--s2); }
       .proyecto .resumen {
         color: var(--ink-2);
-        font-size: 1.0625rem;
+        font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo);
       }
       .tabla {
         margin: 0;
@@ -485,9 +484,9 @@ const caseNode = caseStructuredData({
         align-self: start;
       }
       .tabla .con-prestacion { align-items:flex-start; flex-direction:column; justify-content:center; padding-block:6px; }
-      .servicio-obra small { display:inline-flex; align-items:center; gap:5px; color:var(--ink-2); font-size:.9rem; line-height:1.35; }
+      .servicio-obra small { display:inline-flex; align-items:center; gap:5px; color:var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
       .servicio-obra small :global(svg) { flex:none; color:var(--red-text); }
-      .tabla dt { color: var(--ink-2); font-size: .9375rem; }
+      .tabla dt { color: var(--ink-2); font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); font-weight: 500; }
       .tabla dd { display: flex; flex-wrap: wrap; gap: 0 14px; margin: 0; font-weight: 500; }
       .proyecto--sinfoto {
         grid-template-columns: minmax(0, 1fr);
@@ -510,16 +509,15 @@ const caseNode = caseStructuredData({
         .proyecto .project-visual { grid-column: auto; grid-row: auto; }
         .obra img { aspect-ratio: 16 / 10; }
         .project-identity h1 {
-          font-size: clamp(2rem, 7.5vw, 2.6rem);
-          line-height: 1.08;
+          font-size: var(--um-t-titulo);
+          line-height: var(--um-lh-titulo);
           font-weight: 600;
-          letter-spacing: -0.025em;
-        }
+          }
       }
       @media (max-width: 600px) {
         .hoja-cab { margin-top: 10px; }
         .proyecto { padding-top: 16px; }
-        .proyecto .resumen { font-size: 1rem; line-height: 1.5; }
+        .proyecto .resumen { font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); }
         .project-identity .project-action { min-height: 48px; max-width: 100%; padding: 10px 14px; }
       }
     </style>

@@ -42,9 +42,9 @@ const referentes = homeReferenceKeys.flatMap(key => {
   }
   .referencias a + a { border-inline-start:1px solid #b5bbb6; }
   .referencia-texto { display:grid; gap:5px; min-width:0; }
-  .referencia-texto small { color:#424c49; font-size:.875rem; line-height:1.25; }
-  .prueba { font-weight:600; font-size:1rem; line-height:1.3; text-wrap:pretty; }
-  .valor { margin-inline-end:.08em; font-weight:650; font-size:clamp(1.5rem,2.35vw,2.35rem); letter-spacing:-.05em; line-height:1; white-space:nowrap; }
+  .referencia-texto small { color:#424c49; font-size: var(--um-t-cuerpo); line-height: var(--um-lh-cuerpo); }
+  .prueba { font-weight: 600; font-size: var(--um-t-interfaz); line-height: var(--um-lh-interfaz); text-wrap:pretty; }
+  .valor { margin-inline-end:.08em; font-weight: 600; font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); white-space:nowrap; }
   .referencias svg { flex:none; }
   .referencias a:hover .prueba { text-decoration:underline; text-underline-offset:3px; }
   .referencias a:target { box-shadow:inset 0 -3px var(--red); }
