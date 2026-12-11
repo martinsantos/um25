@@ -199,7 +199,7 @@ let preparedCatalog: { revision: string; data: Buffer; readAt: number } | undefi
 let readingCatalog: Promise<Buffer> | undefined;
 /** Cada página del sitio usa el catálogo: se relee del CMS como mucho una vez por minuto.
  *  Sin esto, el tráfico pedía el catálogo completo ~15 veces por segundo (11/12/2026). */
-let storyCatalogTtlMs = process.env.NODE_ENV === 'test' ? 0 : 60_000;
+let storyCatalogTtlMs = process.env['NODE_ENV'] === 'test' ? 0 : 60_000;
 /** Sólo para tests: los casos cambian el CMS simulado entre lecturas. */
 export function setStoryCatalogTtlForTests(ms: number) { storyCatalogTtlMs = ms; preparedCatalog = undefined; }
 
