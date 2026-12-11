@@ -33,7 +33,7 @@ describe('mobile overflow production contracts', () => {
       expect(css).not.toContain('max-content');
     }
     expect(index).toContain('.bx-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }');
-    expect(category).toContain('.bx-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }');
+    expect(category).toContain('.bx-grid { grid-template-columns: minmax(0, 1fr); gap: var(--um-e7); }');
     expect(hero).toContain('.bfeat { grid-template-columns: minmax(0, 1fr); }');
   });
 
@@ -65,10 +65,16 @@ describe('mobile overflow production contracts', () => {
     const contact = source('src/pages/contacto.astro');
     const v4 = source('src/styles/v4.css');
 
-    expect(article).toMatch(/@media \(max-width: 680px\) \{[\s\S]*?\.bp-title \{ font-size: clamp\(2rem, 8\.6vw, 2\.5rem\) !important; \}/);
+    // Sistema visual 12/2026: el título usa el rol Título (40 / 32 px) y parte palabras largas en celular.
+    expect(article).toMatch(/\.bp-title \{[^}]*font-size: var\(--um-t-titulo\) !important;/);
+    expect(article).toMatch(/@media \(max-width: 680px\) \{[\s\S]*?\.bp-head \.bp-title \{[^}]*overflow-wrap: anywhere !important;/);
     expect(contact).not.toMatch(/\.ctc-intro h1 \{[^}]*font-size/);
     expect(contact).not.toMatch(/\.ctc-intro h1 \{[^}]*font-weight/);
-    expect(v4).toMatch(/@media \(max-width: 640px\) \{\s*body main :where\(h1,[^{]*\{\s*font-size: 2\.25rem !important;/);
+    // Sistema visual 12/2026: el tamaño de celular viene de las variables de rol (Impacto 44 px),
+    // no de una regla propia; en teléfonos sólo queda el corte de línea.
+    expect(v4).toMatch(/body main :where\(h1,[^{]*\{[^}]*font-size: var\(--um-world-h1\) !important;/);
+    expect(v4).toMatch(/--um-world-h1: var\(--um-t-impacto\);/);
+    expect(source('src/styles/um-type.css')).toMatch(/--um-t-impacto: 2\.75rem;/);
     expect(contact).toMatch(/@media \(max-width: 960px\) \{[\s\S]*?\.ctc-hero__grid \{ grid-template-columns: minmax\(0, 1fr\);/);
   });
 
@@ -80,7 +86,7 @@ describe('mobile overflow production contracts', () => {
     // columna lateral desaparece y el texto usa la medida editorial completa.
     expect(article).toContain("!hasArticleTOC && 'bp-layout--single'");
     expect(toc).toContain('{items.length > 1 && (');
-    expect(article).toMatch(/\.bp-layout--single \{ grid-template-columns: minmax\(0, 68ch\); \}/);
+    expect(article).toMatch(/\.bp-layout--single \{ grid-template-columns: minmax\(0, var\(--um-medida\)\); \}/);
     expect(article).toMatch(/\.bp-layout--single \.bp-aside \{ display: none; \}/);
   });
 

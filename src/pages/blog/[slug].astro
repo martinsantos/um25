@@ -539,7 +539,8 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-re
   /* Dentro de la nota el título es Título; sus secciones, Subtítulo; un tercer nivel, Cuerpo en 600. */
   .prose :global(h2) {
     margin: var(--um-e8) 0 var(--um-e4); scroll-margin-top: 112px;
-    font-size: var(--um-t-subtitulo); line-height: var(--um-lh-subtitulo); font-weight: var(--um-w-subtitulo); color: var(--x-text); text-wrap: balance;
+    /* !important: la hoja global fija todo h2 en el rol Título; dentro de la nota es Subtítulo. */
+    font-size: var(--um-t-subtitulo) !important; line-height: var(--um-lh-subtitulo) !important; font-weight: var(--um-w-subtitulo) !important; color: var(--x-text); text-wrap: balance;
   }
   .prose :global(:is(h3, h4)) {
     margin: var(--um-e7) 0 var(--um-e3); scroll-margin-top: 112px;
@@ -572,13 +573,13 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300, stale-while-re
   /* Código: monoespaciada del sistema al tamaño del rol Interfaz, peso normal. */
   .prose :global(code) {
     padding: .1em .35em; border: 1px solid var(--x-line); border-radius: 4px; background: var(--x-panel-2);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--um-t-interfaz); font-weight: 400; color: var(--x-text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--um-t-interfaz); font-weight: var(--um-w-cuerpo); color: var(--x-text);
     overflow-wrap: anywhere;
   }
   .prose :global(pre) {
     margin: var(--um-e6) 0; padding: var(--um-e5); overflow-x: auto;
     background: var(--x-panel); border: 1px solid var(--x-line); border-radius: 0;
-    font-size: var(--um-t-interfaz); line-height: 1.6; tab-size: 2;
+    font-size: var(--um-t-interfaz); line-height: var(--um-lh-cuerpo); tab-size: 2;
   }
   .prose :global(pre code) { padding: 0; border: 0; background: none; font-size: inherit; overflow-wrap: normal; white-space: pre; }
   /* La hoja de tipografía de Tailwind (.prose) agrega comillas invertidas alrededor del código en línea. */
