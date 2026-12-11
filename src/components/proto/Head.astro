@@ -10,6 +10,7 @@ import { publicStructuredData } from '../../utils/publicStructuredData';
 import { trimAtWordBoundary } from '../../utils/seoMetaPolicy';
 import { publicDespiecePath } from '../../lib/despieceRoutes';
 import { srcsetDe, variantes } from './isoData';
+import ContactClickTracking from '../analytics/ContactClickTracking.astro';
 interface Props { title: string; description?: string; shareTitle?: string; image?: string; imageAlt?: string; lang?: string; precargar?: boolean; imageSizes?: string; canonicalPath?: string; noindex?: boolean; extraStructuredData?: Record<string, unknown>[] }
 const { title, shareTitle = title, imageAlt, description: rawDescription = '', image = '/images/editorial/umsa-home-operations.webp', lang = 'es', precargar = false, imageSizes = '100vw', canonicalPath, noindex = false, extraStructuredData = [] } = Astro.props;
 const description = trimAtWordBoundary(rawDescription, 160);
@@ -33,6 +34,7 @@ const structuredData = extraStructuredData.length && Array.isArray((baseStructur
   <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-S2376K1GED"></script>
   <script is:inline>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-S2376K1GED');</script>
 </>}
+<ContactClickTracking />
 <script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="robots" content={previewOrError ? "noindex, nofollow" : noindex ? "noindex, follow" : "index, follow"} />
