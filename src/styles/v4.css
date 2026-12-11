@@ -82,7 +82,7 @@
   --um-hero-weight: 700;
   --um-display-tracking: -0.025em;
   --um-display-line-height: 1;
-  --um-heading-h2-line-height: 1.12;
+  --um-heading-h2-line-height: var(--um-lh-titulo);
   --um-heading-h3-line-height: 1.14;
   --um-body-line-height: 1.62;
   --um-reading-line-height: 1.72;
@@ -3567,7 +3567,7 @@ body main :where(h1, .um-heading-xl, .hero-title, .page-title):not(.ums2 *) {
   font-family: var(--um-font-impact) !important;
   font-size: var(--um-world-h1) !important;
   font-weight: var(--um-hero-weight) !important;
-  line-height: 1.02 !important;
+  line-height: var(--um-lh-impacto) !important;
   letter-spacing: 0 !important;
   text-wrap: balance;
 }
@@ -3606,9 +3606,9 @@ body main :where(h3, h4, h5, h6, .um-heading-md, .feed-title, .card-title):not(.
   }
 }
 
-/* Teléfonos angostos: una palabra larga del título (44 px) puede no entrar en la columna;
+/* Teléfonos de 320 px: una palabra larga del título (44 px) puede no entrar en la columna;
    se parte por sílabas sólo si tiene doce letras o más. */
-@media (max-width: 380px) {
+@media (max-width: 340px) {
   body main :where(h1, .um-heading-xl, .hero-title, .page-title):not(.ums2 *) {
     overflow-wrap: break-word !important;
     hyphens: auto;
