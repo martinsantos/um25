@@ -8,6 +8,7 @@
  */
 
 import NavbarV4 from '../components/v4/NavbarV4.astro';
+import ContactClickTracking from '../components/analytics/ContactClickTracking.astro';
 import SkipLink from '../components/v4/SkipLink.astro';
 import FooterV4 from '../components/v4/FooterV4.astro';
 import AppTabBar from '../components/v4/AppTabBar.astro';
@@ -147,6 +148,7 @@ const enableServiceWorker = import.meta.env.PUBLIC_ENABLE_SW === 'true';
       gtag('js', new Date());
       gtag('config', 'G-S2376K1GED');
     </script>
+    <ContactClickTracking />
 
     <!-- V4 Custom Styles -->
     <style is:global>
