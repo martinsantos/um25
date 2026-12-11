@@ -187,6 +187,24 @@ describe('public catalog reads', () => {
     expect(find(await loadStories())).toBeUndefined();
   });
 
+  test('en producción el catálogo se relee del CMS como mucho una vez por minuto', async () => {
+    const { getAntecedentes } = await import('../src/lib/um26-directus');
+    const { loadStories, setStoryCatalogTtlForTests } = await import('../src/components/proto/isoData');
+    setStoryCatalogTtlForTests(60_000);
+    try {
+      getAntecedentes.mockReset().mockResolvedValue([row]);
+      const first = await loadStories();
+      const second = await loadStories();
+      expect(getAntecedentes).toHaveBeenCalledTimes(1);
+      first.stories.find(story => story.id === row.id).serviceCodes.splice(0);
+      expect(second.stories.find(story => story.id === row.id).serviceCodes).toEqual(['101']);
+      expect((await loadStories()).stories.find(story => story.id === row.id).serviceCodes).toEqual(['101']);
+      expect(getAntecedentes).toHaveBeenCalledTimes(1);
+    } finally {
+      setStoryCatalogTtlForTests(0);
+    }
+  });
+
   test('after a failed read the next request can try the CMS again', async () => {
     const { getAntecedentes } = await import('../src/lib/um26-directus');
     const { loadStories } = await import('../src/components/proto/isoData');
