@@ -669,16 +669,18 @@ body[data-skin="steel"] {
     justify-content: center;
     max-width: 100%;
     min-width: 0;
-    min-height: 50px;
-    padding: 0.9rem 1.35rem;
+    /* Botón del sistema (docs/diseno/sistema-visual.md): claro sobre fondo oscuro, sin radio. */
+    min-height: 52px;
+    padding: 12px 24px;
     border: 0;
-    border-radius: var(--um-radius);
-    background: var(--um-red);
+    border-radius: 0;
+    background: var(--um-tinta);
     background-clip: border-box;
     box-shadow: none;
-    color: #fff;
+    color: var(--um-negro);
+    font-size: var(--um-t-interfaz);
     font-weight: 600;
-    line-height: 1;
+    line-height: var(--um-lh-interfaz);
     text-decoration: none;
     overflow-wrap: anywhere;
     white-space: normal;
@@ -687,8 +689,8 @@ body[data-skin="steel"] {
 
   .um-btn-primary:hover,
   .um-btn-primary:focus-visible {
-    background: #111111;
-    color: #ffffff;
+    background: #ffffff;
+    color: var(--um-negro);
   }
 
   .um-btn-secondary {
@@ -3601,6 +3603,17 @@ body main :where(h3, h4, h5, h6, .um-heading-md, .feed-title, .card-title):not(.
   body main :where(h1, .um-heading-xl, .hero-title, .page-title):not(.ums2 *) {
     text-wrap: balance;
     overflow-wrap: normal !important;
+  }
+}
+
+/* Teléfonos angostos: una palabra larga del título (44 px) puede no entrar en la columna;
+   se parte por sílabas sólo si tiene doce letras o más. */
+@media (max-width: 380px) {
+  body main :where(h1, .um-heading-xl, .hero-title, .page-title):not(.ums2 *) {
+    overflow-wrap: break-word !important;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    hyphenate-limit-chars: 12 5 4;
   }
 }
 
